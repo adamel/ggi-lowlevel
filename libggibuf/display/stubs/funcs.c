@@ -193,6 +193,14 @@ int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags,
 
  clad_vis: 
 
+
+	if (priv->is_clad) {
+		BUFDPRINT("Visual is already clad, "
+			  "must strip before cladding again.\n");
+		return GGI_EFATAL;
+	}
+	priv->is_clad = 1;
+
 	/* Save the current set of primitives. */
 	if (priv->old_opdraw == NULL) {
 	  priv->old_opdraw = 
@@ -200,8 +208,6 @@ int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags,
 	  if (priv->old_opdraw == NULL) return GGI_EFATAL;
 	}	/* if */
 	memcpy(priv->old_opdraw, vis->opdraw, sizeof(*vis->opdraw));
-
-	fprintf(stderr, "%s:%s:%i: Here\n", DEBUG_INFO);
 
 	for (idx = 0; idx < numbufs; idx++) {
 		if (bufs[idx] == NULL) {
@@ -221,8 +227,6 @@ int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags,
 	  }
 	}
 
-	fprintf(stderr, "%s:%s:%i: Here\n", DEBUG_INFO);
-
 	if ((priv->zbuf != NULL) || (priv->abuf != NULL)) {
 	  /* For now, until we have our own complete generic stubs,
 	   * we need a copy of vanilla GGI seneric-stubs. */
@@ -234,8 +238,6 @@ int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags,
 			BUFDPRINT("Success in loading generic stubs\n");
 		}
 	}
-
-	fprintf(stderr, "%s:%s:%i: Here\n", DEBUG_INFO);
 
 	/* Now we go get the rest of the api stack, with our special
 	 * alpha/z/pixelformat in the suggest string courtesy of
@@ -271,8 +273,12 @@ int BUF_Stubs_ggiBufStrip(ggi_visual *vis) {
                 	memcpy(vis->opdraw, priv->old_opdraw, 
 			       sizeof(struct ggi_visual_opdraw));
 		free(priv->old_opdraw);
-		priv->is_clad = 0;
-        }       /* if */
+		priv->old_opdraw = NULL;
+	}       /* if */
+
+	priv->abuf = NULL;
+	priv->zbuf = NULL;
+	priv->is_clad = 0;
 
 	return GALLOC_OK;	
 }	/* BUF_Stubs_ggiBufStrip */

@@ -25,6 +25,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <math.h>
 
 #include <ggi/ggi.h>
 #include <ggi/galloc.h>
@@ -77,6 +78,76 @@ void drawsquares(ggi_visual_t vis, ggiBuf_t z, ggiBuf_t a,
 
 }
 
+void drawthings (ggi_visual_t vis, ggiBuf_t z,
+		 int x, int y, int w, int h, int bgval, double phase,
+		 char *title) {
+  ggi_color c;
+  int i;
+  enum ggiBuf_flags tmp;
+
+  c.r = 0; c.b = 0; c.g = 0;
+  ggiSetGCForeground(vis, ggiMapColor(vis, &c));
+  ggiBufSetGCForeground(z, bgval);
+  ggiBufGetGCFlags(z, &tmp);
+  ggiBufSetGCFlags(z, 0); /* Turn off Z clip */
+  ggiDrawBox(vis, x, y, w, h);
+  ggiBufSetGCFlags(z, tmp);
+
+#define numobjs 25
+  for (i = 0; i < numobjs; i++) {
+    double sini, cosi;
+    int bw, bh;
+    sini = sin(3.14159265 * 2 * 
+	       (double)((i + numobjs/3) % numobjs)/numobjs); 
+    c.r = (int)(65535 + 65535 * sini)/2;
+    sini = sin(3.14159265 * 2 * 
+	       (double)((i + 2 * numobjs/3) % numobjs)/numobjs); 
+    c.g = (int)(65535 + 65535 * sini)/2;
+    sini = sin(3.14159265 * 2 * (double)i/numobjs); 
+    c.b = (int)(65535 + 65535 * sini)/2;
+
+    sini = sin(phase + 3.14159265 * 2 * (double)i/numobjs); 
+    cosi = cos(phase + 3.14159265 * 2 * (double)i/numobjs);
+
+    bw = w / 10 - sini * w / 100;
+    bh = h / 10 - sini * h / 100;
+    ggiSetGCForeground(vis, ggiMapColor(vis, &c));
+    ggiBufSetGCForeground(z, 127 + 127 * sini);
+    ggiDrawBox(vis, 
+	       (int)floor(x + w/2 + w * sini/6) - bw/2, 
+	       (int)floor(y + h/2 + h * cosi/3) - bh/2,
+	       bw, bh);
+  }
+
+  for (i = 0; i < numobjs; i++) {
+    double sini, cosi;
+    int bw, bh;
+    sini = sin(3.14159265 * 2 * 
+	       (double)((i + numobjs/3) % numobjs)/numobjs); 
+    c.r = (int)(65535 + 65535 * sini)/2;
+    sini = sin(3.14159265 * 2 * 
+	       (double)((i + 2 * numobjs/3) % numobjs)/numobjs); 
+    c.g = (int)(65535 + 65535 * sini)/2;
+    sini = sin(3.14159265 * 2 * (double)i/numobjs); 
+    c.b = (int)(65535 + 65535 * sini)/2;
+
+    ggiSetGCForeground(vis, ggiMapColor(vis, &c));
+    ggiBufSetGCForeground(z, 127 - 127 * sini);
+
+    sini = sin(phase + 3.14159265 * 2 * (double)i/numobjs); 
+    cosi = cos(phase + 3.14159265 * 2 * (double)i/numobjs);
+
+    bw = i * w / numobjs;
+    bh = i * h / numobjs;
+    ggiDrawHLine(vis, (w - bw) / 2, (h - h * i / numobjs) / 2, bw);
+    ggiDrawHLine(vis, (w - bw) / 2, (h + h * i / numobjs) / 2, bw);
+    ggiDrawVLine(vis, (w - w * i / numobjs) / 2, (h - bh) / 2, bh);
+    ggiDrawVLine(vis, (w + w * i / numobjs) / 2, (h - bh) / 2, bh);
+  }
+
+
+}
+
 int main(void)
 {
 	ggiGA_resource_list reqlist;
@@ -85,6 +156,7 @@ int main(void)
 	ggi_mode mode;
 	enum ggiBuf_flags postdiv;
 	int i, j;
+	double phase;
 
 	reqlist = NULL; /* Needed for Create* functions */
 
@@ -119,14 +191,45 @@ int main(void)
 		ggiPanic("Unable to attach LibBuf extension to visual\n");
 	}
 
-
-	/* Try the API functions */
-	a = ggiBufCreateAlpha(vis, NULL, GA_STORAGE_SWAP, 
-			      GT_CONSTRUCT(8, GT_GREYSCALE, 8), 0);
-	if (a == NULL) ggiPanic("Could not create Alpha Buffer\n");
 	z = ggiBufCreateZ(vis, NULL, GA_STORAGE_SWAP,
 			      GT_CONSTRUCT(8, GT_GREYSCALE, 8), BUF_CMP_LTE);
-	if (z == NULL) ggiPanic("Could not create Z buffer\n");
+	a = ggiBufCreateAlpha(vis, NULL, GA_STORAGE_SWAP, 
+			      GT_CONSTRUCT(8, GT_GREYSCALE, 8), 0);
+	if (z == NULL) {
+		fprintf(stderr, "Could not create Z buffer,"
+			"skipping Z tests.\n");
+		goto alpha;
+	}
+
+	ggiBufCladVis(vis, 1, &z);
+
+	phase = 0;
+	while (1) {
+		ggiBufSetGCBackground(z, 255);
+		ggiBufClearBuffer(z);
+		ggiBufSetGCFlags(z, BUF_CMP_LTE);
+		drawthings (vis, z, 0, 0, mode.visible.x, 
+			    mode.visible.y, 255, phase, ""); 
+		ggiFlush(vis);
+		phase += 0.01;
+		if (phase > 3.1415) break;
+		usleep(100000);
+	}
+
+	(void) ggiGetc(vis);
+
+	ggiBufStrip(vis);
+
+ alpha:
+	if (a == NULL) {
+		fprintf(stderr, "Could not create Alpha buffer,"
+			"skipping Alpha tests.\n");
+		goto out;
+	}
+
+	/* TODO: Alpha-only demos */
+
+	if (z == NULL) goto out;
 
 	bufbunch[0] = z;
 	bufbunch[1] = a;
@@ -143,7 +246,6 @@ int main(void)
 
 	postdiv = BUF_BLEND_POSTDIV;
 	while (1) {
-
 	ggiBufSetGCForeground(a, 255);
 	ggiBufSetGCFlags(a, 0);
 	ggiBufSetGCForeground(z, 0);
@@ -169,7 +271,7 @@ int main(void)
 	  drawsquares(vis, z, a, (i * mode.visible.x)/11, 	\
 		      (j * mode.visible.y)/11, 			\
 		      mode.visible.x/12, mode.visible.y/13, title);
-	
+
 	i = 1; j = 0;
 	
 	drawblendsquares(BUF_BLEND_OVER,    " OVER  ");		i++;
@@ -250,6 +352,8 @@ int main(void)
 
 	}
 
+
+ out:
 	(void) ggiGetc(vis);
 
 	/* Detach the LibBuf extension from visual */
@@ -266,6 +370,29 @@ int main(void)
 
 	return 0;
 }
+
+
+#if 0
+  /* Code fragment For eyeball consistancy testing */
+  ggiBufConst2Buf(z, x, y, 0, bgval, w, h);
+  c.r = 0; c.b = 0; c.g = 0;
+  ggiSetGCForeground(vis, ggiMapColor(vis, &c));
+  ggiBufSetGCForeground(z, bgval);
+  ggiDrawBox(vis, x, y, w, h);
+
+  for (i = 0; i < w; i++) {
+    ggiBufConst2Buf(z,i,y,0, i % 8, 1, h);
+  }
+  c.r = 0; c.b = 0; c.g = 65535;
+  ggiSetGCForeground(vis, ggiMapColor(vis, &c));
+  for (i = 0; i < h; i++) {
+    ggiBufSetGCForeground(z, i % 8);
+    ggiDrawHLine(vis, 0, i, 64 - i / 16);
+  }
+  ggiFlush(vis);
+
+  (void) ggiGetc(vis);
+#endif
 
 
 

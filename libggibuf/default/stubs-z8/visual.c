@@ -1,4 +1,4 @@
-/* $Id: visual.c,v 1.1.1.1 2001/08/29 13:01:45 skids Exp $
+/* $Id: visual.c,v 1.1 2001/08/31 20:33:56 skids Exp $
 ******************************************************************************
 
    Graphics library for GGI.
@@ -39,33 +39,25 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	
 	/* Generic drawing
 	 */
-	if (vis->needidleaccel) {
-		vis->opdraw->drawpixel_nc  = GGI_stubs_z8_drawpixel_nca;
-		vis->opdraw->drawpixel	   = GGI_stubs_z8_drawpixela;
-		vis->opdraw->putpixel_nc   = GGI_stubs_z8_putpixel_nca;
-		vis->opdraw->putpixel	   = GGI_stubs_z8_putpixela;
-	} else {
-		vis->opdraw->drawpixel_nc  = GGI_stubs_z8_drawpixel_nc;
-		vis->opdraw->drawpixel	   = GGI_stubs_z8_drawpixel;
-		vis->opdraw->putpixel_nc   = GGI_stubs_z8_putpixel_nc;
-		vis->opdraw->putpixel	   = GGI_stubs_z8_putpixel;
-	}
+	vis->opdraw->drawpixel_nc  = GGI_stubs_z8_drawpixel_nc;
+	vis->opdraw->drawpixel	   = GGI_stubs_z8_drawpixel;
+	vis->opdraw->putpixel_nc   = GGI_stubs_z8_putpixel_nc;
+	vis->opdraw->putpixel	   = GGI_stubs_z8_putpixel;
 
-	/*
 	vis->opdraw->drawhline_nc = GGI_stubs_z8_drawhline_nc;
 	vis->opdraw->drawhline	= GGI_stubs_z8_drawhline;
 	vis->opdraw->puthline	= GGI_stubs_z8_puthline;
-	vis->opdraw->gethline	= GGI_stubs_z8_gethline;
 
 	vis->opdraw->drawvline_nc = GGI_stubs_z8_drawvline_nc;
 	vis->opdraw->drawvline	= GGI_stubs_z8_drawvline;
 	vis->opdraw->putvline	= GGI_stubs_z8_putvline;
-	vis->opdraw->getvline	= GGI_stubs_z8_getvline;
-
-	vis->opdraw->drawline	= GGI_stubs_z8_drawline;
 
 	vis->opdraw->drawbox	= GGI_stubs_z8_drawbox;
 	vis->opdraw->putbox	= GGI_stubs_z8_putbox;
+
+	/*
+	vis->opdraw->drawline	= GGI_stubs_z8_drawline;
+
 	vis->opdraw->copybox	= GGI_stubs_z8_copybox;
 	vis->opdraw->crossblit	= GGI_stubs_z8_crossblit;
 	*/

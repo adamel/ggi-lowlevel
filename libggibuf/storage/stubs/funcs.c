@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.3 2001/09/21 06:25:42 skids Exp $
+/* $Id: funcs.c,v 1.4 2001/10/06 04:26:39 skids Exp $
 ******************************************************************************
 
    Raw storage area access default (direct memory access) implementation.
@@ -45,16 +45,13 @@ int storage_stubs_storage2mem(ggi_ll_storage_t src, size_t xoffset,
 	stride  *= src->depth >> 3;
 	linewidth  *= src->depth >> 3;
 
-	/* For now we play things safe and flush the visual. */
-	if (src->vis != NULL) ggiFlush(src->vis);
-
 	while (numlines--) {
 		memcpy(membuf, (char *)src->read + xoffset, linewidth);
 		xoffset += stride;
 		membuf  += memstride;
 	}	/* while */
 
-	return GGI_ACCESSFUNC_UNNEEDED;
+	return GGI_ACCESSFUNC_UNNEEDED | GGI_ACCESSFUNC_NOFLUSH;
 }	/* storage_stubs_storage2mem */
 
 
@@ -75,16 +72,13 @@ int storage_stubs_mem2storage(ggi_ll_storage_t dest, size_t xoffset,
 	stride  *= dest->depth >> 3;
 	linewidth  *= dest->depth >> 3;
 
-	/* For now we play things safe and flush the visual. */
-	if (dest->vis != NULL) ggiFlush(dest->vis);
-
 	while (numlines--) {
 		memcpy((char *)dest->write + xoffset, membuf, linewidth);
 		xoffset += stride;
 		membuf  += memstride;
 	}	/* while */
 
-	return GGI_ACCESSFUNC_UNNEEDED;
+	return GGI_ACCESSFUNC_UNNEEDED | GGI_ACCESSFUNC_NOFLUSH;
 }	/* storage_stubs_mem2storage */
 
 
@@ -113,9 +107,6 @@ int storage_stubs_storage2storage(ggi_ll_storage_t dest, size_t xoffset,
 
 		/* Insider trading :-) */
 
-		/* For now we play things safe and flush the visual. */
-		if (dest->vis != NULL) ggiFlush(dest->vis);
-		if (src->vis != NULL)  ggiFlush(src->vis);
 		srcxoffset += srcyoffset * srcstride;
 		xoffset *= dest->depth >> 3;
 		stride  *= dest->depth >> 3;
@@ -134,15 +125,13 @@ int storage_stubs_storage2storage(ggi_ll_storage_t dest, size_t xoffset,
 		xoffset *= dest->depth >> 3;
 		stride  *= dest->depth >> 3;
 
-		/* For now we play things safe and flush the visual. */
-		if (dest->vis != NULL) ggiFlush(dest->vis);
 		rc = srcops->storage2mem(src, srcxoffset, srcyoffset, stride,
 					 (char *)dest->write + xoffset, 
 					 stride, linewidth, numlines);
 		if (rc <= 0) return rc;
 	}	/* if */
 
-	return GGI_ACCESSFUNC_UNNEEDED;
+	return GGI_ACCESSFUNC_UNNEEDED | GGI_ACCESSFUNC_NOFLUSH;
 }	/* storage_stubs_storage2storage */
 
 
@@ -198,5 +187,12 @@ int storage_stubs_const2storage(ggi_ll_storage_t dest, size_t xoffset,
 		break;
 	}	/* switch */
 
-	return GGI_ACCESSFUNC_UNNEEDED;
+	return GGI_ACCESSFUNC_UNNEEDED | GGI_ACCESSFUNC_NOFLUSH;
 }	/* Buf_storage_stubs_BufConst2Buf */
+
+
+
+
+
+
+

@@ -71,7 +71,6 @@ static void clearfuncs(bufpriv *priv)
 	priv->_untie	= (void *) dummyfunc;
 	priv->_clad	= (void *) dummyfunc;
 	priv->_tie	= (void *) dummyfunc;
-
 }	/* clearfuncs */
 
 
@@ -87,10 +86,14 @@ static int changed(ggi_visual_t vis, int whatchanged)
 		const char *fname;
 		ggi_dlhandle *lib;
 		char api[GGI_MAX_APILEN], args[GGI_MAX_APILEN];
+		bufpriv *priv;
 
-		clearfuncs(LIBGGI_BUFEXT(vis));
+		priv = LIBGGI_BUFEXT(vis);
 
-		for(i=0; ggiGetAPI(vis, i, api, args) == 0; i++) {
+		clearfuncs(priv);
+
+		/* We use the old getapi hook, avoiding recursion. */
+		for (i=0; priv->getapi(vis, i, api, args) == 0; i++) {
 			strcat(api,"-buf");
 			fname = ggMatchConfig(_BufConfigHandle, api, NULL);
 			if (fname == NULL) {
@@ -99,7 +102,7 @@ static int changed(ggi_visual_t vis, int whatchanged)
 			}	/* if */
 			lib = ggiExtensionLoadDL(vis, fname, args, NULL, 
 						 SUBLIB_PREFIX);
-		}	/* for */
+		}
 	}
 	break;
 	}	/* switch */

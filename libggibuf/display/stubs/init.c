@@ -37,10 +37,10 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 	/*-* Hook in target functions */
 
-	LIBGGI_BUFEXT(vis)->_tie = BUF_Stubs_ggiBuf_tie;
+	LIBGGI_BUFEXT(vis)->_tie   = BUF_Stubs_ggiBuf_tie;
 	LIBGGI_BUFEXT(vis)->_untie = BUF_Stubs_ggiBuf_untie;
-	LIBGGI_BUFEXT(vis)->strip = BUF_Stubs_ggiBufStrip;
-	LIBGGI_BUFEXT(vis)->_clad = BUF_Stubs_ggiBuf_clad;
+	LIBGGI_BUFEXT(vis)->strip  = BUF_Stubs_ggiBufStrip;
+	LIBGGI_BUFEXT(vis)->_clad  = BUF_Stubs_ggiBuf_clad;
 
 	vis->opdisplay->getapi = BUF_Stubs_getapi;
 

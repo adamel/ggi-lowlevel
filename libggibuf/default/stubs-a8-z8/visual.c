@@ -1,4 +1,4 @@
-/* $Id: visual.c,v 1.2 2001/09/18 05:32:20 skids Exp $
+/* $Id: visual.c,v 1.3 2001/09/20 01:11:02 skids Exp $
 ******************************************************************************
 
    Graphics library for GGI.
@@ -59,6 +59,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 	vis->opdraw->drawvline_nc = GGI_stubs_a8_z8_drawvline_nc;
 	vis->opdraw->drawvline	= GGI_stubs_a8_z8_drawvline;
+
 	vis->opdraw->putvline	= GGI_stubs_a8_z8_putvline;
 	vis->opdraw->getvline	= GGI_stubs_a8_z8_getvline;
 

@@ -5,7 +5,7 @@ stubs_z8_la_LDFLAGS = $(extra_libraries) -module -no-undefined \
 
 sublib_LTLIBRARIES = stubs_z8.la
 
-stubs_z8_la_SOURCES = pixel.c pixela.c visual.c
+stubs_z8_la_SOURCES = pixel.c hline.c vline.c box.c visual.c
 
 sublibdir = $(libdir)/$(ggi_subdir)/default
 
