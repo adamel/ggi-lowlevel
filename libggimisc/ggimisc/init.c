@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.9 2004/10/31 18:20:32 cegger Exp $
+/* $Id: init.c,v 1.10 2004/11/14 23:10:56 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc extension API header file.
@@ -75,7 +75,7 @@ const char *ggiMiscGetConfDir(void)
 static int dummyfunc(void)
 {
 #if 0
-	GGIDPRINT("LibGGIMisc: dummyfunc() of LibGGIMisc called\n");
+	DPRINT("LibGGIMisc: dummyfunc() of LibGGIMisc called\n");
 #endif
 	return GGI_ENOFUNC;
 }	/* dummyfunc */
@@ -94,7 +94,7 @@ static void clearfuncs(ggiMiscpriv *priv)
 static int changed(ggi_visual_t vis, int whatchanged)
 {
 #if 0
-	GGIDPRINT("LibGGIMisc: changed(%p, 0x%x) of LibGGIMisc called\n",
+	DPRINT("LibGGIMisc: changed(%p, 0x%x) of LibGGIMisc called\n",
 	       vis, whatchanged);
 #endif
 
@@ -202,7 +202,7 @@ int ggiMiscAttach(ggi_visual_t vis)
 {
 	int rc;
 #if 0
-	GGIDPRINT("LibGGIMisc: ggiMiscAttach(%p) called\n", vis);
+	DPRINT("LibGGIMisc: ggiMiscAttach(%p) called\n", vis);
 #endif
 	rc = ggiExtensionAttach(vis, _ggiMiscID);
 	if (rc == 0) {
@@ -225,7 +225,7 @@ int ggiMiscAttach(ggi_visual_t vis)
 int ggiMiscDetach(ggi_visual_t vis)
 {
 #if 0
-	GGIDPRINT("LibGGIMisc: ggiMiscDetach(%p) called\n", vis);
+	DPRINT("LibGGIMisc: ggiMiscDetach(%p) called\n", vis);
 #endif
 	return ggiExtensionDetach(vis, _ggiMiscID);
 }	/* ggiMiscDetach */

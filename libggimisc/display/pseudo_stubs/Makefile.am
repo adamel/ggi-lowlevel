@@ -1,3 +1,4 @@
+AM_CFLAGS = -DDEBUG_NAMESPACE='"libggimisc:display:pseudo_stubs"'
 INCLUDES = -I$(top_srcdir)/include $(extra_includes)
 pseudo_stubs_ggimisc_la_LIBADD = $(top_builddir)/ggimisc/libggimisc.la
 pseudo_stubs_ggimisc_la_LDFLAGS = $(extra_libraries) -module -no-undefined -avoid-version \

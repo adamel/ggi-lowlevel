@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.2 2004/09/18 11:55:35 cegger Exp $
+/* $Id: init.c,v 1.3 2004/10/31 18:20:31 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "X" target -- Initialization.
@@ -44,7 +44,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		   const char *args, void *argptr, uint32 *dlret)
 {
 #if 0
-	GGIDPRINT("LibGGIMisc: GGIopen(%p, %p, %s, %p, %p) called for X_GGIMisc sublib\n",
+	DPRINT("LibGGIMisc: GGIopen(%p, %p, %s, %p, %p) called for X_GGIMisc sublib\n",
 	       vis, dlh, args ? args : "(NULL)", argptr, dlret);
 #endif
 	/*-* Initialize target-private data structure */
@@ -67,7 +67,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
 #if 0
-	GGIDPRINT("LibGGIMisc: GGIdlclose(%p, %p) called for XGGIMisc sublib\n", vis, dlh);
+	DPRINT("LibGGIMisc: GGIdlclose(%p, %p) called for XGGIMisc sublib\n", vis, dlh);
 #endif
 	/*-* Free target-private structure */
 

@@ -1,4 +1,5 @@
-INCLUDES = -DBUILDING_LIBGGIMISC  -I$(top_srcdir)/include $(extra_includes)
+AM_CFLAGS = -DBUILDING_LIBGGIMISC -DDEBUG_NAMESPACE='"libggimisc"'
+INCLUDES  = -I$(top_srcdir)/include $(extra_includes)
 libggimisc_la_LIBADD = -lggi -lgg
 
 lib_LTLIBRARIES = libggimisc.la
