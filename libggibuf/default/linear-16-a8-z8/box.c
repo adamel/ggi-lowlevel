@@ -1,4 +1,4 @@
-/* $Id: box.c,v 1.1.1.1 2001/05/12 23:01:39 cegger Exp $
+/* $Id: box.c,v 1.1 2001/10/13 11:01:44 thayne Exp $
 ******************************************************************************
 
    Graphics library for GGI. Boxes.
@@ -71,7 +71,7 @@ GGI_linear_16_a8_z8_putbox(ggi_visual *vis,
 	uint16 *dest;
 	int pixperline, xcount, xend, yend;
 
-	LIBGGICLIP_PUTBOX(vis,x,y,w,h,src,srcwidth, );
+	LIBGGICLIP_PUTBOX(vis,x,y,w,h,src,srcwidth, *1);
 	PREPARE_FB(vis);
 
 	pixperline = LIBGGI_FB_W_STRIDE(vis) / 2;

@@ -1,4 +1,4 @@
-/* $Id: hline.c,v 1.1.1.1 2001/05/12 23:01:39 cegger Exp $
+/* $Id: hline.c,v 1.1 2001/10/13 11:01:44 thayne Exp $
 ******************************************************************************
 
    Graphics library for GGI. Horizontal lines.
@@ -77,7 +77,7 @@ GGI_linear_16_a8_z8_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
 	uint16 *buf16 = buffer;
 	uint8  *mem;
 
-	LIBGGICLIP_XYW_BUFMOD(vis, x, y, w, buf16, );
+	LIBGGICLIP_XYW_BUFMOD(vis, x, y, w, buf16, *1);
 	PREPARE_FB(vis);
 
 	mem = (uint8 *)LIBGGI_CURWRITE(vis) + y*LIBGGI_FB_W_STRIDE(vis) + x*2;
