@@ -22,6 +22,7 @@
 #include <stdlib.h>
 #include <time.h>
 
+#include "config.h"
 #include <ggi/ggi.h>
 #include <ggi/blt.h>
 
