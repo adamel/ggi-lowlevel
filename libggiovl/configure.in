@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.18 2004/09/10 06:18:00 cegger Exp $
+dnl $Id: configure.in,v 1.19 2004/10/18 21:19:12 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ([2.59])
@@ -231,9 +231,10 @@ done
 AC_SUBST(ggi_subdir)
 AC_SUBST(static_libdir)
 AC_SUBST(static_sysconfdir)
-AC_DEFINE_UNQUOTED(OVLTAGLEN,$TAGLEN)
-AC_DEFINE_UNQUOTED(OVLPATHTAG,"$PATHTAG")
-AC_DEFINE_UNQUOTED(OVLCONFFILE,"$PATHTAG$static_sysconfdir/$ggi_subdir/$ovl_conffile")
+AC_DEFINE_UNQUOTED([OVLTAGLEN],$TAGLEN, [The length of the tag])
+AC_DEFINE_UNQUOTED([OVLPATHTAG],"$PATHTAG", [Tag to identify path to $ovl_conffile])
+AC_DEFINE_UNQUOTED([OVLCONFFILE],"$PATHTAG$static_sysconfdir/$ggi_subdir/$ovl_conffile",
+		[Tag plus full path to $ovl_conffile])
 
 AM_CONFIG_HEADER(config.h)
 
