@@ -37,7 +37,7 @@ static int do_demo(ggi_visual_t vis)
 	int inc, temp;
 	char *pr;
 
-	struct GA_ResourceProperties props;
+	struct ggiGA_ResourceProperties props;
 
 	ggiGA_resource_list reqlist = NULL;
 	ggiGA_resource_list reslist = NULL;
