@@ -180,28 +180,26 @@ int fast_crossblit2vis(ggiBlt_t blt, ggi_visual_t vis,
 		if (alpha != NULL) {
 			int x;
 
+			x = i - ystart;
+
+			if ((dx + x) >= mode.virt.x) goto cont;
+			if ((dy + y) >= mode.virt.y) goto cont;
+
 			switch(alpha[0]) {
 			case 0:		/* Opaque */
-				x = i - ystart;
 				ggiPutPixel(blt->vis,
 					dx + x,dy + y, vis_buf[x]);
 				break;
-			case 0xff:	/* Transparent */
-				if ((dx + x) >= mode.virt.x) break;
-				if ((dy + y) >= mode.virt.y) break;
 
+			case 0xff:	/* Transparent */
 				ggiGetPixel(blt->vis, dx + x, dy + y,
 					&vis_buf[x]);
 				break;
+
 			default:	/* Partially Transparent*/
 			{
 				ggi_color sprcol,bgcol;
 				ggi_pixel bgpix;
-
-				x = i - ystart;
-
-				if ((dx + x) >= mode.virt.x) break;
-				if ((dy + y) >= mode.virt.y) break;
 
 				ggiGetPixel(blt->vis, dx + x, dy + y,
 					    &bgpix);
@@ -218,6 +216,7 @@ int fast_crossblit2vis(ggiBlt_t blt, ggi_visual_t vis,
 				vis_buf[x] = ggiMapColor(blt->vis, &sprcol);
 			}
 			}	/* switch */
+cont:
 
 			alpha++;
 		} else {
@@ -276,16 +275,17 @@ int fast_blit2vis(ggiBlt_t blt, int dx, int dy)
 		if (!vis_buf) return GGI_ENOMEM;
 
 		for (i = 0; i <= ((blt->w - 1) * (blt->h - 1));) {
+			x = i - ystart;
+
+			if ((dx + x) >= mode.virt.x) goto cont;
+			if ((dy + y) >= mode.virt.y) goto cont;
+
 			switch(alpha[0]) {
 			case 0:		/* Opaque */
-				x = i - ystart;
 				ggiPutPixel(blt->vis,
 					dx + x,dy + y, vis_buf[x]);
 				break;
 			case 0xff:	/* Transparent */
-				if ((dx + x) >= mode.virt.x) break;
-				if ((dy + y) >= mode.virt.y) break;
-
 				ggiGetPixel(blt->vis, dx + x, dy + y,
 					&vis_buf[x]);
 				break;
@@ -294,11 +294,6 @@ int fast_blit2vis(ggiBlt_t blt, int dx, int dy)
 			{
 				ggi_color sprcol,bgcol;
 				ggi_pixel bgpix;
-
-				x = i - ystart;
-
-				if ((dx + x) >= mode.virt.x) break;
-				if ((dy + y) >= mode.virt.y) break;
 
 				ggiGetPixel(blt->vis, dx + x, dy + y,
 					    &bgpix);
@@ -316,6 +311,7 @@ int fast_blit2vis(ggiBlt_t blt, int dx, int dy)
 				break;
 			}
 			}	/* switch */
+cont:
 
 			alpha++;
 			bob_buf++;
