@@ -60,7 +60,6 @@ EXPORTVAR ggi_extid _BufID = -1;
 static int dummyfunc(void)
 {
 	BUFDPRINT_CORE("dummyfunc() of LibBUF called\n");
-
 	return -1;
 }	/* dummyfunc */
 
@@ -68,10 +67,10 @@ static int dummyfunc(void)
 /*-* Reset all function pointers to dummyfunc */
 static void clearfuncs(bufpriv *priv)
 {
-	priv->strip  = (void *) dummyfunc;
-	priv->_untie = (void *) dummyfunc;
-	priv->_clad  = (void *) dummyfunc;
-	priv->_tie    = (void *) dummyfunc;
+	priv->strip	= (void *) dummyfunc;
+	priv->_untie	= (void *) dummyfunc;
+	priv->_clad	= (void *) dummyfunc;
+	priv->_tie	= (void *) dummyfunc;
 
 }	/* clearfuncs */
 
@@ -80,7 +79,7 @@ static void clearfuncs(bufpriv *priv)
 static int changed(ggi_visual_t vis, int whatchanged)
 {
 	BUFDPRINT_LIBS("changed(%p, 0x%x) of LibBUF called\n",
-		vis, whatchanged);
+		       vis, whatchanged);
 
 	switch (whatchanged) {
 	case GGI_CHG_APILIST: {
@@ -149,8 +148,13 @@ int ggiBufInit(void)
 		return _BufID;
 	}	/* if */
 
+	BUFDPRINT_CORE("LibBUF Initialized.  Now Initializing LibGAlloc\n");
 
-	ggiGAInit();
+	if (ggiGAInit() != GGI_OK) {
+		BUFDPRINT_CORE("Failure when initializing LibGAlloc\n");
+		ggiBufExit();
+		return GGI_EFATAL;
+	}
 
 	return 0;
 }	/* ggiBufInit */
@@ -161,15 +165,17 @@ int ggiBufInit(void)
 int ggiBufExit(void)
 {
 	int rc;
-    
+
 	if (!_BufLibIsUp) return -1;
 
 	if (_BufLibIsUp > 1) {
+		BUFDPRINT_CORE("LibBUF exiting this instance.\n");
 		/* Exit only at last call */
 		_BufLibIsUp--;
 		return 0;
 	}	/* if */
-	
+
+	BUFDPRINT_CORE("LibBUF exiting last instance.\n");
 	rc = ggiExtensionUnregister(_BufID);
 	ggFreeConfig(_BufConfigHandle);
 
@@ -191,7 +197,7 @@ int ggiBufAttach(ggi_visual_t vis, ggiGA_resource_list *reqlist)
 
 	rc = ggiExtensionAttach(vis, _BufID);
 	if (rc < 0) {
-		/* error occured */
+		BUFDPRINT_CORE("Failed to attach myself to this visual.\n");
 		goto err0;
 	}	/* if */
 
@@ -199,6 +205,7 @@ int ggiBufAttach(ggi_visual_t vis, ggiGA_resource_list *reqlist)
 
 	rc = ggiGAAttach(vis);
 	if (rc < 0) {
+		BUFDPRINT_CORE("LibGAlloc Failed to attach to this visual.\n");
 		goto err1;
 	}	/* if */
 	rc = 0;
@@ -221,6 +228,7 @@ int ggiBufAttach(ggi_visual_t vis, ggiGA_resource_list *reqlist)
 	} else {
 		LIBGGI_BUFEXT(vis)->reqlist = reqlist;
 	}	/* if */
+
 	/* Now fake an "API change" so the right libs get loaded */
 	changed(vis, GGI_CHG_APILIST);
 
@@ -240,12 +248,6 @@ int ggiBufDetach(ggi_visual_t vis)
 	int rc;
 	ggiGA_resource_list list = NULL;
 
-#ifdef USE_LIBGALLOC
-	ggiGA_resource_handle current = NULL;
-	ggiGA_resource_handle next = NULL;
-	int type;
-#endif
-
 	bufpriv *priv = NULL;
 
 	priv = LIBGGI_BUFEXT(vis)->priv;
@@ -257,31 +259,6 @@ int ggiBufDetach(ggi_visual_t vis)
 
 	rc = ggiGAGet(vis, &list);
 	LIB_ASSERT(rc == GALLOC_OK);
-
-#ifdef USE_LIBGALLOC
-	current = list;
-	while (current != NULL) {
-		if (ggiGAGetVisual(current) != vis) {
-			current = ggiGAGetNext(current);
-			continue;
-		}	/* if */
-
-		next = ggiGAGetNext(current);
-
-		/* Release all BUFFERs here */
-		type = (ggiGAGetType(current) & GA_RT_TYPE_MASK);
-		if (type == GA_RT_BUFFER) {
-			rc = ggiGARelease(vis, &list, &current);
-			LIB_ASSERT(rc == GALLOC_OK);
-		}	/* if */
-
-		current = next;
-	}	 /* while */
-
-	rc = ggiGAEmptyList(&list);
-	LIB_ASSERT(rc == GALLOC_OK);
-#endif
-
 
 	if (priv != NULL) {
 		if (priv->old_opdraw != NULL) {

@@ -78,6 +78,9 @@ int ggiBufAdd(ggi_visual_t vis,
 	ggiGA_resource_handle motor_h;
 	struct ggiGA_resource_props carb_p;
 
+	BUFDPRINT_CORE("ggiBufCreateBuffer(%p,%p,%x,%p,%x,%p,%p) called\n",
+		       vis, reqlist, fulltype, props, flags, tothis, handle);
+
 	if (reqlist == NULL) return GGI_EARGINVAL;
 	if (props == NULL) return GGI_EARGINVAL;
 	if (handle == NULL) return GGI_EARGINVAL;
@@ -95,10 +98,15 @@ int ggiBufAdd(ggi_visual_t vis,
 		}	/* if */
 	}	/* if */
 
+	BUFDPRINT("Buffer resource wanted for the GA_RT_FRAME resource\n");
+
 	motor_h = _ggiBufFindRendererMotor(*reqlist);
 	if (motor_h == NULL) {
 		/* The renderer motor has not been added, so we must add it. */
 		struct ggiGA_resource_props renderer;
+
+		BUFDPRINT("Adding GA_RT_RENDERER_DRAWOPS motor\n");
+
 		ggiBufClearMotorProperties(&renderer);
 		rc = ggiGAAdd(reqlist, &renderer, 
 			      GA_RT_MOTOR | GA_RT_RENDERER_DONTCARE, &motor_h);
@@ -106,10 +114,16 @@ int ggiBufAdd(ggi_visual_t vis,
 		BUF_ASSERT(motor_h != NULL, "Failure in basic GAlloc call");
 	}	/* if */
 
+
+	BUFDPRINT("Filling out a carb from the wanted buffer flags.\n");
+
 	ggiBufClearCarbProperties(&carb_p);
-	switch (fulltype & GA_RT_FULLTYPE_MASK) {
+	switch (fulltype) {
 	case GA_RT_BUFFER_ABUFFER:
-		if (flags & BUF2GA_FLAGS_INVALID4ALPHA_VIS) return GALLOC_EFAILED;
+		if (flags & BUF2GA_FLAGS_INVALID4ALPHA_VIS) {
+			BUFDPRINT("Bad flags (%x) for Alpha buffer\n", flags);
+			return GALLOC_EFAILED;
+		}	/* if */
 		carb_p.sub.carb.must.rop  = ROP_ALPHA_AUX;
 		carb_p.sub.carb.can.rop   = ROP_ALPHA_AUX;
 		carb_p.sub.carb.must.math = flags & BUF2GA_ALPHA_BLEND_MASK;
@@ -122,7 +136,10 @@ int ggiBufAdd(ggi_visual_t vis,
 		carb_p.sub.carb.can.math  ^= carb_p.sub.carb.must.math;
 		break;
 	case GA_RT_BUFFER_ZBUFFER:
-		if (flags & BUF2GA_FLAGS_INVALID4Z) return GALLOC_EFAILED;
+		if (flags & BUF2GA_FLAGS_INVALID4Z) {
+			BUFDPRINT("Bad flags (%x) for Z buffer\n", flags);
+			return GALLOC_EFAILED;
+		}	/* if */
 		carb_p.sub.carb.must.rop  = ROP_Z;
 		carb_p.sub.carb.can.rop   = ROP_Z;
 		carb_p.sub.carb.must.math = flags & BUF2GA_Z_MASK;
@@ -133,6 +150,7 @@ int ggiBufAdd(ggi_visual_t vis,
 		  carb_p.sub.carb.can.math |= GA_MATH_Z_DISPOSE;
 	  break;
 	default:
+		BUFDPRINT("Don't know how to handle type %x yet\n", fulltype);
 		return GALLOC_ESPECIFY;
 	}	/* switch */
 
@@ -155,8 +173,10 @@ int ggiBufAdd(ggi_visual_t vis,
 		rc = ggiGAAddSeeabove(reqlist, props, fulltype, handle);
 	} else {
 		rc = ggiGAAdd(reqlist, props, fulltype, handle);
+		LIB_ASSERT(rc == GALLOC_OK);
 		rc = ggiGAAddSeeabove(reqlist, &carb_p, 
 				      GA_RT_RENDERER_DRAWOPS, NULL);
+		LIB_ASSERT(rc == GALLOC_OK);
 	}	/* if */
 	return rc;
 
@@ -175,12 +195,17 @@ ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis,
 {
 
 	ggiBuf_t buf;
-	ggiGA_resource_list reqlist, reslist;
+	ggiGA_resource_list reqlist = NULL;
+	ggiGA_resource_list reslist = NULL;
 	ggiGA_resource_handle req_h, res_h;
 	int rc;
 
+	BUFDPRINT_CORE("ggiBufCreateBuffer(%p,%x,%p,%x,%p) called\n",
+		       vis, fulltype, props, flags, forthis);
+
 	/* Prime the pump -- in case no mode resource in visual yet. */
 	if (*(LIBGGI_BUFEXT(vis)->reqlist) == NULL) {
+		BUFDPRINT_CORE("Jump starting LibGAlloc\n");
 		ggiGAGet(vis, LIBGGI_BUFEXT(vis)->reqlist);
 	}	/* if */
 
@@ -258,6 +283,9 @@ ggiBuf_t ggiBufCreateZ(ggi_visual_t vis, ggiBuf_t forthis,
 {
 	struct ggiGA_resource_props props;
 
+	BUFDPRINT_CORE("ggiBufCreateZ(%p,%p,%x,%i,%x) called\n",
+		       vis, forthis, stype, depth, flags);
+
 	ggiBufClearTankProperties(&props);
 
 	props.sub.tank.gt = GT_CONSTRUCT(depth, GT_GREYSCALE, depth);
@@ -276,12 +304,15 @@ ggiBuf_t ggiBufCreateAlpha(ggi_visual_t vis, ggiBuf_t forthis,
 {
 	struct ggiGA_resource_props props;
 
+	BUFDPRINT_CORE("ggiBufCreateAlpha(%p,%p,%x,%i,%x) called\n",
+		       vis, forthis, stype, depth, flags);
+
 	ggiBufClearTankProperties(&props);
 
 	props.sub.tank.gt = GT_CONSTRUCT(depth, GT_GREYSCALE, depth);
 	props.storage_need = props.storage_ok = stype;
 
-	return ggiBufCreateBuffer(vis, GA_RT_BUFFER_ZBUFFER,
+	return ggiBufCreateBuffer(vis, GA_RT_BUFFER_ABUFFER,
 				  &props, flags, forthis);
 
 }	/* ggiBufCreateAlpha */
