@@ -12,7 +12,7 @@ Description
 -----------
 
 
-`LibGGIMisc` is a LibGGI extension implementing
+`libggimisc` is a LibGGI extension implementing
 support for a range of hard to categorize features.
 
 
