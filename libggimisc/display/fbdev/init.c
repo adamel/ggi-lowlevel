@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
+/* $Id: init.c,v 1.3 2004/09/18 11:55:35 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "fbdev" target -- Initialization.
@@ -72,6 +72,9 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 }	/* GGIclose */
 
 
+EXPORTFUNC
+int GGIMISCdl_fbdev_ggimisc(int func, void **funcptr);
+
 int GGIMISCdl_fbdev_ggimisc(int func, void **funcptr)
 {
 	switch (func) {
@@ -96,7 +99,3 @@ int GGIMISCdl_fbdev_ggimisc(int func, void **funcptr)
 
 /* This should be included by exactly _one_ file in each sublib. */
 #include <ggi/internal/ggidlinit.h>
-
-
-
-
