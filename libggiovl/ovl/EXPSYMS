@@ -14,6 +14,11 @@ ggiOvlGetMotorHandle
 ggiOvlClearCarbProperties
 ggiOvlClearMotorProperties
 ggiOvlClearTankProperties
+ggiOvlDestroyOvl
+ggiOvlSetImage
+ggiOvlHide
+ggiOvlShow
+ggiOvlMove
 _ovlID
 _ovlDebugState
 _ovlDebugSync
