@@ -120,12 +120,14 @@ with the constant value given in the parameter mem.
 <function/ggiBufClear/ fills the entire buffer with the default background
 value of the buffer.
 </para>
+<para>
 <function/ggiBufMem2Buf/ and <function/ggiBufBuf2Mem/ set or retrieve
 values from the data inside the buffer.  The values are taken from
 or stored to the memory area pointed to by the parameter named val.
 After each line of data is transferred, memstride *bytes* are skipped
 in the memory area.
 </para>
+<para>
 <function/ggiBuf2Buf/ moves values from one buffer to another.
 </para>
 <para>

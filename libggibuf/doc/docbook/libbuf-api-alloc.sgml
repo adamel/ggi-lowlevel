@@ -138,7 +138,7 @@ if(zbuf == NULL) {
         <replaceable>/* We cannot get a Z */</replaceable>
 }
 else {
-        ggiCladVis(vis, 1, &zbuf); /* Turn it on */
+        ggiCladVis(vis, 1, &amp;zbuf); /* Turn it on */
 }
 </programlisting>
 </example>
@@ -149,8 +149,8 @@ else {
 <title>See Also</title>
 
 <simplelist TYPE=inline>
-<member><xref linkend="ggiBufClad"></member>
-<member><xref linkend="ggiBufCladVis"></member>
+<member><link linkend="ggiBufAdd">ggiBufClad</link></member>
+<member><link linkend="ggiBufAdd">ggiBufCladVis</link></member>
 </simplelist>
 
 </refsect1>
@@ -199,7 +199,7 @@ enum ggiGA_storage_type <parameter/sneed/
 int <parameter/depth/
 int <parameter/flags/
 ggiGA_resource_handle <parameter/tothis/
-ggiGA_resource_list *<parameter>reqlist/
+ggiGA_resource_list *<parameter/reqlist/
 ggiGA_resource_handle *<parameter/handle/
 </paramdef>
 </funcprototype>
@@ -212,7 +212,7 @@ enum ggiGA_storage_type <parameter/sneed/
 int <parameter/depth/
 int <parameter/flags/
 ggiGA_resource_handle <parameter/tothis/
-ggiGA_resource_list *<parameter>reqlist/
+ggiGA_resource_list *<parameter/reqlist/
 ggiGA_resource_handle *<parameter/handle/
 </paramdef>
 </funcprototype>
@@ -224,7 +224,7 @@ ggi_visual_t <parameter/vis/
 enum ggiGA_storage_type <parameter/sneed/
 size_t <parameter/numpixels/
 ggiGA_resource_handle <parameter/tothis/
-ggiGA_resource_list *<parameter>reqlist/
+ggiGA_resource_list *<parameter/reqlist/
 ggiGA_resource_handle *<parameter/handle/
 </paramdef>
 </funcprototype>
@@ -322,8 +322,8 @@ error occurred.
 ggiGA_resource_list reqlist = NULL;
 ggiGA_resource_handle mode_h, z_h;
 
-ggiGAAddSimpleMode(vis, reqlist, 640, 480, 1, GT_AUTO, &mode_h);
-ggiBufAddZ(vis, GA_STORAGE_SWAP, 8, 0, mode_h, reqlist, &z_h);
+ggiGAAddSimpleMode(vis, reqlist, 640, 480, 1, GT_AUTO, &amp;mode_h);
+ggiBufAddZ(vis, GA_STORAGE_SWAP, 8, 0, mode_h, reqlist, &amp;z_h);
 
 </programlisting>
 </example>
@@ -335,7 +335,7 @@ ggiBufAddZ(vis, GA_STORAGE_SWAP, 8, 0, mode_h, reqlist, &z_h);
 
 <simplelist TYPE=inline>
 <member><xref linkend="ggiGAAdd"></member>
-<member><xref linkend="ggiCreateZ"></member>
+<member><xref linkend="ggiBufCreateZ"></member>
 </simplelist>
 
 </refsect1>
@@ -405,6 +405,7 @@ of strings which are used as arguments to set up additional
 resources not managed by LibBuf/LibGAlloc/LibGGI.  These arguments
 may be specific to the visual, or to the type of resource, or both.
 </para>
+<para>
 The following pertains only to users performing their own memory
 management: If the narg parameter is not zero but the args parameter 
 is NULL, the ggiBuf_t created will refer to the narg'th instance
@@ -461,10 +462,10 @@ zero on success or a negative value on failure.
 <example>
 <title>Create a clad visual and draw one box under another.</title>
 <programlisting>
-ggiGASet(vis, reqlist, &reslist);  /* get resources from LibGAlloc */
+ggiGASet(vis, reqlist, &amp;reslist);  /* get resources from LibGAlloc */
 res_z = ggiGAHandle(vis, reslist, reqlist, res_z); /* Get approved handle */
 zbuf = ggiBufTie(res_z, 0, NULL);
-ggiCladVis(vis, 1, &zbuf);
+ggiCladVis(vis, 1, &amp;zbuf);
 ggiGCSetForeground(vis, white);
 ggiBufSetGCForeground(zbuf, 200);
 ggiDrawBox(vis, 40, 10, 50, 50);
@@ -480,7 +481,7 @@ ggiDrawBox(vis, 50, 20, 50, 50);
 <title>See Also</title>
 
 <simplelist TYPE=inline>
-<member><xref linkend="ggiBufCreate"></member>
+<member><xref linkend="ggiBufCreateZ"></member>
 <member><xref linkend="ggiBufAdd"></member>
 <member><xref linkend="ggiBufSetGCForeground"></member>
 </simplelist>

@@ -188,7 +188,7 @@ Both functions return <returnvalue/0/ for OK, otherwise an error code.
 ggiGA_resource_list reslist;
 reslist = NULL;
 ggiBufInit();
-ggiBufAttach(vis, &reslist);
+ggiBufAttach(vis, &amp;reslist);
 
 <replaceable>/* Do some libbuf stuff */</replaceable>
 
