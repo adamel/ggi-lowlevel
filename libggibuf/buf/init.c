@@ -214,6 +214,7 @@ int ggiBufAttach(ggi_visual_t vis, ggiGA_resource_list *reqlist)
 	LIBGGI_BUFEXT(vis)->abuf = NULL;
 	LIBGGI_BUFEXT(vis)->zbuf = NULL;
 	LIBGGI_BUFEXT(vis)->getapi = vis->opdisplay->getapi;
+	LIBGGI_BUFEXT(vis)->cfghand = _BufConfigHandle;
 	
 	if (reqlist == NULL) {
 		LIBGGI_BUFEXT(vis)->reqlist = &reqdummy;

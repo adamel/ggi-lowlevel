@@ -43,6 +43,7 @@ ggiBuf_t BUF_Stubs_ggiBuf_tie(ggi_visual_t vis,
 			      int narg, void *args)
 {
 	int err;
+	char *fname;
 	ggiBuf_t newbuf;
 	struct ggiGA_resource_props *props;
 	bufpriv *priv;
@@ -50,7 +51,7 @@ ggiBuf_t BUF_Stubs_ggiBuf_tie(ggi_visual_t vis,
 	priv = LIBGGI_BUFEXT(vis);
 
 	/* Check is we actually own the resource we are being asked to tie */
-	if(ggiGAGetVisual(handle_tank) != vis) return NULL;
+	if(ggiGAGetVisual(handle_tank) != vis) goto err0;
 	/* TODO: Check some other stuff about the resource */
 	props = ggiGAGetProperties(handle_tank);
 	/* TODO: Check that we have code to deal with this type/subtype */
@@ -58,26 +59,32 @@ ggiBuf_t BUF_Stubs_ggiBuf_tie(ggi_visual_t vis,
 	newbuf = calloc(1, sizeof(struct ggiBuf));
 	if (newbuf == NULL) goto err0;
 
-	if (priv->def_ops.usage == 0) {
-	  if(_ggiOpenDL(vis, "storage-stubs", NULL, &(priv->def_ops)))
-	    goto err1;
+	/* This all needs to be cleaned up nicely */
+	if (!priv->def_ops.usage) {
+	  fname = ggMatchConfig(priv->cfghand, "storage-stubs", NULL);
+	  if (fname == NULL) goto err1;
+	  ggiExtensionLoadDL(vis, fname, NULL,
+			     &(priv->def_ops), "BUFdl_");
+	  free(fname);
 	}
 	priv->def_ops.usage++;
-	newbuf->ops = &(priv->def_ops);
 
+	newbuf->ops = &(priv->def_ops);
 	newbuf->res_handle_tank = handle_tank;
 	newbuf->props = ggiGAGetProperties(handle_tank);
-	newbuf->type = ggiGAGetType(handle_tank) & GA_RT_SUBTYPE_MASK;
+	newbuf->type = ggiGAGetType(handle_tank);
+	newbuf->type &=  GA_RT_SUBTYPE_MASK | GA_RT_TYPE_MASK;
 	/* TODO: handle narg/qty or (size_t)*args/tank.buf_snap as per docs */
 	newbuf->read =  newbuf->props->sub.tank.read;
 	newbuf->write = newbuf->props->sub.tank.write;
 
 	newbuf->w = props->size.area.x; /* TODO: use size.linear for 1d */
 	newbuf->h = props->size.area.y;
+	newbuf->stride = newbuf->w;     /* TODO: use props->sub.tank.db */
 	/* depth is perhaps a bad name. */
 	newbuf->depth = GT_SIZE(props->sub.tank.gt);
 
-	switch (newbuf->type & GA_RT_SUBTYPE_MASK) {
+	switch (newbuf->type) {
 	case GA_RT_BUFFER_DONTCARE:
 
 		ggiBufSetTestRule(newbuf, BUF_GT);
@@ -115,12 +122,17 @@ ggiBuf_t BUF_Stubs_ggiBuf_tie(ggi_visual_t vis,
 		ggiBufSetGCBackground(newbuf, 0);
 		break;
 
+	default:
+		goto err1;
 	}	/* switch */
+
+	return(newbuf);
 
  err1:
 	free(newbuf);
  err0:
-	return(0);
+	printf("_tie returning NULL\n");
+	return NULL;
 }	/* BUF_Stubs_ggiBufTie */
 
 
@@ -198,24 +210,32 @@ static void getapi_fstr (ggi_visual *vis, char* str, int flags)
 		ptr = str;
 
 		while (1) {
-			switch(pixfmt->bitmeaning[idx-1] & ~0xff) {
+			switch(pixfmt->bitmeaning[idx] & 0x00ffff00) {
 			      case GGI_BM_TYPE_COLOR | GGI_BM_SUB_RED:
 				*(ptr++) = 'r';
+				break;
 			      case GGI_BM_TYPE_COLOR | GGI_BM_SUB_GREEN:
 				*(ptr++) = 'g';
+				break;
 			      case GGI_BM_TYPE_COLOR | GGI_BM_SUB_BLUE:
 				*(ptr++) = 'b';
+				break;
 			      case GGI_BM_TYPE_ATTRIB | GGI_BM_SUB_ALPHA:
 				*(ptr++) = alpha_or_pad;
+				break;
 			      default:
 				*(ptr++) = 'p';
+				break;
+			}
+			while ((pixfmt->bitmeaning[idx] & 0x00ffff00) ==
+			       (pixfmt->bitmeaning[idx - 1] & 0x00ffff00)) {
+			  if (idx == 0) break;
+			  idx--;
 			}
 			ptr += sprintf(ptr, "%d", 
-				       256-(pixfmt->bitmeaning[idx-1] & 0xff)
+				       256-(pixfmt->bitmeaning[idx] & 0xff)
 				       );
-			fprintf(stderr, "idx = %d : %s\n", idx, str);
-			idx -= 256-(pixfmt->bitmeaning[idx-1] & 0xff);
-			fprintf(stderr, "idx = %d : %s\n", idx, str);
+			idx--;
 			if (idx < 0) break;
 
 		}	/* while */
@@ -280,7 +300,7 @@ int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags,
 			fprintf(stderr,"LibBuf: Can't open %s\n", lstr);
 			return GGI_EFATAL;
 		} else {
-			GGIDPRINT_LIBS("Success in loading %s\n", lstr);
+			BUFDPRINT_LIBS("Success in loading %s\n", lstr);
 		}
 		*lstr = '\0';
 		if (GT_SCHEME(LIBGGI_GT(vis)) == GT_TRUECOLOR) {
@@ -289,10 +309,11 @@ int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags,
 		if (*lstr != '\0') {
 		  err = _ggiOpenDL(vis, lstr, NULL, NULL);
 		  if (err) {
-		    fprintf(stderr,"LibBuf: Can't open %s\n", lstr);
-		    return GGI_EFATAL;
+		    BUFDPRINT_LIBS(stderr,"LibBuf: Can't open %s\n", lstr);
+		    /* Continue, using stubs */
+		    return 0;
 		  } else {
-		    GGIDPRINT_LIBS("Success in loading %s\n", lstr);
+		    BUFDPRINT_LIBS("Success in loading %s\n", lstr);
 		    return 0;
 		  }
 		}

@@ -140,11 +140,12 @@ int ggiBufStrip(ggi_visual_t vis);
  * If "forthis" is NULL, then it is treated as though "forthis" == vis.
  * (This allows us to get rid of the void * we were thinking of using.)
  */
-ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis, ggiBuf_t *forthis,
-			struct ggiGA_resource_props *prop_motor,
-			struct ggiGA_resource_props *prop_tank,
-			struct ggiGA_resource_props *prop_carb,
-			enum ggiGA_storage_type type);
+ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis, ggiBuf_t forthis,
+			    struct ggiGA_resource_props *prop_motor,
+			    struct ggiGA_resource_props *prop_tank,
+			    struct ggiGA_resource_props *prop_carb,
+			    enum ggiGA_resource_type rtype,
+			    enum ggiGA_storage_type stype);
 
 
 
@@ -152,30 +153,30 @@ ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis, ggiBuf_t *forthis,
  * it is treated as though "forthis" == vis. (This allows us to get rid of
  * the void * we were thinking of using.)
  */
-ggiBuf_t ggiBufCreateZ(ggi_visual_t vis, ggiBuf_t *forthis,
+ggiBuf_t ggiBufCreateZ(ggi_visual_t vis, ggiBuf_t forthis,
 			enum ggiGA_storage_type stype,
 			int depth, enum ggiBuf_flags flags);
 
 /* Same for alpha */
-ggiBuf_t ggiBufCreateAlpha(ggi_visual_t vis, ggiBuf_t *forthis,
+ggiBuf_t ggiBufCreateAlpha(ggi_visual_t vis, ggiBuf_t forthis,
 			enum ggiGA_storage_type stype,
 			int depth, enum ggiBuf_flags flags);
 
 
 /* Same for swatch */
-ggiBuf_t ggiBufCreateSwatch(ggi_visual_t vis, ggiBuf_t *forthis,
+ggiBuf_t ggiBufCreateSwatch(ggi_visual_t vis, ggiBuf_t forthis,
 			enum ggiGA_storage_type stype,
 			size_t numpixels, enum ggiBuf_flags flags);
 
 
 /* Same for Stencil buffers */
-ggiBuf_t ggiBufCreateStencil(ggi_visual_t vis, ggiBuf_t *forthis,
+ggiBuf_t ggiBufCreateStencil(ggi_visual_t vis, ggiBuf_t forthis,
 			enum ggiGA_storage_type stype,
 			enum ggiBuf_flags flags);
 
 
 /* Same for RAW buffers */
-ggiBuf_t ggiBufCreateRaw(ggi_visual_t vis, ggiBuf_t *forthis,
+ggiBuf_t ggiBufCreateRaw(ggi_visual_t vis, ggiBuf_t forthis,
 			long width, long height,
 			enum ggiGA_storage_type stype,
 			enum ggiBuf_flags flags);

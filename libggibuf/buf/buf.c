@@ -27,7 +27,12 @@
 
 #include <ggi/internal/buf.h>
 #include <ggi/internal/buf_debug.h>
+#ifdef USE_LIBGALLOC
 #include <ggi/internal/galloc_ops.h>
+#else
+/* Makeshift code requires access to request structure */
+#include <ggi/internal/galloc.h>
+#endif
 
 #include <stdarg.h>
 
@@ -135,9 +140,7 @@ int ggiBufAddBuf2Group(ggiGA_resource_list *reqlist,
 	if (handle_tank == NULL) return GGI_EARGINVAL;
 	if (handle_carb == NULL) return GGI_EARGINVAL;
 
-	if (  (!(type & GA_RT_TYPE_MASK) == GA_RT_SPRITE)
-	   || (!(type & GA_RT_TYPE_MASK) == GA_RT_VIDEO)
-	   || (!(type & GA_RT_TYPE_MASK) == GA_RT_WINDOW))
+	if (!(type & GA_RT_TYPE_MASK) == GA_RT_BUFFER)
 	{
 		return GALLOC_ESPECIFY;
 	}	/* if */
@@ -168,23 +171,21 @@ int ggiBufAddBuf2Group(ggiGA_resource_list *reqlist,
 
 
 
-/* Allocate a buffer channel for a running resource.
- * If "forthis" is NULL, then it is treated as though "forthis" == vis.
- * (This allows us to get rid of the void * we were thinking of using.)
- */
-ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis, ggiBuf_t *forthis,
-                        struct ggiGA_resource_props *prop_motor,
-                        struct ggiGA_resource_props *prop_tank,
-                        struct ggiGA_resource_props *prop_carb,
-                        enum ggiGA_storage_type type)
+ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis, ggiBuf_t forthis,
+			    struct ggiGA_resource_props *prop_motor,
+			    struct ggiGA_resource_props *prop_tank,
+			    struct ggiGA_resource_props *prop_carb,
+			    enum ggiGA_resource_type rtype,
+			    enum ggiGA_storage_type stype)
 {
 
-#ifdef USE_LIBGALLOC
+	ggiBuf_t buf;
 
 	ggiGA_resource_handle reqhandle_motor = NULL;
 	ggiGA_resource_handle reqhandle_tank = NULL;
 	ggiGA_resource_handle reqhandle_carb = NULL;
 
+#ifdef USE_LIBGALLOC
 	ggiGA_resource_handle reshandle_motor = NULL;
 	ggiGA_resource_handle reshandle_tank = NULL;
 	ggiGA_resource_handle reshandle_carb = NULL;
@@ -193,13 +194,9 @@ ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis, ggiBuf_t *forthis,
 	ggiGA_resource_handle reshandle2_tank = NULL;
 	ggiGA_resource_handle reshandle2_carb = NULL;
 
-
 	ggiGA_resource_list reslist = NULL;
 	ggiGA_resource_list reslist2 = NULL;
-
-	ggiBuf_t buf;
 	int rc;
-
 
 	/* Prime the pump -- in case no mode resource in visual yet. */
 	if (*(LIBGGI_BUFEXT(vis)->reqlist) == NULL) {
@@ -213,18 +210,15 @@ ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis, ggiBuf_t *forthis,
 	LIB_ASSERT(rc == GALLOC_OK);
 	if (rc != GALLOC_OK) return NULL;
 
-
 	rc = ggiBufAddBuffer(&reslist, prop_motor, prop_tank,
-			NULL, prop_carb, type,
+			NULL, prop_carb, stype,
 			&reshandle_motor, &reshandle_tank,
 			NULL, &reshandle_carb);
 	LIB_ASSERT(rc == GALLOC_OK);
 	if (rc != GALLOC_OK) goto err0;
 
-
 	rc = ggiGACheck(vis, reslist, NULL);
 	if (rc != GALLOC_OK) goto err0;
-
 
 	rc = ggiGASet(vis, reslist, &reslist2);
 	if (rc != GALLOC_OK) goto err1;
@@ -251,7 +245,7 @@ ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis, ggiBuf_t *forthis,
 
 
         rc = ggiBufAddBuffer(LIBGGI_OVLEXT(vis)->reqlist,
-			     prop_motor, prop_tank, NULL, prop_carb, type,
+			     prop_motor, prop_tank, NULL, prop_carb, stype,
 			     &reqhandle_motor, &reqhandle_tank, NULL,
 			     &reqhandle_carb);
         LIB_ASSERT(rc == GALLOC_OK);
@@ -290,248 +284,176 @@ ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis, ggiBuf_t *forthis,
 	BUFDPRINT("%s:%s:%i: return with an error: %i\n", DEBUG_INFO, rc);
 	return NULL;
 #else
-	return NULL;
+
+	prop_tank->sub.tank.read = prop_tank->sub.tank.write =
+	  calloc(GT_SIZE(prop_tank->sub.tank.gt), 
+		 prop_tank->size.area.x * prop_tank->size.area.y);
+	reqhandle_tank  = ggiGACopyIntoResource(prop_tank,  NULL, 0);
+	reqhandle_carb  = ggiGACopyIntoResource(prop_carb,  NULL, 0);
+	reqhandle_motor = ggiGACopyIntoResource(prop_motor, NULL, 0);
+
+	reqhandle_tank->vis = reqhandle_carb->vis = reqhandle_motor->vis = vis;
+	reqhandle_tank->res_type = reqhandle_carb->res_type = 
+	reqhandle_motor->res_type = rtype;
+	buf = LIBGGI_BUFEXT(vis)->_tie(vis, reqhandle_tank,
+				       reqhandle_motor, reqhandle_carb, 
+				       0, NULL);
+	return buf;
 #endif
 }	/* ggiBufCreateBuffer */
 
 
 
 
-
-
-/* Allocate a Z channel for a running resource.  If "forthis" is NULL, then
- * it is treated as though "forthis" == vis. (This allows us to get rid of
- * the void * we were thinking of using.)
- */
-ggiBuf_t ggiBufCreateZ(ggi_visual_t vis, ggiBuf_t *forthis,
+ggiBuf_t ggiBufCreateZ(ggi_visual_t vis, ggiBuf_t forthis,
 			enum ggiGA_storage_type stype,
 			int depth, enum ggiBuf_flags flags)
 {
-#ifdef USE_LIBGALLOC
+	struct ggiGA_resource_props props_motor;
+	struct ggiGA_resource_props props_tank;
+	struct ggiGA_resource_props props_carb;
 
-	struct ggiGA_resource_props *props_motor = NULL;
-	struct ggiGA_resource_props *props_tank = NULL;
-	struct ggiGA_resource_props *props_carb = NULL;
-
-
-	ggiGAClearMotorProperties(&props_motor);
-	ggiGAClearTankProperties(&props_tank);
-	ggiGAClearCarbProperties(&props_carb);
-
+	ggiBufClearMotorProperties(&props_motor);
+	ggiBufClearTankProperties(&props_tank);
+	ggiBufClearCarbProperties(&props_carb);
 
 	/* Finish filling out the properties correctly */
 	props_tank.flags = flags;
-	props_tank.gt = depth;
-	props_tank.size.area.x = ;
-	props_tank.size.area.y = ;
-
-	return ggiBufCreateBuffer(vis, forthis,
-				&props_motor, &props_tank,
-				&props_carb, stype);
-
-#else
-
-	ggiBuf_t result;
-
-
-	/* Here we are punting to get something up and running
-	 * for the stubs, instead of using LibGAlloc.  This is
-	 * only implemented for the visual, not for compound
-	 * ggiBuf_t's, and since we are using stubs we are
-	 * emulating the Z buffer in ram
-	 */
-
+	props_tank.sub.tank.gt = GT_CONSTRUCT(depth, GT_GREYSCALE, depth);
 	if (forthis == NULL) {
-		result = calloc(1, sizeof(struct ggiBuf));
-		result->vis = vis;
-		result->w = LIBGGI_VIRTX(vis);
-		result->h = LIBGGI_VIRTY(vis);
-		result->stride = LIBGGI_VIRTX(vis);
-		result->read = calloc(LIBGGI_VIRTX(vis) * LIBGGI_VIRTY(vis),
-				(depth + 7) / 8);
-		result->write = result->read;
-		if ( (flags & 0x0100) == BUF_FLAGS_SIGNED) {
-			result->fg_val = 1 << (depth - 2);
-			result->bg_val = 0;
-		} else {
-			result->fg_val = 0;
-			result->bg_val = 0 - (1 << (depth - 2));
-		}	/* if */
-
-		result->type = GA_RT_BUFFER_ZBUFFER;
-		result->depth = depth;
-
-		return result;
-	}	/* forthis */
-
-	return NULL;
-#endif
+		props_tank.size.area.x = LIBGGI_VIRTX(vis);
+		props_tank.size.area.y = LIBGGI_VIRTY(vis);
+		/* TODO: Attach to GA_RT_FRAME (above not needed then) */
+	}
+	else {
+		props_tank.size.area.x = forthis->w;
+		props_tank.size.area.y = forthis->h;	  
+		/* TODO: Attach to resource (above not needed then) */
+	}
+	return ggiBufCreateBuffer(vis, forthis,
+				  &props_motor, &props_tank,
+				  &props_carb, GA_RT_BUFFER_ZBUFFER, stype);
 }	/* ggiBufCreateZ */
 
 
 
 /* Same for alpha */
-ggiBuf_t ggiBufCreateAlpha(ggi_visual_t vis, ggiBuf_t *forthis,
+ggiBuf_t ggiBufCreateAlpha(ggi_visual_t vis, ggiBuf_t forthis,
 			enum ggiGA_storage_type stype,
 			int depth, enum ggiBuf_flags flags)
 {
-#ifdef USE_LIBGALLOC
+	struct ggiGA_resource_props props_motor;
+	struct ggiGA_resource_props props_tank;
+	struct ggiGA_resource_props props_carb;
 
-	struct ggiGA_resource_props *props_motor = NULL;
-	struct ggiGA_resource_props *props_tank = NULL;
-	struct ggiGA_resource_props *props_carb = NULL;
-
-
-	ggiGAClearMotorProperties(&props_motor);
-	ggiGAClearTankProperties(&props_tank);
-	ggiGAClearCarbProperties(&props_carb);
-
+	ggiBufClearMotorProperties(&props_motor);
+	ggiBufClearTankProperties(&props_tank);
+	ggiBufClearCarbProperties(&props_carb);
 
 	/* Finish filling out the properties correctly */
 	props_tank.flags = flags;
-	props_tank.gt = depth;
-	props_tank.size.area.x = ;
-	props_tank.size.area.y = ;
-
-	return ggiBufCreateBuffer(vis, forthis,
-				&props_motor, &props_tank,
-				&props_carb, stype);
-
-#else
-
-	ggiBuf_t result;
-
+	props_tank.sub.tank.gt = GT_CONSTRUCT(depth, GT_GREYSCALE, depth);
 	if (forthis == NULL) {
-		result = calloc(1, sizeof(struct ggiBuf));
-		result->vis = vis;
-		result->w = LIBGGI_VIRTX(vis);
-		result->h = LIBGGI_VIRTY(vis);
-		result->stride = LIBGGI_VIRTX(vis);
-		result->read = calloc(LIBGGI_VIRTX(vis) * LIBGGI_VIRTY(vis),
-				(depth + 7) / 8);
-		result->write = result->read;
-		if ( (flags & 0x0100) == BUF_FLAGS_SIGNED) {
-			result->fg_val = 1 << (depth - 2);
-			result->bg_val = 0;
-		} else {
-			result->fg_val = 0;
-			result->bg_val = 0 - (1 << (depth - 2));
-		}	/* if */
-
-		result->type = GA_RT_BUFFER_ABUFFER;
-		result->depth = depth;
-
-		fprintf(stderr, "point a depth = %d\n", depth);
-		return result;
-	}	/* if */
-
-	return NULL;
-#endif
-
+		props_tank.size.area.x = LIBGGI_VIRTX(vis);
+		props_tank.size.area.y = LIBGGI_VIRTY(vis);
+		/* TODO: Attach to GA_RT_FRAME (above not needed then) */
+	}
+	else {
+		props_tank.size.area.x = forthis->w;
+		props_tank.size.area.y = forthis->h;	  
+		/* TODO: Attach to resource (above not needed then) */
+	}
+	return ggiBufCreateBuffer(vis, forthis,
+				  &props_motor, &props_tank,
+				  &props_carb, GA_RT_BUFFER_ABUFFER, stype);
 }	/* ggiBufCreateAlpha */
 
 
 /* Same for swatch */
-ggiBuf_t ggiBufCreateSwatch(ggi_visual_t vis, ggiBuf_t *forthis,
+ggiBuf_t ggiBufCreateSwatch(ggi_visual_t vis, ggiBuf_t forthis,
 			enum ggiGA_storage_type stype,
 			size_t numpixels, enum ggiBuf_flags flags)
 {
-#ifdef USE_LIBGALLOC
+	struct ggiGA_resource_props props_motor;
+	struct ggiGA_resource_props props_tank;
+	struct ggiGA_resource_props props_carb;
 
-	struct ggiGA_resource_props *props_motor = NULL;
-	struct ggiGA_resource_props *props_tank = NULL;
-	struct ggiGA_resource_props *props_carb = NULL;
-
-
-	ggiGAClearMotorProperties(&props_motor);
-	ggiGAClearTankProperties(&props_tank);
-	ggiGAClearCarbProperties(&props_carb);
-
+	ggiBufClearMotorProperties(&props_motor);
+	ggiBufClearTankProperties(&props_tank);
+	ggiBufClearCarbProperties(&props_carb);
 
 	/* Finish filling out the properties correctly */
 	props_tank.flags = flags;
-	props_tank.gt = depth;
-	props_tank.size.area.x = ;
-	props_tank.size.area.y = ;
-
+	props_tank.sub.tank.gt = LIBGGI_GT(vis);
+	props_tank.size.linear = numpixels;
+	if (forthis == NULL) {
+		/* TODO: Attach to GA_RT_FRAME */
+	}
+	else {
+		/* TODO: Attach to resource */
+	}
 	return ggiBufCreateBuffer(vis, forthis,
-				&props_motor, &props_tank,
-				&props_carb, stype);
-
-#else
-
-	return NULL;
-#endif
+				  &props_motor, &props_tank,
+				  &props_carb, GA_RT_BUFFER_SWATCH, stype);
 }	/* ggiBufCreateSwatch */
 
 
 
 /* Same for Stencil buffers */
-ggiBuf_t ggiBufCreateStencil(ggi_visual_t vis, ggiBuf_t *forthis,
+ggiBuf_t ggiBufCreateStencil(ggi_visual_t vis, ggiBuf_t forthis,
 			enum ggiGA_storage_type stype,
 			enum ggiBuf_flags flags)
 
 {
-#ifdef USE_LIBGALLOC
+	struct ggiGA_resource_props props_motor;
+	struct ggiGA_resource_props props_tank;
+	struct ggiGA_resource_props props_carb;
 
-	struct ggiGA_resource_props *props_motor = NULL;
-	struct ggiGA_resource_props *props_tank = NULL;
-	struct ggiGA_resource_props *props_carb = NULL;
-
-
-	ggiGAClearMotorProperties(&props_motor);
-	ggiGAClearTankProperties(&props_tank);
-	ggiGAClearCarbProperties(&props_carb);
-
+	ggiBufClearMotorProperties(&props_motor);
+	ggiBufClearTankProperties(&props_tank);
+	ggiBufClearCarbProperties(&props_carb);
 
 	/* Finish filling out the properties correctly */
 	props_tank.flags = flags;
-	props_tank.gt = depth;
-	props_tank.size.area.x = ;
-	props_tank.size.area.y = ;
+	props_tank.sub.tank.gt = GT_CONSTRUCT(8, GT_GREYSCALE, 8);
 
+	/* What to do? -- need some additional parms */
+
+	if (forthis == NULL) {
+		/* TODO: Attach to GA_RT_FRAME (above not needed then) */
+	}
+	else {
+		/* TODO: Attach to resource (above not needed then) */
+	}
 	return ggiBufCreateBuffer(vis, forthis,
-				&props_motor, &props_tank,
-				&props_carb, stype);
-
-#else
-
-	return NULL;
-#endif
+				  &props_motor, &props_tank,
+				  &props_carb, GA_RT_BUFFER_SBUFFER, stype);
 }	/* ggiBufCreateStencil */
 
 
 /* Same for RAW buffers */
-ggiBuf_t ggiBufCreateRAW(ggi_visual_t vis, ggiBuf_t *forthis,
+ggiBuf_t ggiBufCreateRAW(ggi_visual_t vis, ggiBuf_t forthis,
 			long width, long height,
 			enum ggiGA_storage_type stype,
 			enum ggiBuf_flags flags)
 {
-#ifdef USE_LIBGALLOC
+	struct ggiGA_resource_props props_motor;
+	struct ggiGA_resource_props props_tank;
+	struct ggiGA_resource_props props_carb;
 
-	struct ggiGA_resource_props *props_motor = NULL;
-	struct ggiGA_resource_props *props_tank = NULL;
-	struct ggiGA_resource_props *props_carb = NULL;
-
-
-	ggiGAClearMotorProperties(&props_motor);
-	ggiGAClearTankProperties(&props_tank);
-	ggiGAClearCarbProperties(&props_carb);
-
+	ggiBufClearMotorProperties(&props_motor);
+	ggiBufClearTankProperties(&props_tank);
+	ggiBufClearCarbProperties(&props_carb);
 
 	/* Finish filling out the properties correctly */
 	props_tank.flags = flags;
-	props_tank.gt = depth;
-	props_tank.size.area.x = ;
-	props_tank.size.area.y = ;
-
+	props_tank.sub.tank.gt = GT_CONSTRUCT(8, GT_GREYSCALE, 8);
+	props_tank.size.area.x = width;
+	props_tank.size.area.y = height;
 	return ggiBufCreateBuffer(vis, forthis,
-				&props_motor, &props_tank,
-				&props_carb, stype);
-#else
+				  &props_motor, &props_tank,
+				  &props_carb, GA_RT_BUFFER_RAW, stype);
 
-	return NULL;
-#endif
 }	/* ggiBufCreateRAW */
 
 
@@ -540,19 +462,17 @@ ggiBuf_t ggiBufCreateBufFromVis(ggi_visual_t vis, ggi_visual_t bufvis,
 {
 #ifdef USE_LIBGALLOC
 
-	struct ggiGA_resource_props *props_motor = NULL;
-	struct ggiGA_resource_props *props_tank = NULL;
-	struct ggiGA_resource_props *props_carb = NULL;
+	struct ggiGA_resource_props props_motor;
+	struct ggiGA_resource_props props_tank;
+	struct ggiGA_resource_props props_carb;
 
-
-	ggiGAClearMotorProperties(&props_motor);
-	ggiGAClearTankProperties(&props_tank);
-	ggiGAClearCarbProperties(&props_carb);
-
+	ggiBufClearMotorProperties(&props_motor);
+	ggiBufClearTankProperties(&props_tank);
+	ggiBufClearCarbProperties(&props_carb);
 
 	/* Finish filling out the properties correctly */
 	props_tank.flags = flags;
-	props_tank.gt = depth;
+	props_tank.sub.tank.gt = depth;
 	props_tank.size.area.x = ;
 	props_tank.size.area.y = ;
 
@@ -565,10 +485,6 @@ ggiBuf_t ggiBufCreateBufFromVis(ggi_visual_t vis, ggi_visual_t bufvis,
 	return NULL;
 #endif
 }	/* ggiBufCreateBufFromVis */
-
-
-
-
 
 
 int ggiBufDestroyBuffer(ggiBuf_t *buf)
@@ -632,8 +548,6 @@ ggiGA_resource_handle ggiBufGetCarbHandle(ggiBuf_t buf)
 }	/* ggiBufGetCarbHandle */
 
 
-#ifdef USE_LIBGALLOC
-
 /* Fills properties with useful default values */
 int ggiBufClearMotorProperties(struct ggiGA_resource_props *prop)
 {
@@ -641,7 +555,7 @@ int ggiBufClearMotorProperties(struct ggiGA_resource_props *prop)
 	LIB_ASSERT(prop != NULL);
 
 	rc = ggiGAClearMotorProperties(prop);
-	LIB_ASSERT(rc != GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK);
 
 	return rc;
 }	/* ggiBufClearMotorProperties */
@@ -653,7 +567,7 @@ int ggiBufClearCarbProperties(struct ggiGA_resource_props *prop)
 	LIB_ASSERT(prop != NULL);
 
 	rc = ggiGAClearCarbProperties(prop);
-	LIB_ASSERT(rc != GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK);
 
 	return rc;
 }	/* ggiBufClearCarbProperties */
@@ -665,9 +579,8 @@ int ggiBufClearTankProperties(struct ggiGA_resource_props *prop)
 	LIB_ASSERT(prop != NULL);
 
 	rc = ggiGAClearTankProperties(prop);
-	LIB_ASSERT(rc != GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK);
 
 	return rc;
 }	/* ggiBufTankProperties */
 
-#endif

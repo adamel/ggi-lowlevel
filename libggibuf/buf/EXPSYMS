@@ -4,6 +4,11 @@ BufAttach
 BufDetach
 _BufID
 ggiBufTie
-ggiBuf_clad
-ggiBuf_untie
+ggiBufClad
+ggiBufCladVis
+ggiBufUntie
 ggiBufStrip
+ggiBufClearMotorProperties
+ggiBufClearTankProperties
+ggiBufClearCarbProperties
+

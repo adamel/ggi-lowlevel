@@ -166,6 +166,7 @@ typedef struct bufpriv {
 
 	/* pointer is needed to override libggi's getapi function */
 	ggifunc_getapi		*getapi;
+	void 			*cfghand; /* Hack for storage sublibs */
 
 	struct buf_ops def_ops;
 

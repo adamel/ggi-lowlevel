@@ -7,6 +7,6 @@ sublib_LTLIBRARIES = storage_stubs.la
 
 storage_stubs_la_SOURCES = funcs.c init.c
 
-sublibdir = $(libdir)/ggi/storage/default
+sublibdir = $(libdir)/ggi/storage
 
 EXTRA_DIST = EXPSYMS storage-stubs-lib.h
