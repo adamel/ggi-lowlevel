@@ -170,7 +170,8 @@ int BUF_Stubs_getapi(ggi_visual_t vis,int num, char *apiname ,char *arguments)
 
 
 int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags, 
-			  int numbufs, ggiBuf_t *bufs, ggiBuf_t *res) {
+			  int numbufs, ggiBuf_t *bufs, ggiBuf_t *res)
+{
 
 	int err, idx, id;
 	char sugname[256], args[256];
@@ -195,6 +196,11 @@ int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags,
 	fprintf(stderr, "%s:%s:%i: Here\n", DEBUG_INFO);
 
 	for (idx = 0; idx < numbufs; idx++) {
+		if (bufs[idx] == NULL) {
+			/* This happens, when buffer allocation failed! */
+			continue;
+		}	/* if */
+
 	  if (bufs[idx]->type == GA_RT_BUFFER_ZBUFFER) {
 	    priv->zbuf = bufs[idx];
 	  }
