@@ -1,4 +1,4 @@
-/* $Id: crossblit.c,v 1.5 2003/07/05 22:13:42 cegger Exp $
+/* $Id: copybox.c,v 1.1 2003/12/11 08:03:07 agraef Exp $
 ******************************************************************************
 
    Graphics library for GGI.
@@ -31,46 +31,77 @@
 #include "stubs-a8-lib.h"
 #include <ggi/internal/buf.h>
 
+static int pack_size(ggi_visual *vis, int n)
+{
+  int bpp, r;
+  bpp = GT_SIZE(LIBGGI_MODE(vis)->graphtype);
+  r = ((bpp*n)%8>0)?1:0;
+  return (bpp*n)/8+r;
+}
+
 int GGI_stubs_a8_copybox(ggi_visual *vis, int sx, int sy, int w, int h, 
 			 int dx, int dy)
 {
-  ggi_pixel spix, dpix;
+  void *spix, *dpix;
+  ggi_color *scol, *dcol;
   int x, y;
-
-  if (sx == dx && sy == dy) return 0;
 
   LIBGGICLIP_COPYBOX(vis,sx,sy,w,h,dx,dy);
 
+  if (sx == dx && sy == dy || w <= 0 || h <= 0) return 0;
+
+  /* allocate line buffers */
+  if (!(spix = calloc(w, pack_size(vis, w))) ||
+      !(dpix = calloc(w, pack_size(vis, w))) ||
+      !(scol = calloc(w, sizeof(ggi_color))) ||
+      !(dcol = calloc(w, sizeof(ggi_color)))) {
+    if (spix) free(spix);
+    if (dpix) free(dpix);
+    if (scol) free(scol);
+    if (dcol) free(dcol);
+    return -1;
+  }
+
   /* take care of overlaps */
   if (sy < dy)
-    for (y = 0; y < h; y++)
-      for (x = 0; x < w; x++) {
-	LIBGGI_BUFEXT(vis)->old_opdraw->getpixel(vis, sx+x, sy+h-y-1, &spix);
-	LIBGGI_BUFEXT(vis)->old_opdraw->getpixel(vis, dx+x, dy+h-y-1, &dpix);
-	LIBGGI_BUFEXT(vis)->old_opdraw->putpixel_nc
-	  (vis, dx+x, dy+h-y-1, calc_pixel2(vis, sx+x, sy+h-y-1,
-					    vis, dx+x, dy+h-y-1,
-					    spix, dpix));
-      }
+    for (y = 0; y < h; y++) {
+      LIBGGI_BUFEXT(vis)->old_opdraw->gethline(vis, sx, sy+h-y-1, w, spix);
+      LIBGGI_BUFEXT(vis)->old_opdraw->gethline(vis, dx, dy+h-y-1, w, dpix);
+      vis->opcolor->unpackpixels(vis, spix, scol, w);
+      vis->opcolor->unpackpixels(vis, dpix, dcol, w);
+      for (x = 0; x < w; x++)
+	calc_pixel2(vis, sx+x, sy+h-y-1, vis, dx+x, dy+h-y-1,
+		    scol[x], &dcol[x]);
+      vis->opcolor->packcolors(vis, dpix, dcol, w);
+      LIBGGI_BUFEXT(vis)->old_opdraw->puthline(vis, dx, dy+h-y-1, w, dpix);
+    }
   else if (sx < dx)
-    for (y = 0; y < h; y++)
-      for (x = 0; x < w; x++) {
-	LIBGGI_BUFEXT(vis)->old_opdraw->getpixel(vis, sx+w-x-1, sy+y, &spix);
-	LIBGGI_BUFEXT(vis)->old_opdraw->getpixel(vis, dx+w-x-1, dy+y, &dpix);
-	LIBGGI_BUFEXT(vis)->old_opdraw->putpixel_nc
-	  (vis, dx+w-x-1, dy+y, calc_pixel2(vis, sx+w-x-1, sy+y,
-					    vis, dx+w-x-1, dy+y,
-					    spix, dpix));
-      }
+    for (y = 0; y < h; y++) {
+      LIBGGI_BUFEXT(vis)->old_opdraw->gethline(vis, sx, sy+y, w, spix);
+      LIBGGI_BUFEXT(vis)->old_opdraw->gethline(vis, dx, dy+y, w, dpix);
+      vis->opcolor->unpackpixels(vis, spix, scol, w);
+      vis->opcolor->unpackpixels(vis, dpix, dcol, w);
+      for (x = 0; x < w; x++)
+	calc_pixel2(vis, sx+w-x-1, sy+y, vis, dx+w-x-1, dy+y,
+		    scol[w-x-1], &dcol[w-x-1]);
+      vis->opcolor->packcolors(vis, dpix, dcol, w);
+      LIBGGI_BUFEXT(vis)->old_opdraw->puthline(vis, dx, dy+y, w, dpix);
+    }
   else
-    for (y = 0; y < h; y++)
-      for (x = 0; x < w; x++) {
-	LIBGGI_BUFEXT(vis)->old_opdraw->getpixel(vis, sx+x, sy+y, &spix);
-	LIBGGI_BUFEXT(vis)->old_opdraw->getpixel(vis, dx+x, dy+y, &dpix);
-	LIBGGI_BUFEXT(vis)->old_opdraw->putpixel_nc
-	  (vis, dx+x, dy+y, calc_pixel2(vis, sx+x, sy+y,
-					vis, dx+x, dy+y,
-					spix, dpix));
-      }
+    for (y = 0; y < h; y++) {
+      LIBGGI_BUFEXT(vis)->old_opdraw->gethline(vis, sx, sy+y, w, spix);
+      LIBGGI_BUFEXT(vis)->old_opdraw->gethline(vis, dx, dy+y, w, dpix);
+      vis->opcolor->unpackpixels(vis, spix, scol, w);
+      vis->opcolor->unpackpixels(vis, dpix, dcol, w);
+      for (x = 0; x < w; x++)
+	calc_pixel2(vis, sx+x, sy+y, vis, dx+x, dy+y, scol[x], &dcol[x]);
+      vis->opcolor->packcolors(vis, dpix, dcol, w);
+      LIBGGI_BUFEXT(vis)->old_opdraw->puthline(vis, dx, dy+y, w, dpix);
+    }
+
+  free(spix);
+  free(dpix);
+  free(scol);
+  free(dcol);
   return 0;
 }

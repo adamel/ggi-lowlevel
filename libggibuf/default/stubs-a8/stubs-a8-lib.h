@@ -1,4 +1,4 @@
-/* $Id: stubs-a8-lib.h,v 1.10 2003/12/11 08:03:07 agraef Exp $
+/* $Id: stubs-a8-lib.h,v 1.11 2003/12/11 22:51:54 agraef Exp $
 ******************************************************************************
 
    Inlines and typedefs for stubs version of emulated alpha/z support.
@@ -151,9 +151,9 @@ static inline ggi_pixel calc_pixel(ggi_visual *vis, int x, int y,
 
 /* For copybox.c and crossblit.c */
 
-static inline ggi_pixel calc_pixel1(ggi_visual *vis, int x, int y, 
-				    ggi_pixel s, ggi_pixel d,
-				    uint8 sa)
+static inline void calc_pixel1(ggi_visual *vis, int x, int y, 
+			       ggi_color s, ggi_color *d,
+			       uint8 sa)
 {
 	A8_COMMON_DECLS;
 	uint8 da;
@@ -167,37 +167,37 @@ static inline ggi_pixel calc_pixel1(ggi_visual *vis, int x, int y,
 
 	switch(aflags & BUF_BLENDTYPE_MASK) {
 	case BUF_BLEND_OVER:
-	  dopix_alpha_over_div(vis, s, sa, &d, &da);
+	  docol_alpha_over_div(vis, s, sa, d, &da);
 	  break;
 	case BUF_BLEND_UNDER:
-	  dopix_alpha_under_div(vis, s, sa, &d, &da);
+	  docol_alpha_under_div(vis, s, sa, d, &da);
 	  break;
 	case BUF_BLEND_SRC_IN:
-	  dopix_alpha_in_div(vis, s, sa, &d, &da);
+	  docol_alpha_in_div(vis, s, sa, d, &da);
 	  break;
 	case BUF_BLEND_DST_IN:
-	  dopix_alpha_dst_in_div(vis, s, sa, &d, &da);
+	  docol_alpha_dst_in_div(vis, s, sa, d, &da);
 	  break;
 	case BUF_BLEND_SRC_OUT:
-	  dopix_alpha_out_div(vis, s, sa, &d, &da);
+	  docol_alpha_out_div(vis, s, sa, d, &da);
 	  break;
 	case BUF_BLEND_DST_OUT:
-	  dopix_alpha_dst_out_div(vis, s, sa, &d, &da);
+	  docol_alpha_dst_out_div(vis, s, sa, d, &da);
 	  break;
 	case BUF_BLEND_TOP:
-	  dopix_alpha_top_div(vis, s, sa, &d, &da);
+	  docol_alpha_top_div(vis, s, sa, d, &da);
 	  break;
 	case BUF_BLEND_BOTTOM:
-	  dopix_alpha_bottom_div(vis, s, sa, &d, &da);
+	  docol_alpha_bottom_div(vis, s, sa, d, &da);
 	  break;
 	case BUF_BLEND_XOR:
-	  dopix_alpha_xor_div(vis, s, sa, &d, &da);
+	  docol_alpha_xor_div(vis, s, sa, d, &da);
 	  break;
 	case BUF_BLEND_PLUS:
-	  dopix_alpha_plus_div(vis, s, sa, &d, &da);
+	  docol_alpha_plus_div(vis, s, sa, d, &da);
 	  break;
 	default:
-	  d = s;
+	  *d = s;
 	  da = sa;
 	  break;
 	}
@@ -208,37 +208,37 @@ static inline ggi_pixel calc_pixel1(ggi_visual *vis, int x, int y,
 
 	switch(aflags & BUF_BLENDTYPE_MASK) {
 	case BUF_BLEND_OVER:
-	  dopix_alpha_over(vis, s, sa, &d, &da);
+	  docol_alpha_over(vis, s, sa, d, &da);
 	  break;
 	case BUF_BLEND_UNDER:
-	  dopix_alpha_under(vis, s, sa, &d, &da);
+	  docol_alpha_under(vis, s, sa, d, &da);
 	  break;
 	case BUF_BLEND_SRC_IN:
-	  dopix_alpha_in(vis, s, sa, &d, &da);
+	  docol_alpha_in(vis, s, sa, d, &da);
 	  break;
 	case BUF_BLEND_DST_IN:
-	  dopix_alpha_dst_in(vis, s, sa, &d, &da);
+	  docol_alpha_dst_in(vis, s, sa, d, &da);
 	  break;
 	case BUF_BLEND_SRC_OUT:
-	  dopix_alpha_out(vis, s, sa, &d, &da);
+	  docol_alpha_out(vis, s, sa, d, &da);
 	  break;
 	case BUF_BLEND_DST_OUT:
-	  dopix_alpha_dst_out(vis, s, sa, &d, &da);
+	  docol_alpha_dst_out(vis, s, sa, d, &da);
 	  break;
 	case BUF_BLEND_TOP:
-	  dopix_alpha_top(vis, s, sa, &d, &da);
+	  docol_alpha_top(vis, s, sa, d, &da);
 	  break;
 	case BUF_BLEND_BOTTOM:
-	  dopix_alpha_bottom(vis, s, sa, &d, &da);
+	  docol_alpha_bottom(vis, s, sa, d, &da);
 	  break;
 	case BUF_BLEND_XOR:
-	  dopix_alpha_xor(vis, s, sa, &d, &da);
+	  docol_alpha_xor(vis, s, sa, d, &da);
 	  break;
 	case BUF_BLEND_PLUS:
-	  dopix_alpha_plus(vis, s, sa, &d, &da);
+	  docol_alpha_plus(vis, s, sa, d, &da);
 	  break;
 	default:
-	  d = s;
+	  *d = s;
 	  da = sa;
 	  break;
 	}
@@ -248,7 +248,6 @@ static inline ggi_pixel calc_pixel1(ggi_visual *vis, int x, int y,
 		stops->mem2storage(ststate, (size_t)(x), (size_t)(y),
 				0, &da, 1, 1, 1);
 	}
-	return d;
 }
 
 #define A8_COMMON_DECLS2 \
@@ -271,9 +270,9 @@ dstops = GGI_LL_STOPS(dabuf);		\
 dststate = GGI_LL_STSTATE(dabuf);
 
 
-static inline ggi_pixel calc_pixel2(ggi_visual *src, int sx, int sy, 
-				    ggi_visual *dst, int dx, int dy, 
-				    ggi_pixel s, ggi_pixel d)
+static inline void calc_pixel2(ggi_visual *src, int sx, int sy, 
+			       ggi_visual *dst, int dx, int dy, 
+			       ggi_color s, ggi_color *d)
 {
 	A8_COMMON_DECLS2;
 	uint8 sa, da;
@@ -292,37 +291,37 @@ static inline ggi_pixel calc_pixel2(ggi_visual *src, int sx, int sy,
 
 	switch(daflags & BUF_BLENDTYPE_MASK) {
 	case BUF_BLEND_OVER:
-	  dopix_alpha_over_div(dst, s, sa, &d, &da);
+	  docol_alpha_over_div(dst, s, sa, d, &da);
 	  break;
 	case BUF_BLEND_UNDER:
-	  dopix_alpha_under_div(dst, s, sa, &d, &da);
+	  docol_alpha_under_div(dst, s, sa, d, &da);
 	  break;
 	case BUF_BLEND_SRC_IN:
-	  dopix_alpha_in_div(dst, s, sa, &d, &da);
+	  docol_alpha_in_div(dst, s, sa, d, &da);
 	  break;
 	case BUF_BLEND_DST_IN:
-	  dopix_alpha_dst_in_div(dst, s, sa, &d, &da);
+	  docol_alpha_dst_in_div(dst, s, sa, d, &da);
 	  break;
 	case BUF_BLEND_SRC_OUT:
-	  dopix_alpha_out_div(dst, s, sa, &d, &da);
+	  docol_alpha_out_div(dst, s, sa, d, &da);
 	  break;
 	case BUF_BLEND_DST_OUT:
-	  dopix_alpha_dst_out_div(dst, s, sa, &d, &da);
+	  docol_alpha_dst_out_div(dst, s, sa, d, &da);
 	  break;
 	case BUF_BLEND_TOP:
-	  dopix_alpha_top_div(dst, s, sa, &d, &da);
+	  docol_alpha_top_div(dst, s, sa, d, &da);
 	  break;
 	case BUF_BLEND_BOTTOM:
-	  dopix_alpha_bottom_div(dst, s, sa, &d, &da);
+	  docol_alpha_bottom_div(dst, s, sa, d, &da);
 	  break;
 	case BUF_BLEND_XOR:
-	  dopix_alpha_xor_div(dst, s, sa, &d, &da);
+	  docol_alpha_xor_div(dst, s, sa, d, &da);
 	  break;
 	case BUF_BLEND_PLUS:
-	  dopix_alpha_plus_div(dst, s, sa, &d, &da);
+	  docol_alpha_plus_div(dst, s, sa, d, &da);
 	  break;
 	default:
-	  d = s;
+	  *d = s;
 	  da = sa;
 	  break;
 	}
@@ -333,37 +332,37 @@ static inline ggi_pixel calc_pixel2(ggi_visual *src, int sx, int sy,
 
 	switch(daflags & BUF_BLENDTYPE_MASK) {
 	case BUF_BLEND_OVER:
-	  dopix_alpha_over(dst, s, sa, &d, &da);
+	  docol_alpha_over(dst, s, sa, d, &da);
 	  break;
 	case BUF_BLEND_UNDER:
-	  dopix_alpha_under(dst, s, sa, &d, &da);
+	  docol_alpha_under(dst, s, sa, d, &da);
 	  break;
 	case BUF_BLEND_SRC_IN:
-	  dopix_alpha_in(dst, s, sa, &d, &da);
+	  docol_alpha_in(dst, s, sa, d, &da);
 	  break;
 	case BUF_BLEND_DST_IN:
-	  dopix_alpha_dst_in(dst, s, sa, &d, &da);
+	  docol_alpha_dst_in(dst, s, sa, d, &da);
 	  break;
 	case BUF_BLEND_SRC_OUT:
-	  dopix_alpha_out(dst, s, sa, &d, &da);
+	  docol_alpha_out(dst, s, sa, d, &da);
 	  break;
 	case BUF_BLEND_DST_OUT:
-	  dopix_alpha_dst_out(dst, s, sa, &d, &da);
+	  docol_alpha_dst_out(dst, s, sa, d, &da);
 	  break;
 	case BUF_BLEND_TOP:
-	  dopix_alpha_top(dst, s, sa, &d, &da);
+	  docol_alpha_top(dst, s, sa, d, &da);
 	  break;
 	case BUF_BLEND_BOTTOM:
-	  dopix_alpha_bottom(dst, s, sa, &d, &da);
+	  docol_alpha_bottom(dst, s, sa, d, &da);
 	  break;
 	case BUF_BLEND_XOR:
-	  dopix_alpha_xor(dst, s, sa, &d, &da);
+	  docol_alpha_xor(dst, s, sa, d, &da);
 	  break;
 	case BUF_BLEND_PLUS:
-	  dopix_alpha_plus(dst, s, sa, &d, &da);
+	  docol_alpha_plus(dst, s, sa, d, &da);
 	  break;
 	default:
-	  d = s;
+	  *d = s;
 	  da = sa;
 	  break;
 	}
@@ -373,7 +372,6 @@ static inline ggi_pixel calc_pixel2(ggi_visual *src, int sx, int sy,
 		dstops->mem2storage(dststate, (size_t)(dx), (size_t)(dy),
 				0, &da, 1, 1, 1);
 	}
-	return d;
 }
 
 
