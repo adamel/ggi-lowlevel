@@ -1,5 +1,5 @@
 # Mapping file for suggest-strings to libraries
-.root: @ggi_libdir@/ggi/ovl
+.root: @libdir@/ggi/ovl
 #
 # suggest_name			library_name			versions
 # ------------			------------------------	--------

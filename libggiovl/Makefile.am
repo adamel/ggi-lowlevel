@@ -3,7 +3,7 @@ AUTOMAKE_OPTIONS = foreign
 
 SUBDIRS = ovl include display demos doc m4
 
-ggiconfdatadir = @ggi_confdir@
+ggiconfdatadir = $(sysconfdir)/@ggi_confdir@
 ggiconfdata_DATA = libovl.conf
 
 DISTCLEANFILES = libovl.conf
