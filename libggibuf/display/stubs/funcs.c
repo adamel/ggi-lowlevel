@@ -133,10 +133,13 @@ static void getapi_fstr (ggi_visual *vis, char* str, int flags)
 				*(ptr++) = 'p';
 			}
 			ptr += sprintf(ptr, "%d", 
-				       256-(pixfmt->bitmeaning[idx-1] & ~0xff)
+				       256-(pixfmt->bitmeaning[idx-1] & 0xff)
 				       );
-			if (!idx) break;
-			idx--;
+			fprintf(stderr, "idx = %d : %s\n", idx, str);
+			idx -= 256-(pixfmt->bitmeaning[idx-1] & 0xff);
+			fprintf(stderr, "idx = %d : %s\n", idx, str);
+			if (idx < 0) break;
+
 		}	/* while */
 		*ptr = '\0';
 	}	/* if */

@@ -1,0 +1,114 @@
+/* $Id: pixel.c,v 1.2 2001/08/31 21:53:05 cegger Exp $
+******************************************************************************
+
+   Graphics library for GGI. Pixels.
+
+   Copyright (C) 1997 Jason McMullan [jmcc@ggi-project.org]
+   Copyright (C) 1995 Andreas Beck [becka@ggi-project.org]
+
+   Permission is hereby granted, free of charge, to any person obtaining a
+   copy of this software and associated documentation files (the "Software"),
+   to deal in the Software without restriction, including without limitation
+   the rights to use, copy, modify, merge, publish, distribute, sublicense,
+   and/or sell copies of the Software, and to permit persons to whom the
+   Software is furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+   THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+   IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+   CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+******************************************************************************
+*/
+
+
+#include "stubs-a8-lib.h"
+#include <ggi/internal/buf.h>
+
+/*******************************/
+/* draw/get/put a single pixel */
+/*******************************/
+
+
+static inline ggi_pixel calc_pixel(ggi_visual *vis, int x, int y, 
+				   ggi_pixel tmp)
+{
+	int srca;
+	u_int32_t term1, term2, term3;
+	bufpriv *priv;
+	ggi_color src, dst;
+
+	priv = LIBGGI_BUFEXT(vis);
+
+	/* this should use buffer access methods */
+	srca = priv->abuf->fg_val;
+
+	ggiUnmapPixel(vis, tmp, &src);
+	ggiGetPixel(vis, x, y, &tmp);
+	ggiUnmapPixel(vis, tmp, &dst);
+
+
+	/* Using OVER blend */
+	term1 = (255 - srca) * 
+	  *((uint8 *) ((uint8 *)priv->abuf->read + 
+		       y*priv->abuf->stride + x*sizeof(uint8)));
+	term2 = srca * 255 + term1;  /* == 65025 * resultant alpha */
+	if (term2 == 0) return tmp;  /* Punt! Both transparent. */
+
+	term3 = 	             /* == 65025 * unadjusted resultant red */
+	  (uint32)dst.r * term1 + (uint32)srca * src.r * 255;
+	dst.r = term3/term2;         /* == adjusted resultant red */
+
+	term3 = 	             /* == 65025 * unadjusted resultant red */
+	  (uint32)dst.g * term1 + (uint32)srca * src.g * 255;
+	dst.g = term3/term2;         /* == adjusted resultant red */
+
+	term3 = 	             /* == 65025 * unadjusted resultant red */
+	  (uint32)dst.b * term1 + (uint32)srca * src.b * 255;
+	dst.b = term3/term2;         /* == adjusted resultant red */
+
+	*((uint8 *) ((uint8 *)priv->abuf->read + 
+		     y*priv->abuf->stride + x*sizeof(uint8)))
+		= term2/255;
+
+	return(ggiMapColor(vis, &dst));
+}
+
+int GGI_stubs_a8_drawpixel(ggi_visual *vis,int x,int y)
+{
+	ggi_pixel curr;
+	CHECKXY(vis,x,y);
+	ggiGetGCForeground(vis, &curr);
+	return LIBGGI_BUFEXT(vis)->old_opdraw->putpixel_nc(
+	        vis, x, y, calc_pixel(vis, x, y, curr));
+}
+
+int GGI_stubs_a8_drawpixel_nc(ggi_visual *vis,int x,int y)
+{
+	ggi_pixel curr;
+	ggiGetGCForeground(vis, &curr);
+	return LIBGGI_BUFEXT(vis)->old_opdraw->putpixel_nc(
+	        vis, x, y, calc_pixel(vis, x, y, curr));
+}
+
+int GGI_stubs_a8_putpixel_nc(ggi_visual *vis,int x,int y,ggi_pixel col)
+{ 
+	ggi_pixel curr;
+	LIBGGI_BUFEXT(vis)->old_opdraw->getpixel(vis, x, y, &curr);
+	return LIBGGI_BUFEXT(vis)->old_opdraw->putpixel_nc(
+	        vis, x, y, calc_pixel(vis, x, y, curr));
+}
+
+int GGI_stubs_a8_putpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
+{ 
+	ggi_pixel curr;
+	CHECKXY(vis,x,y);
+	LIBGGI_BUFEXT(vis)->old_opdraw->getpixel(vis, x, y, &curr);
+	return LIBGGI_BUFEXT(vis)->old_opdraw->putpixel_nc(
+	        vis, x, y, calc_pixel(vis, x, y, curr));
+}

@@ -318,8 +318,6 @@ ggiBuf_t ggiBufCreateZ(ggi_visual_t vis, enum ggiGA_storage_type stype,
 	 * emulating the Z buffer in ram
 	 */
 
-	fprintf(stderr, "Creating Z\n");
-
 	result = calloc(1, sizeof(struct ggiBuf));
 	result->vis = vis;
 	result->w = LIBGGI_VIRTX(vis);
@@ -339,7 +337,6 @@ ggiBuf_t ggiBufCreateZ(ggi_visual_t vis, enum ggiGA_storage_type stype,
 	result->type = GA_RT_BUFFER_ZBUFFER;
 	result->depth = depth;
 
-	fprintf(stderr, "point a depth = %d\n", depth);
 	return result;
 
 #endif
@@ -428,22 +425,26 @@ ggiBuf_t ggiBufCreateAlpha(ggi_visual_t vis, enum ggiGA_storage_type stype,
 
 	ggiBuf_t result;
 
-
-	/* LibGAlloc related code */
-
-	/* Here we are punting to get something up and running
-	 * for the stubs, instead of using LibGAlloc.  This is
-	 * only implemented for the visual, not for compound
-	 * ggiBuf_t's, and since we are using stubs we are
-	 * emulating the A buffer in ram
-	 */
-
 	result = calloc(1, sizeof(struct ggiBuf));
 	result->vis = vis;
+	result->w = LIBGGI_VIRTX(vis);
+	result->h = LIBGGI_VIRTY(vis);
+	result->stride = LIBGGI_VIRTX(vis);
 	result->read = calloc(LIBGGI_VIRTX(vis) * LIBGGI_VIRTY(vis),
 				(depth + 7) / 8);
 	result->write = result->read;
+	if (sign > 0) {
+		result->fg_val = 1 << (depth - 2);
+		result->bg_val = 0;
+	} else {
+		result->fg_val = 0;
+		result->bg_val = 0 - (1 << (depth - 2));
+	}	/* if */
+
 	result->type = GA_RT_BUFFER_ABUFFER;
+	result->depth = depth;
+
+	fprintf(stderr, "point a depth = %d\n", depth);
 	return result;
 
 #endif
