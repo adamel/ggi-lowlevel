@@ -115,6 +115,28 @@ int ggiBufPutValue(ggiBuf_t buf, size_t xoffset, size_t yoffset,
 }	/* ggiBufPutValue */
 
 
+/* Convenient functions to set/get the test rule for overloaded
+ * ggi functions. This gives you more control over the behaviour
+ * how values are compared internally.
+ */
+int ggiBufSetTestRule(ggiBuf_t buf, enum ggiBuf_test test)
+{
+	LIB_ASSERT(buf != NULL);
+
+	buf->test_rule = test;
+
+	return GALLOC_OK;
+}	/* ggiBufSetTestRule */
+
+
+enum ggiBuf_test ggiBufGetTestRule(ggiBuf_t buf)
+{
+	LIB_ASSERT(buf != NULL);
+
+	return buf->test_rule;
+}	/* ggiBufGetTestRule */
+
+
 int ggiBufTest(ggiBuf_t buf, size_t xoffset, size_t yoffset,
 		size_t stride, enum ggiBuf_test test, ggi_bufval val)
 {

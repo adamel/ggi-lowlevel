@@ -167,7 +167,7 @@ int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags,
 		/* kill off the vanilla GGI primitives and put stubs in. */
 		err = _ggiOpenDL(vis, "generic-stubs", NULL, NULL);
 		if (err) {
-			fprintf(stderr,"LibBuf: Can't open generic-stubs");
+			fprintf(stderr,"LibBuf: Can't open generic-stubs\n");
 			return GGI_EFATAL;
 		} else {
 			GGIDPRINT_LIBS("Success in loading generic stubs\n");
@@ -196,7 +196,7 @@ int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags,
 		sprintf(lstr, "generic-stubs%s%s", astr, zstr);
 		err = _ggiOpenDL(vis, lstr, NULL, NULL);
 		if (err) {
-			fprintf(stderr,"LibBuf: Can't open %s", lstr);
+			fprintf(stderr,"LibBuf: Can't open %s\n", lstr);
 			return GGI_EFATAL;
 		} else {
 			GGIDPRINT_LIBS("Success in loading %s\n", lstr);
@@ -208,7 +208,7 @@ int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags,
 		if (*lstr != '\0') {
 		  err = _ggiOpenDL(vis, lstr, NULL, NULL);
 		  if (err) {
-		    fprintf(stderr,"LibBuf: Can't open %s", lstr);
+		    fprintf(stderr,"LibBuf: Can't open %s\n", lstr);
 		    return GGI_EFATAL;
 		  } else {
 		    GGIDPRINT_LIBS("Success in loading %s\n", lstr);

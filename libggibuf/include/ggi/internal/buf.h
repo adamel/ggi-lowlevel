@@ -94,10 +94,16 @@ struct ggiBuf {
 	struct ggiGA_resource_properties *props;
 	ggiGA_resource_handle res_handle, req_handle;
 
-	/* Don't know why we don't just use res_handle here (Christoph?) */
+
+	/* We need this, because we can't access directly into
+	 * res_handle.
+	 */
 	enum ggiGA_resource_type type;
 
 	ggi_visual_t vis; /* Visual we are tied to */
+
+	/* Determines, how to compare values with the buffer */
+	enum ggiBuf_test test_rule;
 
 	/* Stride is actually in the *db, here temporarily  */
 	int w, h, depth, stride;

@@ -28,6 +28,8 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 */
 
 #include <ggi/internal/buf.h>
+#include <ggi/internal/buf_debug.h>
+
 
 /*-* Function prototypes */
 

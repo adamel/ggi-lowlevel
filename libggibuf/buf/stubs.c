@@ -83,24 +83,28 @@ ggiBuf_t ggiBufTie(ggiGA_resource_handle handle)
 	switch (ggiGAGetType(buf->res_handle) & GA_RT_SUBTYPE_MASK) {
 	case GA_RT_BUFFER_DONTCARE:
 
+		ggiBufSetTestRule(buf, BUF_GT);
 		ggiBufSetGCForeground(buf, LIBGGI_GC_FGCOLOR(buf->vis));
 		ggiBufSetGCBackground(buf, 0);
 		break;
 
 	case GA_RT_BUFFER_RAW:
 
+		ggiBufSetTestRule(buf, BUF_GT);
 		ggiBufSetGCForeground(buf, LIBGGI_GC_FGCOLOR(buf->vis));
 		ggiBufSetGCBackground(buf, 0);
 		break;
 
 	case GA_RT_BUFFER_ZBUFFER:
 
+		ggiBufSetTestRule(buf, BUF_GT);
 		ggiBufSetGCForeground(buf, 0);
 		ggiBufSetGCBackground(buf, 0);
 		break;
 
 	case GA_RT_BUFFER_ABUFFER:
 
+		ggiBufSetTestRule(buf, BUF_GT);
 		ggiBufSetGCForeground(buf, ~0);
 		ggiBufSetGCBackground(buf, 0);
 		break;
@@ -111,6 +115,7 @@ ggiBuf_t ggiBufTie(ggiGA_resource_handle handle)
 	case GA_RT_BUFFER_RSTEREO:
 	case GA_RT_BUFFER_SWATCH:
 
+		ggiBufSetTestRule(buf, BUF_GT);
 		ggiBufSetGCForeground(buf, LIBGGI_GC_FGCOLOR(buf->vis));
 		ggiBufSetGCBackground(buf, 0);
 		break;

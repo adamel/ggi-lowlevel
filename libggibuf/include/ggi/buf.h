@@ -166,15 +166,15 @@ int ggiBufStrip(ggi_visual_t vis);
  * the void * we were thinking of using.)
  */
 ggiBuf_t ggiBufCreateZ(ggi_visual_t vis, enum ggiGA_storage_type stype,
-                        int depth, int sign);
+			int depth, int sign);
 
 /* Same for alpha */
 ggiBuf_t ggiBufCreateAlpha(ggi_visual_t vis, enum ggiGA_storage_type stype,
-                           int depth, int sign);
+			   int depth, int sign);
 
 /* Same for swatch */
 ggiBuf_t ggiBufCreateSwatch(ggi_visual_t vis, enum ggiGA_storage_type stype,
-                            size_t numpixels);
+			    size_t numpixels);
 
 #if 0
 /* Same for Stereo buffers */
@@ -188,7 +188,7 @@ ggiBuf_t ggiBufCreateStencil(ggi_visual_t vis, enum ggiGA_storage_type stype,
 
 
 ggiBuf_t ggiBufCreateBufFromVis(ggi_visual_t vis, ggi_visual_t bufvis,
-                                int x, int y, int w, int h);
+				int x, int y, int w, int h);
 
 
 
@@ -305,6 +305,14 @@ int ggiBufPutValue(ggiBuf_t buf, size_t xoffset, size_t yoffset,
 #define ggiBufPutValue1D(buf, offset, val)      \
         ggiBufPutValue(buf, offset, 0, 0, val);
 
+
+
+/* Convenient functions to set/get the test rule for overloaded
+ * ggi functions. This gives you more control over the behaviour
+ * how values are compared internally.
+ */
+int ggiBufSetTestRule(ggiBuf_t buf, enum ggiBuf_test test);
+enum ggiBuf_test ggiBufGetTestRule(ggiBuf_t buf);
 
 
 
