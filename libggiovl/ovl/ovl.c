@@ -31,7 +31,7 @@
 
 
 int ggiOvlAddSprite(ggiGA_resource_list *reqlist,
-                struct ggiGA_ResourceProperties *props,
+                struct ggiGA_resource_props *props,
                 enum ggiGA_resource_type type,
                 ggiGA_resource_handle *handle)
 {
@@ -50,7 +50,7 @@ int ggiOvlAddSprite(ggiGA_resource_list *reqlist,
 
 
 int ggiOvlAddVideo(ggiGA_resource_list *reqlist,
-                struct ggiGA_ResourceProperties *props,
+                struct ggiGA_resource_props *props,
                 enum ggiGA_resource_type type,
                 ggiGA_resource_handle *handle)
 {
@@ -69,7 +69,7 @@ int ggiOvlAddVideo(ggiGA_resource_list *reqlist,
 
 
 int ggiOvlAddWindow(ggiGA_resource_list *reqlist,
-                struct ggiGA_ResourceProperties *props,
+                struct ggiGA_resource_props *props,
                 enum ggiGA_resource_type type,
                 ggiGA_resource_handle *handle)
 {
@@ -92,13 +92,13 @@ int ggiOvlAddWindow(ggiGA_resource_list *reqlist,
 
 
 typedef int (add_resource)(ggiGA_resource_list *reqlist,
-			struct ggiGA_ResourceProperties *props,
+			struct ggiGA_resource_props *props,
 			enum ggiGA_resource_type type,
 			ggiGA_resource_handle *handle);
 
 
 static __inline__ ggiOvl_t create(ggi_visual_t vis,
-			struct ggiGA_ResourceProperties *props,
+			struct ggiGA_resource_props *props,
 			enum ggiGA_resource_type type,
 			add_resource *callback)
 {
@@ -204,7 +204,7 @@ static __inline__ int destroy(ggiOvl_t *ovl)
 
 
 ggiOvl_t ggiOvlCreateSprite(ggi_visual_t vis,
-			    struct ggiGA_ResourceProperties *props,
+			    struct ggiGA_resource_props *props,
 			    enum ggiGA_resource_type type)
 {
 	return create(vis, props, type, ggiOvlAddSprite);
@@ -219,7 +219,7 @@ int ggiOvlDestroySprite(ggiOvl_t *ovl)
 
 
 ggiOvl_t ggiOvlCreateVideo(ggi_visual_t vis,
-			   struct ggiGA_ResourceProperties *props,
+			   struct ggiGA_resource_props *props,
 			   enum ggiGA_resource_type type)
 {
 	return create(vis, props, type, ggiOvlAddVideo);
@@ -234,7 +234,7 @@ int ggiOvlDestroyVideo(ggiOvl_t *ovl)
 
 
 ggiOvl_t ggiOvlCreateWindow(ggi_visual_t vis,
-			    struct ggiGA_ResourceProperties *props,
+			    struct ggiGA_resource_props *props,
 			    enum ggiGA_resource_type type)
 {
 	return create(vis, props, type, ggiOvlAddWindow);

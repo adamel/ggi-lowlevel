@@ -114,7 +114,7 @@ struct Window {
 
 
 struct ggiOvl {
-	struct ggiGA_ResourceProperties *props;
+	struct ggiGA_resource_props *props;
 	ggiGA_resource_handle res_handle, req_handle;
 	enum ggiGA_resource_type res_type;
 	ggi_visual_t vis;
