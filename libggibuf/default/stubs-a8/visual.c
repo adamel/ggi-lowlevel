@@ -1,4 +1,4 @@
-/* $Id: visual.c,v 1.2 2003/11/27 19:20:14 cegger Exp $
+/* $Id: visual.c,v 1.3 2003/12/11 08:03:07 agraef Exp $
 ******************************************************************************
 
    Graphics library for GGI.
@@ -28,47 +28,47 @@
 
 #include "stubs-a8-lib.h"
 
-static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
-			const char *args, void *argptr, uint32 *dlret)
+static int GGIopen(ggi_visual * vis, struct ggi_dlhandle *dlh,
+		   const char *args, void *argptr, uint32 * dlret)
 {
 	/* Frame handling
 	 */
 
-	vis->opdraw->setreadframe  = _ggi_default_setreadframe;
+	vis->opdraw->setreadframe = _ggi_default_setreadframe;
 	vis->opdraw->setwriteframe = _ggi_default_setwriteframe;
-	
+
 	/* Generic drawing
 	 */
 	if (vis->needidleaccel) {
-		vis->opdraw->drawpixel_nc  = GGI_stubs_a8_drawpixel_nca;
-		vis->opdraw->drawpixel	   = GGI_stubs_a8_drawpixela;
-		vis->opdraw->putpixel_nc   = GGI_stubs_a8_putpixel_nca;
-		vis->opdraw->putpixel	   = GGI_stubs_a8_putpixela;
+		vis->opdraw->drawpixel_nc = GGI_stubs_a8_drawpixel_nca;
+		vis->opdraw->drawpixel = GGI_stubs_a8_drawpixela;
+		vis->opdraw->putpixel_nc = GGI_stubs_a8_putpixel_nca;
+		vis->opdraw->putpixel = GGI_stubs_a8_putpixela;
 	} else {
-		vis->opdraw->drawpixel_nc  = GGI_stubs_a8_drawpixel_nc;
-		vis->opdraw->drawpixel	   = GGI_stubs_a8_drawpixel;
-		vis->opdraw->putpixel_nc   = GGI_stubs_a8_putpixel_nc;
-		vis->opdraw->putpixel	   = GGI_stubs_a8_putpixel;
+		vis->opdraw->drawpixel_nc = GGI_stubs_a8_drawpixel_nc;
+		vis->opdraw->drawpixel = GGI_stubs_a8_drawpixel;
+		vis->opdraw->putpixel_nc = GGI_stubs_a8_putpixel_nc;
+		vis->opdraw->putpixel = GGI_stubs_a8_putpixel;
 	}
 
 	/*
-	vis->opdraw->drawhline_nc = GGI_stubs_a8_drawhline_nc;
-	vis->opdraw->drawhline	= GGI_stubs_a8_drawhline;
-	vis->opdraw->puthline	= GGI_stubs_a8_puthline;
-	vis->opdraw->gethline	= GGI_stubs_a8_gethline;
+	   vis->opdraw->drawhline_nc = GGI_stubs_a8_drawhline_nc;
+	   vis->opdraw->drawhline       = GGI_stubs_a8_drawhline;
+	   vis->opdraw->puthline        = GGI_stubs_a8_puthline;
+	   vis->opdraw->gethline        = GGI_stubs_a8_gethline;
 
-	vis->opdraw->drawvline_nc = GGI_stubs_a8_drawvline_nc;
-	vis->opdraw->drawvline	= GGI_stubs_a8_drawvline;
-	vis->opdraw->putvline	= GGI_stubs_a8_putvline;
-	vis->opdraw->getvline	= GGI_stubs_a8_getvline;
+	   vis->opdraw->drawvline_nc = GGI_stubs_a8_drawvline_nc;
+	   vis->opdraw->drawvline       = GGI_stubs_a8_drawvline;
+	   vis->opdraw->putvline        = GGI_stubs_a8_putvline;
+	   vis->opdraw->getvline        = GGI_stubs_a8_getvline;
 
-	vis->opdraw->drawline	= GGI_stubs_a8_drawline;
+	   vis->opdraw->drawline        = GGI_stubs_a8_drawline;
 
-	vis->opdraw->drawbox	= GGI_stubs_a8_drawbox;
-	vis->opdraw->putbox	= GGI_stubs_a8_putbox;
-	*/
-	vis->opdraw->copybox	= GGI_stubs_a8_copybox;
-	vis->opdraw->crossblit	= GGI_stubs_a8_crossblit;
+	   vis->opdraw->drawbox = GGI_stubs_a8_drawbox;
+	   vis->opdraw->putbox  = GGI_stubs_a8_putbox;
+	 */
+	vis->opdraw->copybox = GGI_stubs_a8_copybox;
+	vis->opdraw->crossblit = GGI_stubs_a8_crossblit;
 
 	*dlret = GGI_DL_OPDRAW;
 	return 0;
