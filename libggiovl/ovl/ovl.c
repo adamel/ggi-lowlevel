@@ -111,7 +111,9 @@ static __inline__ ggiOvl_t create(ggi_visual_t vis,
 	int rc;
 
 	/* Prime the pump -- in case no mode resource in visual yet. */
-	if (*(LIBGGI_OVLEXT(vis)->reqlist) == NULL) {
+	if (((LIBGGI_OVLEXT(vis)->reqlist) == NULL)
+	   || (*(LIBGGI_OVLEXT(vis)->reqlist) == NULL))
+	{
 		ggiGAGet(vis, LIBGGI_OVLEXT(vis)->reqlist);
 	}	/* if */
 
