@@ -37,12 +37,12 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 /*-* API Implementation */
 
-int BUF_Stubs_ggiBufTie(ggi_visual *vis, 
-			ggiGA_resource_handle handle,
-			ggiBuf_t *res)
+ggiBuf_t *BUF_Stubs_ggiBufTie(ggi_visual *vis, 
+			ggiGA_resource_handle handle)
 {
 	BUFDPRINT("Function BUF_Stubs_ggiBufTie(ggi_visual *vis,
 		handle, ggiBuf_t *res) called.\n");
+
 	return(0);
 }	/* BUF_Stubs_ggiBufTie */
 

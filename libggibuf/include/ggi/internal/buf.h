@@ -91,7 +91,7 @@ struct ggi_bufgc {
 
 
 struct ggiBuf {
-	struct ggiGA_resource_properties *props;
+	struct ggiGA_resource_props *props;
 	ggiGA_resource_handle res_handle, req_handle;
 
 
@@ -152,8 +152,8 @@ typedef int (Buffunc_ggiBuf_untie)(ggi_visual *vis,
 typedef int (Buffunc_ggiBuf_clad)(ggi_visual *vis,
 				int flags, int numbufs,
 				ggiBuf_t *bufs, ggiBuf_t *res);
-typedef int (Buffunc_ggiBufTie)(ggi_visual *vis,
-				ggiGA_resource_handle, ggiBuf_t *res);
+typedef ggiBuf_t *(Buffunc_ggiBufTie)(ggi_visual *vis,
+				ggiGA_resource_handle);
 
 
 

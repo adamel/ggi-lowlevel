@@ -135,11 +135,7 @@ int ggiBufAddStencil(ggi_visual_t vis,
 #endif	/* LIBGALLOC */
 
 
-#ifdef USE_LIBGALLOC
 ggiBuf_t ggiBufTie(ggiGA_resource_handle handle);
-#else
-int ggiBufTie(ggi_visual_t vis, ggiGA_resource_handle, ggiBuf_t *res);
-#endif
 
 int ggiBufUntie(ggiBuf_t *buf);
 
