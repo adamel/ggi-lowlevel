@@ -349,7 +349,7 @@ int ggiOvlDestroyOvl(ggiOvl_t *ovl)
 	rc = ggiGARelease(vis, LIBGGI_OVLEXT(vis)->reqlist, &handle_carb);
 	LIB_ASSERT(rc == GALLOC_OK);
 
-	if (!ggiGAMotorHasTanks(LIBGGI_OVLEXT(vis)->reqlist[0], handle_motor)) {
+	if (ggiGAMotorGetTank(LIBGGI_OVLEXT(vis)->reqlist[0], handle_motor, NULL) == NULL) {
 		rc = ggiGARelease(vis, LIBGGI_OVLEXT(vis)->reqlist,
 				  &handle_motor);
 		LIB_ASSERT(rc == GALLOC_OK);
