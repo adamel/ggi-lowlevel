@@ -26,11 +26,11 @@ Synopsis
 Description
 -----------
 
-`ggiBufInit` initalizes the library. This function must be called
+`ggiBufInit` initializes the library. This function must be called
 before using other LibGGIBuf functions; otherwise the results will be
 undefined.
 
-`ggiBufExit` uninitializes the library (after being initalized by
+`ggiBufExit` uninitializes the library (after being initialized by
 `ggiBufInit`) and automatically cleans up if necessary.  This should
 be called after an application is finished with the library.  If any
 LibBuf functions are called after the library has been uninitialized,
