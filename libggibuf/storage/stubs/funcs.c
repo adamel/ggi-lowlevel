@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.9 2003/04/23 05:24:59 cegger Exp $
+/* $Id: funcs.c,v 1.10 2003/04/23 05:43:01 cegger Exp $
 ******************************************************************************
 
    Raw storage area access default (direct memory access) implementation.
@@ -49,7 +49,7 @@ int storage_stubs_storage2mem(ggi_ll_ststate_t src, size_t xoffset,
 	while (numlines--) {
 		memcpy(membuf, (char *)src->read.addr + xoffset, linewidth);
 		xoffset += stride;
-		membuf  += memstride;
+		(char *)membuf  += memstride;
 	}	/* while */
 
 	return GGI_ACCESSFUNC_UNNEEDED | GGI_ACCESSFUNC_NOFLUSH;
@@ -76,7 +76,7 @@ int storage_stubs_mem2storage(ggi_ll_ststate_t dest, size_t xoffset,
 	while (numlines--) {
 		memcpy((char *)dest->write.addr + xoffset, membuf, linewidth);
 		xoffset += stride;
-		membuf  += memstride;
+		(char *)membuf  += memstride;
 	}	/* while */
 
 	return GGI_ACCESSFUNC_UNNEEDED | GGI_ACCESSFUNC_NOFLUSH;
@@ -160,7 +160,7 @@ int storage_stubs_const2storage(ggi_ll_ststate_t dest, size_t xoffset,
 
 	case 8:
 		while (numlines--) {
-			memset(dest->write.addr + xoffset, val, linewidth);
+			memset((char *)(dest->write.addr) + xoffset, (signed)val, linewidth);
 			xoffset += stride;
 		}	/* while */
 		break;
