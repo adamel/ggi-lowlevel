@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.26 2004/10/28 06:25:19 pekberg Exp $
+dnl $Id: configure.in,v 1.27 2004/10/28 07:14:12 pekberg Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.59)
@@ -45,14 +45,17 @@ dnl Generate libtool
 
 AC_MSG_NOTICE([======= Running genlibtool now =======])
 
-dnl Safe confdefs.h
+dnl Safe confdefs.h and config.log
 cp ./confdefs.h ./conf.bak
+mv ./config.log ./conf.log
 
-$SHELL ./genlibtool --quiet
+$SHELL ${srcdir}/genlibtool --quiet
 
-dnl Restore confdefs.h
+dnl Restore confdefs.h and config.log
 if test ! -f ./confdefs.h; then
         mv ./conf.bak ./confdefs.h
+	cat ./config.log >>./conf.log
+	mv ./conf.log ./config.log
 fi
 
 AC_MSG_NOTICE([======= genlibtool finished ==========])
