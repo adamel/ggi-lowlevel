@@ -28,6 +28,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 #include <stdlib.h>
 #include <math.h>
 
+#include <ggi/gg.h>
 #include <ggi/ggi.h>
 #include <ggi/galloc.h>
 #include <ggi/buf.h>
