@@ -1,4 +1,4 @@
 INCLUDES = -I$(top_srcdir)/include $(extra_includes)
-LDADD = $(top_builddir)/blt/libblt.la -lgalloc -lggi
+LDADD = $(top_builddir)/blt/libggiblt.la -lggigalloc -lggi
 
 noinst_PROGRAMS = blttest

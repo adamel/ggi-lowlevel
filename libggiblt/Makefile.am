@@ -3,8 +3,8 @@ AUTOMAKE_OPTIONS = 1.4 foreign
 SUBDIRS = blt include display demos doc m4
 
 ggiconfdatadir = $(sysconfdir)/$(ggi_subdir)
-ggiconfdata_DATA = libblt.conf
+ggiconfdata_DATA = libggiblt.conf
 
-DISTCLEANFILES = libblt.conf
+DISTCLEANFILES = libggiblt.conf
 
 EXTRA_DIST = autogen.sh
