@@ -43,8 +43,8 @@ Description
 before using other LibOvl functions; otherwise the results will be undefined.
 
 `ggiOvlExit` uninitializes the library (after being initialized by
-`ggiOvlInit`) and automatically cleanup if necessary.  This should be
-called after an application is finished with the library.  If any
+`ggiOvlInit`) and automatically cleans up if necessary.  This should be
+called after an application has finished using the library.  If any
 LibOvl functions are called after the library has been uninitialized,
 the results will be undefined.
 
@@ -170,7 +170,7 @@ trying one of the former two resources.  The value zero, or the value
 it's type.  For resources of subtype ``GA_RT_SPRITE_POINTER``, the
 flag value ``OVL_FLAGS_AUTOTRACK`` designates that the target has the
 ability to automatically move the mouse cursor based on user input,
-transparent the LibGII input handler.  Some targets, in fact, must
+transparently for the LibGII input handler.  Some targets, in fact, must
 always do so, and in those cases ggiOvlCreateSprite will fail unless
 the flag value ``OVL_FLAGS_AUTOTRACK`` is set.
 
@@ -202,7 +202,7 @@ regardless of its type, which is of dubious utility since overlay
 windows vary widely in their application.
 
 
-In the above three functions, the width and height parameters request
+In the above three functions, the :p:`width` and :p:`height` parameters request
 a minimum visual size of the object.  This size is given in pixels.
 If sub-pixel accuracy is desired at creation time, you should use
 `ggiOvlCreate`.
@@ -211,7 +211,7 @@ If sub-pixel accuracy is desired at creation time, you should use
 `ggiOvlCreate` and ggiOvlCreateInGroup are provided for advanced
 users.  The three parameters :p:`props_motor`, :p:`props_carb`, and
 :p:`props_tank` represent LibGAlloc properties structures, and are
-documented in the LibGAlloc documentation.  The parameter type selects
+documented in the LibGAlloc documentation.  The parameter :p:`type` selects
 the type of the resource. `ggiOvlCreateInGroup` allows the creation of
 new members of groups of resources that share something, e.g. a set of
 sprites which share a priority engine.  The parameter group_leader can
