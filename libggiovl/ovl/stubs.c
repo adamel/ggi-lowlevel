@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $
+/* $Id: stubs.c,v 1.13 2004/09/18 12:28:38 cegger Exp $
 ******************************************************************************
 
    LibOVL: extension stubs
@@ -97,7 +97,7 @@ ggiOvl_t ggiOvlTie(ggi_visual_t vis,
 	default:
 		cb = NULL;
 	}
-	GGI_LL_CB(ovl) = cb;
+	GGI_LL_CB_SET(ovl) = cb;
 
 	pos = GGI_LL_POS(ovl);
 	LIB_ASSERT(pos != NULL);

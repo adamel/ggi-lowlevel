@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $
+/* $Id: alloc.c,v 1.8 2004/09/18 12:28:38 cegger Exp $
 ******************************************************************************
 
    LibOVL: (de)alloction functions
@@ -95,10 +95,10 @@ ggiOvl_t _ovl_newovl(ggi_visual *vis) {
 
 	memcpy(result, &newovl, sizeof(newovl));
 
-	GGI_LL_POS(result) = &(result->pos);
-	GGI_LL_LENSE(result) = &(result->lense);
-	GGI_LL_STSTATE(result) = &(result->ststate);
-	GGI_LL_MATHGC(result) = &(result->math_gc);
+	GGI_LL_POS_SET(result) = &(result->pos);
+	GGI_LL_LENSE_SET(result) = &(result->lense);
+	GGI_LL_STSTATE_SET(result) = &(result->ststate);
+	GGI_LL_MATHGC_SET(result) = &(result->math_gc);
 	GA_LL(result) = &(result->motor);
 	priv = OVL_LL(result) = &(result->priv);
 
