@@ -139,6 +139,9 @@ int main(void)
 	  case GGI_RP_SYNC:
 	    strx = "  GGI_RP_SYNC";
 	    break;
+	  case GGI_RP_DONTCARE:
+	    strx = "  GGI_RP_NONE";
+	    break;
 	  default:
 	    strx = NULL;
 	  }
@@ -151,6 +154,9 @@ int main(void)
 	    break;
 	  case GGI_RP_SYNC:
 	    stry = "  GGI_RP_SYNC";
+	    break;
+	  case GGI_RP_DONTCARE:
+	    stry = "  GGI_RP_NONE";
 	    break;
 	  default:
 	    stry = NULL;
