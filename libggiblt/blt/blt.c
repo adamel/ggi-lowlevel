@@ -57,9 +57,7 @@ ggiBlt_t ggiBltCreateBob(ggi_visual_t vis,
 
 
 	/* Prime the pump -- in case no mode resource in visual yet. */
-	if (((LIBGGI_BLTEXT(vis)->reqlist) == NULL)
-	   || (*(LIBGGI_BLTEXT(vis)->reqlist) == NULL))
-	{
+	if (*(LIBGGI_BLTEXT(vis)->reqlist) == NULL) {
 		ggiGAGet(vis, LIBGGI_BLTEXT(vis)->reqlist);
 	}	/* if */
 
@@ -85,8 +83,8 @@ ggiBlt_t ggiBltCreateBob(ggi_visual_t vis,
 
 	/* Get the handle of the filled-out resource. */
 	reshandle2 = ggiGAHandle(reslist2, reslist, reshandle);
-	LIB_ASSERT(reshandle != NULL);
-	if (reshandle == NULL) goto err1;
+	LIB_ASSERT(reshandle2 != NULL);
+	if (reshandle2 == NULL) goto err1;
 
 
 	blt = ggiBltTie(reshandle2);
@@ -94,13 +92,14 @@ ggiBlt_t ggiBltCreateBob(ggi_visual_t vis,
 	rc = ggiBltAddBob(LIBGGI_BLTEXT(vis)->reqlist,
 			  props, &reshandle);
 	LIB_ASSERT(rc == GALLOC_OK);
+	printf("libBlt: rc: %i\n", rc);
 	if (rc != GALLOC_OK) goto err3;
 
 	blt->req_handle = reqhandle;
 	rc = ggiGAEmptyList(&reslist2);
 	LIB_ASSERT(rc == GALLOC_OK);
 
-
+	printf("libBlt: ggiBltCreateBob returns successfully\n");
 	return blt;
 
  err3:
@@ -116,6 +115,7 @@ ggiBlt_t ggiBltCreateBob(ggi_visual_t vis,
 	rc = ggiGAEmptyList(&reslist);
 	LIB_ASSERT(rc == GALLOC_OK);
 
+	printf("libBlt: ggiBltCreateBob returns with an error\n");
 	return NULL;
 }	/* ggiBltCreateBob */
 

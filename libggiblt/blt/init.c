@@ -41,6 +41,9 @@ static void	*_bltConfigHandle  = NULL;
 static char      _bltconfstub[512] = BLTCONFFILE;
 static char     *_bltconffile      = _bltconfstub+BLTTAGLEN;
 
+static ggiGA_resource_list reqdummy = NULL;
+
+
 /* Extension ID. Defaulting to -1 should make segfault on abuse more likely...
  * This is exported so that sublibs can use it.
  */
@@ -189,7 +192,11 @@ int ggiBltAttach(ggi_visual_t vis, ggiGA_resource_list *reqlist)
 		/* We are actually creating the primary instance. */
 		memset(LIBGGI_BLTEXT(vis), 0, sizeof(bltpriv));
 		LIBGGI_BLTEXT(vis)->priv = NULL;
-		LIBGGI_BLTEXT(vis)->reqlist = reqlist;
+		if (reqlist == NULL) {
+			LIBGGI_BLTEXT(vis)->reqlist = &reqdummy;
+		} else {
+			LIBGGI_BLTEXT(vis)->reqlist = reqlist;
+		}	/* if */
 
 		/* Now fake an "API change" so the right libs get loaded */
 		changed(vis, GGI_CHG_APILIST);
