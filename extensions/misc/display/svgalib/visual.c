@@ -1,7 +1,7 @@
 /* 
    Graphics library for GGI.
 
-   Copyright (C) 1998 Steve Cheng <elmert@ipoline.com>
+   Copyright (C) 1998 Steve Cheng <steve@ggi-project.org>
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
@@ -37,10 +37,8 @@
 
 int GGIdlinit(ggi_visual *vis,const char *args)
 {
-	if ((LIBGGI_MISCEXT(vis)->private
-	     = malloc(sizeof(struct svgamisc_priv))) == NULL) {
-		return GGI_DL_ERROR;
-	}
+	LIBGGI_MISCEXT(vis)->private
+		= _ggi_malloc(sizeof(struct svgamisc_priv));
 #if defined(__linux__) && defined (WANT_DANGEROUS_SPLITLINE)
 	{
 #define	MISCr	0x03CC

@@ -2,8 +2,8 @@
    Graphics library for GGI. CRT specifics
 
    Copyright (C) 1998 Marcus Sundberg - marcus@ggi-project.org
-   Copyright (C) 1998 Steve Cheng <elmert@ipoline.com>
-   Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
+   Copyright (C) 1998 Steve Cheng <steve@ggi-project.org>
+   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and

@@ -1,7 +1,7 @@
 /* 
    Graphics library for GGI.
 
-   Copyright (C) 1998 Steve Cheng <elmert@ipoline.com>
+   Copyright (C) 1998 Steve Cheng <steve@ggi-project.org>
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
