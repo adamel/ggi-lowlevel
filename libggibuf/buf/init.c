@@ -275,16 +275,6 @@ int ggiBufDetach(ggi_visual_t vis)
 	if (rc != 0) return rc;
 
 
-	if (priv->old_opdraw != NULL) {
-		if (priv->is_clad) {
-		/* Restore the visual's drawing primitives. */
-			memcpy(vis->opdraw, priv->old_opdraw, 
-			       sizeof(struct ggi_visual_opdraw));
-		}	/* if */
-
-		free(priv->old_opdraw);
-	}	/* if */
-
 #ifdef BUILD_WIDTH_LIBGALLOC
 	rc = ggiGAGet(vis, &list);
 	LIB_ASSERT(rc == GALLOC_OK);
@@ -315,6 +305,16 @@ int ggiBufDetach(ggi_visual_t vis)
 
 
 	if (priv != NULL) {
+		if (priv->old_opdraw != NULL) {
+			if (priv->is_clad) {
+				/* Restore the visual's drawing primitives. */
+				memcpy(vis->opdraw, priv->old_opdraw, 
+				       sizeof(struct ggi_visual_opdraw));
+			}	/* if */
+
+			free(priv->old_opdraw);
+		}	/* if */
+
 		free(priv);
 	}	/* if */
 
