@@ -160,7 +160,7 @@ int ggiOvlGetPos(ggiOvl_t ovl, long *x, long *y);
 int ggiOvlGetSize(ggiOvl_t ovl, long *w, long *h);
 
 
-/* moves the ovl-area to (x,y), where (x,y) is the top-left corner
+/* moves the overlay to (x,y), where (x,y) is the top-left corner
  * of the ovl-area. If the overlay must be positioned on a "snap to"
  * grid, then the actual coordinates used will be rounded down to
  * nearest coordinates that fit on the grid.
