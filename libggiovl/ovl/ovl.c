@@ -82,6 +82,8 @@ int ggiOvlAddOvl(ggiGA_resource_list *reqlist,
 
 	rc = ggiGAAdd(reqlist, prop_tank, GA_RT_CARB, handle_carb);
 	LIB_ASSERT(rc != GALLOC_OK);
+	ggiGAAddStateFlag(handle_tank_cap[0], GA_STATE_SEEABOVE);
+
 
 	return rc;
 }	/* ggiOvlAddOvl */
