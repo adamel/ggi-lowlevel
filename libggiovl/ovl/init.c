@@ -28,6 +28,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "config.h"
 #include <ggi/internal/ovl.h>
 #include <ggi/internal/ovl_debug.h>
 
