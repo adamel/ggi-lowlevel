@@ -62,6 +62,8 @@ int stretch_crossblit(ggiBlt_t src, ggiBlt_t dst,
 
 	ggi_color color;
 
+	if (src == NULL) return GGI_EARGINVAL;
+	if (dst == NULL) return GGI_EARGINVAL;
 
 	src_bob = GETBOB(src);
 	dst_bob = GETBOB(dst);
@@ -134,6 +136,10 @@ int stretch_crossblit(ggiBlt_t src, ggiBlt_t dst,
 int stretch_multicrossblit(ggiBlt_source_list src, size_t nmemb,
 			   ggiBlt_t blt, int width, int height)
 {
+	if (src == NULL) return GGI_EARGINVAL;
+	if (nmemb == 0) return GGI_EARGINVAL;
+	if (blt == NULL) return GGI_EARGINVAL;
+
 	/* not implemented yet */
 	return -1;
 }	/* stretch_multicrossblit */
@@ -142,6 +148,11 @@ int stretch_multicrossblit(ggiBlt_source_list src, size_t nmemb,
 int stretch_polycrossblit(ggiBlt_source_list src, size_t nmemb,
 			  ggiBlt_t blt, int width, int height)
 {
+	if (src == NULL) return GGI_EARGINVAL;
+	if (nmemb == 0) return GGI_EARGINVAL;
+	if (blt == NULL) return GGI_EARGINVAL;
+
+
 	/* not implemented yet */
 	return -1;
 }	/* stretch_polycrossblit */
@@ -168,6 +179,9 @@ int stretch_crossvis2vis(ggi_visual_t src, int sx, int sy, int sw, int sh,
 	ggi_pixel *src_line;
 	ggi_pixel *dst_line;
 
+
+	if (src == NULL) return GGI_EARGINVAL;
+	if (dst == NULL) return GGI_EARGINVAL;
 
 #warning Convert dx,dy and width,height in pixels, if they are in dots
 
@@ -233,6 +247,8 @@ int stretch_crossblit2vis(ggiBlt_t blt, ggi_visual_t vis,
 			  int dx, int dy, int width, int height,
 			  enum ggiGA_rop rop, enum ggiGA_coord_mode cm)
 {
+	if (blt == NULL) return GGI_EARGINVAL;
+	if (vis == NULL) return GGI_EARGINVAL;
 
 	if (vis == blt->vis) {
 		if (cm != blt->cm) {
@@ -264,6 +280,9 @@ int stretch_blit2vis(ggiBlt_t blt, int dx, int dy, int width, int height,
 	ggi_color color;
 	ggi_pixel *bob_buf;
 	ggi_pixel *buf_line;
+
+
+	if (blt == NULL) return GGI_EARGINVAL;
 
 	cm = blt->cm;
 
