@@ -1,4 +1,4 @@
-/* $Id: stubs.c,v 1.14 2004/11/27 01:30:57 soyt Exp $
+/* $Id: stubs.c,v 1.15 2004/11/27 19:38:50 soyt Exp $
 ******************************************************************************
 
    LibBuf extension stubs.
@@ -82,7 +82,7 @@ int ggiBufUntie(ggiBuf_t *buf)
 
 	buf = NULL;
 
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "untieing failed");
 	return rc;
 }	/* ggiBufUntie */
 

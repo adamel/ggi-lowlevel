@@ -1,4 +1,4 @@
-/* $Id: alloc.c,v 1.5 2004/11/27 01:30:57 soyt Exp $
+/* $Id: alloc.c,v 1.6 2004/11/27 19:38:50 soyt Exp $
  ******************************************************************************
 
    LibBuf allocation functions
@@ -61,12 +61,12 @@ void _buf_free_def_llobj(ggiBuf_t buf) {
 	/* This is all just sanity checking.
 	 * It can be disabled for performance/size if desired. 
 	 */
-	LIB_ASSERT(foo);
-	LIB_ASSERT(foo->map == _buf_def_llobj_map);
+	LIB_ASSERT(foo != NULL, "foo == NULL");
+	LIB_ASSERT(foo->map == _buf_def_llobj_map, "foo->map does not match");
 
 #define BUF_DEF_LLOBJ_ASSERT(loc, field) \
 LIB_ASSERT((char *)(foo->ptrs[loc]) - (char *)foo == \
-(char *)&(foo->field) - (char *)foo);
+(char *)&(foo->field) - (char *)foo, "loc != field");
 
 	BUF_DEF_LLOBJ_ASSERT(3, stops);
 	BUF_DEF_LLOBJ_ASSERT(4, ststate);

@@ -1,4 +1,4 @@
-/* $Id: buf.c,v 1.26 2004/11/27 01:30:57 soyt Exp $
+/* $Id: buf.c,v 1.27 2004/11/27 19:38:50 soyt Exp $
 ******************************************************************************
 
    LibBUF: plain functions
@@ -233,7 +233,7 @@ ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis,
 	 * and add our buffer to it.
 	 */
 	rc = ggiGAGet(vis, &reqlist);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGAGet() failed");
 	if (rc != GALLOC_OK) return NULL;
 
 	if (forthis == NULL) {
@@ -248,7 +248,7 @@ ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis,
 #endif
 	}	/* if */
 
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiBufAdd() failed");
 	if (rc != GALLOC_OK) goto err0;
 
 	DPRINT_CORE("Checking resources.\n");
@@ -263,12 +263,13 @@ ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis,
 
 	/* Get the handle of the filled-out resource. */
 	res_h = ggiGAHandle(reslist, reqlist, req_h);
-	LIB_ASSERT(res_h != NULL);
+	LIB_ASSERT(res_h != NULL, "resource not found");
 	if (res_h == NULL) goto err1;
 	
-	LIB_ASSERT(ggiGAFindCompoundHead(reslist, res_h) != NULL);
-	LIB_ASSERT(_ggiBufFindRendererCarb(ggiGAFindCompoundHead(reslist, res_h)) != NULL);
-	LIB_ASSERT(_ggiBufFindRendererMotor(reslist) != NULL);
+	LIB_ASSERT(ggiGAFindCompoundHead(reslist, res_h) != NULL, "no compound head in reslist");
+	LIB_ASSERT(_ggiBufFindRendererCarb(ggiGAFindCompoundHead(reslist, res_h)) != NULL,
+		"no carb in compound resources found");
+	LIB_ASSERT(_ggiBufFindRendererMotor(reslist) != NULL, "no motor found in resource list");
 
 	buf = LIBGGI_BUFEXT(vis)->_tie(vis, _ggiBufFindRendererMotor(reslist),
 				       _ggiBufFindRendererCarb(ggiGAFindCompoundHead(reslist, res_h)),
@@ -277,11 +278,11 @@ ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis,
 	if (buf == NULL) goto err2;
 
 	rc = ggiGAEmptyList(&reqlist);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGAEmpty() failed");
 
 	/* perform touch-up surgery on the reqlist */
 	rc = ggiGASpliceList(LIBGGI_BUFEXT(vis)->reqlist, &reslist);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGASpliceList() failed");
 
 	DPRINT("%s:%s:%i: completed successfully\n", DEBUG_INFO);
 	return buf;
@@ -289,15 +290,15 @@ ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis,
  err2:
 	DPRINT("%s:%s:%i: err2\n", DEBUG_INFO);
 	rc = ggiGARelease(vis, &reslist, &res_h);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGARelease() failed");
  err1:
 	DPRINT("%s:%s:%i: err1\n", DEBUG_INFO);
 	rc = ggiGAEmptyList(&reslist);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGAEmptyList() failed on reslist");
  err0:
 	DPRINT("%s:%s:%i: err0\n", DEBUG_INFO);
 	rc = ggiGAEmptyList(&reqlist);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGAEmptyList() failed on reqlist");
 
 	DPRINT("%s:%s:%i: returning with error %i\n", DEBUG_INFO, rc);
 	return NULL;
@@ -356,7 +357,8 @@ int ggiBufDestroyBuffer(ggiBuf_t *buf)
 	if (buf == NULL) return GGI_EARGINVAL;
 	if (buf[0] == NULL) return GGI_EARGINVAL;
 
-	LIB_ASSERT(buf[0]->vis == ggiGAGetVisual(buf[0]->res_handle));
+	LIB_ASSERT(buf[0]->vis == ggiGAGetVisual(buf[0]->res_handle),
+		"buffer has no visual");
 	vis = buf[0]->vis;
 
 	if (buf[0]->type == 0) {
@@ -367,14 +369,14 @@ int ggiBufDestroyBuffer(ggiBuf_t *buf)
 	}
 
 	handle = buf[0]->req_handle;
-	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(handle != NULL, "something went wrong during buffer creation");
 
 	rc = ggiBufUntie(buf);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiBufUntie() failed");
 
 #warning check if other ggiBuf_t are using this resource.
 	rc = ggiGARelease(vis, LIBGGI_BUFEXT(vis)->reqlist, &handle);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGARelease failed");
 
 	return rc;
 #endif
@@ -386,11 +388,11 @@ ggiGA_resource_handle ggiBufGetMotorHandle(ggiBuf_t buf)
 {
 	ggiGA_resource_handle *buf_ga;
 
-	LIB_ASSERT(buf != NULL);
+	APP_ASSERT(buf != NULL, "invalid argument: buf == NULL");
 	if (buf == NULL) return NULL;
 
 	buf_ga = GA_LL(buf);
-	LIB_ASSERT(buf_ga != NULL);
+	LIB_ASSERT(buf_ga != NULL, "buf_ga == NULL");
         if (buf_ga == NULL) return NULL;
 
         while (*buf_ga) {
@@ -405,11 +407,11 @@ ggiGA_resource_handle ggiBufGetCarbHandle(ggiBuf_t buf)
 {
 	ggiGA_resource_handle *buf_ga;
 
-	LIB_ASSERT(buf != NULL);
+	APP_ASSERT(buf != NULL, "invalid argument: buf == NULL");
 	if (buf == NULL) return NULL;
 
 	buf_ga = GA_LL(buf);
-	LIB_ASSERT(buf_ga != NULL);
+	LIB_ASSERT(buf_ga != NULL, "buf_ga == NULL");
         if (buf_ga == NULL) return NULL;
 
         while (*buf_ga) {
@@ -424,11 +426,11 @@ ggiGA_resource_handle ggiBufGetTankHandle(ggiBuf_t buf)
 {
 	ggiGA_resource_handle *buf_ga;
 
-	LIB_ASSERT(buf != NULL);
+	APP_ASSERT(buf != NULL, "invalid argument: buf == NULL");
 	if (buf == NULL) return NULL;
 
 	buf_ga = GA_LL(buf);
-	LIB_ASSERT(buf_ga != NULL);
+	LIB_ASSERT(buf_ga != NULL, "buf_ga == NULL");
         if (buf_ga == NULL) return NULL;
 
         while (*buf_ga) {
@@ -444,10 +446,10 @@ ggiGA_resource_handle ggiBufGetTankHandle(ggiBuf_t buf)
 int ggiBufClearMotorProperties(struct ggiGA_resource_props *prop)
 {
 	int rc = GALLOC_OK;
-	LIB_ASSERT(prop != NULL);
+	APP_ASSERT(prop != NULL, "invalid argument: prop == NULL");
 
 	rc = ggiGAClearMotorProperties(prop);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGAClearMotorProperties() failed");
 
 	return rc;
 }	/* ggiBufClearMotorProperties */
@@ -456,10 +458,10 @@ int ggiBufClearMotorProperties(struct ggiGA_resource_props *prop)
 int ggiBufClearCarbProperties(struct ggiGA_resource_props *prop)
 {
 	int rc = GALLOC_OK;
-	LIB_ASSERT(prop != NULL);
+	LIB_ASSERT(prop != NULL, "invalid argument: prop == NULL");
 
 	rc = ggiGAClearCarbProperties(prop);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGAClearCarbProperties() failed");
 
 	return rc;
 }	/* ggiBufClearCarbProperties */
@@ -468,10 +470,10 @@ int ggiBufClearCarbProperties(struct ggiGA_resource_props *prop)
 int ggiBufClearTankProperties(struct ggiGA_resource_props *prop)
 {
 	int rc = GALLOC_OK;
-	LIB_ASSERT(prop != NULL);
+	APP_ASSERT(prop != NULL, "invalid argument: prop == NULL");
 
 	rc = ggiGAClearTankProperties(prop);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGAClearTankProperties() failed");
 
 	return rc;
 }	/* ggiBufTankProperties */

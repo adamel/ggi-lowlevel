@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.15 2004/11/27 01:30:57 soyt Exp $
+/* $Id: funcs.c,v 1.16 2004/11/27 19:38:50 soyt Exp $
 ******************************************************************************
 
    LibBUF: plain functions
@@ -114,7 +114,7 @@ int ggiBufSetGCFlags(ggiBuf_t buf, enum ggiBuf_flags flags)
 	if (tank_h == NULL) goto inval;
 	if (carb_h == NULL) goto inval;
 	carb_p = ggiGAGetProperties(carb_h);
-	LIB_ASSERT(carb_p != NULL);
+	LIB_ASSERT(carb_p != NULL, "ggiGAGetProperties() failed");
 	tank_p = ggiGAGetProperties(tank_h);
 
 	mathgc = GGI_LL_MATHGC(buf);

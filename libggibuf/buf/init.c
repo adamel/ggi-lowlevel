@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.23 2004/11/27 01:30:57 soyt Exp $
+/* $Id: init.c,v 1.24 2004/11/27 19:38:50 soyt Exp $
 ******************************************************************************
 
    LibBuf extension API header file.
@@ -139,14 +139,14 @@ int ggiBufInit(void)
 
 	str = getenv("BUF_DEBUGSYNC");
 	if (str != NULL) {
-		_bufDebug |= BUFDEBUG_SYNC;
+		_bufDebug |= DEBUG_SYNC;
 	}
 	
 	str = getenv("BUF_DEBUG");
 	if (str != NULL) {
-		_bufDebug |= atoi(str) & BUFDEBUG_ALL;
+		_bufDebug |= atoi(str) & DEBUG_ALL;
 		DPRINT_CORE("%s Debugging=%d\n",
-			       BUFDEBUG_ISSYNC ? "sync" : "async",
+			       DEBUG_ISSYNC ? "sync" : "async",
 			       _bufDebug);
 	}
 
@@ -291,7 +291,7 @@ int ggiBufDetach(ggi_visual_t vis)
 	if (rc != 0) return rc;
 
 	rc = ggiGAGet(vis, &list);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGAGet() failed");
 
 	current = list;
 	while (current != NULL) {
@@ -306,7 +306,7 @@ int ggiBufDetach(ggi_visual_t vis)
 		type = (ggiGAGetType(current) & GA_RT_TYPE_MASK);
 		if (type == GA_RT_BUFFER) {
 			rc = ggiGARelease(vis, &list, &current);
-			LIB_ASSERT(rc == GALLOC_OK);
+			LIB_ASSERT(rc == GALLOC_OK, "ggiGARelease() failed");
 		}	/* if */
 
 		current = next;
