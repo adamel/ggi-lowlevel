@@ -1,0 +1,202 @@
+<refentry id="ggiBufInit">
+
+<refmeta>
+<refentrytitle><function/ggiBufInit/</refentrytitle>
+<manvolnum/3ggi/
+<refmiscinfo/GGI/
+</refmeta>
+
+<refnamediv>
+<refname/ggiBufInit/
+<refname/ggiBufExit/
+<refpurpose/Initialize and uninitialize LibBuf/
+</refnamediv>
+
+<refsynopsisdiv><funcsynopsis>
+<funcsynopsisinfo>#include &lt;ggi/buf.h&gt;</funcsynopsisinfo>
+
+<funcprototype>
+<funcdef>int <function/ggiBufInit/</funcdef>
+<void>
+</funcprototype>
+
+<funcprototype>
+<funcdef>int <function/ggiBufExit/</funcdef>
+<void>
+</funcprototype>
+
+</funcsynopsis></refsynopsisdiv>
+
+<refsect1>
+<title/Description/
+
+<para>
+<function/ggiBufInit/ initalizes the library. This function must be called
+before using other LibBuf functions; otherwise the results will be undefined.
+</para>
+
+<para>
+<function/ggiBufExit/ uninitializes the library (after being initalized by
+<function/ggiBufInit/) and automatically cleanup if necessary.  This should be
+called after an application is finished with the library.  If any LibBuf
+functions are called after the library has been uninitialized, the results
+will be undefined.
+</para>
+
+<para>
+<function/ggiBufInit/ allows multiple invocations.  A reference count is
+maintained, and to completely uninitialize the library, <function/ggiBufExit/
+must be called as many times as <function/ggiBufInit/ has been called
+beforehand.
+</para>
+
+</refsect1>
+
+<refsect1>
+<title/Return value/
+
+<para>
+<function/ggiBufInit/ returns <returnvalue/0/ for OK, otherwise an error code.
+</para>
+
+<para>
+<function/ggiBufExit/ returns:
+<variablelist>
+
+<varlistentry>
+<term><returnvalue/0/</term>
+<listitem><para>
+after successfully cleaning up,
+</para></listitem>
+</varlistentry>
+
+<varlistentry>
+<term><returnvalue/&gt; 0/</term>
+<listitem><para>
+the number of 'open' <function/ggiBufInit/ calls, if there has been more
+than one call to <function/ggiBufInit/.  As <function/ggiBufInit/ and
+<function/ggiBufExit/ must be used in properly nested pairs, e.g. the first
+<function/ggiBufExit/ after two <function/ggiBufInit/s will return 1.
+</para></listitem>
+</varlistentry>
+
+<varlistentry>
+<term><returnvalue/&lt; 0/</term>
+<listitem><para>
+error, especially if more <function/ggiBufExit/ calls have
+been done than <function/ggiBufInit/ calls.
+</para></listitem>
+</varlistentry>
+
+</variablelist>
+</para>
+</refsect1>
+
+<refsect1>
+<title/Examples/
+
+<example>
+<title/Initialize and uninitialize LibBuf/
+<programlisting>
+if (!ggiBufInit())
+{
+        exit(EXIT_FAILURE);  /* can't start! */
+}
+
+<replaceable>/* Do some libbuf stuff */</replaceable>
+
+ggiBufExit();
+</programlisting>
+</example>
+
+</refsect1>
+</refentry>
+
+<refentry id="ggiBufAttach">
+
+<refmeta>
+<refentrytitle><function/ggiBufAttach/</refentrytitle>
+<manvolnum/3ggi/
+<refmiscinfo/GGI/
+</refmeta>
+
+<refnamediv>
+<refname/ggiBufAttach/
+<refname/ggiBufDetach/
+<refpurpose/Enable the LibBuf API on a LibGGI visual/
+</refnamediv>
+
+<refsynopsisdiv><funcsynopsis>
+<funcsynopsisinfo>#include &lt;ggi/buf.h&gt;</funcsynopsisinfo>
+
+<funcprototype>
+<funcdef>int <function/ggiBufAttach/</funcdef>
+<paramdef>
+ggi_visual_t <parameter/vis/
+ggiGA_resource_list *<parameter/reslist/
+</paramdef>
+</funcprototype>
+
+<funcprototype>
+<funcdef>int <function/ggiBufDetach/</funcdef>
+<paramdef>
+ggi_visual_t <parameter/vis/
+</paramdef>
+</funcprototype>
+
+</funcsynopsis></refsynopsisdiv>
+
+<refsect1>
+<title/Description/
+
+<para>
+<function/ggiBufAttach/ extends a visual such that the LibBuf API may be
+used on the visual handle.the library.  This function must be called
+before using other LibBuf functions on the visual handle.  The parameter
+reslist is a pointer to a LibGAlloc resource list kept by the application,
+and such an object must exist and be passed here in order to use the
+simple-form ggiBufCreate* functions.
+</para>
+
+<para>
+<function/ggiBufDetach/ cleans up all state associated with using the
+LibBuf API on this visual.  The visual is stripped of any active buffers.
+Note, however, that the buffers are not themselves destroyed and will
+still exist as objects, consuming resources.  Behavior of these objects
+is at this point undefined.  They should be destroyed before calling
+ggiBufDetach.
+</para>
+
+</refsect1>
+
+<refsect1>
+<title/Return value/
+
+<para>
+Both functions return <returnvalue/0/ for OK, otherwise an error code.
+</para>
+
+</refsect1>
+
+<refsect1>
+<title/Examples/
+
+<example>
+<title/Activate LibBuf such that the ggiBufCreate* functions work/
+<programlisting>
+
+ggiGA_resource_list reslist;
+reslist = NULL;
+ggiBufInit();
+ggiBufAttach(vis, &reslist);
+
+<replaceable>/* Do some libbuf stuff */</replaceable>
+
+ggiBufDetach(vis);
+ggiBufExit();
+</programlisting>
+</example>
+
+</refsect1>
+</refentry>
+
