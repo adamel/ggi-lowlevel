@@ -1,4 +1,4 @@
-/* $Id: cb.c,v 1.4 2004/09/18 12:28:38 cegger Exp $
+/* $Id: cb.c,v 1.5 2004/11/03 21:51:43 cegger Exp $
 ******************************************************************************
 
    LibOVL: Coordinate Base functions
@@ -36,7 +36,7 @@
 /* Define some read-only default coordinate bases for simple objects.  
  * Save space when coordinate bases are not used. 
  */ 
-static struct ggi_ll_cb _ovl_defcb_pixels = {
+struct ggi_ll_cb _ovl_defcb_pixels = {
 	0, 0,			/* no position offset  */
         0, 0,			/* no sizing offset    */
         LL_COORDBASE_PIXEL | LL_COORDBASE_UNIT | /* discrete pixels */
