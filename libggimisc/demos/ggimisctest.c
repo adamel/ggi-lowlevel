@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
+/* $Id: ggimisctest.c,v 1.6 2004/09/18 11:49:00 cegger Exp $
 ******************************************************************************
 
    Demo of the LibGGIMisc extension.
@@ -32,6 +32,8 @@
 
 ******************************************************************************
 */
+
+#include "config.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -161,12 +163,21 @@ int main(void)
 	  default:
 	    stry = NULL;
 	  }
+#ifdef HAVE_SNPRINTF
 	  if (strx != NULL) {
 	    if (stry != NULL) snprintf(str, 45, "RayPos %s, %s", strx, stry);
 	    else snprintf(str, 45, "RayPos %s, %13d", strx, y);
 	  }
 	  else if (stry != NULL) snprintf(str, 45, "RayPos %13d, %s", x, stry);
 	  else snprintf(str, 45, "RayPos %13d, %13d", x, y);
+#else
+	  if (strx != NULL) {
+	    if (stry != NULL) sprintf(str, "RayPos %s, %s", strx, stry);
+	    else sprintf(str, "RayPos %s, %13d", strx, y);
+	  }
+	  else if (stry != NULL) sprintf(str, "RayPos %13d, %s", x, stry);
+	  else sprintf(str, "RayPos %13d, %13d", x, y);
+#endif
 	  ggiPuts(vis, cx, cy, str);
 	  cy += incy;
 	  if (cy > height - incy) {
