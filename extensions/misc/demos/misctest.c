@@ -1,4 +1,4 @@
-/* $Id: misctest.c,v 1.7 1998/12/09 04:27:28 marcus Exp $
+/* $Id: misctest.c,v 1.8 1998/12/20 20:47:00 marcus Exp $
 ******************************************************************************
 
    Test program for the "misc" extension.
@@ -61,7 +61,7 @@ int main(void)
 	ggiSetFlags(vis, GGIFLAG_ASYNC);
 	
 	/* Set the default mode */
-	if (ggiSimpleSetMode(vis, GGI_AUTO, GGI_AUTO, GGI_AUTO, GT_AUTO) < 0) {
+	if (ggiSetSimpleMode(vis, GGI_AUTO, GGI_AUTO, GGI_AUTO, GT_AUTO) < 0) {
 		ggiPanic("Unable to set default mode\n");
 	}
 	
