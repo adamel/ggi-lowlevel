@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.7 2001/10/07 23:14:13 skids Exp $
+dnl $Id: configure.in,v 1.8 2001/10/13 11:01:43 thayne Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -42,12 +42,21 @@ AC_PROG_INSTALL
 dnl ========================================================================
 dnl User selectable options
 
+
+dnl Bah! autoconf hasn't set prefix to it's default value yet!
+test "x$prefix" = xNONE && prefix=$ac_default_prefix
+test "x$exec_prefix" = xNONE && exec_prefix='${prefix}'
+
+
 AC_ARG_WITH(ggi,
 [  --with-ggi=DIR          use the LibGGI installed with prefix DIR
                            (can be used to specify location of LibGII too)],
 CFLAGS="$CFLAGS -I$withval/include"
-CPPFLAGS="$CPPFLAGS -I$withval/include"
-LDFLAGS="$LDFLAGS -L$withval/lib")
+  CPPFLAGS="$CPPFLAGS -I$withval/include"
+  LDFLAGS="$LDFLAGS -L$withval/lib",
+CFLAGS="$CFLAGS -I$prefix/include"
+  CPPFLAGS="$CPPFLAGS -I$prefix/include"
+  LDFLAGS="$LDFLAGS -L$prefix/lib")
 
 AC_ARG_WITH(uninst-ggi,
 [  --with-uninst-ggi=DIR   use uninstalled copy of LibGGI found in DIR],
@@ -159,10 +168,6 @@ dnl ========================================================================
 dnl Write output
 
 AC_SUBST(DISPLAYSUBDIRS)
-
-dnl Bah! autoconf hasn't set prefix to it's default value yet!
-test "x$prefix" = xNONE && prefix=$ac_default_prefix
-test "x$exec_prefix" = xNONE && exec_prefix='${prefix}'
 
 dnl Use static_* to substitute into files where values shouldn't
 dnl dynamicly change.  Makefiles need to be able to dynamicly change
