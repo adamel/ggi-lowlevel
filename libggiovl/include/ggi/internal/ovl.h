@@ -124,6 +124,16 @@ struct ggiOvl {
 	void *alpha;
 	size_t alpha_size;
 
+	/* The coordbase the resource is actually stored
+	 * and handled by the target
+	 */
+	uint16 cb;
+
+	/* This is the coordbase the user is working with.
+	 * Can be any kind of supported coordbase.
+	 */
+	uint16 user_cb;
+
 	struct Common common;
 	union {
 		struct Sprite sprite;
@@ -149,9 +159,11 @@ struct ggiOvl {
 typedef int (OvlTie)(ggiOvl_t ovl, ggiGA_resource_handle handle);
 
 typedef int (OvlSetImage)(ggiOvl_t ovl, ggi_visual_t vis,
-			int x, int y, unsigned char *alpha);
+			long x, long y, unsigned char *alpha);
 
-typedef int (OvlMove)(ggiOvl_t ovl, int x, int y);	
+typedef int (OvlSetPos)(ggiOvl_t ovl, long x, long y);
+typedef int (OvlSetSize)(ggiOvl_t ovl, long w, long h);
+typedef int (OvlMove)(ggiOvl_t ovl, long x, long y);
 
 typedef int (OvlShow)(ggiOvl_t ovl);
 typedef int (OvlHide)(ggiOvl_t ovl);
@@ -162,6 +174,8 @@ typedef struct ovlpriv {
 	OvlTie		*tie;
 
 	OvlSetImage	*setimage;
+	OvlSetPos	*setpos;
+	OvlSetSize	*setsize;
 	OvlMove		*move;
 
 	OvlShow		*show;

@@ -50,9 +50,9 @@ int ggiOvlAddSprite(ggiGA_resource_list *reqlist,
 
 
 int ggiOvlAddVideo(ggiGA_resource_list *reqlist,
-                struct ggiGA_resource_props *props,
-                enum ggiGA_resource_type type,
-                ggiGA_resource_handle *handle)
+		struct ggiGA_resource_props *props,
+		enum ggiGA_resource_type type,
+		ggiGA_resource_handle *handle)
 {
 	if (reqlist == NULL) return GGI_EARGINVAL;
 	if (props == NULL) return GGI_EARGINVAL;
@@ -69,9 +69,9 @@ int ggiOvlAddVideo(ggiGA_resource_list *reqlist,
 
 
 int ggiOvlAddWindow(ggiGA_resource_list *reqlist,
-                struct ggiGA_resource_props *props,
-                enum ggiGA_resource_type type,
-                ggiGA_resource_handle *handle)
+		struct ggiGA_resource_props *props,
+		enum ggiGA_resource_type type,
+		ggiGA_resource_handle *handle)
 {
 	if (reqlist == NULL) return GGI_EARGINVAL;
 	if (props == NULL) return GGI_EARGINVAL;
@@ -253,3 +253,20 @@ ggiGA_resource_handle ggiOvlGetHandle(ggiOvl_t ovl)
 
 	return ovl->res_handle;
 }	/* ggiOvlGetHandle */
+
+
+int ggiOvlSetCoordBase(ggiOvl_t ovl, unsigned int val)
+{
+	uint16 tmp;
+
+	tmp = GA_FLAG_SET_COORDBASE(val);
+	if (tmp == GA_COORDBASE_PIXELS || tmp == GA_COORDBASE_DOTS) {
+		tmp |= GA_FLAG_SET_UNIT(val);
+	}	/* if */
+
+	if (tmp != val) return GALLOC_EFAILED;
+
+	ovl->user_cb = tmp;
+
+	return GALLOC_OK;
+}	/* ggiOvlSetCoordBase */

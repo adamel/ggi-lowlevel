@@ -49,14 +49,13 @@ int sprite_hide(ggiOvl_t ovl);
 /*
  *	"exported" Function prototypes
  */
-int OVL_X_tie(ggiOvl_t ovl, ggiGA_resource_handle handle);
-
-int OVL_X_setimage(ggiOvl_t ovl, ggi_visual_t vis,
-		int x, int y, unsigned char *alpha);
-int OVL_X_move(ggiOvl_t ovl, int x, int y);
-
-int OVL_X_show(ggiOvl_t ovl);
-int OVL_X_hide(ggiOvl_t ovl);
+OvlTie		OVL_X_tie;
+OvlSetImage	OVL_X_setimage;
+OvlSetPos	OVL_X_setpos;
+OvlSetSize	OVL_X_setsize;
+OvlMove		OVL_X_move;
+OvlShow		OVL_X_show;
+OvlHide		OVL_X_hide;
 
 
 

@@ -79,6 +79,8 @@ ggiOvl_t ggiOvlTie(ggiGA_resource_handle handle)
 
 	ovl->hidecount = 1;	/* Come up hidden! */
 
+	ovl->cb = ggiGAGetCoordBase(ovl->res_handle);
+
 	rc = LIBGGI_OVLEXT(ovl->vis)->tie(ovl, ovl->res_handle);
 
 	LIB_ASSERT(rc == GALLOC_OK);
@@ -135,16 +137,27 @@ int ggiOvlUntie(ggiOvl_t *ovl)
 }	/* ggiOvlUntie */
 
 
-
 int ggiOvlSetImage(ggiOvl_t ovl, ggi_visual_t vis,
-                        int x, int y, unsigned char *alpha)
+		   long x, long y, unsigned char *alpha)
 
 {
 	return LIBGGI_OVLEXT(ovl->vis)->setimage(ovl, vis, x, y, alpha);
 }	/* ggiOvlSetImage */
 
 
-int ggiOvlMove(ggiOvl_t ovl, int x, int y)
+int ggiOvlSetPos(ggiOvl_t ovl, long x, long y)
+{
+	return LIBGGI_OVLEXT(ovl->vis)->setpos(ovl, x, y);
+}	/* ggiOvlSetPos */
+
+
+int ggiOvlSetSize(ggiOvl_t ovl, long w, long h)
+{
+	return LIBGGI_OVLEXT(ovl->vis)->setsize(ovl, w, h);
+}	/* ggiOvlSetSize */
+
+
+int ggiOvlMove(ggiOvl_t ovl, long x, long y)
 {
 	return LIBGGI_OVLEXT(ovl->vis)->move(ovl, x, y);
 }	/* ggiOvlMove */

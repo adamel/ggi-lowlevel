@@ -116,7 +116,7 @@ int OVL_X_tie(ggiOvl_t ovl, ggiGA_resource_handle handle)
 
 
 int OVL_X_setimage(ggiOvl_t ovl, ggi_visual_t vis,
-		int x, int y, unsigned char *alpha)
+		   long x, long y, unsigned char *alpha)
 {
 	ggi_xwin_common *priv = NULL;
 	priv = LIBGGI_PRIVATE(ovl->vis);
@@ -148,7 +148,6 @@ int OVL_X_setimage(ggiOvl_t ovl, ggi_visual_t vis,
 
 			struct xovl_Sprite *sprite;
 			char *pix_buf = NULL;
-
 
 			pix_buf = (char *)malloc(ovl->w * ovl->h *
 						sizeof(ggi_pixel));
@@ -312,6 +311,19 @@ int OVL_X_setimage(ggiOvl_t ovl, ggi_visual_t vis,
 
 
 
+int OVL_X_setsize(ggiOvl_t ovl, long w, long h)
+{
+#warning Handle other units than pixels here
+#warning Handle snapping to grid here
+
+	/* fail as long as not implemented */
+
+	return GALLOC_EFAILED;
+}	/* OVL_X_setsize */
+
+
+
+
 static int display(ggiOvl_t ovl)
 {
 	int rc = GALLOC_OK;
@@ -330,9 +342,12 @@ static int display(ggiOvl_t ovl)
 }	/* display */
 
 
-int OVL_X_move(ggiOvl_t ovl, int x, int y)
+int OVL_X_setpos(ggiOvl_t ovl, long x, long y)
 {
 	int rc = GALLOC_OK;
+
+#warning Handle other units than pixels here
+#warning Handle snapping to grid here
 
 	if (x == ovl->x && y == ovl->y) {
 		return rc;	/* It's already there */
@@ -340,6 +355,27 @@ int OVL_X_move(ggiOvl_t ovl, int x, int y)
 
 	ovl->x = x;
 	ovl->y = y;
+
+	if (ovl->hidecount != 0) {
+		return rc;	/* It's hidden */
+	}	/* if */
+
+
+	rc = display(ovl);
+
+	return rc;
+}	/* OVL_X_move */
+
+
+int OVL_X_move(ggiOvl_t ovl, long x, long y)
+{
+	int rc = GALLOC_OK;
+
+#warning Handle other units than pixels here
+#warning Handle snapping to grid here
+
+	ovl->x += x;
+	ovl->y += y;
 
 	if (ovl->hidecount != 0) {
 		return rc;	/* It's hidden */

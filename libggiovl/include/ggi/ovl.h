@@ -110,11 +110,35 @@ ggiGA_resource_handle ggiOvlGetHandle(ggiOvl_t ovl);
 
 
 
+/* Note, this don't change the internal coordbase. It merely tells
+ * the overlay resource, which coordbase the params of the following
+ * called APIs (i.e. ggiOvlSetPos(), ggiOvlMove(), ...) have.
+ * This allows to set some values in dots even the overlay resource
+ * only uses pixels internally.
+ */
+int ggiOvlSetCoordBase(ggiOvl_t ovl, unsigned int val);
+
+
 /* Set the given image (vis) to the ovl-area with grabbing the image
  * from a visual at pos (x,y)
  */
 int ggiOvlSetImage(ggiOvl_t ovl, ggi_visual_t vis,
-			int x, int y, unsigned char *alpha);
+			long x, long y, unsigned char *alpha);
+
+
+/* set the ovl-area to the position (x,y), where (x,y) is the top-left
+ * corner of the ovl-area. If the overlay must be positioned on a
+ * "snap to" grid, then the actual coordinates used will be rounded
+ * down to nearest coordinates that fit on the grid.
+ */
+int ggiOvlSetPos(ggiOvl_t ovl, long x, long y);
+
+
+/* set the size of the ovl-area. Note, this doesn't change the
+ * storage size. It works for resources, that can do pixel doubling,
+ * for example, otherwise it fails.
+ */
+int ggiOvlSetSize(ggiOvl_t ovl, long w, long h);
 
 
 /* moves the ovl-area to (x,y), where (x,y) is the top-left corner
@@ -122,7 +146,7 @@ int ggiOvlSetImage(ggiOvl_t ovl, ggi_visual_t vis,
  * grid, then the actual coordinates used will be rounded down to
  * nearest coordinates that fit on the grid.
  */
-int ggiOvlMove(ggiOvl_t ovl, int x, int y);
+int ggiOvlMove(ggiOvl_t ovl, long x, long y);
 
 
 /* shows/hides the ovl-area
