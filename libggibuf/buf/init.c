@@ -26,6 +26,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 #include <stdio.h>
 #include <string.h>
 
+#include "config.h"
 #include <ggi/internal/buf.h>
 #include <ggi/internal/buf_debug.h>
 
