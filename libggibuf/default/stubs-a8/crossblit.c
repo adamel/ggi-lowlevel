@@ -42,8 +42,8 @@ static size_t pack_size(ggi_visual * vis, int n)
 int GGI_stubs_a8_crossblit(ggi_visual * src, int sx, int sy, int w, int h,
 			   ggi_visual * dst, int dx, int dy)
 {
-	void *spix, *dpix;
-	ggi_color *scol, *dcol;
+	void *spix = NULL, *dpix = NULL;
+	ggi_color *scol = NULL, *dcol = NULL;
 	int x, y;
 
 	/* check whether src visual has an alpha buffer attached to it */

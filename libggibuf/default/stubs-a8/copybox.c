@@ -1,4 +1,4 @@
-/* $Id: copybox.c,v 1.4 2003/12/12 20:33:29 cegger Exp $
+/* $Id: copybox.c,v 1.5 2003/12/12 20:36:24 cegger Exp $
 ******************************************************************************
 
    Graphics library for GGI.
@@ -42,8 +42,8 @@ static size_t pack_size(ggi_visual * vis, int n)
 int GGI_stubs_a8_copybox(ggi_visual * vis, int sx, int sy, int w, int h,
 			 int dx, int dy)
 {
-	void *spix, *dpix;
-	ggi_color *scol, *dcol;
+	void *spix = NULL, *dpix = NULL;
+	ggi_color *scol = NULL, *dcol = NULL;
 	int x, y;
 
 	LIBGGICLIP_COPYBOX(vis, sx, sy, w, h, dx, dy);
