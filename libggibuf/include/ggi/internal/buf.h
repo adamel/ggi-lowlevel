@@ -80,12 +80,6 @@ int ggiBuf_clad(ggi_visual *vis, int flags, int numbufs,
 /* Values for ggiBuf_clad's flags parameter */
 #define BUF_CLAD_VISUAL		0x0001
 
-/* Exported variables */
-#ifdef BUILDING_LIBBUF
-extern ggi_extid    _BufID;
-#else
-IMPORTVAR ggi_extid _BufID;
-#endif
 
 __END_DECLS
 
