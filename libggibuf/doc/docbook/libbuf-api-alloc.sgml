@@ -70,11 +70,15 @@ documentation for full a list of values and their meanings for this field.
 <para>
 The parameter <parameter/depth/ chooses the bit depth of the buffer 
 (currently only the value 8 is supported in this field.)  The parameter 
-<parameter/flags/ designates the signedness of the Z data (signed if 
-BUF_FLAG_SIGNED is set), the sense (larger values are deeper if 
-BUF_FLAG_REVERSE_SENSE is set), and which value is atop the other in 
-the event of matching Z values (the destination buffer is on top if 
-BUF_FLAG_DEST_WINS is set).
+<parameter/flags/ contains any combination of the following flags:
+BUF_DISPOSE, BUF_BLEND_ALT, BUF_CMP_GT, BUF_CMP_LT (or alternatively
+BUF_CMP_GTE, BUF_CMP_LTE), BUF_CMP_SIGNED.  The meaning of these flags 
+is described in the documentation for <function/ggiBufSetGCFlags/.  The 
+values BUF_DISPOSE &lt;&lt; BUF_TOGGLE_SHIFT and 
+BUF_BLEND_ALT &lt;&lt; BUF_TOGGLE_SHIFT may also be used to ensure that 
+these flags may be turned on or off with <function/ggiBufSetGCFlags/.
+Otherwise, you may be restricted to only operating in the modes
+represented by their presence/nonpresence.
 </para>
 
 <para>
@@ -92,8 +96,18 @@ meanings for this field.
 <para>
 The parameter <parameter/depth/ chooses the bit depth of the buffer 
 (currently only the value 8 is supported in this field.)  The parameter 
-<parameter/flags/ designates the sense of the Alpha data (smaller values 
-are more solid if BUF_FLAG_REVERSE_SENSE is set).
+<parameter/flags/ can contain any combination of the following flag values:
+BUF_DISPOSE, BUF_BLEND_ALT, BUF_BLEND_SRC_PREMULT, BUF_BLEND_DST_PREMULT,
+BUF_BLEND_OVER (BUF_BLEND_SRC_OVER), BUF_BLEND_UNDER (BUF_BLEND_DST_OVER),
+BUF_BLEND_SRC_IN, BUF_BLEND_DST_IN, BUF_BLEND_SRC_OUT, BUF_BLEND_DST_OUT,
+BUF_BLEND_TOP (BUF_BLEND_SRC_TOP), BUF_BLEND_BOTTOM (BUF_BLEND_DST_TOP),
+BUF_BLEND_XOR, BUF_BLEND_PLUS, BUF_BLEND_POSTDIV.  The meaning of these
+flags is described in the documentation for <function/ggiBufSetGCFlags/.
+These flags, except for BUF_BLEND_SRC_PREMULT and BUF_BLEND_DST_PREMULT, 
+may also be shifted left by BUF_TOGGLE_SHIFT bits to ensure that 
+they may be turned on or off with <function/ggiBufSetGCFlags/,
+though certain combinations of flags do ensure this implicitly where it
+makes sense.
 </para>
 <para>
 Note that hardware acceleration for alpha side-buffers is rare, and
@@ -269,12 +283,16 @@ for full a list of values and their meanings for this field.
 </para>
 <para>
 The parameter <parameter/depth/ chooses the bit depth of the buffer 
-(currently only the value 8 is supported in this field.)  The parameter 
-<parameter/flags/ designates the signedness of the Z data (signed if 
-BUF_FLAG_SIGNED is set), the sense (larger values are deeper if 
-BUF_FLAG_REVERSE_SENSE is set), and which value is atop the other in 
-the event of matching Z values (the source buffer is on top if 
-BUF_FLAG_DEST_WINS is set).
+(currently only the value 8 is supported in this field.) The parameter
+<parameter/flags/ contains any combination of the following flags:
+BUF_DISPOSE, BUF_BLEND_ALT, BUF_CMP_GT, BUF_CMP_LT (or alternatively
+BUF_CMP_GTE, BUF_CMP_LTE), BUF_CMP_SIGNED.  The meaning of these flags 
+is described in the documentation for <function/ggiBufSetGCFlags/.  The 
+values BUF_DISPOSE &lt;&lt; BUF_TOGGLE_SHIFT and 
+BUF_BLEND_ALT &lt;&lt; BUF_TOGGLE_SHIFT may also be used to ensure that 
+these flags may be turned on or off with <function/ggiBufSetGCFlags/.
+Otherwise, the returned resource may be restricted to only operating in 
+the modes represented by their presence/nonpresence.
 </para>
 
 <para>
@@ -285,10 +303,20 @@ the Z buffer is to use; see the storage type definitions in the LibGAlloc
 documentation for full a list of values and their meanings for this field.
 </para>
 <para>
-The parameter <parameter/depth/ chooses the bit depth of the buffer (currently 
-only the value 8 is supported in this field.)  The parameter <parameter/flags/ 
-designates the sense of the Alpha data (smaller values are more solid 
-if BUF_FLAG_REVERSE_SENSE is set).
+The parameter <parameter/depth/ chooses the bit depth of the buffer 
+(currently only the value 8 is supported in this field.)  The parameter 
+<parameter/flags/ can contain any combination of the following flag values:
+BUF_DISPOSE, BUF_BLEND_ALT, BUF_BLEND_SRC_PREMULT, BUF_BLEND_DST_PREMULT,
+BUF_BLEND_OVER (BUF_BLEND_SRC_OVER), BUF_BLEND_UNDER (BUF_BLEND_DST_OVER),
+BUF_BLEND_SRC_IN, BUF_BLEND_DST_IN, BUF_BLEND_SRC_OUT, BUF_BLEND_DST_OUT,
+BUF_BLEND_TOP (BUF_BLEND_SRC_TOP), BUF_BLEND_BOTTOM (BUF_BLEND_DST_TOP),
+BUF_BLEND_XOR, BUF_BLEND_PLUS, BUF_BLEND_POSTDIV.  The meaning of these
+flags is described in the documentation for <function/ggiBufSetGCFlags/.
+These flags, except for BUF_BLEND_SRC_PREMULT and BUF_BLEND_DST_PREMULT, 
+may also be shifted left by BUF_TOGGLE_SHIFT bits to ensure that 
+they may be turned on or off with <function/ggiBufSetGCFlags/,
+though certain combinations of flags do ensure this implicitly where it
+makes sense.
 </para>
 <para>
 Note that hardware acceleration for alpha side-buffers is rare, and
