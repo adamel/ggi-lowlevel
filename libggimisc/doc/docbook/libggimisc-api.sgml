@@ -1,7 +1,5 @@
-<reference id="libggimisc-api">
-<title>LibGGIMisc API</title>
-
-<!-- This should go into libggimisc-api as it grows -->
+<reference id="libggimisc-api-functions">
+<title>LibGGIMisc API Functions</title>
 
 <refentry id="ggiGetRayPos">
 

@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE reference
+  PUBLIC "-//OASIS//DTD DocBook XML V4.1.2//EN"
+  "http://www.oasis-open.org/docbook/xml/4.1.2/docbookx.dtd">
+<reference id="libggimisc-api-functions">
+<title>LibGGIMisc API Functions</title>
+
+<refentry id="api-ggigetraypos">
+
+<refmeta>
+<refentrytitle><function>ggiGetRayPos</function></refentrytitle>
+<manvolnum>3ggimisc</manvolnum>
+<refmiscinfo>GGI</refmiscinfo>
+</refmeta>
+
+<refnamediv>
+<refname>ggiGetRayPos</refname>
+<refpurpose>Find out where the raster beam is.</refpurpose>
+</refnamediv>
+
+<refsynopsisdiv>
+<funcsynopsis>
+<funcsynopsisinfo>#include &lt;ggi/misc.h&gt;</funcsynopsisinfo>
+<funcprototype>
+<funcdef>int <function>ggiGetRayPos</function></funcdef>
+<paramdef>ggi_visual_t <parameter>vis</parameter></paramdef> 
+<paramdef>sint32* <parameter>x</parameter></paramdef>
+<paramdef>sint32* <parameter>y</parameter></paramdef>
+</funcprototype>
+</funcsynopsis>
+</refsynopsisdiv>
+
+<refsect1>
+<title>Description</title>
+
+<para>
+    Though currently only implemented via matroxfb, this function
+    will retrieve the current position of the raster beam on a display
+    that uses a cathode ray tube, or resembles such internally.  Because
+    it has not been implemented and put into widespread use, there may
+    be API fluctuation as to exactly what units
+    <parameter>x</parameter>,<parameter>y</parameter>
+    are in, especially on displays using doublescanning modes.  In
+    addition to numerical values, the following values can be returned in
+    either dimension: 
+    <symbol>GGI_RP_BORDER</symbol> means the raster is in the border
+    of the screen; <symbol>GGI_RP_BLANK</symbol> means the raster is
+    past the border and is turned off; <symbol>GGI_RP_SYNC</symbol>
+    means the raster is retracing to the top of the screen.
+</para>
+
+</refsect1>
+
+<refsect1>
+<title>Return value</title>
+
+<para>
+    <returnvalue>0</returnvalue> for OK, otherwise an error code.
+</para>
+
+</refsect1>
+
+<refsect1>
+<title>See Also</title>
+
+<simplelist type="inline">
+<member><xref linkend="api-ggiwaitraypos"/></member>
+</simplelist>
+</refsect1>
+
+</refentry>
+
+
+<refentry id="api-ggiwaitraypos">
+
+<refmeta>
+<refentrytitle><function>ggiWaitRayPos</function></refentrytitle>
+<manvolnum>3ggimisc</manvolnum>
+<refmiscinfo>GGI</refmiscinfo>
+</refmeta>
+
+<refnamediv>
+<refname>ggiWaitRayPos</refname>
+<refpurpose>Wait for the raster to reach a point</refpurpose>
+</refnamediv>
+
+<refsynopsisdiv>
+<funcsynopsis>
+<funcsynopsisinfo>#include &lt;ggi/misc.h&gt;</funcsynopsisinfo>
+<funcprototype>
+<funcdef>int <function>ggiWaitRayPos</function></funcdef>
+<paramdef>ggi_visual_t <parameter>src</parameter></paramdef>
+<paramdef>sint32* <parameter>sx</parameter></paramdef>
+<paramdef>sint32* <parameter>sy</parameter></paramdef>
+</funcprototype>
+</funcsynopsis>
+</refsynopsisdiv>
+
+<refsect1>
+<title>Description</title>
+
+<para>
+    <function>ggiWaitRayPos</function> will wait, as best supported by the
+    target, until the raster reaches a certain point on the screen.
+    Actual integer coordinates don't mean anything under current
+    implementations, and the units the coordinates are provided in
+    haven't been firmly decided. Instead, use one of the following macros: 
+    <symbol>GGI_RP_BORDER</symbol> means the raster is in the border
+    of the screen; <symbol>GGI_RP_BLANK</symbol> means the raster is
+    past the border and is turned off; <symbol>GGI_RP_SYNC</symbol>
+    means the raster is retracing to the top of the screen;
+    <symbol>GGI_RP_DONTCARE</symbol> means you don't care where the
+    raster is in this direction.
+</para>
+
+</refsect1>
+
+<refsect1>
+<title>Return value</title>
+
+<para>
+    <returnvalue>0</returnvalue> for OK, otherwise an error code.  In
+    the event that there is an error, it is most likely that the
+    implementation on the given target is limited.  In this case, the
+    parameters <parameter>x</parameter>,<parameter>y</parameter> will
+    be assigned values equal to one of the above macros, which should
+    work on the target, supposing using those values actually
+    accomplishes what you want to do.
+</para>
+
+</refsect1>
+
+<refsect1>
+<title>See Also</title>
+<simplelist type="inline">
+<member><xref linkend="api-ggigetraypos"/></member>
+</simplelist>
+</refsect1>
+
+</refentry>
+
+
+<refentry id="api-ggisetsplitline">
+
+<refmeta>
+<refentrytitle><function>ggiSetSplitline</function></refentrytitle>
+<manvolnum>3ggimisc</manvolnum>
+<refmiscinfo>GGI</refmiscinfo>
+</refmeta>
+
+<refnamediv>
+<refname>ggiSetSplitline</refname>
+<refpurpose>Set the hardware split line feature</refpurpose>
+</refnamediv>
+
+<refsynopsisdiv>
+<funcsynopsis>
+<funcsynopsisinfo>#include &lt;ggi/misc.h&gt;</funcsynopsisinfo>
+<funcprototype>
+<funcdef>int <function>ggiSetSplitline</function></funcdef>
+<paramdef>ggi_visual_t <parameter>vis</parameter></paramdef>
+<paramdef>int <parameter>y</parameter></paramdef>
+</funcprototype>
+</funcsynopsis>
+</refsynopsisdiv>
+
+<refsect1>
+<title>Description</title>
+
+<para>
+    Original VGA adaptors in order to be efficient when displaying
+    vertically scrolling scenery implemented a feature that, when used
+    in combination with the display origin, could cause the screen to
+    wrap.  This essentially means you can take the framebuffer and
+    seamlessly join the top edge to the bottom edge, creating  a
+    cylinder of data that you could scroll up or down without actually
+    performing memory move operations.  This functions sets the 
+    <parameter>y</parameter> coordinate at which the screen wraps back.
+</para>
+
+</refsect1>
+
+<refsect1>
+<title>Return value</title>
+
+<para>
+<returnvalue>0</returnvalue> for OK, otherwise an error code.
+</para>
+
+</refsect1>
+
+</refentry>
+
+</reference>
