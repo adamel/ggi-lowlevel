@@ -107,7 +107,8 @@ cont:
 		image_src++;
 
 		i++;
-		if ((i - ystart) == src->w) {
+		x++;
+		if (x == src->w) {
 			/* newline */
 			ystart = i;
 			y++;
@@ -175,12 +176,12 @@ int fast_crossblit2vis(ggiBlt_t blt, ggi_visual_t vis,
 
 	for (i = ystart; i <= ((blt->w - 1) * (blt->h - 1)); ) {
 		ggi_color col;
+		int x;
+
+		x = i - ystart;
 
 		ggiUnmapPixel(blt->vis, bob_buf[0], &col);
 		if (alpha != NULL) {
-			int x;
-
-			x = i - ystart;
 
 			if ((dx + x) >= mode.virt.x) goto cont;
 			if ((dy + y) >= mode.virt.y) goto cont;
@@ -224,9 +225,10 @@ cont:
 
 
 		i++;
+		x++;
 		bob_buf++;
 
-		if ((i - ystart) == blt->w) {
+		if (x == blt->w) {
 			/* newline */
 			ggiPutHLine(vis, dx, dy + y, blt->w, vis_buf);
 
@@ -317,7 +319,8 @@ cont:
 			bob_buf++;
 
 			i++;
-			if ((i - ystart) == blt->w) {
+			x++;
+			if (x == blt->w) {
 				/* newline */
 				ggiPutHLine(blt->vis, dx, dy + y,
 					    blt->w, vis_buf);

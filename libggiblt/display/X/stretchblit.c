@@ -310,11 +310,13 @@ int stretch_blit2vis(ggiBlt_t blt, int dx, int dy, int width, int height,
 
 	for (i = 0; i <= ((width - 1) * (height - 1)); ) {
 		ggi_pixel pix_tmp;
+		int x;
+
+		x = i - ystart;
 		ggiUnmapPixel(blt->vis, bob_buf[(bob_idx >> SHIFT)], &color);
 		pix_tmp = ggiMapColor(blt->vis, &color);
 
 		if (blt->alpha != NULL) {
-			int x;
 			unsigned char *alpha_ptr;
 			unsigned char alpha_val;
 
@@ -323,10 +325,9 @@ int stretch_blit2vis(ggiBlt_t blt, int dx, int dy, int width, int height,
 
 			switch(alpha_val) {
 			case 0:		/* Opaque */
-				buf_line[i - ystart] = pix_tmp;
+				buf_line[x] = pix_tmp;
 				break;
 			case 0xff:	/* Transparent */
-				x = i - ystart;
 				ggiGetPixel(blt->vis, dx + x, dy + y,
 					&buf_line[x]);
 				break;
@@ -335,7 +336,6 @@ int stretch_blit2vis(ggiBlt_t blt, int dx, int dy, int width, int height,
 				ggi_color sprcol,bgcol;
 				ggi_pixel bgpix;
 
-				x = i - ystart;
 				ggiGetPixel(blt->vis, dx + x, dy + y,
 					    &bgpix);
 				ggiUnmapPixel(blt->vis, buf_line[x], &sprcol);
@@ -352,16 +352,17 @@ int stretch_blit2vis(ggiBlt_t blt, int dx, int dy, int width, int height,
 				}
                         }       /* switch */
 		} else {
-			buf_line[i - ystart] = ggiMapColor(blt->vis, &color);
+			buf_line[x] = ggiMapColor(blt->vis, &color);
 		}	/* if */
 
 		i++;
+		x++;
 		bob_idx += bob_xinc;
 
 
 		LIB_ASSERT((i - ystart) <= width);
 
-		if ((i - ystart) == width) {
+		if (x == width) {
 			int tmp;
 			/* newline */
 
