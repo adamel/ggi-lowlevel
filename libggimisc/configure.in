@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.27 2004/07/11 12:09:43 cegger Exp $
+dnl $Id: configure.in,v 1.28 2004/08/17 06:55:38 pekberg Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -237,9 +237,23 @@ CFLAGS="$CFLAGS -D_REENTRANT -D_THREAD_SAFE"
 
 if test "x$use_debug" = "xyes"; then
   CFLAGS="$CFLAGS -DDEBUG"
+  if test "x$ac_cv_prog_cc_g" = "xyes"; then
+    CFLAGS="$CFLAGS -g"
+  fi
   if test "$ac_cv_prog_gcc" = "yes"; then
-    CFLAGS="$CFLAGS -g -Wall -Wpointer-arith -Wsign-compare"
-    CFLAGS="$CFLAGS -Wno-uninitialized -Wstrict-prototypes -Wswitch"
+    CFLAGS="$CFLAGS -Wall -Wpointer-arith -Wsign-compare"
+    CFLAGS="$CFLAGS -Wstrict-prototypes -Wswitch"
+    CFLAGS="$CFLAGS -Wmissing-prototypes -Wreturn-type -Wshadow"
+
+    # Advanced warning flags
+    CFLAGS="$CFLAGS -Wnested-externs -Wredundant-decls"
+    CFLAGS="$CFLAGS -Werror-implicit-function-declaration"
+
+    # Buggy warning flag
+    # CFLAGS="$CFLAGS -Wconversion"
+
+    # Super advanced (only used for building releases)
+    # CFLAGS="$CFLAGS -Werror"
   fi
 fi
 
