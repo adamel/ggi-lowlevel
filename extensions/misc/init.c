@@ -20,11 +20,6 @@
 #include <stdio.h>
 #include <string.h>
 
-#define _BUILDING_LIBGGI
-
-#include <ggi/ggi.h>
-#include <ggi/ggi_ext.h>
-
 #include "../../include/internal.h"
 
 #include "misc.h"
