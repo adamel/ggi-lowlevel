@@ -53,7 +53,7 @@ ggiBuf_t BUF_Stubs_ggiBuf_tie(ggi_visual_t vis,
 
 	/* Check is we actually own the resource we are being asked to tie */
 	LIB_ASSERT(ggiGAGetVisual(handle_tank) == vis);
-	if(ggiGAGetVisual(handle_tank) != vis) goto err0;
+	if (ggiGAGetVisual(handle_tank) != vis) goto err0;
 
 	/* TODO: Check some other stuff about the resource */
 
@@ -68,12 +68,13 @@ ggiBuf_t BUF_Stubs_ggiBuf_tie(ggi_visual_t vis,
 
 	/* This all needs to be cleaned up nicely */
 	if (!priv->def_ops.usage) {
-	  fname = ggMatchConfig(priv->cfghand, "storage-stubs", NULL);
-	  if (fname == NULL) goto err2;
-	  ggiExtensionLoadDL(vis, fname, NULL,
+		/* gcc: warning: assignment discards qualifiers from pointer target type */
+		fname = ggMatchConfig(priv->cfghand, "storage-stubs", NULL);
+		if (fname == NULL) goto err2;
+		ggiExtensionLoadDL(vis, fname, NULL,
 			     &(priv->def_ops), "STORAGEdl_");
-	  free(fname);
-	}
+		free(fname);
+	}	/* if */
 	priv->def_ops.usage++;
 
 	newbuf->storage_ops = &(priv->def_ops);
@@ -84,13 +85,22 @@ ggiBuf_t BUF_Stubs_ggiBuf_tie(ggi_visual_t vis,
 	newbuf->parts.res.carb = handle_carb;
 
 	newbuf->type = ggiGAGetType(handle_tank);
+
 	/* TODO: handle narg/qty or (size_t)*args/tank.buf_snap as per docs */
 	newstorage->read =  newbuf->tank_p->sub.tank.read;
 	newstorage->write = newbuf->tank_p->sub.tank.write;
 
+#warning TODO: handle narg/qty or (size_t)*args/tank.buf_snap as per docs
+
+	newbuf->read =  newbuf->tank_p->sub.tank.read;
+	newbuf->write = newbuf->tank_p->sub.tank.write;
+
 	newbuf->w = newbuf->tank_p->size.area.x;
 	newbuf->h = newbuf->tank_p->size.area.y;
-	newstorage->stride = newbuf->w;     /* TODO: use props->sub.tank.db */
+	newbuf->stride = newbuf->w;
+
+#warning TODO: use props->sub.tank.db
+
 	/* depth is perhaps a bad name. */
 	newstorage->depth = GT_SIZE(props->sub.tank.gt);
 	newbuf->storage = newstorage;
@@ -123,7 +133,7 @@ ggiBuf_t BUF_Stubs_ggiBuf_tie(ggi_visual_t vis,
  err0:
 	BUFDPRINT("_tie returning NULL\n");
 	return NULL;
-}	/* BUF_Stubs_ggiBufTie */
+}	/* BUF_Stubs_ggiBuf_tie */
 
 
 int BUF_Stubs_ggiBuf_untie(ggi_visual *vis, ggiBuf_t *buf)
@@ -136,7 +146,6 @@ int BUF_Stubs_ggiBuf_untie(ggi_visual *vis, ggiBuf_t *buf)
 
 int BUF_Stubs_getapi(ggi_visual_t vis,int num, char *apiname ,char *arguments)
 {
-
 	char zstr[4], astr[4], fstr[150], *ptr;
 	bufpriv *priv;
 	int rc;
@@ -146,8 +155,8 @@ int BUF_Stubs_getapi(ggi_visual_t vis,int num, char *apiname ,char *arguments)
 	zstr[0] = astr[0] = fstr[0] = '\0';
 
 	/* We call libggi's original getapi function for this visual, and 
-	   try to do our best to replace any format strings with 
-	   libbuf-style renderers.
+	 * try to do our best to replace any format strings with 
+	 * libbuf-style renderers.
 	 */
 	rc = priv->getapi(vis, num, apiname, arguments);
 	if (rc != 0) return rc;
@@ -157,15 +166,28 @@ int BUF_Stubs_getapi(ggi_visual_t vis,int num, char *apiname ,char *arguments)
 	ptr = apiname + strlen(apiname);
 	if (priv->achannel || (priv->abuf != NULL)) {
 	  	if ((*(ptr - 2) == '-') || (*(ptr - 3) == '-')) {
-		  flags |= BUF_GETAPI_GIVE_PIXFMT;
-		}
+			flags |= BUF_GETAPI_GIVE_PIXFMT;
+		}	/* if */
 		if (priv->abuf == NULL) flags |= BUF_GETAPI_ALPHA_USED;
 		else sprintf(astr, "-a%d", priv->abuf->storage->depth);
-	}
-	if (priv->zbuf != NULL) 
+	}	/* if */
+	if (priv->zbuf != NULL) {
 		sprintf(zstr, "-z%d", priv->zbuf->storage->depth);
-	if (strstr(apiname, "-stubs") == NULL) 
-	  BUF_getapi_fstr(vis, fstr, flags);
+	}	/* if */
+	if (strstr(apiname, "-stubs") == NULL) {
+		BUF_getapi_fstr(vis, fstr, flags);
+
+		if (priv->abuf == NULL) {
+			flags |= BUF_GETAPI_ALPHA_USED;
+		} else {
+			sprintf(astr, "-a%d", priv->abuf->depth);
+		}	/* if */
+	}	/* if */
+
+	if (priv->zbuf != NULL) sprintf(zstr, "-z%d", priv->zbuf->depth);
+	if (strstr(apiname, "-stubs") == NULL) {
+		BUF_getapi_fstr(vis, fstr, flags);
+	}	/* if */
 
 	if (*(ptr - 2) == '-') ptr -= 2;
 	if (*(ptr - 3) == '-') ptr -= 3;
@@ -180,7 +202,6 @@ int BUF_Stubs_getapi(ggi_visual_t vis,int num, char *apiname ,char *arguments)
 int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags, 
 			  int numbufs, ggiBuf_t *bufs, ggiBuf_t *res)
 {
-
 	int err, idx, id;
 	char sugname[256], args[256];
 	bufpriv *priv;
@@ -203,10 +224,10 @@ int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags,
 
 	/* Save the current set of primitives. */
 	if (priv->old_opdraw == NULL) {
-	  priv->old_opdraw = 
-	    calloc(1, sizeof(struct ggi_visual_opdraw));
-	  if (priv->old_opdraw == NULL) return GGI_EFATAL;
+		priv->old_opdraw = calloc(1, sizeof(struct ggi_visual_opdraw));
+		if (priv->old_opdraw == NULL) return GGI_EFATAL;
 	}	/* if */
+
 	memcpy(priv->old_opdraw, vis->opdraw, sizeof(*vis->opdraw));
 
 	for (idx = 0; idx < numbufs; idx++) {
@@ -215,29 +236,30 @@ int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags,
 			continue;
 		}	/* if */
 
-	  if (bufs[idx]->type == GA_RT_BUFFER_ZBUFFER) {
-	    priv->zbuf = bufs[idx];
-	  }
-	  if (bufs[idx]->type == GA_RT_BUFFER_ABUFFER) {
-	    if (0 /* TODO:test for alpha in pixel */) {
-	    }
-	    else {
-	      priv->abuf = bufs[idx];
-	    }
-	  }
-	}
+		if (bufs[idx]->type == GA_RT_BUFFER_ZBUFFER) {
+			priv->zbuf = bufs[idx];
+		}	/* if */
+
+		if (bufs[idx]->type == GA_RT_BUFFER_ABUFFER) {
+			if (0 /* TODO:test for alpha in pixel */) {
+			} else {
+				priv->abuf = bufs[idx];
+			}	/* if */
+		}	/* if */
+	}	/* for */
 
 	if ((priv->zbuf != NULL) || (priv->abuf != NULL)) {
-	  /* For now, until we have our own complete generic stubs,
-	   * we need a copy of vanilla GGI seneric-stubs. */
+		/* For now, until we have our own complete generic stubs,
+		 * we need a copy of vanilla GGI seneric-stubs.
+		 */
 		err = _ggiOpenDL(vis, "generic-stubs", NULL, NULL);
 		if (err) {
 			fprintf(stderr,"LibBuf: Can't open generic-stubs\n");
 			return GGI_EFATAL;
 		} else {
 			BUFDPRINT("Success in loading generic stubs\n");
-		}
-	}
+		}	/* if */
+	}	/* if */
 
 	/* Now we go get the rest of the api stack, with our special
 	 * alpha/z/pixelformat in the suggest string courtesy of
@@ -245,33 +267,37 @@ int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags,
 	 * do by hand for GGI opdraws, then the call to IndicateChange
 	 * gets the extension operations. 
 	 */
-	for(id = 1; BUF_Stubs_getapi(vis,id,sugname,args) == 0; id++) {
+	for (id = 1; BUF_Stubs_getapi(vis,id,sugname,args) == 0; id++) {
 		err = _ggiOpenDL(vis, sugname, args, NULL);
 		if (err) {
 			fprintf(stderr,"stubs-buf: Can't open the "
 				"%s (%s) library.\n", sugname,args);
-			if (id == 1) return GGI_EFATAL; /* Must have stubs */
+			if (id == 1) return GGI_EFATAL;	/* Must have stubs */
 		} else {
 			BUFDPRINT("Success in loading %s (%s)\n",sugname,args);
-		}
-        }
+		}	/* if */
+	}	/* for */
 	ggiIndicateChange(vis, GGI_CHG_APILIST);
 	
-	return(0);
+	return (0);
 }	/* BUF_Stubs_ggiBuf_clad */
 
 
-int BUF_Stubs_ggiBufStrip(ggi_visual *vis) {
-
+int BUF_Stubs_ggiBufStrip(ggi_visual *vis)
+{
 	bufpriv *priv;
 	priv = LIBGGI_BUFEXT(vis);
 
 	if (priv->old_opdraw != NULL) {
-	  /* TODO: Reload api stack fresh and use IndicateChange */
-		if (priv->is_clad)
-                        /* Restore the visual's drawing primitives. */
-                	memcpy(vis->opdraw, priv->old_opdraw, 
+
+#warning TODO: Reload api stack fresh and use IndicateChange
+
+		if (priv->is_clad) {
+			/* Restore the visual's drawing primitives. */
+			memcpy(vis->opdraw, priv->old_opdraw, 
 			       sizeof(struct ggi_visual_opdraw));
+		}	/* if */
+
 		free(priv->old_opdraw);
 		priv->old_opdraw = NULL;
 	}       /* if */
