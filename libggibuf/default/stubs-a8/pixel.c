@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.1 2001/09/01 05:32:25 skids Exp $
+/* $Id: pixel.c,v 1.2 2001/09/18 05:32:20 skids Exp $
 ******************************************************************************
 
    Graphics library for GGI. Pixels.
@@ -64,13 +64,13 @@ static inline ggi_pixel calc_pixel(ggi_visual *vis, int x, int y,
 	  (uint32)dst.r * term1 + (uint32)srca * src.r * 255;
 	dst.r = term3/term2;         /* == adjusted resultant red */
 
-	term3 = 	             /* == 65025 * unadjusted resultant red */
+	term3 = 	             /* == 65025 * unadjusted resultant green */
 	  (uint32)dst.g * term1 + (uint32)srca * src.g * 255;
-	dst.g = term3/term2;         /* == adjusted resultant red */
+	dst.g = term3/term2;         /* == adjusted resultant green */
 
-	term3 = 	             /* == 65025 * unadjusted resultant red */
+	term3 = 	             /* == 65025 * unadjusted resultant blue */
 	  (uint32)dst.b * term1 + (uint32)srca * src.b * 255;
-	dst.b = term3/term2;         /* == adjusted resultant red */
+	dst.b = term3/term2;         /* == adjusted resultant blue */
 
 	*((uint8 *) ((uint8 *)priv->abuf->read + 
 		     y*priv->abuf->stride + x*sizeof(uint8)))
