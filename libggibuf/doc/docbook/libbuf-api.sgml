@@ -2,4 +2,5 @@
 &libbuf-api-control;
 &libbuf-api-alloc;
 &libbuf-api-gc;
+&libbuf-api-access;
 </reference>
