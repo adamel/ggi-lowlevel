@@ -1,11 +1,11 @@
 		============================	Updated:
-	        LibBuf EXTENSION README FILE	20010829
+	        LibGGIBuf EXTENSION README FILE	20021217
 		============================
 
 Introduction
 ============
 
-LibBuf is one of the lowlevel extensions of the GGI Project's core 
+LibGGIBuf is one of the lowlevel extensions of the GGI Project's core 
 system for portable graphics.  As a lowlevel extension it concentrates
 on abstracting and managing features in graphics libraries or hardware.
 In the case of LibBuf, ancilary buffers are managed, these being Z
