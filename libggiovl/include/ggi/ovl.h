@@ -136,9 +136,28 @@ int ggiOvlSetPos(ggiOvl_t ovl, long x, long y);
 
 /* set the size of the ovl-area. Note, this doesn't change the
  * storage size. It works for resources, that can do pixel doubling,
- * for example, otherwise it fails.
+ * for example, otherwise it fails. If the overlay must be positioned
+ * on a "snap to" grid, then the given size (w,h) will be rounded down
+ * to nearest coordinates that fit on the grid.
  */
 int ggiOvlSetSize(ggiOvl_t ovl, long w, long h);
+
+
+/* scales the size of the overlay about (x,y). If athe overlay must
+ * be positioned on a "snap to" grid, then the new size (by scaling)
+ * will be rounded down to nearest coordinates that fit on the grid.
+ * Also note, that (x,y) are required to be given as fixed point (16.16)
+ * values.
+ */
+int ggiOvlScale(ggiOvl_t ovl, long x, long y);
+
+
+/* returns the current position/size of the overlay. This can also be
+ * used to check, whether the last ggiOvlMove/SetPos/SetSize call
+ * snapped the position/size to the grid.
+ */
+int ggiOvlGetPos(ggiOvl_t ovl, long *x, long *y);
+int ggiOvlGetSize(ggiOvl_t ovl, long *w, long *h);
 
 
 /* moves the ovl-area to (x,y), where (x,y) is the top-left corner

@@ -270,3 +270,35 @@ int ggiOvlSetCoordBase(ggiOvl_t ovl, unsigned int val)
 
 	return GALLOC_OK;
 }	/* ggiOvlSetCoordBase */
+
+
+int ggiOvlScale(ggiOvl_t ovl, long x, long y)
+{
+
+#warning perform scaling here
+#warning use ggiOvlSetSize() for setting the new size
+
+	/* not implemented yet */
+
+	return GALLOC_EFAILED;
+}	/* ggiOvlScale */
+
+
+int ggiOvlGetPos(ggiOvl_t ovl, long *x, long *y)
+{
+	*x = ovl->x;
+	*y = ovl->y;
+
+#warning convert *x and *y to the unit set in ovl->user_cb
+
+	return GALLOC_OK;
+}	/* ggiOvlGetPos */
+
+
+int ggiOvlGetSize(ggiOvl_t ovl, long *w, long *h)
+{
+#warning get the current size out from the motor
+#warning this requires to add something like ggiGAGetMotorGrid() in libgalloc
+
+	return GALLOC_EFAILED;
+}	/* ggiOvlGetSize */

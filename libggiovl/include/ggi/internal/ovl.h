@@ -116,9 +116,16 @@ struct Window {
 struct ggiOvl {
 	struct ggiGA_resource_props *props;
 	ggiGA_resource_handle res_handle, req_handle;
+
+	ggiGA_resource_handle motor, carb;
+
+	int motor_count;	/* usage counter of the motor */
+	int carb_count;		/* usage counter of the carb */
+
+
 	enum ggiGA_resource_type res_type;
 	ggi_visual_t vis;
-	int x,y,w,h;
+	long x,y,w,h;		/* the size of the STORAGE */
 	int hidecount;
 
 	void *alpha;
