@@ -8,30 +8,32 @@
 <refentry id="api-ggigetraypos">
 
 <refmeta>
-<refentrytitle><function>ggiGetRayPos</function></refentrytitle>
-<manvolnum>3</manvolnum>
-<refmiscinfo>GGI</refmiscinfo>
+    <refentrytitle>ggiGetRayPos</refentrytitle>
+    <manvolnum>3</manvolnum>
+    <refmiscinfo>GGI</refmiscinfo>
 </refmeta>
 
 <refnamediv>
-<refname id="ggiGetRayPos">ggiGetRayPos</refname>
-<refpurpose>Find out where the raster beam is</refpurpose>
+    <refname id="ggiGetRayPos">ggiGetRayPos</refname>
+    <refpurpose>Find out where the raster beam is</refpurpose>
 </refnamediv>
 
 <refsynopsisdiv>
 <funcsynopsis>
-<funcsynopsisinfo>#include &lt;ggi/misc.h&gt;</funcsynopsisinfo>
-<funcprototype>
-<funcdef>int <function>ggiGetRayPos</function></funcdef>
-<paramdef>ggi_visual_t <parameter>vis</parameter></paramdef> 
-<paramdef>sint32* <parameter>x</parameter></paramdef>
-<paramdef>sint32* <parameter>y</parameter></paramdef>
-</funcprototype>
+
+    <funcsynopsisinfo>#include &lt;ggi/misc.h&gt;</funcsynopsisinfo>
+
+    <funcprototype>
+    <funcdef>int <function>ggiGetRayPos</function></funcdef>
+    <paramdef>ggi_visual_t <parameter>vis</parameter></paramdef> 
+    <paramdef>sint32* <parameter>x</parameter></paramdef>
+    <paramdef>sint32* <parameter>y</parameter></paramdef>
+    </funcprototype>
+
 </funcsynopsis>
 </refsynopsisdiv>
 
-<refsect1>
-<title>Description</title>
+<refsect1><title>Description</title>
 
 <para>
     Though currently only implemented via matroxfb, this function
@@ -51,8 +53,7 @@
 
 </refsect1>
 
-<refsect1>
-<title>Return value</title>
+<refsect1><title>Return value</title>
 
 <para>
     <returnvalue>0</returnvalue> for OK, otherwise an error code.
@@ -60,44 +61,43 @@
 
 </refsect1>
 
-<refsect1>
-<title>See Also</title>
-
+<refsect1><title>See Also</title>
 <simplelist type="inline">
 <member><xref linkend="ggiWaitRayPos"/></member>
 </simplelist>
 </refsect1>
 
 </refentry>
-
-
+<!-- ******************************************************** -->
 <refentry id="api-ggiwaitraypos">
 
 <refmeta>
-<refentrytitle><function>ggiWaitRayPos</function></refentrytitle>
-<manvolnum>3</manvolnum>
-<refmiscinfo>GGI</refmiscinfo>
+    <refentrytitle>ggiWaitRayPos</refentrytitle>
+    <manvolnum>3</manvolnum>
+    <refmiscinfo>GGI</refmiscinfo>
 </refmeta>
 
 <refnamediv>
-<refname id="ggiWaitRayPos">ggiWaitRayPos</refname>
-<refpurpose>Wait for the raster to reach a point</refpurpose>
+    <refname id="ggiWaitRayPos">ggiWaitRayPos</refname>
+    <refpurpose>Wait for the raster to reach a point</refpurpose>
 </refnamediv>
 
 <refsynopsisdiv>
 <funcsynopsis>
-<funcsynopsisinfo>#include &lt;ggi/misc.h&gt;</funcsynopsisinfo>
-<funcprototype>
-<funcdef>int <function>ggiWaitRayPos</function></funcdef>
-<paramdef>ggi_visual_t <parameter>src</parameter></paramdef>
-<paramdef>sint32* <parameter>sx</parameter></paramdef>
-<paramdef>sint32* <parameter>sy</parameter></paramdef>
-</funcprototype>
+
+    <funcsynopsisinfo>#include &lt;ggi/misc.h&gt;</funcsynopsisinfo>
+
+    <funcprototype>
+    <funcdef>int <function>ggiWaitRayPos</function></funcdef>
+    <paramdef>ggi_visual_t <parameter>src</parameter></paramdef>
+    <paramdef>sint32* <parameter>sx</parameter></paramdef>
+    <paramdef>sint32* <parameter>sy</parameter></paramdef>
+    </funcprototype>
+
 </funcsynopsis>
 </refsynopsisdiv>
 
-<refsect1>
-<title>Description</title>
+<refsect1><title>Description</title>
 
 <para>
     <function>ggiWaitRayPos</function> will wait, as best supported by the
@@ -115,8 +115,7 @@
 
 </refsect1>
 
-<refsect1>
-<title>Return value</title>
+<refsect1><title>Return value</title>
 
 <para>
     <returnvalue>0</returnvalue> for OK, otherwise an error code.  In
@@ -130,42 +129,42 @@
 
 </refsect1>
 
-<refsect1>
-<title>See Also</title>
+<refsect1><title>See Also</title>
 <simplelist type="inline">
 <member><xref linkend="ggiGetRayPos"/></member>
 </simplelist>
 </refsect1>
 
 </refentry>
-
-
+<!-- ******************************************************** -->
 <refentry id="api-ggisetsplitline">
 
 <refmeta>
-<refentrytitle><function>ggiSetSplitline</function></refentrytitle>
-<manvolnum>3</manvolnum>
-<refmiscinfo>GGI</refmiscinfo>
+    <refentrytitle>ggiSetSplitline</refentrytitle>
+    <manvolnum>3</manvolnum>
+    <refmiscinfo>GGI</refmiscinfo>
 </refmeta>
 
 <refnamediv>
-<refname id="ggiSetSplitline">ggiSetSplitline</refname>
-<refpurpose>Set the hardware split line feature</refpurpose>
+    <refname id="ggiSetSplitline">ggiSetSplitline</refname>
+    <refpurpose>Set the hardware split line feature</refpurpose>
 </refnamediv>
 
 <refsynopsisdiv>
 <funcsynopsis>
-<funcsynopsisinfo>#include &lt;ggi/misc.h&gt;</funcsynopsisinfo>
-<funcprototype>
-<funcdef>int <function>ggiSetSplitline</function></funcdef>
-<paramdef>ggi_visual_t <parameter>vis</parameter></paramdef>
-<paramdef>int <parameter>y</parameter></paramdef>
-</funcprototype>
+
+    <funcsynopsisinfo>#include &lt;ggi/misc.h&gt;</funcsynopsisinfo>
+
+    <funcprototype>
+    <funcdef>int <function>ggiSetSplitline</function></funcdef>
+    <paramdef>ggi_visual_t <parameter>vis</parameter></paramdef>
+    <paramdef>int <parameter>y</parameter></paramdef>
+    </funcprototype>
+
 </funcsynopsis>
 </refsynopsisdiv>
 
-<refsect1>
-<title>Description</title>
+<refsect1><title>Description</title>
 
 <para>
     Original VGA adaptors in order to be efficient when displaying
@@ -180,11 +179,10 @@
 
 </refsect1>
 
-<refsect1>
-<title>Return value</title>
+<refsect1><title>Return value</title>
 
 <para>
-<returnvalue>0</returnvalue> for OK, otherwise an error code.
+    <returnvalue>0</returnvalue> for OK, otherwise an error code.
 </para>
 
 </refsect1>

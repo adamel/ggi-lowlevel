@@ -5,14 +5,14 @@
 <refentry id="ref-libggimisc">
 
 <refmeta>
-<refentrytitle><systemitem>libggimisc</systemitem></refentrytitle>
-<manvolnum>7</manvolnum>
-<refmiscinfo>GGI</refmiscinfo>
+    <refentrytitle>libggimisc</refentrytitle>
+    <manvolnum>7</manvolnum>
+    <refmiscinfo>GGI</refmiscinfo>
 </refmeta>
 
 <refnamediv>
-<refname><systemitem>libggimisc</systemitem></refname>
-<refpurpose>Add-on to LibGGI for extraneous features</refpurpose>
+    <refname>libggimisc</refname>
+    <refpurpose>Add-on to LibGGI for extraneous features</refpurpose>
 </refnamediv>
 
 <refsect1>
@@ -35,9 +35,9 @@
 <refsect1>
 <title>See Also</title>
 <simplelist type="inline">
-<member><xref linkend="api-ggiwaitraypos"/></member>
-<member><xref linkend="api-ggigetraypos"/></member>
-<member><xref linkend="api-ggisetsplitline"/></member>
+<member><xref linkend="ggiWaitRayPos"/></member>
+<member><xref linkend="ggiGetRayPos"/></member>
+<member><xref linkend="ggiSetSplitline"/></member>
 </simplelist>
 </refsect1>
 
