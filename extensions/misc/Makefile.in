@@ -1,0 +1,57 @@
+# $Id: Makefile,v 1.5 1998/07/04 09:23:21 marcus Exp $
+
+srcdir = @srcdir@
+top_srcdir = @top_srcdir@
+
+VERSION=$(shell cat ${top_srcdir}/.version)
+SOMAJOR=$(shell cat ${top_srcdir}/.version | cut -d. -f1)
+SOMINOR=$(shell cat ${top_srcdir}/.version | cut -d. -f2-)
+SHLIBGGI=libggimisc.$(DLLEXT).$(SOMAJOR).$(SOMINOR)
+SONAME=libggimisc.$(DLLEXT).$(SOMAJOR)
+LIBGGI=libggimisc.$(DLLEXT)
+BINNAME=libggimisc-$(SOMAJOR).$(SOMINOR)
+LIBGGIMISCCONF=libggimisc.conf
+TARBALL=$(BINNAME)-bin.tar
+BINPACKAGE=$(BINNAME).install
+FINDDLLS=find $(BINNAME)/ -name \*.$(DLLEXT) -path \*dll/\*
+BUILDINGDLL=YES
+
+SUBDIRS=display
+
+SOURCES=init.c stubs.c
+
+MFLAGS += GGILIBS=$(GGILIBS)
+
+include ${top_srcdir}/Makerules
+
+ifeq ($(OS),OSF1)
+define _SHLIBLDFLAGS
+$(_SHLIBLDLIBS) $(SHLIBLDFLAGS) $($(OS)SHLIBLDFLAGS:-Wl,-hidden= )
+endef
+endif
+
+$(SHLIBGGI):: $(SHLIBOBJECTS)
+ifndef HOST_LIBGGI_RULE
+	$(SHLIBLINKER) $(_SHLIBLDFLAGS) -o $@ $(SHLIBOBJECTS)
+	rm -f $(SONAME) libggimisc.$(DLLEXT)
+	ln -s $@ $(SONAME)
+	ln -s $@ libggimisc.$(DLLEXT)
+else
+	$(HOST_LIBGGI_RULE)
+endif
+
+$(LIBGGIMISCCONF):: templates/$(LIBGGIMISCCONF).templ
+	cat templates/$(LIBGGIMISCCONF).templ | sed -e "s|CONFDIR|$(CONFDIR)|g" -e "s|GGIDIR|$(PREFIX)/lib/ggi|g" -e "s|DLLEXT|$(DLLEXT)|g" > $(LIBGGIMISCCONF)
+
+install:: libggimisc.conf
+	$(MKDIRTREE) $(INST_CONFIG)
+	$(MKDIRTREE) $(INST_LIB)
+	$(MKDIRTREE) $(INST_INCLUDE)/ext
+	$(INSTALL) libggimisc.conf $(INST_CONFIG)
+	$(INSTALL) $(SHLIBGGI) $(INST_LIB)
+	ln -sf $(SHLIBGGI)  $(INST_LIB)/$(SONAME)
+	ln -sf $(SONAME) $(INST_LIB)/libggimisc.$(DLLEXT)
+	$(INSTALL) -m 0644 misc.h $(INST_INCLUDE)/ext
+
+clean::
+	$(RM) libggimisc.conf
