@@ -1,0 +1,6 @@
+<reference id="libblt-api"><title>LibBlt API</title>
+&libblt-api-control;
+&libblt-api-alloc;
+&libblt-api-bobgc;
+&libblt-api-access;
+</reference>

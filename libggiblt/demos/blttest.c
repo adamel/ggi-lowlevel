@@ -28,226 +28,34 @@
 
 static int do_demo(ggi_visual_t vis)
 {
-	int rc;
 	ggi_color col;
-	ggi_mode *mode = NULL;
+	ggi_mode mode;
 	int width, height;
-	int inc, temp;
-	ggiBlt_t bob;
-	char *pr;
+	ggiBlt_t blt;
+	ggiBlt_source_t bob;
 
-
-	struct ggiGA_resource_props props;
-
-	ggiGA_resource_list reqlist = NULL;
-	ggiGA_resource_list reslist = NULL;
-	ggiGA_resource_handle frame_handle = NULL;
-	ggiGA_resource_handle bob_handle = NULL;
-
-
-	ggiGAClearProperties(&props);
-
-	printf("call ggiGAAddSimpleMode...");
-	rc = ggiGAAddSimpleMode(vis, &reqlist, GGI_AUTO, GGI_AUTO,
-			GGI_AUTO, GT_AUTO, &frame_handle);
-	printf("done -- rc: %i\n", rc);
-
-
-	props.size.area.x = 50;
-	props.size.area.y = 50;
-	props.sub.tank.gt = GT_AUTO;
-
-	printf("call ggiBltAddBob...");
-	rc = ggiBltAddBob(&reqlist, &props, &bob_handle);
-	printf("done -- rc: %i\n", rc);
-
-
-	printf("reqlist..... (before ggiGACheck)\n");
-	ggiGAanprintf(vis, reqlist, 1024, NULL, &pr);
-	printf("%s\n", pr);
-	free(pr);
-
-
-#if 0
-	rc = ggiGACheck(vis, reqlist, &reqlist);
-#else
-	rc = ggiGACheck(vis, reqlist, NULL);
-#endif
-	if (rc != GALLOC_OK) {
-		printf("check failed: %i!\n", rc);
-		return -1;
-	}	/* if */
-
-	printf("reqlist..... (after ggiGACheck)\n");
-	ggiGAanprintf(vis, reqlist, 1024, NULL, &pr);
-	printf("%s", pr);
-	free(pr);
-
-	rc = ggiGASet(vis, reqlist, &reslist);
-	if (rc != GALLOC_OK) {
-		printf("set failed: %i!\n", rc);
-		return -1;
-	}	/* if */
-
-
-	printf("reqlist.....\n");
-	ggiGAanprintf(vis, reqlist, 1024, NULL, &pr);
-	printf("%s", pr);
-	free(pr);
-
-	printf("reslist.....\n");
-	ggiGAanprintf(vis, reslist, 1024, NULL, &pr);
-	printf("%s", pr);
-	free(pr);
-
-
-	bob_handle = ggiGAHandle(reslist, reqlist, bob_handle);
-	frame_handle = ggiGAHandle(reslist, reqlist, frame_handle);
-
-	printf("call ggiBltTie...");
-	bob = ggiBltTie(bob_handle);
-	if (!bob) {
-		printf("failed!\n");
-		return -1;
-	}	/* if */
-	printf("passed!\n");
-
-	ggiBltSetCoordBase(bob, GA_COORDBASE_PIXELS);
-
-
-	/* Set foreground color to white */
-	col.r = 0xffff;
-	col.g = 0xffff;
-	col.b = 0xffff;
+	col.r = col.g = col.b = 65535;
 	ggiSetGCForeground(vis, ggiMapColor(vis, &col));
 
 	/* Check what mode we actually got */
-	mode = ggiGAGetGGIMode(frame_handle);
+	ggiGetMode(vis, &mode);
 
-	width = mode->visible.x;
-	height = mode->visible.y;
-
-	/* Draw a bunch of lines... */
-	inc = height / 66;
-	for (temp = 0; temp <= (height-inc); temp += inc) {
-		ggiDrawLine(vis, 0, temp, width-1, height-temp);
-	}	/* for */
-
-	/* ...and flush the screen */
-	ggiPuts(vis,0,0,"Enter to draw, Space to toggle stretching, Esc to quit.");
-	ggiFlush(vis);
-
+	width = mode.visible.x;
+	height = mode.visible.y;
 
 	/* Set up the random number generator. */
 	srandom(time(NULL));
 
-	printf("call ggiBltSetImage...");
-	rc = ggiBltSetImage(bob, vis, 50,50, NULL);
-	if (rc != GALLOC_OK) {
-		printf("failed\n");
-	}	/* if */
-	printf("passed!\n");
+	blt = ggiBltCreate(vis, GA_STORAGE_SWAP, 50, 0, 0);
+	if (blt == NULL) ggiPanic("Couldn't get a blit.\n");
 
-	for (;;) {
-		int dx, dy;
-		int stretch_width,stretch_height;
-		static int stretch = 0;
+	bob = ggiBltCreateBob(vis, blt, GA_STORAGE_SWAP, 
+			      100, 100, 1, GT_16BIT);
+	if (bob == NULL) ggiPanic("Couldn't get a blit source.\n");
 
-		ggi_event ev;
-		struct timeval timeout={0,1000};
-
-		ggiEventPoll(vis, emAll, &timeout);
-		usleep(timeout.tv_usec);
-
-		while (ggiEventsQueued(vis, emAll)) {
-			ggiEventRead(vis, &ev, emAll);
-
-			switch(ev.any.type) {
-			case evKeyPress:
-			case evKeyRepeat:
-
-				switch(ev.key.sym) {
-				case GIIUC_Space:
-					stretch ^= 1;
-					break;
-
-				case GIIK_Enter:
-					dx = random() % width;
-					dy = random() % height;
-
-					stretch_width = random() % (width/2);
-					stretch_height = random() % (height/2);
-					if (stretch) {
-						ggiBltBlit2Vis(bob,
-							dx, dy,
-							stretch_width,
-							stretch_height,
-							ROP_NOP);
-					} else {
-						ggiBltBlit2Vis(bob,
-							dx, dy, 0,0,
-							ROP_NOP);
-					}	/* if */
-					break;
-
-				case GIIUC_Escape:
-					goto cleanup;
-
-				}	/* switch */
-			}	/* switch */	
-		}	/* while */
-
-		ggiFlush(vis);
-	}	/* for */
-
-cleanup:
-
-	printf("%s:%i: Check-Point C\n",
-			__FILE__,__LINE__);
-
-	printf("call ggiBltUntie...");
-	rc = ggiBltUntie(&bob);
-	printf("ret-value: %i\n", rc);
-
-	printf("%s:%i: Check-Point D\n",
-			__FILE__,__LINE__);
-
-#if 1
-	rc = ggiGAReleaseList(vis, &reqlist);
-	printf("ret-value from ggiGAReleaseList: %i\n", rc);
-	printf("reqlist.....\n");
-	ggiGAanprintf(vis, reqlist, 1024, NULL, &pr);
-	printf("%s", pr);
-	free(pr);
-
-	printf("Final current resource list.....\n");
-	ggiGAEmptyList(&reqlist);
-	ggiGAGet(vis, &reqlist);
-	ggiGAanprintf(vis, reqlist, 1024, NULL, &pr);
-	printf("%s", pr);
-	free(pr);
-#else
-
-	rc = ggiGAReleaseList(vis, &reslist);
-	printf("ret-value from ggiGAReleaseList: %i\n", rc);
-	printf("reslist.....\n");
-	ggiGAanprintf(vis, reslist, 1024, NULL, &pr);
-	printf("%s", pr);
-	free(pr);
-
-	printf("Final current resource list.....\n");
-	ggiGAEmptyList(&reslist);
-	ggiGAGet(vis, &reslist);
-	ggiGAanprintf(vis, reslist, 1024, NULL, &pr);
-	printf("%s", pr);
-	free(pr);
-#endif
-
-	ggiGAEmptyList(&reqlist);
-	ggiGAEmptyList(&reslist);
-
-	printf("%s:%i: Check-Point E\n",
-			__FILE__,__LINE__);
+        ggiBltSetIdx(blt, 0);
+	ggiBltPutBlit(blt, bob, 100, 100, 100, 100);
+	fprintf(stderr,"here.\n");
 
 	return 0;
 }	/* do_demo */
@@ -257,6 +65,8 @@ cleanup:
 int main(void)
 {
 	ggi_visual_t vis;
+	ggiGA_resource_list reslist;
+	reslist = NULL;
 
 	/* Initialize LibGGI */
 	if (ggiInit() != 0) {
@@ -273,13 +83,17 @@ int main(void)
 	if ((vis = ggiOpen(NULL)) == NULL) {
 		ggiPanic("Unable to open default visual\n");
 	}
+
+	if (ggiSetSimpleMode(vis, GGI_AUTO, GGI_AUTO, 1, GT_AUTO)) {
+		ggiPanic("Could not set mode\n");
+	}
 	
 	/* Turn on asynchronous mode (which should always be used) */
 	ggiSetFlags(vis, GGIFLAG_ASYNC);
 	
 
 	/* Attach the BLT extension to the visual */
-	if (ggiBltAttach(vis, NULL) < 0) {
+	if (ggiBltAttach(vis, &reslist) < 0) {
 		ggiPanic("Unable to attach BLT extension to visual\n");
 	}
 
@@ -287,13 +101,8 @@ int main(void)
 	/* Try the API functions */
 	do_demo(vis);
 
-
 	/* Detach extension from visual */
 	ggiBltDetach(vis);
-
-
-	/* It seems to me that there is an endless loop in ggiClose()
-	 */
 
 	/* Close visual */
 	ggiClose(vis);

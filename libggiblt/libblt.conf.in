@@ -5,5 +5,5 @@
 # ------------			------------------------	--------
 # Displays
 
-display-x-blt			display/X_blt.@DLLEXT@
-#display-xlib-blt		display/X_blt.@DLLEXT@
+#display-x-blt			display/X_blt.@DLLEXT@
+generic-stubs-blt		display/stubs_blt.@DLLEXT@

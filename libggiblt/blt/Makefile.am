@@ -1,5 +1,5 @@
 INCLUDES = -DBUILDING_LIBBLT  -I$(top_srcdir)/include $(extra_includes)
-libblt_la_LIBADD = -lggi -lgg
+libblt_la_LIBADD = -lggi -lgg -lgalloc
 
 lib_LTLIBRARIES = libblt.la
 

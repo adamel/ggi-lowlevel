@@ -41,7 +41,7 @@
 __BEGIN_DECLS
 
 /* Exported variables */
-#ifdef BUILDING_BLT
+#ifdef BUILDING_LIBBLT
 extern uint32     _bltDebugState;
 extern int        _bltDebugSync;
 #else

@@ -31,10 +31,6 @@
 #include <ggi/internal/blt.h>
 #include <ggi/internal/blt_debug.h>
 
-#include <ggi/gg.h> /* We use LibGG to manage config files */
-
-#include <ggi/galloc.h>
-
 /* Static variables 
  */
 static int 	 _bltLibIsUp       = 0;
@@ -43,6 +39,9 @@ static char      _bltconfstub[512] = BLTCONFFILE;
 static char     *_bltconffile      = _bltconfstub+BLTTAGLEN;
 
 static ggiGA_resource_list reqdummy = NULL;
+
+int _bltDebugSync = 0;
+uint32 _bltDebugState = 0;
 
 
 /* Extension ID. Defaulting to -1 should make segfault on abuse more likely...
@@ -66,16 +65,8 @@ static int dummyfunc(void)
 /* Reset all function pointers to dummyfunc */
 static void clearfuncs(bltpriv *priv)
 {
-	priv->tie = (void *)dummyfunc;
-	priv->setimage = (void *)dummyfunc;
-
-	priv->crossblit = (void *)dummyfunc;
-	priv->multicrossblit = (void *)dummyfunc;
-	priv->polycrossblit = (void *)dummyfunc;
-
-	priv->crossvis2vis = (void *)dummyfunc;
-	priv->crossblit2vis = (void *)dummyfunc;
-	priv->blit2vis = (void *)dummyfunc;
+	priv->tie =   (void *)dummyfunc;
+	priv->untie = (void *)dummyfunc;
 }	/* clearfuncs */
 
 
@@ -217,50 +208,13 @@ err0:
 int ggiBltDetach(ggi_visual_t vis)
 {
 	int rc;
-
-	ggiGA_resource_list list = NULL;
-	ggiGA_resource_handle current = NULL;
-	ggiGA_resource_handle next = NULL;
-
-	int type;
-
-	void *priv = NULL;
-
-
-
+	void *priv;
 	priv = LIBGGI_BLTEXT(vis)->priv;
-
 
 	printf("LibBlt: ggiBltDetach(%p) called\n", vis);
 
 	rc = ggiExtensionDetach(vis, _bltID);
 	if (rc != 0) return rc;	
-
-	rc = ggiGAGet(vis, &list);
-	LIB_ASSERT(rc == GALLOC_OK);
-
-	current = list;
-	while (current != NULL) {
-		if (ggiGAGetVisual(current) != vis) {
-			current = ggiGAGetNext(current);
-			continue;
-		}	/* if */
-
-
-		next = ggiGAGetNext(current);
-
-		/* Release all BOB's here */
-		type = (ggiGAGetType(current) & GA_RT_TYPE_MASK);
-		if (type == GA_RT_BOB) {
-			rc = ggiGARelease(vis, &list, &current);
-			LIB_ASSERT(rc == GALLOC_OK);
-		}	/* if */
-
-		current = next;
-	}	/* while */
-
-	rc = ggiGAEmptyList(&list);
-	LIB_ASSERT(rc == GALLOC_OK);
 
 	if (priv != NULL) {
 		free(priv);

@@ -30,7 +30,8 @@
 
 #include <ggi/internal/internal.h>
 #include <ggi/galloc.h>
-
+#include <ggi/internal/galloc_ops.h>
+#include <ggi/mmutil.h>
 
 #define HAVE_STRUCT_BLT
 #include <ggi/blt.h>
@@ -47,109 +48,34 @@ IMPORTVAR ggi_extid _bltID;
 __END_DECLS
 
 
-
-/* Internal data types */
-struct CrossBlt_t {
-	ggiBlt_t src;
-	ggiBlt_t dst;
-	int width, height;
-	enum ggiGA_rop rop;
-};
-
-struct MultiCrossBlt_t {
-	ggiBlt_source_list src;
-	size_t nmemb;
-	ggiBlt_t blt;
-	int width, height;
-};
-
-struct PolyCrossBlt_t {
-	ggiBlt_source_list src;
-	size_t nmemb;
-	ggiBlt_t blt;
-	int width, height;
-};
-
-
-enum blt_op {
-	BLT_CROSSBLIT =		0x0001,
-	BLT_MUTLICROSSBLT =	0x0002,
-	BLT_POLYCROSSBLT =	0x0003,
-};
-
-struct queue_t {
-	struct queue_t *next;
-	enum blt_op op;
-	union {
-		struct CrossBlt_t CrossBlt;
-		struct MultiCrossBlt_t MultiCrossBlt;
-		struct PolyCrossBlt_t PolyCrossBlt;
-	} queuedata;
-};
-
-
 struct ggiBlt {
-	struct ggiGA_resource_props *props;
-	ggiGA_resource_handle res_handle, req_handle;
 	ggi_visual_t vis;
-	int w,h;
 
-	void *alpha;
+	batchop_t trans, sink;
 
-	enum ggiGA_coordbase cm;
-	ggi_flags sync_mode;
+	struct ggiGA_resource_props *req_carb_props;
 
-	struct queue_t *queue;
-
-	/* image */
-	void *target;
+	ggiGA_resource_handle *handles, def_carb_h;
+	int numhandles;
 };
+
+struct ggiBlt_bob {
+	ggi_pixel keyval, keymask;
+	enum ggiGA_rop rop;
+	enum ggiGA_math math;
+	enum ggiBlt_bob_flags flags;
+	ggiGA_resource_handle tank_h, carb_h;
+	void *read, *write;
+};
+typedef struct ggiBlt_bob *ggiBlt_bob_t;
 
 /* Data types for the API functions */
-typedef int (BltTie)(ggiBlt_t blt, ggiGA_resource_handle handle);
-
-typedef int (BltSetImage)(ggiBlt_t blt, ggi_visual_t vis,
-			  int x, int y, unsigned char *alpha);
-
-
-
-typedef int (BltCrossBlit)(ggiBlt_t src, ggiBlt_t dst, int width, int height,
-			   enum ggiGA_rop rop);
-
-typedef int (BltMultiCrossBlit)(ggiBlt_source_list src, size_t nmemb,
-				ggiBlt_t blt, int width, int height);
-
-typedef int (BltPolyCrossBlit)(ggiBlt_source_list src, size_t nmemb,
-			       ggiBlt_t blt, int width, int height);
-
-
-
-typedef int (BltCrossVis2Vis)(ggi_visual_t src, int sx,int sy, int sw,int sh,
-			      ggi_visual_t dst, int dx, int dy,
-			      int width, int height, enum ggiGA_rop rop,
-			      enum ggiGA_coordbase cm);
-
-typedef int (BltCrossBlit2Vis)(ggiBlt_t blt, ggi_visual_t vis,
-			       int dx, int dy, int width, int height,
-			       enum ggiGA_rop rop, enum ggiGA_coordbase cm);
-
-typedef int (BltBlit2Vis)(ggiBlt_t blt, int dx, int dy, int width, int height,
-			  enum ggiGA_rop rop);
-
-
+typedef ggiBlt_t (BltTie)(ggiGA_resource_handle *handles, int numhandles);
+typedef int (BltUntie)(ggiBlt_t *blt);
 
 typedef struct bltpriv {
 	BltTie			*tie;
-	BltSetImage		*setimage;
-
-	BltCrossBlit		*crossblit;
-	BltMultiCrossBlit	*multicrossblit;
-	BltPolyCrossBlit	*polycrossblit;
-
-	BltCrossVis2Vis		*crossvis2vis;
-	BltCrossBlit2Vis	*crossblit2vis;
-	BltBlit2Vis		*blit2vis;
-	
+	BltUntie		*untie;
 
 	ggiGA_resource_list *reqlist;  /* Pointer to application provided 
 					  "global" request list for lazy API */
@@ -162,10 +88,5 @@ typedef struct bltpriv {
 
 /* Used to access the bltpriv structure for a particular visual. */
 #define LIBGGI_BLTEXT(vis) ((bltpriv *)LIBGGI_EXT((vis),_bltID))
-
-
-
-int ggiBltAddQueue(ggiBlt_t blt, enum blt_op op, ...);
-
 
 #endif /* _GGI_BLT_INT_H */

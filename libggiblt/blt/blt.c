@@ -4,6 +4,7 @@
    LibBLT: plain functions
 
    Copyright (C) 2001 Christoph Egger   [Christoph_Egger@t-online.de]
+   Copyright (C) 2001 Brian S. Julin    [bri@tull.umassp.edu]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -27,296 +28,460 @@
 
 #include <ggi/internal/blt.h>
 #include <ggi/internal/blt_debug.h>
-#include <ggi/internal/galloc_ops.h>
-
-#include <stdarg.h>
 
 
-int ggiBltAddBob(ggiGA_resource_list *reqlist,
-		 struct ggiGA_resource_props *props,
-		 ggiGA_resource_handle *handle)
+#if 0
+	/* useful code fragment for debugging */
+	do {
+	  char *foo;
+	  ggiGAanprintf(vis, reqlist, 8191, "", &foo);
+	  fprintf(stderr, "reqlist before check:\n%s\n", foo);
+	  free(foo);
+	} while(0);
+#endif
+
+
+/* LibGAlloc advanced interface.
+ */
+int ggiBltAdd(ggiGA_resource_list *reqlist,
+              struct ggiGA_resource_props **props, /* motor, bobs, carbs */
+              enum ggiGA_resource_type *types, int numresources,
+              ggiGA_resource_handle **handles) {
+	int i, tag, have_primary_carb;
+
+#warning TODO error checking
+
+	if (handles == NULL) return GGI_EARGINVAL;
+	if (*handles == NULL) 
+		*handles = calloc(numresources, sizeof(**handles));
+
+	/* Add motors */
+	tag = 0;
+	for (i = 0; i < numresources; i++) {
+		if (types[i] & GA_RT_MOTOR) {
+			int rc;
+			rc = ggiGAAdd(reqlist, props[i], types[i], handles[i]);
+			if (!tag) 
+				tag = ggiGASetAutoTag(*reqlist, *(handles[i]));
+			else 
+				ggiGASetTag(*(handles[i]), tag);
+		}
+	}
+	have_primary_carb = 0;
+	for (i = 0; i < numresources; i++) {
+		if (types[i] & GA_RT_MOTOR) continue;
+		if (!(types[i] & GA_RT_CARB)) {
+			ggiGAAdd(reqlist, props[i], types[i], handles[i]);
+			continue;
+		}
+		if (!have_primary_carb) {
+			ggiGAAdd(reqlist, props[i], types[i], handles[i]);
+			have_primary_carb = 1;
+			ggiGASetTag(*(handles[i]), tag);
+			continue;
+
+		}
+		ggiGAAddSeeabove(reqlist, props[i], types[i], handles[i]);
+		ggiGASetTag(*(handles[i]), tag);
+	}
+	return 0;
+}
+
+ggiBlt_t ggiBltCreate(ggi_visual_t vis, enum ggiGA_storage_type stype,
+		      int numrows, enum ggiGA_rop rop, enum ggiBlt_flags flags)
 {
-	if (reqlist == NULL) return GGI_EARGINVAL;
-	if (props == NULL) return GGI_EARGINVAL;
-	if (handle == NULL) return GGI_EARGINVAL;
-
-	return ggiGAAdd(reqlist, props, GA_RT_BOB, handle);
-}	/* ggiBltAddBob */
-
-
-ggiBlt_t ggiBltCreateBob(ggi_visual_t vis,
-			 struct ggiGA_resource_props *props)
-{
-	ggiGA_resource_handle reqhandle = NULL;
-	ggiGA_resource_handle reshandle = NULL;
-	ggiGA_resource_handle reshandle2 = NULL;
-	ggiGA_resource_list reslist = NULL;
-	ggiGA_resource_list reslist2 = NULL;
-
-	ggiBlt_t blt;
+	struct ggiGA_resource_props props_m, props_c, *props_p[2];
+	enum ggiGA_resource_type rt[2];
+	ggiGA_resource_handle hand_m, hand_c, *hand_p[2];
+	ggiGA_resource_list reqlist, reslist;
+	ggiBlt_t res;
 	int rc;
-
+	reqlist = reslist = NULL;
 
 	/* Prime the pump -- in case no mode resource in visual yet. */
 	if (*(LIBGGI_BLTEXT(vis)->reqlist) == NULL) {
+		BLTDPRINT_CORE("Jump starting LibGAlloc\n");
 		ggiGAGet(vis, LIBGGI_BLTEXT(vis)->reqlist);
-	}	/* if */
+	}       /* if */
 
-	/* Copy the current resource list into the local reslist1,
-	 * and add our sprite to it, save the handle.
+	/* Copy the current resource list into the local reqlist,
+	 * and add our motor to it, save the handle.
 	 */
-	rc = ggiGAGet(vis, &reslist);
+	rc = ggiGAGet(vis, &reqlist);
 	LIB_ASSERT(rc == GALLOC_OK);
 	if (rc != GALLOC_OK) return NULL;
 
-	rc = ggiBltAddBob(&reslist, props, &reshandle);
-	LIB_ASSERT(rc == GALLOC_OK);
-	if (rc != GALLOC_OK) goto err0;
+	/* Construct props for our motor and carb */
+	props_p[0] = &props_m; 
+	props_p[1] = &props_c;
+	hand_p[0] = &hand_m;
+	hand_p[1] = &hand_c;
+	rt[0] = GA_RT_MOTOR | GA_RT_BOB_DONTCARE;
+	rt[1] = GA_RT_CARB | GA_RT_BOB_DONTCARE;
+	ggiGAClearMotorProperties(&props_m);
+	ggiGAClearCarbProperties(&props_c);
+	props_c.storage_need = props_c.storage_ok = stype;
+	props_c.sub.carb.must.rop = props_c.sub.carb.can.rop = rop;
 
+	ggiBltAdd(&reqlist, props_p, rt, 2, hand_p);
 
-	rc = ggiGACheck(vis, reslist, NULL);
-	if (rc != GALLOC_OK) goto err0;
+        BLTDPRINT_CORE("Checking global reqlist\n");
+        rc = ggiGACheck(vis, reqlist, NULL);
+        BLTDPRINT("%s:%s:%i: return code of ggiGACheck(): %i\n", 
+		  DEBUG_INFO, rc);
+        if (rc != GALLOC_OK) goto err0;
 
+        rc = ggiGASet(vis, reqlist, &reslist);
+        BLTDPRINT("%s:%s:%i: return code of ggiGASet(): %i\n", DEBUG_INFO, rc);
+        if (rc != GALLOC_OK) goto err1;
 
-	rc = ggiGASet(vis, reslist, &reslist2);
-	if (rc != GALLOC_OK) goto err1;
+	/* Create the blt object -- pass the carb, tie will find the motor. */
+	*(hand_p[0]) = ggiGAHandle(reslist, reqlist, *(hand_p[0]));
+	*(hand_p[1]) = ggiGAHandle(reslist, reqlist, *(hand_p[1]));
+	res = ggiBltTie(*hand_p, 2);
+	if (res == NULL) goto err2;
 
+        rc = ggiGAEmptyList(&reqlist);
+        LIB_ASSERT(rc == GALLOC_OK);
 
-	/* Get the handle of the filled-out resource. */
-	reshandle2 = ggiGAHandle(reslist2, reslist, reshandle);
-	LIB_ASSERT(reshandle2 != NULL);
-	if (reshandle2 == NULL) goto err1;
+        /* perform touch-up surgery on the reqlist */
+        rc = ggiGASpliceList(LIBGGI_BLTEXT(vis)->reqlist, &reslist);
+        LIB_ASSERT(rc == GALLOC_OK);
 
-
-	blt = ggiBltTie(reshandle2);
-	if (blt == NULL) goto err2;
-	rc = ggiBltAddBob(LIBGGI_BLTEXT(vis)->reqlist,
-			  props, &reqhandle);
-	LIB_ASSERT(rc == GALLOC_OK);
-	printf("libBlt: rc: %i\n", rc);
-	if (rc != GALLOC_OK) goto err3;
-
-	blt->req_handle = reqhandle;
-	rc = ggiGAEmptyList(&reslist2);
-	LIB_ASSERT(rc == GALLOC_OK);
-
-	printf("libBlt: ggiBltCreateBob returns successfully\n");
-	return blt;
-
- err3:
-	rc = ggiBltUntie(&blt);
-	LIB_ASSERT(rc == GALLOC_OK);
+        BLTDPRINT("%s:%s:%i: completed successfully\n", DEBUG_INFO);
+        return res;
  err2:
-	rc = ggiGARelease(vis, &reslist2, &reshandle2);
-	LIB_ASSERT(rc == GALLOC_OK);
+#warning TODO after LibGAlloc rewrite
  err1:
-	rc = ggiGAEmptyList(&reslist2);
-	LIB_ASSERT(rc == GALLOC_OK);
+        BLTDPRINT("%s:%s:%i: err1\n", DEBUG_INFO);
+        rc = ggiGAEmptyList(&reslist);
+        LIB_ASSERT(rc == GALLOC_OK);
  err0:
-	rc = ggiGAEmptyList(&reslist);
-	LIB_ASSERT(rc == GALLOC_OK);
+        BLTDPRINT("%s:%s:%i: err0\n", DEBUG_INFO);
+        rc = ggiGAEmptyList(&reqlist);
+        LIB_ASSERT(rc == GALLOC_OK);
 
-	printf("libBlt: ggiBltCreateBob returns with an error\n");
-	return NULL;
-}	/* ggiBltCreateBob */
+        BLTDPRINT("%s:%s:%i: returning with error %i\n", DEBUG_INFO, rc);
+        return NULL;
+}
 
+int ggiBltDestroy(ggiBlt_t *blt) {
+#warning TODO after LibGAlloc rewrite
+	free(*blt);
+	*blt = NULL;
+	return 0;
+}
 
-
-int ggiBltDestroyBob(ggiBlt_t *blt)
-{
-	ggiGA_resource_handle handle = NULL;
-	ggi_visual_t vis;
+ggiBlt_source_t ggiBltCreateBob(ggi_visual_t vis, ggiBlt_t forthis,
+				enum ggiGA_storage_type stype, int w, int h,
+				int qty, ggi_graphtype gt) {
+	ggiBlt_source_t res;
+	ggiBlt_bob_t bob;
+	struct ggiGA_resource_props props;
+	ggiGA_resource_list reslist, reqlist;
+	ggiGA_resource_handle hand_t, hand_c;
 	int rc;
 
+	if (vis == NULL) return NULL;
+	if (forthis == NULL) return NULL;
+	if (vis != forthis->vis) return NULL;
+	if ((w <= 0) || (h <= 0)) return NULL; 
+	reslist = reqlist = NULL;
 
-	if (blt == NULL) return GGI_EARGINVAL;
-	if (blt[0] == NULL) return GGI_EARGINVAL;
+#warning TODO: more error checking
 
+	ggiGAGet(vis, &reqlist);
+	ggiGAClearTankProperties(&props);
+	props.qty = qty;
+	props.storage_need = props.storage_ok = stype;
+	props.size.area.x = w;
+	props.size.area.y = h;
+	props.sub.tank.gt = gt;
+	ggiGAAdd(&reqlist, &props, GA_RT_BOB_DONTCARE, &hand_t);
+#warning TODO: use a mutual.
+	ggiGAAddSeeabove(&reqlist, ggiGAGetProperties(forthis->def_carb_h), 
+			 GA_RT_BOB_DONTCARE, &hand_c);
 
-	LIB_ASSERT(blt[0]->vis == ggiGAGetVisual(blt[0]->res_handle));
-	vis = blt[0]->vis;
+        BLTDPRINT_CORE("Checking global reqlist\n");
+        rc = ggiGACheck(vis, reqlist, NULL);
+        BLTDPRINT("%s:%s:%i: return code of ggiGACheck(): %i\n",
+                  DEBUG_INFO, rc);
+        if (rc != GALLOC_OK) goto err0;
 
-	handle = blt[0]->req_handle;
-	LIB_ASSERT(handle != NULL);
+        rc = ggiGASet(vis, reqlist, &reslist);
+        BLTDPRINT("%s:%s:%i: return code of ggiGASet(): %i\n", DEBUG_INFO, rc);
+        if (rc != GALLOC_OK) goto err1;
 
-	rc = ggiBltUntie(blt);
-	LIB_ASSERT(rc == GALLOC_OK);
+	hand_t = ggiGAHandle(reslist, reqlist, hand_t);
+	hand_c = ggiGAHandle(reslist, reqlist, hand_c);
 
-	rc = ggiGARelease(vis, LIBGGI_BLTEXT(vis)->reqlist, &handle);
-	LIB_ASSERT(rc == GALLOC_OK);
+	res = calloc(1, sizeof(struct ggiBlt_source));
+	if (res == NULL) goto err1;
+	bob = res->src1 = calloc(1, sizeof(struct ggiBlt_bob));
+	if (res == NULL) goto err2;
 
-	return rc;
-}	/* ggiBltDestroyBob */
+	bob->tank_h = hand_t;
+	bob->carb_h = hand_c;
+	ggiBltSetSourceIdx(res, 0);
 
+        rc = ggiGAEmptyList(&reqlist);
+        LIB_ASSERT(rc == GALLOC_OK);
 
+        /* perform touch-up surgery on the reqlist */
+        rc = ggiGASpliceList(LIBGGI_BLTEXT(vis)->reqlist, &reslist);
+        LIB_ASSERT(rc == GALLOC_OK);
 
-ggiGA_resource_handle ggiBltGetHandle(ggiBlt_t blt)
+	return (res);
+	
+ err2:  
+	/* Release the resources */
+#warning TODO after LibGAlloc rewrite
+	free(res);
+ err1:
+        BLTDPRINT("%s:%s:%i: err1\n", DEBUG_INFO);
+        rc = ggiGAEmptyList(&reslist);
+        LIB_ASSERT(rc == GALLOC_OK);
+ err0:
+        BLTDPRINT("%s:%s:%i: err0\n", DEBUG_INFO);
+        rc = ggiGAEmptyList(&reqlist);
+        LIB_ASSERT(rc == GALLOC_OK);
+
+        BLTDPRINT("%s:%s:%i: returning with error %i\n", DEBUG_INFO, rc);
+        return NULL;
+}
+
+int ggiReuseBob(ggiBlt_source_t bob, ggiBlt_t forthis) {
+#warning TODO after LibGAlloc rewrite
+	return -1;
+}
+
+int ggiBltDestroyBob(ggiBlt_source_t *bob) {
+	/* Release the resources */
+#warning TODO after LibGAlloc rewrite
+	free((*bob)->src1);
+	free(*bob);
+	bob = NULL;
+	return 0;
+}
+
+/* Functions for BOB based ggiBlt_source objects */
+int ggiBltSetBobRop(ggiBlt_source_t bob, enum ggiGA_rop rop) {
+#warning TODO error checking
+	((ggiBlt_bob_t)(bob->src1))->rop = rop;
+	return 0;
+}
+int ggiBltGetBobRop(ggiBlt_source_t bob, enum ggiGA_rop *rop) {
+#warning TODO error checking
+	*rop = ((ggiBlt_bob_t)(bob->src1))->rop;
+	return 0;
+}
+int ggiBltSetBobKeyValue(ggiBlt_source_t bob, ggi_pixel keyval) {
+#warning TODO error checking
+	((ggiBlt_bob_t)(bob->src1))->keyval = keyval;
+	return 0;
+}
+int ggiBltGetBobKeyValue(ggiBlt_source_t bob, ggi_pixel *keyval) {
+#warning TODO error checking
+	*keyval = ((ggiBlt_bob_t)(bob->src1))->keyval;
+	return 0;
+}
+int ggiBltSetBobKeyMask(ggiBlt_source_t bob, ggi_pixel keymask) {
+#warning TODO error checking
+	((ggiBlt_bob_t)(bob->src1))->keymask = keymask;
+	return 0;
+}
+int ggiBltGetBobKeyMask(ggiBlt_source_t bob, ggi_pixel *keymask) {
+#warning TODO error checking
+	*keymask = ((ggiBlt_bob_t)(bob->src1))->keymask;
+	return 0;
+}
+int ggiBltSetBobFlags(ggiBlt_source_t bob, enum ggiBlt_bob_flags flags) {
+#warning TODO error checking
+	((ggiBlt_bob_t)(bob->src1))->flags = flags;
+	return 0;
+}
+int ggiBltGetBobFlags(ggiBlt_source_t bob, enum ggiBlt_bob_flags *flags) {
+#warning TODO error checking
+	*flags = ((ggiBlt_bob_t)(bob->src1))->flags;
+	return 0;
+}
+
+/* Functions that may work on buf/visual/other types of sources as well */
+int ggiBltSetSourceIdx(ggiBlt_source_t bob, int idx) {
+#warning this code should handle all types of sources, not just bobs
+  ggiBlt_bob_t realbob;
+
+  realbob = (ggiBlt_bob_t)bob->src1;
+  /* This needs to support idx != 0 also, of course :-) */
+  realbob->read =  ggiGAGetProperties(realbob->tank_h)->sub.tank.read;
+  realbob->write = ggiGAGetProperties(realbob->tank_h)->sub.tank.write;
+  return 0;
+}
+int ggiBltGetSourceIdx(ggiBlt_source_t bob, int idx) {
+#warning TODO
+  return -1;
+}
+
+/* Blt interface */
+int ggiBltSetIdx(ggiBlt_t blt, int idx) {
+	if (blt->trans == NULL) return GGI_EARGINVAL;
+	bo_set_in_idx(blt->trans, idx);
+	return 0;
+}
+int ggiBltGetIdx(ggiBlt_t blt, int *idx) {
+	if (blt->trans == NULL) return GGI_EARGINVAL;
+//	*idx = bo_get_in_idx(blt->getidx, idx);  
+	return 0;
+}
+int ggiBltGo(ggiBlt_t blt, int start, int numrows) {
+	if (blt->sink == NULL) return GGI_EARGINVAL;
+	bo_set_out_idx(blt->trans, start);
+	return bo_go(blt->trans, blt->sink, numrows);  
+}
+int ggiBltAt(ggiBlt_t blt) {
+	if (blt->sink == NULL) return GGI_EARGINVAL;  
+//	return bo_at(blt->sink);  
+	return 0;
+}
+
+int ggiBltPutBatchop(ggiBlt_t into, batchop_t from, int numrows) {
+#warning TODO
+	return -1;
+}
+
+int ggiBltPutBlit(ggiBlt_t blt, ggiBlt_source_t source,
+		  long x, long y, int w, int h) {
+	u_int32_t opcode;
+	struct batchparm bp[6] = {
+	  {
+	    parmtype:	BLT_PT_DSTX,
+	    block:	&x,
+	    datasize:	sizeof(int) * 8,
+	    access:	0,
+	    offset:	0,
+	    transient:	0,
+	    step:	0
+	  },
+	  {
+	    parmtype:	BLT_PT_DSTY,
+	    block:	&y,
+	    datasize:	sizeof(int) * 8,
+	    access:	0,
+	    offset:	0,
+	    transient:	0,
+	    step:	0
+	  },
+	  {
+	    parmtype:	BLT_PT_SRCW,
+	    block:	&w,
+	    datasize:	sizeof(int) * 8,
+	    access:	0,
+	    offset:	0,
+	    transient:	0,
+	    step:	0
+	  },
+	  {
+	    parmtype:	BLT_PT_SRCH,
+	    block:	&h,
+	    datasize:	sizeof(int) * 8,
+	    access:	0,
+	    offset:	0,
+	    transient:	0,
+	    step:	0
+	  },
+	  {
+	    parmtype:	GGI_PT_IS_OPCODE,
+	    block:	&opcode,
+	    datasize:	32,
+	    access:	0,
+	    offset:	0,
+	    transient:	0,
+	    step:	0
+	  },
+	  {
+	    parmtype:	BLT_PT_SRCADDR,
+	    block:	&(((ggiBlt_bob_t)(source->src1))->read),
+	    datasize:	sizeof(ggi_pixel) * 8,
+	    access:	0,
+	    offset:	0,
+	    transient:	0,
+	    step:	0
+	  }
+	};
+	struct batchop bo = {
+	  parms: bp,
+	  numparms: 6,
+	};
+
+	opcode = BLT_OP_SIMPLEBLT;
+	bo_set_out_idx(((batchop_t)&bo), 0);
+
+	bo_match(((batchop_t)&bo), blt->trans, NULL);
+	bo_go(((batchop_t)&bo), blt->trans, 1);
+	return -1;
+}
+
+int ggiBltPutReverseBlit(ggiBlt_t blt, ggiBlt_source_t dest,
+                         long x, long y, int w, int h)
 {
-	if (blt == NULL) return NULL;
+#warning TODO
+	return -1;
+}
 
-	return blt->res_handle;
-}	/* ggiBltGetHandle */
+int ggiBltPutStretchBlit(ggiBlt_t blt, ggiBlt_source_t source,
+			 long x, long y, int sw, int sh, long dw, long dh) {
+#warning TODO
+	return -1;
+}
+
+int ggiBltPutZBlit(ggiBlt_t blt, ggiBlt_source_t source,
+		   long x, long y, int w, int h, int ztl, int zbr) {
+#warning TODO
+	return -1;
+}
+
+int ggiBltPutABlit(ggiBlt_t blt, ggiBlt_source_t source,
+		   long x, long y, int w, int h, int atl, int abr) {
+#warning TODO
+	return -1;
+}
+
+int ggiBltAlterBobIdx(ggiBlt_t blt, int *bobidx, int numrows) {
+#warning TODO
+	return -1;
+}
+int ggiBltAlterCoord(ggiBlt_t blt, long *x, long *y, int numrows) {
+#warning TODO
+	return -1;
+}
+int ggiBltAlterBox(ggiBlt_t blt, long *x, long *y, int *w, int *h,
+                   int numrows) {
+#warning TODO
+	return -1;
+}
+int ggiBltAlterStretchBox(ggiBlt_t blt, long *x, long *y, int *w, int *h,
+                          int numrows) {
+#warning TODO
+	return -1;
+}
+int ggiBltAlterZ(ggiBlt_t blt, int *ztl, int *zbr, int numrows) {
+#warning TODO
+	return -1;
+}
+int ggiBltAlterA(ggiBlt_t blt, int *atl, int *abr, int numrows) {
+#warning TODO
+	return -1;
+}
 
 
 /* Set the default base for the coordinates: Either pixels or dots
  */
-int ggiBltSetCoordBase(ggiBlt_t blt, enum ggiGA_coordbase cm)
-{
-	if (blt == NULL) return GGI_EARGINVAL;
+int ggiBltSetCoordBase(ggiBlt_t blt, enum ggiGA_coordbase cb) {
+#warning TODO
+	return 0;
+}
+enum ggiGA_coordbase ggiBltGetCoordBase(ggiBlt_t blt) {
+#warning TODO
+	return 0;
+}
 
-	LIB_ASSERT(cm == GA_COORDBASE_PIXELS || cm == GA_COORDBASE_DOTS);
-	blt->cm = cm;
-
-	return GALLOC_OK;
-}	/* ggiBltSetCoordBase */
-
-
-enum ggiGA_coordbase ggiBltGetCoordBase(ggiBlt_t blt)
-{
-	if (blt == NULL) return GGI_EARGINVAL;
-
-	return blt->cm;
-}	/* ggiBltGetCoordBase */
-
-
-int ggiBltSetSyncMode(ggiBlt_t blt, ggi_flags sync)
-{
-	if (blt == NULL) return GGI_EARGINVAL;
-
-	LIB_ASSERT(sync == BLTFLAG_SYNC || sync == BLTFLAG_ASYNC);
-	blt->sync_mode = sync;
-
-	return GALLOC_OK;
-}	/* ggiBltSetSyncMode */
-
-
-ggi_flags ggiBltGetSyncMode(ggiBlt_t blt)
-{
-	if (blt == NULL) return GGI_EARGINVAL;
-
-	return blt->sync_mode;
-}	/* ggiBltGetSyncMode */
-
-
-
-int ggiBltAddQueue(ggiBlt_t blt, enum blt_op op, ...)
-{
-	int rc = GALLOC_OK;
-	struct queue_t *queue = NULL;
-	va_list ap;
-
-	if (blt == NULL) return GGI_EARGINVAL;
-
-	if (blt->queue == NULL) {
-		blt->queue = calloc(1, sizeof(struct queue_t));
-		if (!blt->queue) return GGI_ENOMEM;
-
-		queue = blt->queue;
-	} else {
-		/* go to the end */
-		queue = blt->queue;
-		while (queue->next != NULL) queue = queue->next;
-
-		/* add new entry */
-		queue->next = calloc(1, sizeof(struct queue_t));
-		if (!queue->next) return GGI_ENOMEM;
-		queue = queue->next;
-	}	/* if */
-
-	va_start(ap, op);
-
-	queue->op = op;
-	switch (op) {
-	case BLT_CROSSBLIT:
-		queue->queuedata.CrossBlt.src = va_arg(ap, ggiBlt_t);
-		queue->queuedata.CrossBlt.dst = va_arg(ap, ggiBlt_t);
-		queue->queuedata.CrossBlt.width = va_arg(ap, int);
-		queue->queuedata.CrossBlt.height = va_arg(ap, int);
-		queue->queuedata.CrossBlt.rop = va_arg(ap, enum ggiGA_rop);
-		break;
-
-	case BLT_MUTLICROSSBLT:
-		queue->queuedata.MultiCrossBlt.src = va_arg(ap, ggiBlt_source_list);
-		queue->queuedata.MultiCrossBlt.nmemb = va_arg(ap, size_t);
-		queue->queuedata.MultiCrossBlt.blt = va_arg(ap, ggiBlt_t);
-		queue->queuedata.MultiCrossBlt.width = va_arg(ap, int);
-		queue->queuedata.MultiCrossBlt.height = va_arg(ap, int);
-		break;
-
-	case BLT_POLYCROSSBLT:
-		queue->queuedata.PolyCrossBlt.src = va_arg(ap, ggiBlt_source_list);
-		queue->queuedata.PolyCrossBlt.nmemb = va_arg(ap, size_t);
-		queue->queuedata.PolyCrossBlt.blt = va_arg(ap, ggiBlt_t);
-		queue->queuedata.PolyCrossBlt.width = va_arg(ap, int);
-		queue->queuedata.PolyCrossBlt.height = va_arg(ap, int);
-		break;
-
-	default:
-		rc = GALLOC_EFAILED;
-		break;
-	}	/* switch */
-
-	va_end(ap);
-
-	return rc;
-}	/* ggiBltAddQueue */
-
-
-/* Does all blitting operations, if it is in ASYNC -mode */
-int ggiBltFlush(ggiBlt_t blt)
-{
-	int rc, ret;
-	struct queue_t *queue = NULL;
-	struct queue_t *next = NULL;
-
-	if (blt == NULL) return GGI_EARGINVAL;
-
-	rc = GALLOC_OK;
-	ret = GALLOC_OK;
-
-	queue = blt->queue;
-	blt->queue = NULL;
-	while (queue != NULL) {
-		next = queue->next;
-
-		switch (queue->op) {
-		case BLT_CROSSBLIT:
-			rc = LIBGGI_BLTEXT(blt->vis)->crossblit(
-					queue->queuedata.CrossBlt.src,
-					queue->queuedata.CrossBlt.dst,
-					queue->queuedata.CrossBlt.width,
-					queue->queuedata.CrossBlt.height,
-					queue->queuedata.CrossBlt.rop);
-			break;
-
-		case BLT_MUTLICROSSBLT:
-			rc = LIBGGI_BLTEXT(blt->vis)->multicrossblit(
-					queue->queuedata.MultiCrossBlt.src,
-					queue->queuedata.MultiCrossBlt.nmemb,
-					queue->queuedata.MultiCrossBlt.blt,
-					queue->queuedata.MultiCrossBlt.width,
-					queue->queuedata.MultiCrossBlt.height);
-			break;
-
-		case BLT_POLYCROSSBLT:
-			rc = LIBGGI_BLTEXT(blt->vis)->polycrossblit(
-					queue->queuedata.PolyCrossBlt.src,
-					queue->queuedata.PolyCrossBlt.nmemb,
-					queue->queuedata.PolyCrossBlt.blt,
-					queue->queuedata.PolyCrossBlt.width,
-					queue->queuedata.PolyCrossBlt.height);
-			break;
-
-		default:
-			rc = GALLOC_EFAILED;
-			break;
-		}	/* switch */
-
-		if (rc != GALLOC_OK) ret = rc;
-		free(queue);
-
-		queue = next;
-	}	/* while */
-
-	return ret;
-}	/* ggiBltFlush */

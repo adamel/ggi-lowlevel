@@ -1,0 +1,194 @@
+<refentry id="ggiBltSetBobFlags">
+
+<refmeta>
+<refentrytitle><function/ggiBltSetBobFlags/</refentrytitle>
+<manvolnum/3ggi/
+<refmiscinfo/GGI/
+</refmeta>
+
+<refnamediv>
+<refname/ggiBltSetBobBobFlags/
+<refname/ggiBltGetBobBobFlags/
+<refname/ggiBltSetBobRop/
+<refname/ggiBltGetBobRop/
+<refname/ggiBltSetBobKeyValue/
+<refname/ggiBltGetBobKeyValue/
+<refname/ggiBltSetBobKeyMask/
+<refname/ggiBltGetBobKeyMask/
+<refpurpose>Set or get the flags and ROP behavior of a BOB
+</refpurpose>
+</refnamediv>
+
+<refsynopsisdiv>
+<funcsynopsis>
+<funcsynopsisInfo>#include &lt;ggi/blt.h&gt;</funcsynopsisInfo>
+<funcprototype>
+<funcdef>int <function/ggiBltSetBobFlags/</funcdef>
+<paramdef>
+ggiBlt_source_t <parameter/bob/, 
+enum ggiBlt_bob_flags <parameter/flags/</paramdef>
+</funcprototype>
+<funcprototype>
+<funcdef>int <function/ggiBltGetBobFlags/</funcdef>
+<paramdef>
+ggiBlt_source_t <parameter/bob/, 
+enum ggiBlt_bob_flags *<parameter/flags/</paramdef>
+</funcprototype>
+<funcprototype>
+<funcdef>int <function/ggiBltSetBobRop/</funcdef>
+<paramdef>
+ggiBlt_source_t <parameter/bob/, 
+enum ggiGA_rop <parameter/rop/</paramdef>
+</funcprototype>
+<funcprototype>
+<funcdef>int <function/ggiBltGetBobRop/</funcdef>
+<paramdef>
+ggiBlt_source_t <parameter/bob/, 
+enum ggiGA_rop *<parameter/rop/</paramdef>
+</funcprototype>
+<funcprototype>
+<funcdef>int <function/ggiBltSetBobKeyValue/</funcdef>
+<paramdef>
+ggiBlt_source_t <parameter/bob/, 
+ggi_pixel <parameter/keyval/
+</paramdef>
+</funcprototype>
+<funcprototype>
+<funcdef>int <function/ggiBltGetBobKeyValue/</funcdef>
+<paramdef>
+ggiBlt_source_t <parameter/bob/, 
+ggi_pixel *<parameter/keyval/
+</paramdef>
+</funcprototype>
+<funcprototype>
+<funcdef>int <function/ggiBltSetBobKeyMask/</funcdef>
+<paramdef>
+ggiBlt_source_t <parameter/bob/, 
+ggi_pixel <parameter/keymask/
+</paramdef>
+</funcprototype>
+<funcprototype>
+<funcdef>int <function/ggiBltGetBobKeyMask/</funcdef>
+<paramdef>
+ggiBlt_source_t <parameter/bob/, 
+ggi_pixel *<parameter/keymask/
+</paramdef>
+</funcprototype>
+</funcsynopsis>
+</refsynopsisdiv>
+
+<refsect1>
+<title>Description</title>
+
+<para>
+<function/ggiBltSetBobFlags/ and <function/ggiBltGetBobFlags/ set 
+and read, respectively, the current special flags of a BOB.  Presently
+the only flag value defined is BLT_BOBFLAGS_KEYNOT, which alters the
+sense of the destination color keying comparison (see below).
+</para>
+<para>
+<function/ggiBltSetBobRop/ and <function/ggiBltGetBobRop/ set 
+and read, respectively, the current raster operation imparted
+to a blit operation when a BOB is placed into a Blt with one of 
+the <function/ggiBltPut*/ functions.
+</para>
+<para>
+<function/ggiBltSetBobKeyValue/ and <function/ggiBltGetBobKeyValue/ set and 
+read, respectively, the pixel value imparted as a destination "color key" to 
+a blit operation when a BOB is placed into a Blt with one of the 
+<function/ggiBltPut*/ functions.  The blit only alters pixels in the 
+destination which previously contain this value, unless the
+key mask (see below) is non-zero or the BLT_BOBFLAGS_KEYNOT bit is set,
+the latter of which reverses the behavior, altering all pixels except
+those that previously contain this value.
+</para>
+<para>
+<function/ggiBltSetBobKeyMask/ and <function/ggiBltGetBobKeyMask/ set and read,
+respectively, the pixel value imparted as a destination "color key mask" 
+to a blit operation when a BOB is placed into a Blt with one of the 
+<function/ggiBltPut*/ functions.  Bits set in this value are treated as 
+"dont care" bits when compared to the "color key" set by 
+<function/ggiBltSetKeyValue/.
+</para>
+<para>
+Once imparted through a <function/ggiBltPut*/ function, calling these 
+functions again on this BOB with a different value will not alter the 
+respective property in the blit's precompiled operation, only the property 
+to be imparted to future operations.
+</para>
+</refsect1>
+
+<refsect1>
+<title>Return value</title>
+
+<para>All four functions <ReturnValue/0/ for OK or a negative value on failure.
+</para>
+
+</refsect1>
+</refentry>
+
+
+<refentry id="ggiBltSetSourceIdx">
+
+<refmeta>
+<refentrytitle><function/ggiBltSetSourceIdx/</refentrytitle>
+<manvolnum/3ggi/
+<refmiscinfo/GGI/
+</refmeta>
+
+<refnamediv>
+<refname/ggiBltSetBobSourceIdx/
+<refname/ggiBltGetBobSourceIdx/
+<refpurpose>Set or get the texture index of a BOB or other LibBlt data source.
+</refpurpose>
+</refnamediv>
+
+<refsynopsisdiv>
+<funcsynopsis>
+<funcsynopsisInfo>#include &lt;ggi/blt.h&gt;</funcsynopsisInfo>
+<funcprototype>
+<funcdef>int <function/ggiBltSetSourceIdx/</funcdef>
+<paramdef>
+ggiBlt_source_t <parameter/bob/, 
+int <parameter/idx/</paramdef>
+</funcprototype>
+<funcprototype>
+<funcdef>int <function/ggiBltGetSourceIdx/</funcdef>
+<paramdef>
+ggiBlt_source_t <parameter/bob/, 
+int *<parameter/idx/</paramdef>
+</funcprototype>
+</funcsynopsis>
+</refsynopsisdiv>
+
+<refsect1>
+<title>Description</title>
+
+<para>
+<function/ggiBltSetSourceIdx/ and <function/ggiBltGetSourceIdx/ set 
+and read, respectively, the texture index of a BOB or other LibBlt 
+data source, which is imparted to a blit operation when a BOB is placed 
+into a Blt with one of the <function/ggiBltPut*/ functions.  Data
+is taken from the managed area with the given index when corresponding
+precompiled operation is sent to the target.
+</para>
+<para>
+(Note: an alternate form is planned which will use a linear address 
+into the managed area, as well.)
+</para>
+<para>
+Once imparted through a <function/ggiBltPut*/ function, calling these
+functions again on this BOB with a different value will not alter the 
+the blit's precompiled operation, only the texture to be imparted to 
+future operations.
+</para>
+</refsect1>
+
+<refsect1>
+<title>Return value</title>
+
+<para>All functions <ReturnValue/0/ for OK or a negative value on failure.
+</para>
+
+</refsect1>
+</refentry>

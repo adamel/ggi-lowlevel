@@ -5,7 +5,9 @@
 Introduction
 ============
 
-LibBLT is a LibGGI extension meant to act access to blitting objects.
+LibBLT is a LibGGI extension which provides advanced blitting operations.
+The focus of LibBlt is to supply both a feature rich API, and maximum
+pipeline efficiency/hardware acceleration where available.
 
 
 GGI resources
@@ -15,3 +17,4 @@ Web site: http://www.ggi-project.org/
 FTP site: ftp://ftp.ggi-project.org/pub/ggi
 
 Christoph Egger		[Christoph_Egger@t-online.de]
+Brian S. Julin		[bri@tull.umassp.edu]
