@@ -49,7 +49,8 @@ int ggiBltAdd(ggiGA_resource_list *reqlist,
               enum ggiGA_resource_type *types, int numresources,
               ggiGA_resource_handle **handles)
 {
-	int i, tag, have_primary_carb;
+	int i, have_primary_carb;
+	tag_t tag;
 
 	if (handles == NULL) return GGI_EARGINVAL;
 	if (reqlist == NULL) return GGI_EARGINVAL;
@@ -58,7 +59,7 @@ int ggiBltAdd(ggiGA_resource_list *reqlist,
 	if (types == NULL) return GGI_EARGINVAL;
 
 	if (*handles == NULL) {
-		*handles = calloc(numresources, sizeof(**handles));
+		*handles = calloc((size_t)(numresources), sizeof(**handles));
 		if (*handles == NULL) return GGI_ENOMEM;
 	}	/* if */
 

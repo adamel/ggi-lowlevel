@@ -45,7 +45,7 @@ static int do_demo(ggi_visual_t vis)
 	height = mode.visible.y;
 
 	/* Set up the random number generator. */
-	srandom(time(NULL));
+	srandom((unsigned long)time(NULL));
 
 	blt = ggiBltCreate(vis, GA_STORAGE_SWAP, 50, 0, 0);
 	if (blt == NULL) ggiPanic("Couldn't get a blit.\n");

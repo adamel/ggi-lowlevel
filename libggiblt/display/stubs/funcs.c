@@ -36,7 +36,7 @@ ggiBlt_t BLT_stubs_tie(ggiGA_resource_handle *handles, int numhandles)
 
 	res = calloc(1, sizeof(struct ggiBlt));
 	if (res == NULL) goto out;
-	res->handles = calloc(numhandles, sizeof(ggiGA_resource_handle));
+	res->handles = calloc((size_t)numhandles, sizeof(ggiGA_resource_handle));
 	if (res->handles == NULL) goto err1;
 	res->numhandles = numhandles;
 	res->vis = ggiGAGetVisual(handles[0]);
@@ -48,7 +48,7 @@ ggiBlt_t BLT_stubs_tie(ggiGA_resource_handle *handles, int numhandles)
 		if (ggiGAIsCarb(handles[i])) res->def_carb_h = handles[i];
 	}
 
-	res->trans = calloc(sizeof(struct batchop), 1);
+	res->trans = calloc(sizeof(struct batchop), (size_t)(1));
 	if (res->trans == NULL) goto err2;
 
 	res->trans->numparms = BLT_STUBS_NUMPARMS;

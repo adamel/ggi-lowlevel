@@ -131,6 +131,9 @@ struct ggiBlt_source { /* Yes, this is a public, non-opaque structure. */
 	ggiBlt_source_list next;
 };
 
+
+
+
 /* API functions
  */
 
@@ -147,6 +150,7 @@ ggiBlt_source_t ggiBltCreateBob(ggi_visual_t vis, ggiBlt_t forthis,
 int ggiReuseBob(ggiBlt_source_t bob, ggiBlt_t forthis);
 int ggiBltDestroyBob(ggiBlt_source_t *blt);
 
+
 /* LibGAlloc advanced interface.
  */
 int ggiBltAdd(ggiGA_resource_list *reqlist,
@@ -154,6 +158,7 @@ int ggiBltAdd(ggiGA_resource_list *reqlist,
               enum ggiGA_resource_type *types,
               int numresources,
               ggiGA_resource_handle **handles);
+
 /* More convenient functions can be added as needed. */
 ggiBlt_t ggiBltTie(ggiGA_resource_handle *handles, int numhandles);
 int ggiBltUntie(ggiBlt_t *blt);
