@@ -1,4 +1,4 @@
-/* $Id: crossblit.c,v 1.8 2003/12/12 23:40:25 agraef Exp $
+/* $Id: crossblit.c,v 1.9 2003/12/13 01:34:44 cegger Exp $
 ******************************************************************************
 
    Graphics library for GGI.
@@ -55,9 +55,7 @@ int GGI_stubs_a8_crossblit(ggi_visual * src, int sx, int sy, int w, int h,
 	ggi_ll_ststate_t sststate =
 	    sabuf ? (GGI_LL_STSTATE(sabuf)) : NULL, dststate =
 	    GGI_LL_STSTATE(dabuf);
-	enum ggiBuf_flags saflags =
-	    sabuf ? ((GGI_LL_MATHGC(sabuf))->math) : 0, daflags =
-	    (GGI_LL_MATHGC(dabuf))->math;
+	enum ggiBuf_flags daflags = (GGI_LL_MATHGC(dabuf))->math;
 
 	LIBGGICLIP_COPYBOX(dst, sx, sy, w, h, dx, dy);
 
