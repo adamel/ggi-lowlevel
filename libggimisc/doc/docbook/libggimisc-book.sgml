@@ -34,9 +34,22 @@ DocBook/SGML, just mail me the ASCII version and I
 
 </preface>
 
+<reference id="libggimisc-ref">
+<title>LibGGIMisc Reference</title>
+<refentry id="libggimisc-introduction">
+<refmeta>
+<refentrytitle><systemitem/libggimisc/</refentrytitle>
+<manvolnum/7ggimisc/
+<refmiscinfo/GGI/
+</refmeta>
 
-<chapter id="libggimisc-intro">
-<title/Introduction/
+<refnamediv>
+<refname><systemitem/libggimisc/</refname>
+<refpurpose/Add-on to LibGGI for extraneous features/
+</refnamediv>
+
+<refsect1>
+<title/Description/
 
 <para>
 <firstterm>LibGGIMisc</firstterm> is a LibGGI extension implementing
@@ -49,69 +62,33 @@ LibGGIMisc consists of a main library (<filename/libggimisc.so/) and a few
 the necessary drivers taking hints from the graphics device if necessary.
 </para>
 
-</chapter>
-
-<chapter id="libggimisc-splitline">
-<title>Hardware Split Line</title>
-
-<refentry ID="ggiSetSplitline">
-
-<refmeta>
-<refentrytitle><function/ggiSetSplitline/</refentrytitle>
-<manvolnum>3ggi</manvolnum>
-<refmiscinfo>GGI</refmiscinfo>
-</refmeta>
-
-<refnamediv>
-<refname/ggiSetSplitline/
-<refpurpose>Set the hardware split line feature</refpurpose>
-</refnamediv>
-
-<refsynopsisdiv>
-<funcsynopsis>
-<funcsynopsisInfo>#include &lt;ggi/misc.h&gt;</funcsynopsisInfo>
-<funcprototype>
-<funcdef>int <function/ggiSetSplitline/</funcdef>
-<paramdef>
-ggi_visual_t <parameter/vis/, 
-int <parameter/y/
-</paramdef>
-</funcprototype>
-</funcsynopsis>
-</refsynopsisdiv>
-
-<refsect1>
-<title>Description</title>
-
-<para>
-Original VGA adaptors in order to be efficient when displaying 
-vertically scrolling scenery implemented a feature that, when 
-used in combination with the display origin, could cause the
-screen to wrap.  This essentially means you can take the framebuffer
-and seamlessly join the top edge to the bottom edge, creating 
-a cylinder of data that you could scroll up or down without actually
-performing memory move operations.  This functions sets the 
-<parameter/y/ coordinate at which the screen wraps back.
-</para>
 </refsect1>
 
 <refsect1>
-<title>Return value</title>
-<para><ReturnValue/0/ for OK, otherwise an error code.
-</para>
+<title>See Also</title>
+<simplelist TYPE=inline>
+<member>
+<xref linkEnd="ggiWaitRayPos">
+</member>
+<member>
+<xref linkEnd="ggiGetRayPos">
+</member>
+<member>
+<xref linkEnd="ggiSetSplitLine">
+</member>
+
+</simplelist>
 </refsect1>
 
 </refentry>
 
-</chapter>
-<chapter id="libggimisc-raypos">
-<title>CRT Ray Position and Retrace</title>
+<!-- This should go into libggimisc-api as it grows -->
 
-<refentry ID="ggiGetRayPos">
+<refentry id="ggiGetRayPos">
 
 <refmeta>
 <refentrytitle><function/ggiGetRayPos/</refentrytitle>
-<manvolnum>3ggi</manvolnum>
+<manvolnum>3ggimisc</manvolnum>
 <refmiscinfo>GGI</refmiscinfo>
 </refmeta>
 
@@ -169,11 +146,11 @@ either dimension:
 </refentry>
 
 
-<refentry ID="ggiWaitRayPos">
+<refentry id="ggiWaitRayPos">
 
 <refmeta>
 <refentrytitle><function/ggiWaitRayPos/</refentrytitle>
-<manvolnum>3ggi</manvolnum>
+<manvolnum>3ggimisc</manvolnum>
 <refmiscinfo>GGI</refmiscinfo>
 </refmeta>
 
@@ -233,7 +210,59 @@ accomplishes what you want to do.
 </refsect1>
 
 </refentry>
-</chapter>
+
+
+
+<refentry id="ggiSetSplitline">
+
+<refmeta>
+<refentrytitle><function/ggiSetSplitline/</refentrytitle>
+<manvolnum>3ggimisc</manvolnum>
+<refmiscinfo>GGI</refmiscinfo>
+</refmeta>
+
+<refnamediv>
+<refname/ggiSetSplitline/
+<refpurpose>Set the hardware split line feature</refpurpose>
+</refnamediv>
+
+<refsynopsisdiv>
+<funcsynopsis>
+<funcsynopsisInfo>#include &lt;ggi/misc.h&gt;</funcsynopsisInfo>
+<funcprototype>
+<funcdef>int <function/ggiSetSplitline/</funcdef>
+<paramdef>
+ggi_visual_t <parameter/vis/, 
+int <parameter/y/
+</paramdef>
+</funcprototype>
+</funcsynopsis>
+</refsynopsisdiv>
+
+<refsect1>
+<title>Description</title>
+
+<para>
+Original VGA adaptors in order to be efficient when displaying 
+vertically scrolling scenery implemented a feature that, when 
+used in combination with the display origin, could cause the
+screen to wrap.  This essentially means you can take the framebuffer
+and seamlessly join the top edge to the bottom edge, creating 
+a cylinder of data that you could scroll up or down without actually
+performing memory move operations.  This functions sets the 
+<parameter/y/ coordinate at which the screen wraps back.
+</para>
+</refsect1>
+
+<refsect1>
+<title>Return value</title>
+<para><ReturnValue/0/ for OK, otherwise an error code.
+</para>
+</refsect1>
+
+</refentry>
+
+
+</reference>
 
 </book>
-
