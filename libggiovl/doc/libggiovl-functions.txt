@@ -514,7 +514,7 @@ Description
    all the coordinates and sizes are given in the units which were
    last set with the function ggiOvlSetCoordBase.  In addition, where
    noted below, coordinates are offset by the values last passed to
-   `ggiOvlSetCoordBase`.  New resources, opon which
+   `ggiOvlSetCoordBase`.  New resources, upon which
    `ggiOvlSetCoordbase` has never been used, start with their point of
    origin at the top left corner of the visual, and use the same units
    that were used to negotiate them via the `ggiOvlAdd*` or
@@ -525,7 +525,7 @@ Description
 
 `ggiOvlSetPos` positions the graphics overlay with the top left corner
 at the given coordinates :p:`x` and :p:`y`.  The actual coordinates
-used may be altered by the target subsystem if their are restrictions
+used may be altered by the target subsystem if there are restrictions
 on the placement of the resource.  `ggiOvlGetPos` will read the actual
 position of the resource into the offered parameters :p:`x` and
 :p:`y`.  `ggiOvlMove` is just another name for `ggiOvlSetPos`.  The
@@ -542,7 +542,7 @@ contents of the resource may be displayed.
 
 
 `ggiOvlSetLense` alters the contents displayed inside the overlay on
-resources which support zooming, tesslation, and panning.  The
+resources which support zooming, tesselation, and panning.  The
 parameters are given in the same units as those of the above five
 functions, and if the contents are not to be panned or zoomed, :p:`x`,
 :p:`y` will have the same values as last supplied to `ggiOvlSetPos`
@@ -554,7 +554,7 @@ below.
 `ggiOvlSetVals` is used to set all the positioning and lense
 parameters at the same time.  It is recommended to use this function,
 rather than the above, when you need to perform a combination of
-positioning, sizing, or zooming, operations on the overlay, for two
+positioning, sizing, or zooming operations on the overlay, for two
 reasons: Firstly, if you are setting these parameters on an overlay
 which is not hidden, this will likely induce less user-visible
 artifacts; Secondly, some resources may not support the intermediate
