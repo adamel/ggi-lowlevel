@@ -1,4 +1,4 @@
-/* $Id: stubs.c,v 1.14 2004/11/03 21:42:22 cegger Exp $
+/* $Id: stubs.c,v 1.15 2004/11/27 01:37:33 soyt Exp $
 ******************************************************************************
 
    LibOVL: extension stubs
@@ -166,7 +166,7 @@ int ggiOvlSetPos(ggiOvl_t ovl, long x, long y)
 	ggiOvl_llpriv_t priv;
 	struct ggiGA_resource_props *mp;
 	ggiGA_resource_handle m;
-	APP_ASSERT(ovl);
+	OVL_APPASSERT(ovl);
 
 	cb = GGI_LL_CB(ovl);
 	if (cb != NULL) _ovl_cb2xy(cb, x, y, &x, &y);
@@ -233,7 +233,7 @@ int ggiOvlSetSize(ggiOvl_t ovl, long w, long h)
 	ggiOvl_llpriv_t priv;
 	struct ggiGA_resource_props *mp;
 	ggiGA_resource_handle m;
-	APP_ASSERT(ovl);
+	OVL_APPASSERT(ovl);
 
 	cb = GGI_LL_CB(ovl);
 	if (cb != NULL) _ovl_cb2wh(cb, w, h, &w, &h);
@@ -321,7 +321,7 @@ int ggiOvlSetLense(ggiOvl_t ovl, long x, long y, long w, long h)
 	ggiOvl_llpriv_t priv;
 	struct ggiGA_resource_props *mp;
 	ggiGA_resource_handle m;
-	APP_ASSERT(ovl);
+	OVL_APPASSERT(ovl);
 
 	cb = GGI_LL_CB(ovl);
 	if (cb != NULL) _ovl_cb2xy(cb, x, y, &x, &y);
@@ -352,8 +352,8 @@ int ggiOvlSetVals(ggiOvl_t ovl, long x, long y, long w, long h,
 	ggiOvl_llpriv_t priv;
 	struct ggiGA_resource_props *mp;
 	ggiGA_resource_handle m;
-	APP_ASSERT(ovl);
-
+	OVL_APPASSERT(ovl);
+	
 	cb = GGI_LL_CB(ovl);
 	if (cb != NULL) _ovl_cb2xy(cb, x, y, &x, &y);
 

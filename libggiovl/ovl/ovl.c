@@ -1,4 +1,4 @@
-/* $Id: ovl.c,v 1.27 2004/09/18 12:28:38 cegger Exp $
+/* $Id: ovl.c,v 1.28 2004/11/27 01:37:33 soyt Exp $
 ******************************************************************************
 
    LibOVL: misc API functions
@@ -36,7 +36,7 @@ ggiGA_resource_handle ggiOvlGetMotorHandle(ggiOvl_t ovl)
 {
 	ggiGA_resource_handle *hand;
 
-	APP_ASSERT(ovl != NULL);
+	OVL_APPASSERT(ovl != NULL);
 
 	hand = GA_LL(ovl);
 	if (hand == NULL) return NULL;
@@ -54,7 +54,7 @@ ggiGA_resource_handle ggiOvlGetTankHandle(ggiOvl_t ovl, int which)
 {
 	ggiGA_resource_handle *hand;
 
-	APP_ASSERT(ovl != NULL);
+	OVL_APPASSERT(ovl != NULL);
 
 	hand = GA_LL(ovl);
 	if (hand == NULL) return NULL;
@@ -72,7 +72,7 @@ ggiGA_resource_handle ggiOvlGetCarbHandle(ggiOvl_t ovl)
 {
 	ggiGA_resource_handle *hand;
 
-	APP_ASSERT(ovl != NULL);
+	OVL_APPASSERT(ovl != NULL);
 
 	hand = GA_LL(ovl);
 	if (hand == NULL) return NULL;
@@ -90,7 +90,7 @@ ggiGA_resource_handle ggiOvlGetCarbHandle(ggiOvl_t ovl)
 int ggiOvlClearMotorProperties(struct ggiGA_resource_props *prop)
 {
 	int rc = GALLOC_OK;
-	APP_ASSERT(prop != NULL);
+	OVL_APPASSERT(prop != NULL);
 
 	rc = ggiGAClearMotorProperties(prop);
 	OVL_ASSERT(rc == GALLOC_OK);
@@ -104,7 +104,7 @@ int ggiOvlClearMotorProperties(struct ggiGA_resource_props *prop)
 int ggiOvlClearCarbProperties(struct ggiGA_resource_props *prop)
 {
 	int rc = GALLOC_OK;
-	APP_ASSERT(prop != NULL);
+	OVL_APPASSERT(prop != NULL);
 
 	rc = ggiGAClearCarbProperties(prop);
 	OVL_ASSERT(rc == GALLOC_OK);
@@ -118,7 +118,7 @@ int ggiOvlClearCarbProperties(struct ggiGA_resource_props *prop)
 int ggiOvlClearTankProperties(struct ggiGA_resource_props *prop)
 {
 	int rc = GALLOC_OK;
-	APP_ASSERT(prop != NULL);
+	OVL_APPASSERT(prop != NULL);
 
 	rc = ggiGAClearTankProperties(prop);
 	OVL_ASSERT(rc == GALLOC_OK);
@@ -134,7 +134,7 @@ int ggiOvlGetPos(ggiOvl_t ovl, long *x, long *y)
 	ggi_ll_pos_t	pos;
 	ggi_ll_cb_t	cb;
 
-	APP_ASSERT(ovl != NULL);
+	OVL_APPASSERT(ovl != NULL);
 	
 	pos = GGI_LL_POS(ovl);
 	cb  = GGI_LL_CB(ovl);
@@ -161,7 +161,7 @@ int ggiOvlGetSize(ggiOvl_t ovl, long *w, long *h)
 	ggi_ll_pos_t	pos;
 	ggi_ll_cb_t	cb;
 
-	APP_ASSERT(ovl != NULL);
+	OVL_APPASSERT(ovl != NULL);
 	
 	pos = GGI_LL_POS(ovl);
 	cb  = GGI_LL_CB(ovl);
@@ -187,7 +187,7 @@ int ggiOvlGetLense(ggiOvl_t ovl, long *x, long *y, long *w, long *h)
 	ggi_ll_lense_t	lense;
 	ggi_ll_cb_t	cb;
 
-	APP_ASSERT(ovl != NULL);
+	OVL_APPASSERT(ovl != NULL);
 	
 	lense = GGI_LL_LENSE(ovl);
 	cb  = GGI_LL_CB(ovl);
@@ -214,7 +214,7 @@ int ggiOvlGetPriority(ggiOvl_t ovl, uint32 *slot)
 {
 	ggiOvl_llpriv_t	ovlext;
 
-	APP_ASSERT(ovl != NULL);
+	OVL_APPASSERT(ovl != NULL);
 
 	ovlext = OVL_LL(ovl);
 

@@ -1,4 +1,4 @@
-/* $Id: cb.c,v 1.6 2004/11/03 21:54:47 cegger Exp $
+/* $Id: cb.c,v 1.7 2004/11/27 01:37:33 soyt Exp $
 ******************************************************************************
 
    LibOVL: Coordinate Base functions
@@ -196,7 +196,7 @@ int ggiOvlSetCoordBase(ggiOvl_t ovl, enum ggi_ll_coordbase units,
 	int mul4, div4;
 	ggi_mode *mode;
 
-	APP_ASSERT(ovl != NULL);
+	OVL_APPASSERT(ovl != NULL);
 
 	/* LibOvl's API doesn't honor a LL_COORDBASE_COW flag sent from the 
 	 * user.  GGI_LL_CB_COW is used only internally by LibOvl.
@@ -242,7 +242,7 @@ int ggiOvlSetCoordBase(ggiOvl_t ovl, enum ggi_ll_coordbase units,
         if ((cb->cb & LL_COORDBASE_MASK) == (units & LL_COORDBASE_MASK))
 		goto finish;
 
-	APP_ASSERT(OVL_LL(ovl));
+	OVL_APPASSERT(OVL_LL(ovl));
 	mode = (OVL_LL(ovl))->vis->mode;
 
 	if ((cb->cb & LL_COORDBASE_MASK) == LL_COORDBASE_PIXELS ||
