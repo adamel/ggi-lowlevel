@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
+/* $Id: blt.h,v 1.10 2004/09/18 12:18:39 cegger Exp $
 ******************************************************************************
 
    LibBLT: extension API header file
@@ -225,7 +225,7 @@ int ggiBltAlterA(ggiBlt_t blt, int *atl, int *abr, int numrows);
 /* Set the default base for the coordinates: Either pixels or dots
  */
 int ggiBltSetCoordBase(ggiBlt_t blt, enum ggi_ll_coordbase cb);
-enum ggiGA_coordbase ggiBltGetCoordBase(ggiBlt_t blt);
+enum ggi_ll_coordbase ggiBltGetCoordBase(ggiBlt_t blt);
 
 __END_DECLS
 
