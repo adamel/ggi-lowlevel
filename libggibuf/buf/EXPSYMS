@@ -12,3 +12,11 @@ ggiBufClearMotorProperties
 ggiBufClearTankProperties
 ggiBufClearCarbProperties
 BUF_getapi_fstr
+ggiBufCreateZ
+ggiBufCreateAlpha
+ggiBufConst2Buf
+ggiBufClearBuffer
+ggiBufSetGCForeground
+ggiBufSetGCBackground
+ggiBufGetGCFlags
+ggiBufSetGCFlags
