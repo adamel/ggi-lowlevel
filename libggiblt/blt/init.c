@@ -174,11 +174,18 @@ int ggiBltAttach(ggi_visual_t vis, ggiGA_resource_list *reqlist)
 
 	printf("LibBLT: ggiBltAttach(%p) called\n", vis);
 
-	rc = ggiGAAttach(vis);
-	if (rc != 0) return rc;
-
 	rc = ggiExtensionAttach(vis, _bltID);
+	if (rc < 0) {
+		goto err0;
+	}	/* if */
+
 	if (rc == 0) {
+		rc = ggiGAAttach(vis);
+		if (rc < 0) {
+			goto err1;
+		}	/* if */
+		rc = 0;
+
 		/* We are actually creating the primary instance. */
 		memset(LIBGGI_BLTEXT(vis), 0, sizeof(bltpriv));
 		LIBGGI_BLTEXT(vis)->priv = NULL;
@@ -188,6 +195,11 @@ int ggiBltAttach(ggi_visual_t vis, ggiGA_resource_list *reqlist)
 		changed(vis, GGI_CHG_APILIST);
 	}	/* if */
 
+	return rc;
+
+err1:
+	ggiExtensionDetach(vis, _bltID);
+err0:
 	return rc;
 }	/* ggiBltAttach */
 
@@ -205,6 +217,10 @@ int ggiBltDetach(ggi_visual_t vis)
 	int type;
 
 	printf("LibBlt: ggiBltDetach(%p) called\n", vis);
+
+	rc = ggiExtensionDetach(vis, _bltID);
+	if (rc != 0) return rc;
+
 
 	rc = ggiGAGet(vis, &list);
 	LIB_ASSERT(rc == GALLOC_OK);
@@ -236,9 +252,7 @@ int ggiBltDetach(ggi_visual_t vis)
 	free (LIBGGI_BLTEXT(vis));
 
 	rc = ggiGADetach(vis);
-	LIB_ASSERT(rc == GGI_OK);
-
-	rc = ggiExtensionDetach(vis, _bltID);
+	LIB_ASSERT(rc == 0);
 
 	return rc;
 }	/* ggiBltDetach */
