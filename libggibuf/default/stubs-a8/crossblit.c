@@ -1,4 +1,4 @@
-/* $Id: crossblit.c,v 1.5 2003/07/05 22:13:42 cegger Exp $
+/* $Id: crossblit.c,v 1.1 2003/12/11 08:03:07 agraef Exp $
 ******************************************************************************
 
    Graphics library for GGI.
@@ -37,8 +37,16 @@ int GGI_stubs_a8_crossblit(ggi_visual *src, int sx, int sy, int w, int h,
   ggi_pixel spix, dpix;
   ggi_color col;
   int x, y;
+  int have_src_alpha;
 
   LIBGGICLIP_COPYBOX(dst,sx,sy,w,h,dx,dy);
+
+  /* check whether src visual has an alpha buffer attached to it */
+  if (ggiExtensionIsAttached2VisByID(src, _BufID) >= 0) {
+    bufpriv *priv = LIBGGI_BUFEXT(src);
+    have_src_alpha = (priv->abuf != NULL);
+  } else
+    have_src_alpha = 0;
 
   /* check to see whether src and dst have the same graph type, so we can
      skip the colorspace conversion -- is this the right way to do this? */
@@ -52,28 +60,48 @@ int GGI_stubs_a8_crossblit(ggi_visual *src, int sx, int sy, int w, int h,
       GT_DEPTH(LIBGGI_MODE(dst)->graphtype))
     goto skip;
 
-  for (y = 0; y < h; y++)
-    for (x = 0; x < w; x++) {
-      LIBGGI_BUFEXT(src)->old_opdraw->getpixel(src, sx+x, sy+y, &spix);
-      LIBGGI_BUFEXT(dst)->old_opdraw->getpixel(dst, dx+x, dy+y, &dpix);
-      LIBGGIUnmapPixel(src, spix, &col);
-      spix = LIBGGIMapColor(dst, &col);
-      LIBGGI_BUFEXT(dst)->old_opdraw->putpixel_nc
-	(dst, dx+x, dy+y, calc_pixel2(src, sx+x, sy+y,
-				      dst, dx+x, dy+y,
-				      spix, dpix));
+  if (have_src_alpha)
+    for (y = 0; y < h; y++)
+      for (x = 0; x < w; x++) {
+	LIBGGI_BUFEXT(src)->old_opdraw->getpixel(src, sx+x, sy+y, &spix);
+	LIBGGI_BUFEXT(dst)->old_opdraw->getpixel(dst, dx+x, dy+y, &dpix);
+	LIBGGIUnmapPixel(src, spix, &col);
+	spix = LIBGGIMapColor(dst, &col);
+	LIBGGI_BUFEXT(dst)->old_opdraw->putpixel_nc
+	  (dst, dx+x, dy+y,
+	   calc_pixel2(src, sx+x, sy+y, dst, dx+x, dy+y, spix, dpix));
+      }
+  else
+    for (y = 0; y < h; y++)
+      for (x = 0; x < w; x++) {
+	LIBGGIGetPixel(src, sx+x, sy+y, &spix);
+	LIBGGI_BUFEXT(dst)->old_opdraw->getpixel(dst, dx+x, dy+y, &dpix);
+	LIBGGIUnmapPixel(src, spix, &col);
+	spix = LIBGGIMapColor(dst, &col);
+	LIBGGI_BUFEXT(dst)->old_opdraw->putpixel_nc
+	  (dst, dx+x, dy+y,
+	   calc_pixel1(dst, dx+x, dy+y, spix, dpix, 0xff));
     }
   return 0;
 
  skip:
-  for (y = 0; y < h; y++)
-    for (x = 0; x < w; x++) {
-      LIBGGI_BUFEXT(src)->old_opdraw->getpixel(src, sx+x, sy+y, &spix);
-      LIBGGI_BUFEXT(dst)->old_opdraw->getpixel(dst, dx+x, dy+y, &dpix);
-      LIBGGI_BUFEXT(dst)->old_opdraw->putpixel_nc
-	(dst, dx+x, dy+y, calc_pixel2(src, sx+x, sy+y,
-				      dst, dx+x, dy+y,
-				      spix, dpix));
+  if (have_src_alpha)
+    for (y = 0; y < h; y++)
+      for (x = 0; x < w; x++) {
+	LIBGGI_BUFEXT(src)->old_opdraw->getpixel(src, sx+x, sy+y, &spix);
+	LIBGGI_BUFEXT(dst)->old_opdraw->getpixel(dst, dx+x, dy+y, &dpix);
+	LIBGGI_BUFEXT(dst)->old_opdraw->putpixel_nc
+	  (dst, dx+x, dy+y,
+	   calc_pixel2(src, sx+x, sy+y, dst, dx+x, dy+y, spix, dpix));
+      }
+  else
+    for (y = 0; y < h; y++)
+      for (x = 0; x < w; x++) {
+	LIBGGIGetPixel(src, sx+x, sy+y, &spix);
+	LIBGGI_BUFEXT(dst)->old_opdraw->getpixel(dst, dx+x, dy+y, &dpix);
+	LIBGGI_BUFEXT(dst)->old_opdraw->putpixel_nc
+	  (dst, dx+x, dy+y,
+	   calc_pixel1(dst, dx+x, dy+y, spix, dpix, 0xff));
     }
   return 0;
 }

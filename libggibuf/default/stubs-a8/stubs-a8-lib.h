@@ -1,4 +1,4 @@
-/* $Id: stubs-a8-lib.h,v 1.9 2003/12/09 18:36:15 cegger Exp $
+/* $Id: stubs-a8-lib.h,v 1.10 2003/12/11 08:03:07 agraef Exp $
 ******************************************************************************
 
    Inlines and typedefs for stubs version of emulated alpha/z support.
@@ -150,6 +150,106 @@ static inline ggi_pixel calc_pixel(ggi_visual *vis, int x, int y,
 }
 
 /* For copybox.c and crossblit.c */
+
+static inline ggi_pixel calc_pixel1(ggi_visual *vis, int x, int y, 
+				    ggi_pixel s, ggi_pixel d,
+				    uint8 sa)
+{
+	A8_COMMON_DECLS;
+	uint8 da;
+
+	A_COMMON_INIT;
+
+	stops->storage2mem(ststate, (size_t)(x), (size_t)(y),
+			0, &da, 1, 1, 1);
+	
+	if (!(aflags & BUF_BLEND_POSTDIV)) goto switch2;
+
+	switch(aflags & BUF_BLENDTYPE_MASK) {
+	case BUF_BLEND_OVER:
+	  dopix_alpha_over_div(vis, s, sa, &d, &da);
+	  break;
+	case BUF_BLEND_UNDER:
+	  dopix_alpha_under_div(vis, s, sa, &d, &da);
+	  break;
+	case BUF_BLEND_SRC_IN:
+	  dopix_alpha_in_div(vis, s, sa, &d, &da);
+	  break;
+	case BUF_BLEND_DST_IN:
+	  dopix_alpha_dst_in_div(vis, s, sa, &d, &da);
+	  break;
+	case BUF_BLEND_SRC_OUT:
+	  dopix_alpha_out_div(vis, s, sa, &d, &da);
+	  break;
+	case BUF_BLEND_DST_OUT:
+	  dopix_alpha_dst_out_div(vis, s, sa, &d, &da);
+	  break;
+	case BUF_BLEND_TOP:
+	  dopix_alpha_top_div(vis, s, sa, &d, &da);
+	  break;
+	case BUF_BLEND_BOTTOM:
+	  dopix_alpha_bottom_div(vis, s, sa, &d, &da);
+	  break;
+	case BUF_BLEND_XOR:
+	  dopix_alpha_xor_div(vis, s, sa, &d, &da);
+	  break;
+	case BUF_BLEND_PLUS:
+	  dopix_alpha_plus_div(vis, s, sa, &d, &da);
+	  break;
+	default:
+	  d = s;
+	  da = sa;
+	  break;
+	}
+
+	goto finish;
+
+ switch2:
+
+	switch(aflags & BUF_BLENDTYPE_MASK) {
+	case BUF_BLEND_OVER:
+	  dopix_alpha_over(vis, s, sa, &d, &da);
+	  break;
+	case BUF_BLEND_UNDER:
+	  dopix_alpha_under(vis, s, sa, &d, &da);
+	  break;
+	case BUF_BLEND_SRC_IN:
+	  dopix_alpha_in(vis, s, sa, &d, &da);
+	  break;
+	case BUF_BLEND_DST_IN:
+	  dopix_alpha_dst_in(vis, s, sa, &d, &da);
+	  break;
+	case BUF_BLEND_SRC_OUT:
+	  dopix_alpha_out(vis, s, sa, &d, &da);
+	  break;
+	case BUF_BLEND_DST_OUT:
+	  dopix_alpha_dst_out(vis, s, sa, &d, &da);
+	  break;
+	case BUF_BLEND_TOP:
+	  dopix_alpha_top(vis, s, sa, &d, &da);
+	  break;
+	case BUF_BLEND_BOTTOM:
+	  dopix_alpha_bottom(vis, s, sa, &d, &da);
+	  break;
+	case BUF_BLEND_XOR:
+	  dopix_alpha_xor(vis, s, sa, &d, &da);
+	  break;
+	case BUF_BLEND_PLUS:
+	  dopix_alpha_plus(vis, s, sa, &d, &da);
+	  break;
+	default:
+	  d = s;
+	  da = sa;
+	  break;
+	}
+
+ finish:
+	if (!(aflags & BUF_DISPOSE)) {
+		stops->mem2storage(ststate, (size_t)(x), (size_t)(y),
+				0, &da, 1, 1, 1);
+	}
+	return d;
+}
 
 #define A8_COMMON_DECLS2 \
 bufpriv			*spriv, *dpriv;	 \
