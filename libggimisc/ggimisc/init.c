@@ -50,7 +50,7 @@ static char     *_ggiMiscconfdir       = _ggiMiscconfstub+GGIMISCTAGLEN;
 /* Extension ID. Defaulting to -1 should make segfault on abuse more likely...
    This is exported so that sublibs can use it.
  */
-EXPORTVAR ggi_extid _ggiMiscID = -1;
+ggi_extid _ggiMiscID = -1;
 
 #define SUBLIB_PREFIX   "GGIMISCdl_"
 
