@@ -1,4 +1,4 @@
-/* $Id: stubs-a8-lib.h,v 1.5 2003/04/23 05:37:47 cegger Exp $
+/* $Id: stubs-a8-lib.h,v 1.7 2003/12/08 20:01:37 cegger Exp $
 ******************************************************************************
 
    Inlines and typedefs for stubs version of emulated alpha/z support.
@@ -75,15 +75,15 @@ static inline void do_alpha_over(ggi_visual *vis,
 
 	term1 = (0xFF - srca) * *dsta_p;
 
-	term2 = srca * 0xFF + term1;  /* == 0xFFFF * resultant alpha */
+	term2 = srca * 255 + term1;  /* == 65025 * resultant alpha */
 	if (term2 == 0) return;	     /* Punt! Both transparent. */
 
-	dst.r = ((uint32)dst.r * term1 + (uint32)srca * src.r * 0xFF)/0xFFFF;
-	dst.g = ((uint32)dst.g * term1 + (uint32)srca * src.g * 0xFF)/0xFFFF;
-	dst.b = ((uint32)dst.b * term1 + (uint32)srca * src.b * 0xFF)/0xFFFF;
+	dst.r = ((uint32)dst.r * term1 + (uint32)srca * src.r * 255)/65025;
+	dst.g = ((uint32)dst.g * term1 + (uint32)srca * src.g * 255)/65025;
+	dst.b = ((uint32)dst.b * term1 + (uint32)srca * src.b * 255)/65025;
 
-	*dsta_p = term2/0xFF;
-	
+	*dsta_p = term2/255;
+
 	*dstp_p = ggiMapColor(vis, &dst);
 }
 
@@ -103,22 +103,22 @@ static inline void do_alpha_under_div(ggi_visual *vis,
 
 	term1 = (0xFF - dsta) * srca;
 
-	term2 = dsta * 0xFF + term1;  /* == 0xFFFF * resultant alpha */
+	term2 = dsta * 255 + term1;  /* == 65025 * resultant alpha */
 	if (term2 == 0) return;	     /* Punt! Both transparent. */
 
-	term3 = 	             /* == 0xFFFF * unadjusted resultant red */
-	  (uint32)src.r * term1 + (uint32)dsta * dst.r * 0xFF;
+	term3 = 	             /* == 65025 * unadjusted resultant red */
+	  (uint32)src.r * term1 + (uint32)dsta * dst.r * 255;
 	src.r = term3/term2;         /* == adjusted resultant red */
 
-	term3 = 	             /* == 0xFFFF * unadjusted resultant red */
-	  (uint32)src.g * term1 + (uint32)dsta * dst.g * 0xFF;
+	term3 = 	             /* == 65025 * unadjusted resultant red */
+	  (uint32)src.g * term1 + (uint32)dsta * dst.g * 255;
 	src.g = term3/term2;         /* == adjusted resultant red */
 
-	term3 = 	             /* == 0xFFFF * unadjusted resultant red */
-	  (uint32)src.b * term1 + (uint32)dsta * dst.b * 0xFF;
+	term3 = 	             /* == 65025 * unadjusted resultant red */
+	  (uint32)src.b * term1 + (uint32)dsta * dst.b * 255;
 	src.b = term3/term2;         /* == adjusted resultant red */
 
-	*dsta_p = term2/0xFF;
+	*dsta_p = term2/255;
 
 	*dstp_p = ggiMapColor(vis, &src);
 }
@@ -137,16 +137,16 @@ static inline void do_alpha_under(ggi_visual *vis,
 	ggiUnmapPixel(vis, srcp, &src);
 	ggiUnmapPixel(vis, *dstp_p, &dst);
 
-	term1 = (0xFF - dsta) * srca;
+	term1 = (255 - dsta) * srca;
 
-	term2 = dsta * 0xFF + term1;  /* == 0xFFFF * resultant alpha */
+	term2 = dsta * 255 + term1;  /* == 65025 * resultant alpha */
 	if (term2 == 0) return;	     /* Punt! Both transparent. */
 
-	src.r = ((uint32)src.r * term1 + (uint32)dsta * dst.r * 0xFF)/0xFFFF;
-	src.g = ((uint32)src.g * term1 + (uint32)dsta * dst.g * 0xFF)/0xFFFF;
-	src.b = ((uint32)src.b * term1 + (uint32)dsta * dst.b * 0xFF)/0xFFFF;
+	src.r = ((uint32)src.r * term1 + (uint32)dsta * dst.r * 255)/65025;
+	src.g = ((uint32)src.g * term1 + (uint32)dsta * dst.g * 255)/65025;
+	src.b = ((uint32)src.b * term1 + (uint32)dsta * dst.b * 255)/65025;
 
-	*dsta_p = term2/0xFF;
+	*dsta_p = term2/255;
 
 	*dstp_p = ggiMapColor(vis, &src);
 }
@@ -165,7 +165,7 @@ static inline void do_alpha_in_div(ggi_visual *vis,
 	  src.r = src.g = src.b = 0;
 	  *dsta_p = 0;
 	} else {
-	  *dsta_p = term1/0xFF;
+	  *dsta_p = term1/255;
 	}
 
 	*dstp_p = ggiMapColor(vis, &src);
@@ -180,10 +180,10 @@ static inline void do_alpha_in(ggi_visual *vis,
 
 	ggiUnmapPixel(vis, srcp, &src);
 
-	term1 = *dsta_p * srca;	     /* == 0xFFFF * resultant alpha */
-	src.r = term1 * src.r / 0xFFFF;
-	src.g = term1 * src.g / 0xFFFF;
-	src.b = term1 * src.b / 0xFFFF;
+	term1 = *dsta_p * srca;	     /* == 65025 * resultant alpha */
+	src.r = term1 * src.r / 65025;
+	src.g = term1 * src.g / 65025;
+	src.b = term1 * src.b / 65025;
 	*dsta_p = term1/0xFF;
 
 	*dstp_p = ggiMapColor(vis, &src);
@@ -198,12 +198,12 @@ static inline void do_alpha_dst_in_div(ggi_visual *vis,
 
 	ggiUnmapPixel(vis, *dstp_p, &dst);
 
-	term1 = srca * *dsta_p;	     /* == 0xFFFF * resultant alpha */
+	term1 = srca * *dsta_p;	     /* == 65025 * resultant alpha */
 	if (!term1) {
 	  dst.r = dst.g = dst.b = 0;
 	  *dsta_p = 0;
 	} else {
-	  *dsta_p = term1/0xFF;
+	  *dsta_p = term1/255;
 	}
 
 
@@ -220,11 +220,11 @@ static inline void do_alpha_dst_in(ggi_visual *vis,
 
 	ggiUnmapPixel(vis, *dstp_p, &dst);
 
-	term1 = srca * *dsta_p;	     /* == 0xFFFF * resultant alpha */
-	dst.r = term1 * dst.r / 0xFFFF;
-	dst.g = term1 * dst.g / 0xFFFF;
-	dst.b = term1 * dst.b / 0xFFFF;
-	*dsta_p = term1/0xFF;
+	term1 = srca * *dsta_p;	     /* == 65025 * resultant alpha */
+	dst.r = term1 * dst.r / 65025;
+	dst.g = term1 * dst.g / 65025;
+	dst.b = term1 * dst.b / 65025;
+	*dsta_p = term1/255;
 
 	*dstp_p = ggiMapColor(vis, &dst);
 }
@@ -238,12 +238,12 @@ static inline void do_alpha_out_div(ggi_visual *vis,
 
 	ggiUnmapPixel(vis, srcp, &src);
 
-	term1 = (0xFF - *dsta_p) * srca;	     /* == 0xFFFF * resultant alpha */
+	term1 = (0xFF - *dsta_p) * srca;	     /* == 65025 * resultant alpha */
 	if (!term1) {
 	  src.r = src.g = src.b = 0;
 	  *dsta_p = 0;
 	} else {
-	  *dsta_p = term1/0xFF;
+	  *dsta_p = term1/255;
 	}
 
 	*dstp_p = ggiMapColor(vis, &src);
@@ -258,11 +258,11 @@ static inline void do_alpha_out(ggi_visual *vis,
 
 	ggiUnmapPixel(vis, srcp, &src);
 
-	term1 = (0xFF - *dsta_p) * srca;	     /* == 0xFFFF * resultant alpha */
-	src.r = term1 * src.r / 0xFFFF;
-	src.g = term1 * src.g / 0xFFFF;
-	src.b = term1 * src.b / 0xFFFF;
-	*dsta_p = term1/0xFF;
+	term1 = (255 - *dsta_p) * srca;	     /* == 65025 * resultant alpha */
+	src.r = term1 * src.r / 65025;
+	src.g = term1 * src.g / 65025;
+	src.b = term1 * src.b / 65025;
+	*dsta_p = term1/255;
 
 	*dstp_p = ggiMapColor(vis, &src);
 }
@@ -276,12 +276,12 @@ static inline void do_alpha_dst_out_div(ggi_visual *vis,
 
 	ggiUnmapPixel(vis, *dstp_p, &dst);
 
-	term1 = (0xFF - srca) * *dsta_p;	     /* == 0xFFFF * resultant alpha */
+	term1 = (255 - srca) * *dsta_p;	     /* == 65025 * resultant alpha */
 	if (!term1) {
 	  dst.r = dst.g = dst.b = 0;
 	  *dsta_p = 0;
 	} else {
-	  *dsta_p = term1/0xFF;
+	  *dsta_p = term1/255;
 	}
 
 	*dstp_p = ggiMapColor(vis, &dst);
@@ -296,12 +296,12 @@ static inline void do_alpha_dst_out(ggi_visual *vis,
 
 	ggiUnmapPixel(vis, *dstp_p, &dst);
 
-	term1 = (0xFF - srca) * *dsta_p;	     /* == 0xFFFF * resultant alpha */
-	dst.r = term1 * dst.r / 0xFFFF;
-	dst.g = term1 * dst.g / 0xFFFF;
-	dst.b = term1 * dst.b / 0xFFFF;
+	term1 = (0xFF - srca) * *dsta_p;	     /* == 65025 * resultant alpha */
+	dst.r = term1 * dst.r / 65025;
+	dst.g = term1 * dst.g / 65025;
+	dst.b = term1 * dst.b / 65025;
 
-	*dsta_p = term1/0xFF;
+	*dsta_p = term1/255;
 
 	*dstp_p = ggiMapColor(vis, &dst);
 }
@@ -319,24 +319,24 @@ static inline void do_alpha_top_div(ggi_visual *vis,
 
 	dsta = *dsta_p;
 
-	term1 = (0xFF - srca) * dsta;
+	term1 = (255 - srca) * dsta;
 
-	term2 = srca * dsta + term1;  /* == 0xFFFF * resultant alpha */
+	term2 = srca * dsta + term1;  /* == 65025 * resultant alpha */
 	if (term2 == 0) return;	     /* Punt! Both transparent. */
 
-	term3 = 	             /* == 0xFFFF * unadjusted resultant red */
+	term3 = 	             /* == 65025 * unadjusted resultant red */
 	  (uint32)dst.r * term1 + (uint32)srca * src.r * dsta;
 	dst.r = term3/term2;         /* == adjusted resultant red */
 
-	term3 = 	             /* == 0xFFFF * unadjusted resultant red */
+	term3 = 	             /* == 65025 * unadjusted resultant red */
 	  (uint32)dst.g * term1 + (uint32)srca * src.g * dsta;
 	dst.g = term3/term2;         /* == adjusted resultant red */
 
-	term3 = 	             /* == 0xFFFF * unadjusted resultant red */
+	term3 = 	             /* == 65025 * unadjusted resultant red */
 	  (uint32)dst.b * term1 + (uint32)srca * src.b * dsta;
 	dst.b = term3/term2;         /* == adjusted resultant red */
 
-	*dsta_p = term2/0xFF;
+	*dsta_p = term2/255;
 
 	*dstp_p = ggiMapColor(vis, &dst);
 }
@@ -354,16 +354,16 @@ static inline void do_alpha_top(ggi_visual *vis,
 	
 	dsta = *dsta_p;
 	
-	term1 = (0xFF - srca) * dsta;
+	term1 = (255 - srca) * dsta;
 	
-	term2 = srca * dsta + term1;  /* == 0xFFFF * resultant alpha */
+	term2 = srca * dsta + term1;  /* == 65025 * resultant alpha */
 	if (term2 == 0) return;	     /* Punt! Both transparent. */
 	
-	dst.r = ((uint32)dst.r * term1 + (uint32)srca * src.r * dsta)/0xFFFF;
-	dst.g = ((uint32)dst.g * term1 + (uint32)srca * src.g * dsta)/0xFFFF;
-	dst.b = ((uint32)dst.b * term1 + (uint32)srca * src.b * dsta)/0xFFFF;
+	dst.r = ((uint32)dst.r * term1 + (uint32)srca * src.r * dsta)/65025;
+	dst.g = ((uint32)dst.g * term1 + (uint32)srca * src.g * dsta)/65025;
+	dst.b = ((uint32)dst.b * term1 + (uint32)srca * src.b * dsta)/65025;
 	
-	*dsta_p = term2/0xFF;
+	*dsta_p = term2/255;
 	
 	*dstp_p = ggiMapColor(vis, &dst);
 }
@@ -384,22 +384,22 @@ static inline void do_alpha_bottom_div(ggi_visual *vis,
 
 	term1 = (0xFF - dsta) * srca;
 
-	term2 = dsta * srca + term1;  /* == 0xFFFF * resultant alpha */
+	term2 = dsta * srca + term1;  /* == 65025 * resultant alpha */
 	if (term2 == 0) return;	     /* Punt! Both transparent. */
 
-	term3 = 	             /* == 0xFFFF * unadjusted resultant red */
+	term3 = 	             /* == 65025 * unadjusted resultant red */
 	  (uint32)src.r * term1 + (uint32)dsta * dst.r * srca;
 	src.r = term3/term2;         /* == adjusted resultant red */
 
-	term3 = 	             /* == 0xFFFF * unadjusted resultant red */
+	term3 = 	             /* == 65025 * unadjusted resultant red */
 	  (uint32)src.g * term1 + (uint32)dsta * dst.g * srca;
 	src.g = term3/term2;         /* == adjusted resultant red */
 
-	term3 = 	             /* == 0xFFFF * unadjusted resultant red */
+	term3 = 	             /* == 65025 * unadjusted resultant red */
 	  (uint32)src.b * term1 + (uint32)dsta * dst.b * srca;
 	src.b = term3/term2;         /* == adjusted resultant red */
 
-	*dsta_p = term2/0xFF;
+	*dsta_p = term2/255;
 
 	*dstp_p = ggiMapColor(vis, &src);
 }
@@ -420,14 +420,14 @@ static inline void do_alpha_bottom(ggi_visual *vis,
 
 	term1 = (0xFF - dsta) * srca;
 
-	term2 = dsta * srca + term1;  /* == 0xFFFF * resultant alpha */
+	term2 = dsta * srca + term1;  /* == 65025 * resultant alpha */
 	if (term2 == 0) return;	     /* Punt! Both transparent. */
 
-	src.r = ((uint32)src.r * term1 + (uint32)dsta * dst.r * srca)/0xFFFF;
-	src.g = ((uint32)src.g * term1 + (uint32)dsta * dst.g * srca)/0xFFFF;
-	src.b = ((uint32)src.b * term1 + (uint32)dsta * dst.b * srca)/0xFFFF;
+	src.r = ((uint32)src.r * term1 + (uint32)dsta * dst.r * srca)/65025;
+	src.g = ((uint32)src.g * term1 + (uint32)dsta * dst.g * srca)/65025;
+	src.b = ((uint32)src.b * term1 + (uint32)dsta * dst.b * srca)/65025;
 
-	*dsta_p = term2/0xFF;
+	*dsta_p = term2/255;
 
 	*dstp_p = ggiMapColor(vis, &src);
 }
@@ -446,22 +446,22 @@ static inline void do_alpha_xor_div(ggi_visual *vis,
 	term1 = (0xFF - srca) * *dsta_p;
 	_dsta = (0xFF - *dsta_p);
 
-	term2 = srca * _dsta + term1; /* == 0xFFFF * resultant alpha */
+	term2 = srca * _dsta + term1; /* == 65025 * resultant alpha */
 	if (term2 == 0) return;	     /* Punt! Both transparent. */
 
-	term3 = 	             /* == 0xFFFF * unadjusted resultant red */
+	term3 = 	             /* == 65025 * unadjusted resultant red */
 	  (uint32)dst.r * term1 + (uint32)srca * src.r * _dsta;
 	dst.r = term3/term2;         /* == adjusted resultant red */
 
-	term3 = 	             /* == 0xFFFF * unadjusted resultant red */
+	term3 = 	             /* == 65025 * unadjusted resultant red */
 	  (uint32)dst.g * term1 + (uint32)srca * src.g * _dsta;
 	dst.g = term3/term2;         /* == adjusted resultant red */
 
-	term3 = 	             /* == 0xFFFF * unadjusted resultant red */
+	term3 = 	             /* == 65025 * unadjusted resultant red */
 	  (uint32)dst.b * term1 + (uint32)srca * src.b * _dsta;
 	dst.b = term3/term2;         /* == adjusted resultant red */
 
-	*dsta_p = term2/0xFF;
+	*dsta_p = term2/255;
 
 	*dstp_p = ggiMapColor(vis, &dst);
 }
@@ -477,17 +477,17 @@ static inline void do_alpha_xor(ggi_visual *vis,
 	ggiUnmapPixel(vis, srcp, &src);
 	ggiUnmapPixel(vis, *dstp_p, &dst);
 
-	term1 = (0xFF - srca) * *dsta_p;
-	_dsta = (0xFF - *dsta_p);
+	term1 = (255 - srca) * *dsta_p;
+	_dsta = (255 - *dsta_p);
 
-	term2 = srca * _dsta + term1; /* == 0xFFFF * resultant alpha */
+	term2 = srca * _dsta + term1; /* == 65025 * resultant alpha */
 	if (term2 == 0) return;	     /* Punt! Both transparent. */
 
-	dst.r = ((uint32)dst.r * term1 + (uint32)srca * src.r * _dsta)/0xFFFF;
-	dst.g = ((uint32)dst.g * term1 + (uint32)srca * src.g * _dsta)/0xFFFF;
-	dst.b = ((uint32)dst.b * term1 + (uint32)srca * src.b * _dsta)/0xFFFF;
+	dst.r = ((uint32)dst.r * term1 + (uint32)srca * src.r * _dsta)/65025;
+	dst.g = ((uint32)dst.g * term1 + (uint32)srca * src.g * _dsta)/65025;
+	dst.b = ((uint32)dst.b * term1 + (uint32)srca * src.b * _dsta)/65025;
 
-	*dsta_p = term2/0xFF;
+	*dsta_p = term2/255;
 	
 	*dstp_p = ggiMapColor(vis, &dst);
 }
@@ -503,25 +503,25 @@ static inline void do_alpha_plus_div(ggi_visual *vis,
 	ggiUnmapPixel(vis, srcp, &src);
 	ggiUnmapPixel(vis, *dstp_p, &dst);
 
-	term1 = (0xFF - srca) * *dsta_p;
-	_dsta = (0xFF - *dsta_p);
+	term1 = (255 - srca) * *dsta_p;
+	_dsta = (255 - *dsta_p);
 
-	term2 = srca * _dsta + term1; /* == 0xFFFF * resultant alpha */
+	term2 = srca * _dsta + term1; /* == 65025 * resultant alpha */
 	if (term2 == 0) return;	     /* Punt! Both transparent. */
 
-	term3 = 	             /* == 0xFFFF * unadjusted resultant red */
+	term3 = 	             /* == 65025 * unadjusted resultant red */
 	  (uint32)dst.r * term1 + (uint32)srca * src.r * _dsta;
 	dst.r = term3/term2;         /* == adjusted resultant red */
 
-	term3 = 	             /* == 0xFFFF * unadjusted resultant red */
+	term3 = 	             /* == 65025 * unadjusted resultant red */
 	  (uint32)dst.g * term1 + (uint32)srca * src.g * _dsta;
 	dst.g = term3/term2;         /* == adjusted resultant red */
 
-	term3 = 	             /* == 0xFFFF * unadjusted resultant red */
+	term3 = 	             /* == 65025 * unadjusted resultant red */
 	  (uint32)dst.b * term1 + (uint32)srca * src.b * _dsta;
 	dst.b = term3/term2;         /* == adjusted resultant red */
 
-	*dsta_p = term2/0xFF;
+	*dsta_p = term2/255;
 
 	*dstp_p = ggiMapColor(vis, &dst);
 }
@@ -538,11 +538,11 @@ static inline void do_alpha_plus(ggi_visual *vis,
 	ggiUnmapPixel(vis, *dstp_p, &dst);
 
 	dsta = *dsta_p;
-	*dsta_p = dsta * srca / 0xFFFF;
+	*dsta_p = dsta * srca / 65025;
 
-	dst.r = ((uint32)dst.r * dsta + (uint32)src.r * srca)/0xFFFF;
-	dst.g = ((uint32)dst.g * dsta + (uint32)src.g * srca)/0xFFFF;
-	dst.b = ((uint32)dst.b * dsta + (uint32)src.b * srca)/0xFFFF;
+	dst.r = ((uint32)dst.r * dsta + (uint32)src.r * srca)/65025;
+	dst.g = ((uint32)dst.g * dsta + (uint32)src.g * srca)/65025;
+	dst.b = ((uint32)dst.b * dsta + (uint32)src.b * srca)/65025;
 	
 	*dstp_p = ggiMapColor(vis, &dst);
 }
