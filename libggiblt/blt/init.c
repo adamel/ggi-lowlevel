@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
+/* $Id: init.c,v 1.12 2004/09/18 12:18:38 cegger Exp $
 ******************************************************************************
 
    LibBlt: extension initialization.
@@ -63,7 +63,7 @@ ggi_extid _bltID = -1;
 
 const char *ggiBltGetConfDir(void)
 {
-#ifdef __WIN32__
+#if defined(__WIN32__) && !defined(__CYGWIN__)
 	/* On Win32 we allow overriding of the compiled in path. */
 	const char *envdir = getenv("GGI_CONFDIR");
 	if (envdir) return envdir;
