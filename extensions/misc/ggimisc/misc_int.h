@@ -1,4 +1,4 @@
-/* $Id:$
+/* $Id: misc_int.h,v 1.2 1999/05/31 21:16:27 marcus Exp $
 ******************************************************************************
 
    LibGGI Misc extension internals
@@ -35,7 +35,7 @@
 __BEGIN_DECLS
 
 /* Exported variables */
-#ifdef BUILDING_LIBGGI
+#ifdef BUILDING_LIBGGIMISC
 extern ggi_extid    ggiMiscID;
 #else
 IMPORTVAR ggi_extid ggiMiscID;

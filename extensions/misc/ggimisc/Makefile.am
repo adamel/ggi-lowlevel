@@ -1,4 +1,4 @@
-INCLUDES = -I${top_srcdir}/include ${extra_includes}
+INCLUDES = -DBUILDING_LIBGGIMISC -I${top_srcdir}/include ${extra_includes}
 libggimisc_la_LIBADD = ${top_builddir}/ggi/libggi.la -lgg
 
 lib_LTLIBRARIES = libggimisc.la
