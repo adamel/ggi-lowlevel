@@ -1,3 +1,9 @@
+
+Sat Aug 25 17:56:51 EDT 2001
+                    -- build system and doc changes only, release as 
+		       2:1:0 (2.0.1)  Thanks go to smoke for figuring 
+	               out build probs, and prodding me to formally release.
+
 Sun May 20 18:19:13 EDT 2001  Brian S. Julin
 	            -- Added GetRayPos test into demo.
                     -- fixed fbdev GetRayPos vcount
