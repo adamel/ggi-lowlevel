@@ -1,4 +1,4 @@
-/* $Id: z-lib.h,v 1.3 2003/04/06 19:46:48 cegger Exp $
+/* $Id: z-lib.h,v 1.4 2004/11/03 20:47:31 cegger Exp $
 ******************************************************************************
 
    Graphics library for GGI.  Handy macros and inlines for Z buffer.
@@ -98,7 +98,7 @@ switch (zflags & BUF_CMP_MASK) {	\
 #define Z_COMMON_RUN_SPANS(getz, do_op, updatez, op, entry, skip, nextloop) \
 while (w) {								\
 	bufw = w;							\
-	if (bufw > MAX_STACK / sizeof(z[0]))				\
+	if (bufw > (int)(MAX_STACK / sizeof(z[0])))			\
 		bufw = MAX_STACK / sizeof(z[0]);			\
 	w -= bufw;							\
 	getz;								\
