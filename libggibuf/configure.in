@@ -1,9 +1,10 @@
-dnl $Id: configure.in,v 1.25 2004/10/19 20:07:42 cegger Exp $
+dnl $Id: configure.in,v 1.26 2004/10/23 14:28:52 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
-AC_PREREQ([2.59])
+AC_PREREQ(2.59)
 
-AC_INIT(include/ggi/buf.h)
+AC_INIT
+AC_CONFIG_SRCDIR([include/ggi/buf.h])
 
 dnl Put the name and version of the package here
 AM_INIT_AUTOMAKE(libggibuf,0.0.0,-)
@@ -157,7 +158,7 @@ if test "x$use_debug" = "xyes"; then
   if test "x$ac_cv_prog_cc_g" = "xyes"; then
     CFLAGS="$CFLAGS -g"
   fi
-  if test "$ac_cv_prog_gcc" = "yes"; then
+  if test "$ac_cv_c_compiler_gnu" = "yes"; then
     # Common warning flags
     CFLAGS="$CFLAGS -Wall -Wpointer-arith -Wsign-compare"
     CFLAGS="$CFLAGS -Wstrict-prototypes -Wswitch"
@@ -228,10 +229,9 @@ AC_DEFINE_UNQUOTED([BUFCONFFILE],"$buf_conffile", [Name of LibBuf master config 
 AC_DEFINE_UNQUOTED([BUFCONFDIR],"$PATHTAG$static_sysconfdir/$ggi_subdir",
 		[Tag plus path to config dir])
 
-AM_CONFIG_HEADER(config.h)
+AC_CONFIG_HEADERS([config.h])
 
-AC_OUTPUT(
-Makefile
+AC_CONFIG_FILES([Makefile
 include/Makefile
 include/ggi/Makefile
 include/ggi/internal/Makefile
@@ -252,4 +252,5 @@ doc/man/Makefile
 m4/Makefile
 libggibuf.conf
 display/stubs/Makefile
-)
+])
+AC_OUTPUT
