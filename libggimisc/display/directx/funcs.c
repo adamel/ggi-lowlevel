@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
+/* $Id$
 ******************************************************************************
 
    LibGGIMisc implementation for "directx" target -- API functions.
@@ -98,5 +98,5 @@ int GGIMISC_directx_GetRayPos(ggi_visual *vis, sint32 *x, sint32 *y)
 /* Not implemented */
 int GGIMISC_directx_SetSplitline(ggi_visual *vis, int y)
 {
-	return -1;
+	return GGI_ENOFUNC;
 }
