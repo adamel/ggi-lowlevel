@@ -1,0 +1,76 @@
+.TH "ggiBltInit" 3 GGI
+.SH NAME
+\fBggiBltInit\fR, \fBggiBltExit\fR, \fBggiBltAttach\fR, \fBggiBltDetach\fR : Extension management
+.SH SYNOPSIS
+.nb
+#include <ggi/blt.h>
+
+int ggiBltInit(void);
+
+int ggiBltExit(void);
+
+int ggiBltAttach(ggi_visual_t vis, ggiGA_resource_list *reqlist);
+
+int ggiBltDetach(ggi_visual_t vis);
+.fi
+.SH DESCRIPTION
+\fBggiBltInit\fR initializes the library. This function must be called
+before using other LibGGIBlt functions; otherwise the results will be
+undefined.
+
+\fBggiBltExit\fR uninitializes the library (after being initialized by
+\fBggiBltInit\fR) and automatically cleanup if necessary.  This should be
+called after an application is finished with the library.  If any
+LibGGIBlt functions are called after the library has been
+uninitialized, the results will be undefined.
+
+\fBggiBltInit\fR allows multiple invocations.  A reference count is
+maintained, and to completely uninitialize the library, \fBggiBltExit\fR
+must be called as many times as \fBggiBltInit\fR has been called
+beforehand.
+
+\fBggiBltAttach\fR extends a visual such that the LibBlt API may be used
+on the visual handle.  This function must be called before using other
+LibGGIBlt functions on the visual handle.  The parameter reslist is a
+pointer to a LibGAlloc resource list kept by the application, and such
+an object must exist and be passed here in order to use the
+simple-form \fBggiBltCreate*\fR functions.
+
+\fBggiBltDetach\fR cleans up all state associated with using the LibGGIBlt
+API on this visual.
+.SH RETURN VALUE
+\fBggiBltInit\fR, \fBggiBltAttach\fR and \fBggiBltDetach\fR return \fB0\fR for OK,
+otherwise an error code.
+
+\fBggiBltExit\fR returns:
+.TP
+\fB0\fR
+after successfully cleaning up,
+
+.TP
+\fB>0\fR
+the number of 'open' \fBggiBltInit\fR calls, if there has been
+more than one call to \fBggiBltInit\fR.  As \fBggiBltInit\fR and
+\fBggiBltExit\fR must be used in properly nested pairs, e.g. the
+first \fBggiBltExit\fR after two \fBggiBltInit\fRs will return 1.
+
+.TP
+\fB<0\fR 
+error, especially if more \fBggiBltExit\fR calls have been done
+than \fBggiBltInit\fR calls.
+
+.PP
+.SH EXAMPLE
+Activate LibGGIBlt such that the ggiBltCreate* functions work:
+
+.nb
+ggiGA_resource_list reslist;
+reslist = NULL;
+ggiBltInit();
+ggiBltAttach(vis, &reslist);
+
+/* Do some libblt stuff */
+
+ggiBltDetach(vis);
+ggiBltExit();
+.fi

@@ -1,0 +1,28 @@
+.TH "ggiBltSetSourceIdx" 3 GGI
+.SH NAME
+\fBggiBltSetSourceIdx\fR, \fBggiBltGetSourceIdx\fR : Set or get the texture index of a BOB or other LibBlt data source
+.SH SYNOPSIS
+.nb
+#include <ggi/blt.h>
+
+int ggiBltSetSourceIdx(ggiBlt_source_t bob, int idx);
+
+int ggiBltGetSourceIdx(ggiBlt_source_t bob, int idx);
+.fi
+.SH DESCRIPTION
+\fBggiBltSetSourceIdx\fR and \fBggiBltGetSourceIdx\fR set and read,
+respectively, the texture index of a BOB or other LibBlt data source,
+which is imparted to a blit operation when a BOB is placed into a Blt
+with one of the \fBggiBltPut*\fR functions.  Data is taken from the
+managed area with the given index when corresponding precompiled
+operation is sent to the target.
+
+Note: an alternate form is planned which will use a linear address
+into the managed area, as well.
+
+Once imparted through a \fBggiBltPut*\fR function, calling these functions
+again on this BOB with a different value will not alter the the blit's
+precompiled operation, only the texture to be imparted to future
+operations.
+.SH RETURN VALUE
+All functions \fB0\fR for OK or a negative value on failure.

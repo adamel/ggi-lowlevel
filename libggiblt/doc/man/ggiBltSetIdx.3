@@ -1,0 +1,40 @@
+.TH "ggiBltSetIdx" 3 GGI
+.SH NAME
+\fBggiBltSetIdx\fR, \fBggiBltGetIdx\fR, \fBggiBltGo\fR, \fBggiBltAt\fR : Index, dispatch, and monitor the operations in a blit
+.SH SYNOPSIS
+.nb
+#include <ggi/blt.h>
+
+int ggiBltSetIdx(ggiBlt_t blt, int idx);
+
+int ggiBltGetIdx(ggiBlt_t blt, int *idx);
+
+int ggiBltGo(ggiBlt_t blt, int start, int numrows);
+
+int ggiBltAt(ggiBlt_t blt);
+.fi
+.SH DESCRIPTION
+\fBggiBltGo\fR sends precompiled commands contained in a blit to the
+target for rendering.  Commands are sent starting at the command at
+the row with index \fBidx\fR, and proceeds for \fBnumrows\fR rows
+(i.e. setting \fBnumrows\fR to 0 will result in no rows being sent.)
+The function returns when the commands have all been dispatched, which
+does not mean that they have been rendered to the screen.
+
+\fBggiBltAt\fR may be used in a threaded application to check the progress
+of command dispatch while \fBggiBltGo\fR is chewing on a blit.  It will
+return the index of the row currently being dispatched, or the first
+row which will not be dispatched after \fBggiBltGo\fR has completed.  Note
+again, that this does not guarantee that the associated rendering
+commands have completed, only that they have been dispatched to the
+target.
+
+To force all rendering to be completed, use the LibGGI function
+\fBggiFlush\fR.
+
+\fBggiBltSetIdx\fR and \fBggiBltGetIdx\fR set or retrieve, respectively, the
+index of the row in the blit to which the next \fBggiBltPut*\fR function
+will store a precompiled command.
+.SH RETURN VALUE
+Except for \fBggiBltAt\fR, whose return value is described above, all
+functions return zero (GGI_OK) or a negative error code on failure.

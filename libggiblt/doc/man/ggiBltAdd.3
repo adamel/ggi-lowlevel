@@ -1,0 +1,33 @@
+.TH "ggiBltAdd" 3 GGI
+.SH NAME
+\fBggiBltAdd\fR : Add a request for a blit and BOBs to a LibGAlloc request list
+.SH SYNOPSIS
+.nb
+#include <ggi/blt.h>
+
+int ggiBltAdd(ggiGA_resource_list *reqlist,
+              struct ggiGA_resource_props **props,
+              enum ggiGA_resource_type *types,
+              int numresources,
+              ggiGA_resource_handle **handles);
+.fi
+.SH DESCRIPTION
+The \fBggiBltAdd\fR functions are LibGGIBlt's interface to LibGAlloc.
+Currently support for these functions is sporadic; it will be
+completed in a later stage of LibGGIBlt's development.
+
+In all functions, the parameter \fBreqlist\fR refers to a LibGAlloc
+request list.
+
+\fBggiBltAdd\fR attaches a request for carb, motor, and tank resources
+making up a blit and a set of BOBs to the designated request list,
+manipulating the structure of the list as appropriate.
+
+More docmentation on this function will follow as LibGGIBlt matures.
+This function is provided for advanced users who are familiar with
+LibGAlloc.
+.SH RETURN VALUE
+The functions return \fB0\fR (GALLOC_OK) on success, or a negative error
+code if an error occurred.
+.SH SEE ALSO
+\fBggiBltCreate(3)\fR, \fBggiBltCreateBob(3)\fR, \fBggiBltTie(3)\fR

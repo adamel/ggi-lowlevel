@@ -1,0 +1,73 @@
+.TH "libggiblt" 7 GGI
+.SH NAME
+\fBlibggiblt\fR : An extension to LibGGI blitting operations
+.SH DESCRIPTION
+LibGGIBlt is an extension to LibGGI which adds functionality
+pertaining to blitting and management of blit data sources.  LibGGI is
+a graphics library developed by the GGI Project
+(http://www.ggi-project.org/).
+
+Blitting is the process of copying patterns and textures to a
+framebuffer, usually as a rectangle, trapezoid, or triangle, and
+applying a mathemetical or logical transformation on the data as it is
+being transferred.  Many of these transforms enjoy widespread support
+in even not-so-modern video hardware, and many other APIs have offered
+functional interfaces to these operations.  Forget what you know about
+those.  The future is now.  LibGGIBlt is likely NOT like any other
+previously developed interface to blitting operations you have seen.
+
+In order to makes sense of LibGGIBlt's API, envision a spreadsheet.
+Along the top of the columns is a header for each column, designating
+the various parameters that you would normally send through a blitting
+library's functional interface, for example, x,y start point, widths
+and heights, clipping rectangles, colors, linear addresses of
+patterns, etc. etc. etc.  Each column represents one of those
+parameters, and each row represents an invocation of a blitting
+operation.  Once you have that picture painted in your head,
+LibGGIBlt's API will be easier to learn -- and to leverage.
+
+LibGGIBlt's API helps you manage such a spreadsheet of graphics
+commands: altering rows and columns, and sending ranges of rows to the
+target for rendering.  Since LibBlt actually keeps the rows you place
+into the \fIspreadsheet\fR in a form precompiled specially for the target,
+this can resuly in some very fast batch drawing operations.  LibGGIBlt
+also provides a fallback mechanism which provides emulation on all
+supported LibGGI visuals, and a functionally oriented interface for
+those not feeling up for a paradigm shift.
+.SH ENVIRONMENT VARIABLES
+The following outlines the environment variables, intended for the user,
+which affect the behaviour of LibGGIBlt:
+.TP
+\fBBLT_DEBUG\fR
+The debugging level for LibBlt:
+.RS
+.IP \(bu 4
+\fB0\fR or unset : debug output is off; debugging is off
+.IP \(bu 4
+\fB255\fR : all debug output is on
+.PP
+You may also bitwise-or any of the following together:
+.IP \(bu 4
+2 : debug core
+.IP \(bu 4
+4 : debug mode setting
+.IP \(bu 4
+8 : debug color handling
+.IP \(bu 4
+16 : debug drawing
+.IP \(bu 4
+32 : misc debugging output
+.IP \(bu 4
+64 : debug dynamic library handling
+.PP
+The debugging output can be quite verbose and in most cases
+you should redirect stderr so that it does not interfere with
+your program's output.
+
+.RE
+.TP
+\fBBLT_DEBUGSYNC\fR
+Turn on synchronous debugging output, flushing the output
+buffers before returning from \fBGGIDPRINT\fR calls.
+
+.PP

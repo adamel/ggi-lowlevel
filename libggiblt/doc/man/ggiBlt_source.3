@@ -1,0 +1,23 @@
+.TH "ggiBlt_source" 3 GGI
+.SH NAME
+\fBggiBlt_source\fR, \fBggiBlt_source_flags\fR : Blit source description
+.SH SYNOPSIS
+.nb
+#include <ggi/blt.h>
+
+enum ggiBlt_source_flags;
+
+typedef struct ggiBlt_source *ggiBlt_source_t;
+
+typedef struct ggiBlt_source *ggiBlt_source_list;
+
+struct ggiBlt_source {
+      enum ggiBlt_source_flags flags;
+
+      void *src1;
+      void *src2;
+
+      void *dst;
+      ggiBlt_source_list next;
+};
+.fi

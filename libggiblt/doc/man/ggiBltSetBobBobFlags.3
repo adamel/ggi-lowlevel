@@ -1,0 +1,55 @@
+.TH "ggiBltSetBobBobFlags" 3 GGI
+.SH NAME
+\fBggiBltSetBobBobFlags\fR, \fBggiBltGetBobBobFlags\fR, \fBggiBltSetBobRop\fR, \fBggiBltGetBobRop\fR, \fBggiBltSetBobKeyValue\fR, \fBggiBltGetBobKeyValue\fR, \fBggiBltSetBobKeyMask\fR, \fBggiBltGetBobKeyMask\fR : Set or get the flags and ROP behavior of a BOB
+.SH SYNOPSIS
+.nb
+#include <ggi/blt.h>
+
+int ggiBltSetBobRop(ggiBlt_source_t bob, enum ggi_ll_rop rop);
+
+int ggiBltGetBobRop(ggiBlt_source_t bob, enum ggi_ll_rop *rop);
+
+int ggiBltSetBobKeyValue(ggiBlt_source_t bob, ggi_pixel keyval);
+
+int ggiBltGetBobKeyValue(ggiBlt_source_t bob, ggi_pixel *keyval);
+
+int ggiBltSetBobKeyMask(ggiBlt_source_t bob, ggi_pixel keymask);
+
+int ggiBltGetBobKeyMask(ggiBlt_source_t bob, ggi_pixel *keymask);
+
+int ggiBltSetBobFlags(ggiBlt_source_t bob, enum ggiBlt_bob_flags flags);
+
+int ggiBltGetBobFlags(ggiBlt_source_t bob, enum ggiBlt_bob_flags *flags);
+.fi
+.SH DESCRIPTION
+\fBggiBltSetBobFlags\fR and \fBggiBltGetBobFlags\fR set and read,
+respectively, the current special flags of a BOB.  Presently the only
+flag value defined is \fBBLT_BOBFLAGS_KEYNOT\fR, which alters the sense
+of the destination color keying comparison (see below).
+
+\fBggiBltSetBobRop\fR and \fBggiBltGetBobRop\fR set and read, respectively,
+the current raster operation imparted to a blit operation when a BOB
+is placed into a Blt with one of the \fBggiBltPut*\fR functions.
+
+\fBggiBltSetBobKeyValue\fR and \fBggiBltGetBobKeyValue\fR set and read,
+respectively, the pixel value imparted as a destination \fIcolor key\fR to
+a blit operation when a BOB is placed into a Blt with one of the
+\fBggiBltPut*\fR functions.  The blit only alters pixels in the
+destination which previously contain this value, unless the key mask
+(see below) is non-zero or the \fBBLT_BOBFLAGS_KEYNOT\fR bit is set, the
+latter of which reverses the behavior, altering all pixels except
+those that previously contain this value.
+
+\fBggiBltSetBobKeyMask\fR and \fBggiBltGetBobKeyMask\fR set and read,
+respectively, the pixel value imparted as a destination \fIcolor key mask\fR
+to a blit operation when a BOB is placed into a Blt with one of the 
+\fBggiBltPut*\fR functions.  Bits set in this value are treated as 
+\fIdont care\fR bits when compared to the \fIcolor key\fR set by
+\fBggiBltSetKeyValue\fR.
+
+Once imparted through a \fBggiBltPut*\fR function, calling these 
+functions again on this BOB with a different value will not alter the 
+respective property in the blit's precompiled operation, only the property 
+to be imparted to future operations.
+.SH RETURN VALUE
+All four function pairs \fB0\fR for OK or a negative value on failure.

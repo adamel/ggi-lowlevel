@@ -1,0 +1,98 @@
+.TH "ggiBltCreate" 3 GGI
+.SH NAME
+\fBggiBltCreate\fR, \fBggiBltDestroy\fR : Allocate and activate a blit on-the-fly
+.SH SYNOPSIS
+.nb
+#include <ggi/blt.h>
+
+ggiBlt_t ggiBltCreate(ggi_visual_t vis, enum ggiGA_storage_type stype,
+                      int numrows, enum ggi_ll_rop rop, 
+                      enum ggiBlt_flags flags);
+
+int ggiBltDestroy(ggiBlt_t *blt);
+.fi
+.SH DESCRIPTION
+\fBggiBltCreate\fR allocates and creates a \fIblit\fR.  LibGGIBlt's definition,
+of a \fIblit\fR is a set of operations that can be prepared, stored, and then 
+set in motion later -- \fBggiBltCreate\fR does not create a data buffer to contain
+pixel data which will be used during these operations.  For that, see 
+\fBggiBltCreateBob\fR.  Think of a \fIblit\fR instead as a sort of \fIdisplay list\fR,
+or if you are unfamiliar with that term, a virtual \fIcommand FIFO\fR : LibGGIBlt
+stores precompiled data and instructions representing blitting operations
+in a ggiBlt_t.
+
+The parameter \fBstype\fR designates the type of storage which the blit
+will use to store precompiled operations, for example,
+\fBGA_STORAGE_SWAP\fR will get normal system memory, and
+\fBGA_STORAGE_TRANSFER | GA_STORAGE_RAM\fR will get AGP RAM, DMA-capable
+RAM, or an otherwise shared application/target-driver area, and thus
+will transfer the commands it contains to the target in the most
+efficient manner possible.  \fBGA_STORAGE_DONTCARE\fR will pick the most
+preferred available storage type for the blit.  See the storage type
+definitions in the LibGAlloc documentation for a full list of values
+and their meanings for this field.
+
+The parameter \fBnumrows\fR determines how many operations can be
+stored in the blit.  These operations may be loaded with the various
+\fBggiBltPut*\fR functions, and may be dispatched to the target via the
+\fBggiBltGo\fR function.
+
+The parameter \fBrop\fR demands that a certain set of raster operations
+be supported by the blit (this term \fIrop\fR is used loosely in LibGGIBlt
+to cover various operations like color keying and alpha blends in
+addition to traditional boolean raster operations.)  See the LibGAlloc
+documentation for a full list of values and their meanings for this
+feild.
+
+The parameter \fBflags\fR determines some behavioral charactersistics
+of the blit when operations or graphics context are altered.  It may
+contain any of the following flags:
+.TP
+\fBBLT_FLAGS_STICKY_CLIP\fR
+The current value of the clipping rectangle is stored in the
+precompiled command, and when sent to target, the results will be
+clipped with the values which were in effect when the command was
+loaded into the blit.  Otherwise, the clip values used are those
+currently in effect on the visual when the command is sent to the
+target.
+
+.TP
+\fBBLT_FLAGS_STICKY_FGBG\fR
+The current value of the foreground and background drawing colors
+are stored in the precompiled command, and when sent to target,
+any monochrome/bichrome drawing operations will be rendered with
+the values which were in effect when the command was loaded into
+the blit.  Otherwise, the colors used are those currently in
+effect on the visual when the command is sent to the target.
+
+.TP
+\fBBLT_FLAGS_STICKY_BLEND\fR
+The current chosen default alpha blending formula (or nonpresence
+thereof) is stored in the precompiled command, and when sent to
+target, any alpha operations will use the blending formula which
+was in effect when the command was loaded into the blit.
+Otherwise, the blend used is that currently in effect on the
+visual when the command is sent to the target, even if the given
+visual was clad (using LibGGIBuf's \fBggiBufCladVis\fR) after creation
+of the blit.
+
+.PP
+The function \fBggiBltDestroy\fR releases all resources related
+to the given blit and sets the proferred pointer to \fBNULL\fR.
+.SH RETURN VALUE
+\fBggiBltCreate\fR will return a \fBggiBlt_t\fR object handle if the blit was 
+successfully allocated and activated, or on error, \fBNULL\fR.
+
+\fBggiBltDestroy\fR returns \fB0\fR (GGI_OK) on success, or a negative error
+code on failure.
+.SH EXAMPLES
+Create a 50-operation blit with a few boolean rops available:
+
+.nb
+blt = ggiBltCreate(vis, GA_STORAGE_SWAP, ROP_NOR | ROP_XOR | ROP_AND, 0, 0);
+if (blt == NULL) {
+      /* We cannot get this blt */
+  }
+.fi
+.SH SEE ALSO
+\fBggiBltCreateBob(3)\fR
