@@ -92,44 +92,30 @@ struct buf_ops {
 
 struct ggi_bufgc {
 	ggi_bufval fg_val, bg_val;
+	enum ggiBuf_flags flags;
 };
 
-
-
 struct ggiBuf {
-	struct ggiGA_resource_props *props;
 
-	ggiGA_resource_handle res_handle_tank, req_handle_tank;
-	ggiGA_resource_handle res_handle_motor, req_handle_motor;
-	ggiGA_resource_handle res_handle_carb, req_handle_carb;
+	struct ggi_bufgc gc;
 
-	/* We need this, because we can't access directly into
-	 * res_handle.
-	 */
-	enum ggiGA_resource_type type;
+	/* GA_TYPE of the resource, or 0 if a clad buffer. */
+	enum ggiGA_resource_type type; 
+	union {
+	  struct { ggiGA_resource_handle tank, motor, carb; } res;
+	  struct { ggiBuf_t *bufs; int numbufs; } clad;
+	} parts;
 
-	ggi_visual_t vis; /* Visual we are tied to */
+	/* Convenience, to keep from having to dig into parts.res */
+	struct ggiGA_resource_props *tank_p, *carb_p;
 
-	/* Determines, how to compare values with the buffer */
-	enum ggiBuf_test test_rule;
+	ggi_visual_t vis; /* Visual we were created for */
 
-	/* Stride is actually in the *db, here temporarily  */
-	int w, h, depth, stride;
-	int sign;
+	ggi_directbuffer *db;  /* Can be shared with other ggiBuf_t's */
+	struct buf_ops *ops;   /* Can be shared with other ggiBuf_t's */
 
-	/* Our idea of the GC, may not be in sync with hw */
-	ggi_bufval fg_val;
-	ggi_bufval bg_val;
-
-	/* ops and db can be shared with other objects to keep
-	 * things lightweight
-	 */
-	struct buf_ops *ops;  
-	ggi_directbuffer *db;
-
-	/* Pointers to overload the ones in the shared db */
-	void *read;
-	void *write;
+	int w, h, depth, stride; 
+	void *read, *write;    /* Overload .db->write and .db->read */
 };
 
 
@@ -137,6 +123,7 @@ struct ggiBuf {
 int ggiBuf_untie(ggi_visual *vis, ggiBuf_t *buf);
 int ggiBuf_clad(ggi_visual *vis, int flags, int numbufs, 
 		ggiBuf_t *bufs, ggiBuf_t *res);
+
 /* Values for ggiBuf_clad's flags parameter */
 #define BUF_CLAD_VISUAL		0x0001
 
@@ -183,11 +170,11 @@ typedef struct bufpriv {
 	/* We are clad with this Alpha buffer */
 	ggiBuf_t abuf;	
 	int achannel;
-	struct ggi_bufgc abuf_gc; /* hw state kept here. */
+	struct ggi_bufgc abuf_gc; /* hw state shadowed here. */
 
 	/* We are clad with this Z buffer */
 	ggiBuf_t zbuf;
-	struct ggi_bufgc zbuf_gc; /* hw state kept here */
+	struct ggi_bufgc zbuf_gc; /* hw state shadowed here */
 
 
 	ggiGA_resource_list *reqlist;  /* Pointer to application provided

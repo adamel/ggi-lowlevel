@@ -1,10 +1,9 @@
-/* $Id: pixel.c,v 1.1 2001/09/01 05:32:25 skids Exp $
+/* $Id: pixel.c,v 1.1 2001/09/01 06:11:23 skids Exp $
 ******************************************************************************
 
    Graphics library for GGI. Pixels.
 
-   Copyright (C) 1997 Jason McMullan [jmcc@ggi-project.org]
-   Copyright (C) 1995 Andreas Beck [becka@ggi-project.org]
+   Copyright (C) 2001 Brian S. Julin [bri@tull.umassp.edu]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -28,75 +27,10 @@
 
 
 #include "stubs-a8-z8-lib.h"
-#include <ggi/internal/buf.h>
 
 /*******************************/
 /* draw/get/put a single pixel */
 /*******************************/
-
-
-static inline ggi_pixel calc_pixel(ggi_visual *vis, int x, int y, 
-				   ggi_pixel tmp)
-{
-	int srca, dsta;
-	int z, defz;
-	u_int32_t term1, term2, term3;
-	bufpriv *priv;
-	ggi_color src, dst;
-
-	priv = LIBGGI_BUFEXT(vis);
-
-        /* this should use buffer access methods, skipped as I'm rushed */
-        z = *((uint8 *) ((uint8 *)priv->zbuf->read + 
-                         y*priv->zbuf->stride + x*sizeof(uint8)));
-
-        defz = priv->zbuf->fg_val;
-
-        /* should check sign/flags */
-        if (defz < z) {  /* Swap source and dest to generate UNDER blend */
-	  dsta = priv->abuf->fg_val;
-	  srca = *((uint8 *) ((uint8 *)priv->abuf->read + 
-			      y*priv->abuf->stride + x*sizeof(uint8)));
-	  ggiUnmapPixel(vis, tmp, &dst);
-	  ggiGetPixel(vis, x, y, &tmp);
-	  ggiUnmapPixel(vis, tmp, &src);
-	}
-	else {
-	  srca = priv->abuf->fg_val;
-	  dsta = *((uint8 *) ((uint8 *)priv->abuf->read + 
-			      y*priv->abuf->stride + x*sizeof(uint8)));
-	  ggiUnmapPixel(vis, tmp, &src);
-	  ggiGetPixel(vis, x, y, &tmp);
-	  ggiUnmapPixel(vis, tmp, &dst);
-	  z = *((uint8 *) ((uint8 *)priv->zbuf->read + 
-			   y*priv->zbuf->stride + x*sizeof(uint8))) = defz;
-	}
-
-	/* Using OVER blend */
-	/* this should use buffer access methods */
-	term1 = (255 - srca) * dsta;
-
-	term2 = srca * 255 + term1;  /* == 65025 * resultant alpha */
-	if (term2 == 0) return tmp;  /* Punt! Both transparent. */
-
-	term3 = 	             /* == 65025 * unadjusted resultant red */
-	  (uint32)dst.r * term1 + (uint32)srca * src.r * 255;
-	dst.r = term3/term2;         /* == adjusted resultant red */
-
-	term3 = 	             /* == 65025 * unadjusted resultant red */
-	  (uint32)dst.g * term1 + (uint32)srca * src.g * 255;
-	dst.g = term3/term2;         /* == adjusted resultant red */
-
-	term3 = 	             /* == 65025 * unadjusted resultant red */
-	  (uint32)dst.b * term1 + (uint32)srca * src.b * 255;
-	dst.b = term3/term2;         /* == adjusted resultant red */
-
-	*((uint8 *) ((uint8 *)priv->abuf->read + 
-		     y*priv->abuf->stride + x*sizeof(uint8)))
-		= term2/255;
-
-	return(ggiMapColor(vis, &dst));
-}
 
 int GGI_stubs_a8_z8_drawpixel(ggi_visual *vis,int x,int y)
 {

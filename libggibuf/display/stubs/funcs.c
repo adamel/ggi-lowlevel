@@ -51,8 +51,11 @@ ggiBuf_t BUF_Stubs_ggiBuf_tie(ggi_visual_t vis,
 	priv = LIBGGI_BUFEXT(vis);
 
 	/* Check is we actually own the resource we are being asked to tie */
+	LIB_ASSERT(ggiGAGetVisual(handle_tank) == vis);
 	if(ggiGAGetVisual(handle_tank) != vis) goto err0;
+
 	/* TODO: Check some other stuff about the resource */
+
 	props = ggiGAGetProperties(handle_tank);
 	/* TODO: Check that we have code to deal with this type/subtype */
 
@@ -70,55 +73,35 @@ ggiBuf_t BUF_Stubs_ggiBuf_tie(ggi_visual_t vis,
 	priv->def_ops.usage++;
 
 	newbuf->ops = &(priv->def_ops);
-	newbuf->res_handle_tank = handle_tank;
-	newbuf->props = ggiGAGetProperties(handle_tank);
-	newbuf->type = ggiGAGetType(handle_tank);
-	newbuf->type &=  GA_RT_SUBTYPE_MASK | GA_RT_TYPE_MASK;
-	/* TODO: handle narg/qty or (size_t)*args/tank.buf_snap as per docs */
-	newbuf->read =  newbuf->props->sub.tank.read;
-	newbuf->write = newbuf->props->sub.tank.write;
+	newbuf->tank_p = ggiGAGetProperties(handle_tank);
+	newbuf->carb_p = ggiGAGetProperties(handle_carb);
+	newbuf->parts.res.tank = handle_tank;
+	newbuf->parts.res.motor = handle_motor;
+	newbuf->parts.res.carb = handle_carb;
 
-	newbuf->w = props->size.area.x; /* TODO: use size.linear for 1d */
-	newbuf->h = props->size.area.y;
+	newbuf->type = ggiGAGetType(handle_tank);
+	/* TODO: handle narg/qty or (size_t)*args/tank.buf_snap as per docs */
+	newbuf->read =  newbuf->tank_p->sub.tank.read;
+	newbuf->write = newbuf->tank_p->sub.tank.write;
+
+	newbuf->w = newbuf->tank_p->size.area.x;
+	newbuf->h = newbuf->tank_p->size.area.y;
 	newbuf->stride = newbuf->w;     /* TODO: use props->sub.tank.db */
 	/* depth is perhaps a bad name. */
 	newbuf->depth = GT_SIZE(props->sub.tank.gt);
 
 	switch (newbuf->type) {
-	case GA_RT_BUFFER_DONTCARE:
-
-		ggiBufSetTestRule(newbuf, BUF_GT);
-		ggiBufSetGCForeground(newbuf, LIBGGI_GC_FGCOLOR(newbuf->vis));
-		ggiBufSetGCBackground(newbuf, 0);
-		break;
-
-	case GA_RT_BUFFER_RAW:
-
-		ggiBufSetTestRule(newbuf, BUF_GT);
-		ggiBufSetGCForeground(newbuf, LIBGGI_GC_FGCOLOR(newbuf->vis));
-		ggiBufSetGCBackground(newbuf, 0);
-		break;
-
 	case GA_RT_BUFFER_ZBUFFER:
 
-		ggiBufSetTestRule(newbuf, BUF_GT);
+		ggiBufSetGCFlags(newbuf, BUF_CMP_LTE);
 		ggiBufSetGCForeground(newbuf, (1 << newbuf->depth) - 1);
 		ggiBufSetGCBackground(newbuf, 0);
 		break;
 
 	case GA_RT_BUFFER_ABUFFER:
 
-		ggiBufSetTestRule(newbuf, BUF_GT);
+		ggiBufSetGCFlags(newbuf, BUF_BLEND_OVER);
 		ggiBufSetGCForeground(newbuf, (1 << newbuf->depth) - 1);
-		ggiBufSetGCBackground(newbuf, 0);
-		break;
-
-	case GA_RT_BUFFER_SBUFFER:
-	case GA_RT_BUFFER_TBUFFER:
-	case GA_RT_BUFFER_SWATCH:
-
-		ggiBufSetTestRule(newbuf, BUF_GT);
-		ggiBufSetGCForeground(newbuf, LIBGGI_GC_FGCOLOR(newbuf->vis));
 		ggiBufSetGCBackground(newbuf, 0);
 		break;
 

@@ -60,36 +60,50 @@ typedef ggi_pixel ggi_bufval;
 
    Some simple flags for people not using carbs/LibBlt directly.
    These are translated to appropriate LibGAlloc flags and/or other settings.
-   They will work if put into the carb .flags as they are the same as
-   the ones in LibGAlloc.
+
 */
 
 enum ggiBuf_flags {
 
-  /* We have a collision with the stereo buffer flags, we
-     will solve this later when we actually want to do
-     stereo buffers (worst case make flags bigger) 	*/
+	BUF_BLEND_OVER		= 0x00000001,
+	BUF_BLEND_SRC_OVER	= 0x00000001,
+	BUF_BLEND_UNDER		= 0x00000010,
+	BUF_BLEND_DST_OVER      = 0x00000010,
+	BUF_BLEND_SRC_IN	= 0x00000002,
+	BUF_BLEND_DST_IN	= 0x00000020,
+	BUF_BLEND_SRC_OUT	= 0x00000004,
+	BUF_BLEND_DST_OUT       = 0x00000040,
+	BUF_BLEND_TOP		= 0x00000008,
+	BUF_BLEND_SRC_TOP	= 0x00000008,
+	BUF_BLEND_DST_TOP	= 0x00000080,
+	BUF_BLEND_BOTTOM	= 0x00000080,
+	BUF_BLEND_XOR		= 0x00000100,
+	BUF_BLEND_PLUS		= 0x00000200,
+	BUF_BLEND_POSTDIV	= 0x00000400,
+	BUF_DISPOSE		= 0x00000800,
 
-  BUF_FLAG_UNSIGNED             =       0x0000,
-  BUF_FLAG_SIGNED               =       0x0001,
-  BUF_FLAG_REVERSE_SENSE        =       0x0002, /* > vs <  */
-  BUF_FLAG_DEST_WINS            =       0x0004, /* > vs >= */
-  BUF_FLAG_DISPOSE              =       0x0008, /* Throw away src value */
-  BUF_FLAG_TOGGLE_SIGNED        =       0x0010, /* Can toggle from default */
-  BUF_FLAG_TOGGLE_REVERSE_SENSE =       0x0020,     
-  BUF_FLAG_TOGGLE_DEST_WINS     =       0x0040,     
-  BUF_FLAG_TOGGLE_DISPOSE       =       0x0080,
+#define BUF_ALTBLEND_SHIFT	16
+#define BUF_TOGGLE_SHIFT	16
 
-  BUF_FLAG_ALPHA_OVER           =       0x0100,
-  BUF_FLAG_ALPHA_UNDER          =       0x0200,
-  BUF_FLAG_ALPHA_IN             =       0x0400,
-  BUF_FLAG_ALPHA_OUT            =       0x0800,
-  BUF_FLAG_ALPHA_ATOP           =       0x1000,
-  BUF_FLAG_ALPHA_XOR            =       0x2000,
-  BUF_FLAG_ALPHA_PLUS           =       0x4000,
-  BUF_FLAG_ALPHA_PRECISE        =       0x8000,
-};
+	BUF_BLEND_ALT		= 0x00001000,
+	BUF_CMP_GT		= 0x00002000,
+	BUF_CMP_LT		= 0x00004000,
+	BUF_CMP_GTE		= 0x0000a000,
+	BUF_CMP_LTE		= 0x0000c000,
+	BUF_CMP_UNSIGNED	= 0x00000000,
+	BUF_CMP_SIGNED		= 0x20000000,
+	BUF_BLEND_SRC_PREMULT	= 0x40000000,
+	BUF_BLEND_DST_PREMULT	= 0x80000000
 
+};	/* ggiBuf_flags */
+
+/* Helper values used internally to map to/from LibGAlloc values */
+#define BUF2GA_ZDISPOSE_SHIFT	       1
+#define BUF2GA_ALPHA_BLEND_MASK	       0x00000fff
+#define BUF2GA_FLAGS_INVALID4ALPHA_VIS 0xf000f000
+#define BUF2GA_FLAGS_INVALID4ALPHA     0x3000f000
+#define BUF2GA_FLAGS_INVALID4Z         0xd7ff17ff
+#define BUF2GA_Z_MASK		       0x2000e000
 
 /* API functions
  */
@@ -102,12 +116,10 @@ int ggiBufAdd(ggi_visual_t vis,
 	      ggiGA_resource_handle tothis,
 	      ggiGA_resource_handle *handle);
 
-
 int ggiBufAdd2Group(ggiGA_resource_list *reqlist,
 		    struct ggiGA_resource_props *prop,
 		    enum ggiGA_resource_type type,
 		    ggiGA_resource_handle *handle);
-
 
 ggiBuf_t ggiBufTie(ggi_visual_t vis, ggiGA_resource_handle handle_tank,
 		   int narg, void *args);
@@ -138,62 +150,18 @@ int ggiBufCladVis(ggi_visual_t vis, int numbufs, ggiBuf_t *bufs);
  */
 int ggiBufStrip(ggi_visual_t vis);
 
+ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis, 
+			    enum ggiGA_resource_type fulltype,
+			    struct ggiGA_resource_props *props,
+			    enum ggiBuf_flags flags, ggiBuf_t forthis);
 
-
-
-/* Allocate a buffer channel for a running resource.
- * If "forthis" is NULL, then it is treated as though "forthis" == vis.
- * (This allows us to get rid of the void * we were thinking of using.)
- */
-ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis, ggiBuf_t forthis,
-			    struct ggiGA_resource_props *prop_motor,
-			    struct ggiGA_resource_props *prop_tank,
-			    struct ggiGA_resource_props *prop_carb,
-			    enum ggiGA_resource_type rtype,
-			    enum ggiGA_storage_type stype);
-
-
-
-/* Allocate a Z channel for a running resource.  If "forthis" is NULL, then
- * it is treated as though "forthis" == vis. (This allows us to get rid of
- * the void * we were thinking of using.)
- */
 ggiBuf_t ggiBufCreateZ(ggi_visual_t vis, ggiBuf_t forthis,
-			enum ggiGA_storage_type stype,
-			int depth, enum ggiBuf_flags flags);
+		       enum ggiGA_storage_type stype,
+		       int depth, enum ggiBuf_flags flags);
 
-/* Same for alpha */
 ggiBuf_t ggiBufCreateAlpha(ggi_visual_t vis, ggiBuf_t forthis,
 			enum ggiGA_storage_type stype,
 			int depth, enum ggiBuf_flags flags);
-
-
-/* Same for swatch */
-ggiBuf_t ggiBufCreateSwatch(ggi_visual_t vis, ggiBuf_t forthis,
-			enum ggiGA_storage_type stype,
-			size_t numpixels, enum ggiBuf_flags flags);
-
-
-/* Same for Stencil buffers */
-ggiBuf_t ggiBufCreateStencil(ggi_visual_t vis, ggiBuf_t forthis,
-			enum ggiGA_storage_type stype,
-			enum ggiBuf_flags flags);
-
-
-/* Same for RAW buffers */
-ggiBuf_t ggiBufCreateRaw(ggi_visual_t vis, ggiBuf_t forthis,
-			long width, long height,
-			enum ggiGA_storage_type stype,
-			enum ggiBuf_flags flags);
-
-
-
-
-ggiBuf_t ggiBufCreateBufFromVis(ggi_visual_t vis, ggi_visual_t bufvis,
-				int x, int y, int w, int h);
-
-
-
 
 /* Destroys the object and releases the resource if it is the
  * last one holding.
@@ -219,14 +187,14 @@ int ggiBufDestroyBuffer(ggiBuf_t *buf);
 
 int ggiBufSetGCForeground(ggiBuf_t buf, ggi_bufval val);
 int ggiBufSetGCBackground(ggiBuf_t buf, ggi_bufval val);
+int ggiBufSetGCFlags(ggiBuf_t buf, enum ggiBuf_flags flags);
 
 int ggiBufGetGCForeground(ggiBuf_t buf, ggi_bufval *val);
 int ggiBufGetGCBackground(ggiBuf_t buf, ggi_bufval *val);
+int ggiBufGetGCFlags(ggiBuf_t buf, enum ggiBuf_flags *flags);
 
 /* Set whole buffer to the bg_val */
 int ggiBufClearBuffer(ggiBuf_t buf);
-
-
 
 int ggiBufBuf2Mem(ggiBuf_t src, size_t xoffset, size_t yoffset, size_t stride,
                   void *dest, size_t deststride,
@@ -265,23 +233,7 @@ int ggiBufConst2Buf(ggiBuf_t dest, size_t xoffset, size_t yoffset,
         ggiBufConst2Buf(dest, offset, 0, 0, val, linewidth, 0);
 
 
-
 /* User convenient helper functions */
-
-enum ggiBuf_test {
-	BUF_EQUAL,	/* equal to */
-	BUF_NEQUAL,	/* not equal to */
-	BUF_GT,		/* greater than */
-	BUF_GE,		/* greater than or equal */
-	BUF_LT,		/* less than */
-	BUF_LE,		/* less than or equal */
-};
-
-
-/* get/put exact one value. This is needed for the
- * test-functions below.
- */
-
 int ggiBufGetValue(ggiBuf_t buf, size_t xoffset, size_t yoffset,
                    size_t stride, ggi_bufval *val);
 int ggiBufPutValue(ggiBuf_t buf, size_t xoffset, size_t yoffset,
@@ -292,36 +244,6 @@ int ggiBufPutValue(ggiBuf_t buf, size_t xoffset, size_t yoffset,
 
 #define ggiBufPutValue1D(buf, offset, val)      \
         ggiBufPutValue(buf, offset, 0, 0, val);
-
-
-
-/* Convenient functions to set/get the test rule for overloaded
- * ggi functions. This gives you more control over the behaviour
- * how values are compared internally.
- */
-int ggiBufSetTestRule(ggiBuf_t buf, enum ggiBuf_test test);
-enum ggiBuf_test ggiBufGetTestRule(ggiBuf_t buf);
-
-
-
-/* returns 1, if "val <test-op> buffer-value" is true, otherwise 0
- */
-int ggiBufTest(ggiBuf_t buf, size_t xoffset, size_t yoffset,
-		size_t stride, enum ggiBuf_test test, ggi_bufval val);
-
-
-/* same as ggiBufTest() above, but additionally it sets the new value
- * if true.
- */
-int ggiBufTestSet(ggiBuf_t buf, size_t xoffset, size_t yoffset,
-		size_t stride, enum ggiBuf_test test, ggi_bufval val);
-
-
-#define ggiBufTest1D(buf, offset, test, val)    \
-	ggiBufTest(buf, offset, 0, 0, test, val);
-
-#define ggiBufTestSet1D(buf, offset, test, val) \
-	ggiBufTestSet(buf, offset, 0, 0, test, val);
 
 
 __END_DECLS

@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.2 2001/08/31 21:53:05 cegger Exp $
+/* $Id: pixel.c,v 1.1 2001/09/01 05:32:25 skids Exp $
 ******************************************************************************
 
    Graphics library for GGI. Pixels.
@@ -46,7 +46,7 @@ static inline ggi_pixel calc_pixel(ggi_visual *vis, int x, int y,
 	priv = LIBGGI_BUFEXT(vis);
 
 	/* this should use buffer access methods */
-	srca = priv->abuf->fg_val;
+	srca = priv->abuf->gc.fg_val;
 
 	ggiUnmapPixel(vis, tmp, &src);
 	ggiGetPixel(vis, x, y, &tmp);

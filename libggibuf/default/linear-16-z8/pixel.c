@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.1.1.1 2001/05/12 23:01:43 cegger Exp $
+/* $Id: pixel.c,v 1.1.1.1 2001/08/29 13:01:46 skids Exp $
 ******************************************************************************
 
    Graphics library for GGI. Pixels.
@@ -47,7 +47,7 @@ int GGI_lin16_z8_drawpixel(ggi_visual *vis,int x,int y)
 	z = *((uint8 *) ((uint8 *)zbuf->read + 
 			 y*zbuf->stride + x*sizeof(uint8)));
 
-	defz = LIBGGI_BUFEXT(vis)->zbuf->fg_val;
+	defz = LIBGGI_BUFEXT(vis)->zbuf->gc.fg_val;
 
 
 	/* should check sign/flags */
@@ -74,7 +74,7 @@ int GGI_lin16_z8_drawpixel_nc(ggi_visual *vis,int x,int y)
 	z = *((uint8 *) ((uint8 *)zbuf->read + 
 			 y*zbuf->stride + x*sizeof(uint8)));
 
-	defz = LIBGGI_BUFEXT(vis)->zbuf->fg_val;
+	defz = LIBGGI_BUFEXT(vis)->zbuf->gc.fg_val;
 
 
 	/* should check sign/flags */
@@ -101,7 +101,7 @@ int GGI_lin16_z8_putpixel_nc(ggi_visual *vis,int x,int y,ggi_pixel col)
 	z = *((uint8 *) ((uint8 *)zbuf->read + 
 			 y*zbuf->stride + x*sizeof(uint8)));
 
-	defz = LIBGGI_BUFEXT(vis)->zbuf->fg_val;
+	defz = LIBGGI_BUFEXT(vis)->zbuf->gc.fg_val;
 
 
 	/* should check sign/flags */
@@ -130,7 +130,7 @@ int GGI_lin16_z8_putpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
 	z = *((uint8 *) ((uint8 *)zbuf->read + 
 			 y*zbuf->stride + x*sizeof(uint8)));
 
-	defz = LIBGGI_BUFEXT(vis)->zbuf->fg_val;
+	defz = LIBGGI_BUFEXT(vis)->zbuf->gc.fg_val;
 
 	/* should check sign/flags */
 	if (defz >= z) {

@@ -39,8 +39,7 @@ int ggiBufClad(ggiBuf_t buf, int numbufs, ggiBuf_t *bufs, ggiBuf_t *res)
 
 int ggiBufCladVis(ggi_visual_t vis, int numbufs, ggiBuf_t *bufs)
 {
-	return ggiBuf_clad(vis, 1 /* overload the visual */,
-				numbufs, bufs, NULL);
+	return ggiBuf_clad(vis, BUF_CLAD_VISUAL, numbufs, bufs, NULL);
 }	/* ggiBufCladVis */
 
 
@@ -50,7 +49,7 @@ int ggiBufSetGCForeground(ggiBuf_t buf, ggi_bufval val)
 {
 	if (buf == NULL) return GGI_EARGINVAL;
 
-	buf->fg_val = val;
+	buf->gc.fg_val = val;
 	return 0;
 }	/* ggiBufSetGCForeground */
 
@@ -59,16 +58,26 @@ int ggiBufSetGCBackground(ggiBuf_t buf, ggi_bufval val)
 {
 	if (buf == NULL) return GGI_EARGINVAL;
 
-	buf->bg_val = val;
+	buf->gc.bg_val = val;
 	return 0;
 }	/* ggiBufSetGCBackground */
 
+int ggiBufSetGCFlags(ggiBuf_t buf, enum ggiBuf_flags flags)
+{
+	if (buf == NULL) return GGI_EARGINVAL;
+
+	/* TODO: Check that desired flags have been approved by looking 
+	 * at carb resource props.  Fail if they have not.
+	 */
+	buf->gc.flags = flags;
+	return 0;
+}	/* ggiBufGetGCForeground */
 
 int ggiBufGetGCForeground(ggiBuf_t buf, ggi_bufval *val)
 {
 	if (buf == NULL) return GGI_EARGINVAL;
 
-	val[0] = buf->fg_val;
+	val[0] = buf->gc.fg_val;
 	return 0;
 }	/* ggiBufGetGCForeground */
 
@@ -77,7 +86,15 @@ int ggiBufGetGCBackground(ggiBuf_t buf, ggi_bufval *val)
 {
 	if (buf == NULL) return GGI_EARGINVAL;
 
-	val[0] = buf->bg_val;
+	val[0] = buf->gc.bg_val;
+	return 0;
+}	/* ggiBufGetGCForeground */
+
+int ggiBufGetGCFlags(ggiBuf_t buf, enum ggiBuf_flags *flags)
+{
+	if (buf == NULL) return GGI_EARGINVAL;
+
+	flags[0] = buf->gc.flags;
 	return 0;
 }	/* ggiBufGetGCForeground */
 
@@ -90,15 +107,10 @@ int ggiBufClearBuffer(ggiBuf_t buf)
 			0,		/* xoffset */
 			0,		/* yoffset */
 			0,		/* stride */
-			buf->bg_val,	/* bg_val */
+			buf->gc.bg_val,	/* bg_val */
 			buf->w, buf->h);
 }	/* ggiBufClearBuffer */
 
-
-
-/* get/put exact one value. This is needed for the
- * test-functions below.
- */
 int ggiBufGetValue(ggiBuf_t buf, size_t xoffset, size_t yoffset,
 		   size_t stride, ggi_bufval *val)
 {
@@ -113,113 +125,3 @@ int ggiBufPutValue(ggiBuf_t buf, size_t xoffset, size_t yoffset,
 	return ggiBufMem2Buf(buf, xoffset, yoffset, stride,
 			&val, sizeof(val), sizeof(val), 1);
 }	/* ggiBufPutValue */
-
-
-/* Convenient functions to set/get the test rule for overloaded
- * ggi functions. This gives you more control over the behaviour
- * how values are compared internally.
- */
-int ggiBufSetTestRule(ggiBuf_t buf, enum ggiBuf_test test)
-{
-	LIB_ASSERT(buf != NULL);
-
-	buf->test_rule = test;
-
-	return GALLOC_OK;
-}	/* ggiBufSetTestRule */
-
-
-enum ggiBuf_test ggiBufGetTestRule(ggiBuf_t buf)
-{
-	LIB_ASSERT(buf != NULL);
-
-	return buf->test_rule;
-}	/* ggiBufGetTestRule */
-
-
-int ggiBufTest(ggiBuf_t buf, size_t xoffset, size_t yoffset,
-		size_t stride, enum ggiBuf_test test, ggi_bufval val)
-{
-	int rc;
-	ggi_bufval pix;
-
-	rc = ggiBufGetValue(buf, xoffset, yoffset, stride, &pix);
-	LIB_ASSERT(rc == GALLOC_OK);
-
-	switch (test) {
-	case BUF_EQUAL:
-		if (val == pix) break;
-		return 0;
-
-	case BUF_NEQUAL:
-		if (val != pix) break;
-		return 0;
-
-	case BUF_GT:
-		if (val > pix) break;
-		return 0;
-
-	case BUF_GE:
-		if (val >= pix) break;
-		return 0;
-
-	case BUF_LT:
-		if (val < pix) break;
-		return 0;
-
-	case BUF_LE:
-		if (val <= pix) break;
-		return 0;
-
-	default:
-		return 0;
-	}	/* switch */
-
-	return 1;
-}	/* ggiBufTest */
-
-
-int ggiBufTestSet(ggiBuf_t buf, size_t xoffset, size_t yoffset,
-                size_t stride, enum ggiBuf_test test, ggi_bufval val)
-{
-	int rc;
-	ggi_bufval pix;
-
-	rc = ggiBufGetValue(buf, xoffset, yoffset, stride, &pix);
-	LIB_ASSERT(rc == GALLOC_OK);
-
-	switch (test) {
-	case BUF_EQUAL:
-		if (val == pix) break;
-		return 0;
-
-	case BUF_NEQUAL:
-		if (val != pix) break;
-		return 0;
-
-	case BUF_GT:
-		if (val > pix) break;
-		return 0;
-
-	case BUF_GE:
-		if (val >= pix) break;
-		return 0;
-
-	case BUF_LT:
-		if (val < pix) break;
-		return 0;
-
-	case BUF_LE:
-		if (val <= pix) break;
-		return 0;
-
-	default:
-		return 0;
-	}	/* switch */
-
-	rc = ggiBufPutValue(buf, xoffset, yoffset, stride, val);
-	LIB_ASSERT(rc == GALLOC_OK);
-
-	return rc;
-}	/* ggiBufTestSet */
-

@@ -1,4 +1,4 @@
-/* $Id: pixela.c,v 1.1 2001/08/31 20:33:56 skids Exp $
+/* $Id: pixela.c,v 1.2 2001/08/31 21:53:05 cegger Exp $
 ******************************************************************************
 
    Graphics library for GGI. Pixels.
@@ -48,7 +48,7 @@ int GGI_stubs_z8_drawpixela(ggi_visual *vis,int x,int y)
 	z = *((uint8 *) ((uint8 *)priv->zbuf->read + 
 			 y*priv->zbuf->stride + x*sizeof(uint8)));
 
-	defz = priv->zbuf->fg_val;
+	defz = priv->zbuf->gc.fg_val;
 
 	/* should check sign/flags */
 	if (defz >= z) {
@@ -72,7 +72,7 @@ int GGI_stubs_z8_drawpixel_nca(ggi_visual *vis,int x,int y)
 	z = *((uint8 *) ((uint8 *)priv->zbuf->read + 
 			 y*priv->zbuf->stride + x*sizeof(uint8)));
 
-	defz = priv->zbuf->fg_val;
+	defz = priv->zbuf->gc.fg_val;
 
 	/* should check sign/flags */
 	if (defz >= z) {
@@ -96,7 +96,7 @@ int GGI_stubs_z8_putpixel_nca(ggi_visual *vis,int x,int y,ggi_pixel col)
 	z = *((uint8 *) ((uint8 *)priv->zbuf->read + 
 			 y*priv->zbuf->stride + x*sizeof(uint8)));
 
-	defz = priv->zbuf->fg_val;
+	defz = priv->zbuf->gc.fg_val;
 
 	/* should check sign/flags */
 	if (defz >= z) {
@@ -122,7 +122,7 @@ int GGI_stubs_z8_putpixela(ggi_visual *vis,int x,int y,ggi_pixel col)
 	z = *((uint8 *) ((uint8 *)priv->zbuf->read + 
 			 y*priv->zbuf->stride + x*sizeof(uint8)));
 
-	defz = priv->zbuf->fg_val;
+	defz = priv->zbuf->gc.fg_val;
 
 	/* should check sign/flags */
 	if (defz >= z) {
