@@ -62,7 +62,7 @@ EXPORTVAR ggi_extid _ovlID = -1;
    We use this to reset the function pointers */
 static int dummyfunc(void)
 {
-	printf("LibOVL: dummyfunc() of LibOVL called\n");
+	OVLDPRINT_CORE("dummyfunc() of LibOVL called\n");
 
 	return GALLOC_EUNAVAILABLE;
 }	/* dummyfunc */
@@ -84,8 +84,8 @@ static void clearfuncs(ovlpriv *priv)
 /* This function is called by LibGGI when the API-list changes */
 static int changed(ggi_visual_t vis, int whatchanged)
 {
-	printf("LibOVL: changed(%p, 0x%x) of LibOVL called\n",
-	       vis, whatchanged);
+	OVLDPRINT_LIBS("changed(%p, 0x%x) of LibOVL called\n",
+			vis, whatchanged);
 
 	switch (whatchanged) {
 	case GGI_CHG_APILIST:
@@ -192,7 +192,7 @@ int ggiOvlAttach(ggi_visual_t vis, ggiGA_resource_list *reqlist)
 {
 	int rc;
 
-	printf("LibOVL: ovlAttach(%p) called\n", vis);
+	OVLDPRINT_CORE("ovlAttach(%p) called\n", vis);
 
 	rc = ggiExtensionAttach(vis, _ovlID);
 	if (rc < 0) {
@@ -246,7 +246,7 @@ int ggiOvlDetach(ggi_visual_t vis)
 
 	priv = LIBGGI_OVLEXT(vis)->priv;
 
-	printf("LibOVL: ovlDetach(%p) called\n", vis);
+	OVLDPRINT_CORE("ovlDetach(%p) called\n", vis);
 
 	rc = ggiExtensionDetach(vis, _ovlID);
 	if (rc != 0) return rc;
