@@ -1,13 +1,15 @@
-.TH "ggiOvlSetCoordBase" 3 GGI
+.TH "ggiOvlSetCoordBase" 3 "2003-04-29" "libggiovl-current" GGI
 .SH NAME
 \fBggiOvlSetCoordBase\fR : Set the units and point of origin used when positioning an overlay
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/ggi.h>
 
 int ggiOvlSetCoordBase(ggiOvl_t ovl, enum ggi_ll_coordbase units,
                        long x, long y, long w, long h);
 .fi
+
 .SH DESCRIPTION
 \fBggiOvlSetCoordBase\fR sets the units used by future calls to \fBggiOvl*\fR
 functions on the provided object ovl, not including the \fBx\fR,
@@ -50,6 +52,7 @@ value on failure.
 Center a sprite at 50mm, 50mm and spiral it out from there:
 
 .nb
+.nf
 ggiOvlSetCoordBase(GA_COORDBASE_MILLIMETERS, 0, 0, 0, 0);
 ggiOvlGetSize(sprite, &sx, &sy);
 ggiOvlSetCoordBase(ovl, GA_COORDBASE_RESET, 50 - sx/2, 50 - sy/2, 0, 0);
@@ -58,5 +61,6 @@ for (i = 0; i < 500; i++) {
       ggiOvlSetPos(ovl, sin(i/100) * i / 10, cos(i/100) * i / 10);
 }
 .fi
+
 .SH SEE ALSO
 \fBggiOvlSetFlags(3)\fR

@@ -1,8 +1,9 @@
-.TH "ggiOvlAdd" 3 GGI
+.TH "ggiOvlAdd" 3 "2003-04-29" "libggiovl-current" GGI
 .SH NAME
 \fBggiOvlAdd\fR, \fBggiOvlAdd2Group\fR : Add a request for a graphics overlay to a LibGAlloc request list
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/ovl.h>
 
 int ggiOvlAdd(ggiGA_resource_list *reqlist,
@@ -23,6 +24,7 @@ int ggiOvlAdd2Group(ggiGA_resource_list *reqlist,
                     ggiGA_resource_handle *handle_tank,
                     ggiGA_resource_handle *handle_tank_cap);
 .fi
+
 .SH DESCRIPTION
 The \fBggiOvlAdd\fR functions are LibOvl's interface to LibGAlloc. In both
 functions, the parameter reqlist refers to a LibGAlloc request list,
@@ -61,6 +63,7 @@ occurred.
 Add a request for two sprites in the same sprite engine:
 
 .nb
+.nf
 ggiGA_resource_list reqlist = NULL;
 struct ggiGA_resource_properties pm, pc, pt;
 ggiGA_resource_handle m, c, t1, t2;
@@ -76,5 +79,6 @@ ggiOvlAdd(vis, reqlist,
         &m,  &c,  &t1, NULL);
 ggiOvlAdd2Group(vis, reqlist, &pt, NULL, c, &t2, NULL);
 .fi
+
 .SH SEE ALSO
 \fBggiOvlCreate(3)\fR, \fBggiOvlAdd(3)\fR

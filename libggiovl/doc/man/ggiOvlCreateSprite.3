@@ -1,8 +1,9 @@
-.TH "ggiOvlCreateSprite" 3 GGI
+.TH "ggiOvlCreateSprite" 3 "2003-04-29" "libggiovl-current" GGI
 .SH NAME
 \fBggiOvlCreateSprite\fR, \fBggiOvlCreateWindow\fR, \fBggiOvlCreateVideo\fR, \fBggiOvlCreate\fR, \fBggiOvlCreateInGroup\fR : Allocate and activate a video overlay resource on the fly
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/ovl.h>
 
 ggiOvl_t ggiOvlCreateSprite(ggi_visual_t vis,
@@ -30,6 +31,7 @@ ggiOvl_t ggiOvlCreate(ggi_visual_t vis,
 ggiOvl_t ggiOvlCreateInGroup(ggi_visual_t vis, ggiOvl_t group_leader,
                              struct ggiGA_resource_props *prop_tank);
 .fi
+
 .SH DESCRIPTION
 \fBggiOvlCreateSprite\fR allocates and creates a Sprite object for use on
 the given visual.  The parameter subtype allows choosing a particular
@@ -90,6 +92,7 @@ the overlay was successfully allocated and activated.  On error,
 Activate a mouse cursor:
 
 .nb
+.nf
 mouseptr = ggiOvlCreateSprite(vis, 64, 64, 
                               GA_RT_SPRITE_POINTER, OVL_FLAGS_AUTOTRACK);
 if(mouseptr == NULL) {
@@ -103,3 +106,4 @@ else {
       autotrack = 1;
 }
 .fi
+

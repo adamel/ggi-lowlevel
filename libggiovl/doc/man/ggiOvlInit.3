@@ -1,8 +1,9 @@
-.TH "ggiOvlInit" 3 GGI
+.TH "ggiOvlInit" 3 "2003-04-29" "libggiovl-current" GGI
 .SH NAME
 \fBggiOvlInit\fR, \fBggiOvlExit\fR, \fBggiOvlAttach\fR, \fBggiOvlDetach\fR : Extension management
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/ovl.h>
 
 int ggiOvlInit(void);
@@ -13,6 +14,7 @@ int ggiOvlAttach(ggi_visual_t vis, ggiGA_resource_list *reqlist);
 
 int ggiOvlDetach(ggi_visual_t vis);
 .fi
+
 .SH DESCRIPTION
 \fBggiOvlInit\fR initializes the library. This function must be called
 before using other LibOvl functions; otherwise the results will be undefined.
@@ -70,6 +72,7 @@ than \fBggiOvlInit\fR calls.
 Activate LibOvl such that the ggiOvlCreate* functions work:
 
 .nb
+.nf
  ggiGA_resource_list reslist;
 
  reslist = NULL;
@@ -86,3 +89,4 @@ if (!ggiOvlAttach(vis, &reslist)) {
  ggiOvlDetach(vis);
  ggiOvlExit();
 .fi
+

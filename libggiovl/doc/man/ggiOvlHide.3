@@ -1,8 +1,9 @@
-.TH "ggiOvlHide" 3 GGI
+.TH "ggiOvlHide" 3 "2003-04-29" "libggiovl-current" GGI
 .SH NAME
 \fBggiOvlHide\fR, \fBggiOvlIsHidden\fR, \fBggiOvlShow\fR, \fBggiOvlSetPriority\fR, \fBggiOvlGetPriority\fR : Set the display priority of an overlay within its group
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/ovl.h>
 
 int ggiOvlHide(ggiOvl_t ovl);
@@ -15,6 +16,7 @@ int ggiOvlSetPriority(ggiOvl_t ovl, uint32 slot, int swap);
 
 int ggiOvlGetPriority(ggiOvl_t ovl, uint32 *slot);
 .fi
+
 .SH DESCRIPTION
 \fBggiOvlHide\fR turns off display of a graphics overlay so it cannot be
 seen.  \fBggiOvlShow\fR will cause the overlay to be turned on such that,

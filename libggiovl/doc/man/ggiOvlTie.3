@@ -1,8 +1,9 @@
-.TH "ggiOvlTie" 3 GGI
+.TH "ggiOvlTie" 3 "2003-04-29" "libggiovl-current" GGI
 .SH NAME
 \fBggiOvlTie\fR, \fBggiOvlUntie\fR : Activate an allocated graphics overlay resource
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/ovl.h>
 
 ggiOvl_t ggiOvlTie(ggi_visual_t vis,
@@ -12,6 +13,7 @@ ggiOvl_t ggiOvlTie(ggi_visual_t vis,
 
 int ggiOvlUntie(ggiOvl_t *ovl);
 .fi
+
 .SH DESCRIPTION
 \fBggiOvlTie\fR creates a \fBggiOvl_t\fR object from approved resource
 handles.
@@ -28,11 +30,13 @@ failure.
 Tie a resource using the return values of ggiOvlAdd:
 
 .nb
+.nf
 ggiGASet(vis, reqlist, &reslist);  /* get resources from LibGAlloc */
 m  = ggiGAHandle(vis, reslist, reqlist, m);
 c  = ggiGAHandle(vis, reslist, reqlist, c);
 t1 = ggiGAHandle(vis, reslist, reqlist, t1);
 overlay = ggiOvlTie(vis, m, c, t1);
 .fi
+
 .SH SEE ALSO
 \fBggiOvlAdd(3)\fR

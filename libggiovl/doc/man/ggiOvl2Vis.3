@@ -1,14 +1,16 @@
-.TH "ggiOvl2Vis" 3 GGI
+.TH "ggiOvl2Vis" 3 "2003-04-29" "libggiovl-current" GGI
 .SH NAME
 \fBggiOvl2Vis\fR, \fBggiOvlLoadVis\fR : Access an overlay as a LibGGI visual; load data into an overlay
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/ovl.h>
 
 ggi_visual_t ggiOvl2Vis(ggiOvl_t ovl);
 
 int ggiOvlLoadVis(ggiOvl_t ovl, int x, int y, int w, int h);
 .fi
+
 .SH DESCRIPTION
 \fBggiOvl2Vis\fR creates a LibGGI visual handle which may be used to draw
 in the object using basic LibGGI primitives, to manipulate the

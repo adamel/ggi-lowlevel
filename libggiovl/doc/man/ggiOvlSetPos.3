@@ -1,8 +1,9 @@
-.TH "ggiOvlSetPos" 3 GGI
+.TH "ggiOvlSetPos" 3 "2003-04-29" "libggiovl-current" GGI
 .SH NAME
 \fBggiOvlSetPos\fR, \fBggiOvlMove\fR, \fBggiOvlGetPos\fR, \fBggiOvlSetSize\fR, \fBggiOvlGetSize\fR, \fBggiOvlSetLense\fR, \fBggiOvlGetLense\fR, \fBggiOvlSetVals\fR : Position, resize and zoom a graphics overlay
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/ovl.h>
 
 int ggiOvlSetPos(ggiOvl_t ovl, long x, long y);
@@ -22,9 +23,10 @@ int ggiOvlGetLense(ggiOvl_t ovl, long *x, long *y, long *w, long *h);
 int ggiOvlSetVals(ggiOvl_t ovl, long x, long y, long w, long h,
                   long lx, long ly, long lw, long lh);
 .fi
+
 .SH DESCRIPTION
 .RS
-\fBImprotant:\fR
+\fBImportant:\fR
 all the coordinates and sizes are given in the units which were
 last set with the function ggiOvlSetCoordBase.  In addition, where
 noted below, coordinates are offset by the values last passed to
@@ -78,6 +80,7 @@ occurred.
 Move, zoom, and pan a video overlay:
 
 .nb
+.nf
 long sizex, sizey, posx, posy;
 ggi_mode mode;
 
@@ -91,7 +94,7 @@ ggiOvlGetSize(ovl, &sizex, &sizey);
 
 err = ggiOvlMove(video,(mode.size.x - sizex)/2,(mode.size.y - sizey)/2));
 if (err) {
-      fprintf(stderr, "Could not center the video display\n");
+      fprintf(stderr, "Could not center the video display\en");
 }
 
 /* Get the current position of the overlay, 
@@ -109,3 +112,4 @@ for (i = 100; i > 0; i++) {
       usleep(10000);
 }
 .fi
+
