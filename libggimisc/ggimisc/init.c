@@ -35,6 +35,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "config.h"
 #include <ggi/internal/misc.h>
 #include <ggi/gg.h> /* We use LibGG to manage config files */
 
