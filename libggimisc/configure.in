@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.6 2001/07/16 15:08:54 thayne Exp $
+dnl $Id: configure.in,v 1.7 2001/08/21 17:12:38 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -259,6 +259,9 @@ doc/Makefile
 doc/docbook/Makefile
 doc/man/Makefile
 m4/Makefile
+dist/Makefile
+dist/rpm/Makefile
+dist/rpm/libggimisc.spec
 libggimisc.conf
 )
 
