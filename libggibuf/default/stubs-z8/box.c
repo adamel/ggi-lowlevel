@@ -1,4 +1,4 @@
-/* $Id: box.c,v 1.1 2001/10/07 23:14:13 skids Exp $
+/* $Id: box.c,v 1.2 2002/09/08 03:05:46 skids Exp $
 ******************************************************************************
 
    Generic box drawing with 8-bit Z
@@ -61,7 +61,8 @@ int GGI_stubs_z8_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 		return 0;
 
 	if (!(zflags & (BUF_CMP_MASK | BUF_DISPOSE))) {
-		stops->const2storage(ststate, x, y, 0, defz, w, h);
+		stops->const2storage(ststate, (size_t)(x), (size_t)(y),
+				0, defz, (size_t)(w), (size_t)(h));
 		return 0;
 	}
 
