@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
+/* $Id: init.c,v 1.7 2004/09/18 11:50:01 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc extension API header file.
@@ -61,7 +61,7 @@ ggi_extid _ggiMiscID = -1;
 
 const char *ggiMiscGetConfDir(void)
 {
-#ifdef __WIN32__
+#if defined(__WIN32__) && !defined(__CYGWIN__)
 	/* On Win32 we allow overriding of the compiled in path. */
 	const char *envdir = getenv("GGI_CONFDIR");
 	if (envdir) return envdir;
