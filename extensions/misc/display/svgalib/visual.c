@@ -1,9 +1,9 @@
-/* $Id:$
+/* $Id: visual.c,v 1.9 1998/12/18 21:36:24 marcus Exp $
 ******************************************************************************
 
    Misc extension for LibGGI SVGAlib-target
 
-   Copyright (C) 1998 Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -25,22 +25,20 @@
 ******************************************************************************
 */
 
-#include <stdio.h>
 #include <stdlib.h>
-#include <unistd.h>
 
-#include <ggi/internal/ggi-dl.h>
-#include "misc_int.h"
 #include "svgamisc.h"
 
 #if defined(__linux__) && defined (WANT_DANGEROUS_SPLITLINE)
 #include <asm/io.h>
 #endif
 
+
 int GGIdlinit(ggi_visual *vis,const char *args,void *ptr)
 {
-	LIBGGI_MISCEXT(vis)->private
-		= _ggi_malloc(sizeof(struct svgamisc_priv));
+	LIBGGI_MISCEXT(vis)->private = malloc(sizeof(struct svgamisc_priv));
+	if (LIBGGI_MISCEXT(vis)->private == NULL) return GGI_DL_ERROR;
+
 #if defined(__linux__) && defined (WANT_DANGEROUS_SPLITLINE)
 	{
 #define	MISCr	0x03CC
@@ -60,9 +58,9 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *ptr)
 		SVGAMISC_PRIV(vis)->CRTD = CRTDm;
 	}
 	}
-	LIBGGI_MISCEXT(vis)->setsplitline=GGIsetsplitline;
+	LIBGGI_MISCEXT(vis)->setsplitline = GGI_svga_setsplitline;
 #endif
-	LIBGGI_MISCEXT(vis)->waitraypos=GGIwaitraypos;
+	LIBGGI_MISCEXT(vis)->waitraypos = GGI_svga_waitraypos;
 
 	return GGI_DL_EXTENSION;
 }
@@ -70,6 +68,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *ptr)
 int GGIdlcleanup(ggi_visual *vis)
 {
 	free(LIBGGI_MISCEXT(vis)->private);
+
 	return 0;
 }
 

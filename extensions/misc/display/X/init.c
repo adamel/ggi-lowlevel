@@ -1,9 +1,11 @@
-/* $Id:$
+/* $Id: init.c,v 1.7 1998/12/18 21:36:24 marcus Exp $
 ******************************************************************************
 
-   Graphics library for GGI.
+   Misc extension implementation for X target
 
    Copyright (C) 1998 Steve Cheng	[steve@ggi-project.org]
+   Copyright (C) 1998 Andreas Beck	[becka@ggi-project.org]
+   Copyright (C) 1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -27,18 +29,37 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <unistd.h>
-#include <signal.h>
 
 #include <ggi/internal/ggi-dl.h>
 #include "misc_int.h"
+#include <ggi/display/x.h>
 
-int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
+
+static int
+GGI_x_setsplitline(ggi_visual *vis, int y)
 {
-	miscext *me=LIBGGI_MISCEXT(vis);
+	struct Xhooks *priv;
 
-	me->setsplitline=GGIsetsplitline;
-	me->waitraypos=GGIwaitraypos;
+	GGIDPRINT("X setting splitline %d !\n", y);
+
+	if (y < 0 || y > LIBGGI_MODE(vis)->visible.y) return -1;
+
+	priv = LIBGGI_PRIVATE(vis);
+
+	if (priv->yoff > LIBGGI_MODE(vis)->virt.y - y) {
+		priv->yoff = LIBGGI_MODE(vis)->virt.y - y;
+	}
+
+	priv->ysplit = y;
+
+	return 0;
+}
+
+int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
+{
+	miscext *me = LIBGGI_MISCEXT(vis);
+
+	me->setsplitline = GGI_x_setsplitline;
 	
 	return GGI_DL_EXTENSION;
 }

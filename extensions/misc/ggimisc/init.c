@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.1 1998/12/09 04:27:28 marcus Exp $
+/* $Id: init.c,v 1.2 1999/01/29 22:29:25 marcus Exp $
 ******************************************************************************
 
    Misc extension initialization.
@@ -31,32 +31,29 @@
 
 #include "misc_int.h"
 
-/*
- * The API of Extension #1 looks a bit like this :
- */
-
 /* Extension ID. Defaulting to -1 should make segfault on abuse more likely ... */
-ggi_extid ggiMiscID=-1;
+EXPORTVAR ggi_extid ggiMiscID = -1;
+
 
 static int changed(ggi_visual_t vis,int whatchanged)
 {
 	GGIDPRINT("changed() called for misc extension - vis=%p, %i \n",
-		vis,whatchanged);
+		  vis, whatchanged);
 
-	switch(whatchanged) {
-		case GGI_CHG_APILIST:
-			{	int temp;
-				char api[256],args[256];
-				void *err;
-				GGIDPRINT("changed() APILIST \n");
-				for(temp=0;0==ggiGetAPI(vis,temp,api,args);temp++) {
-					strcat(api,"-misc");
-                	                GGIDPRINT("Trying #%d: %s(%s)\n",temp,api,args);
-					err=_ggiAddDL(vis, api, args, NULL, GGI_DLTYPE_EXTENSION);
-                	                GGIDPRINT("Loaded #%d: %s(%s) : %p\n",temp,api,args,err);
-				}
+	switch (whatchanged) {
+		case GGI_CHG_APILIST: {
+			int temp;
+			char api[256],args[256];
+			void *err;
+			GGIDPRINT("changed() APILIST \n");
+			for(temp=0;0==ggiGetAPI(vis,temp,api,args);temp++) {
+				strcat(api,"-misc");
+				GGIDPRINT("Trying #%d: %s(%s)\n",temp,api,args);
+				err=_ggiAddDL(vis, api, args, NULL, GGI_DLTYPE_EXTENSION);
+				GGIDPRINT("Loaded #%d: %s(%s) : %p\n",temp,api,args,err);
 			}
-			break;
+		}
+		break;
 	}
                                 
 	return 0;
@@ -66,7 +63,7 @@ static int _ggi_error(void) { return -1; }
 
 int ggiMiscInit(void)
 {
-	ggiMiscID=ggiExtensionRegister("GGIMisc",sizeof(miscext),changed);
+	ggiMiscID = ggiExtensionRegister("GGIMisc", sizeof(miscext), changed);
 	GGIDPRINT("Initialized Misc extension. ID: %i\n",ggiMiscID);
 
 	return ggiMiscID >= 0 ? 0 : -1;
@@ -75,7 +72,8 @@ int ggiMiscInit(void)
 int ggiMiscExit(void)
 {
 	int rc;
-	rc=ggiExtensionUnregister(ggiMiscID);
+
+	rc = ggiExtensionUnregister(ggiMiscID);
 	GGIDPRINT("DeInitailized Misc extension. rc=%i\n", rc);
 
 	return rc;
@@ -84,10 +82,11 @@ int ggiMiscExit(void)
 int ggiMiscAttach(ggi_visual_t vis)
 {
 	int rc;
-	rc=ggiExtensionAttach(vis,ggiMiscID);
+
+	rc = ggiExtensionAttach(vis, ggiMiscID);
 	GGIDPRINT("Attached Misc extension to %p. rc=%i\n", vis, rc);
 
-	if (rc==0) {	/* We are actually creating the primary instance. */
+	if (rc == 0) {	/* We are actually creating the primary instance. */
 		memset(LIBGGI_MISCEXT(vis),0,sizeof(miscext));
 		LIBGGI_MISCEXT(vis)->setsplitline
 			=(int (*)(ggi_visual *vis,int y)) _ggi_error;
@@ -106,9 +105,9 @@ int ggiMiscAttach(ggi_visual_t vis)
 int ggiMiscDetach(ggi_visual_t vis)
 {
 	int rc;
-	rc=ggiExtensionDetach(vis,ggiMiscID);
+
+	rc = ggiExtensionDetach(vis,ggiMiscID);
 	GGIDPRINT("Detached Misc extension from %p. rc=%i\n", vis, rc);
 
 	return rc;
 }
-

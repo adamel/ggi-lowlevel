@@ -1,11 +1,11 @@
-/* $Id:$
+/* $Id: mode.c,v 1.9 1998/12/18 21:36:24 marcus Exp $
 ******************************************************************************
 
    Misc extension for LibGGI SVGAlib-target, CRT stuff
 
-   Copyright (C) 1997 Jason McMullan	[jmcc@ggi-project.org]
-   Copyright (C) 1998 Steve Cheng	[steve@ggi-project.org]
-   Copyright (C) 1998 Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 1997	   Jason McMullan	[jmcc@ggi-project.org]
+   Copyright (C) 1998	   Steve Cheng		[steve@ggi-project.org]
+   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -27,14 +27,12 @@
 ******************************************************************************
 */
 
-#include <stdio.h>
 #include <stdlib.h>
 
-#include <ggi/internal/ggi-dl.h>
-#include "misc_int.h"
 #include "svgamisc.h"
 
-int GGIwaitraypos(ggi_visual *vis,sint32 *x,sint32 *y)
+
+int GGI_svga_waitraypos(ggi_visual *vis,sint32 *x,sint32 *y)
 {
 	if (*y == GGI_RP_SYNC && *x == GGI_RP_DONTCARE) {
 		vga_waitretrace();
@@ -46,9 +44,10 @@ int GGIwaitraypos(ggi_visual *vis,sint32 *x,sint32 *y)
 	return 1;
 }
 
+
 #if defined(__linux__) && defined (WANT_DANGEROUS_SPLITLINE)
 #include <asm/io.h>
-int GGIsetsplitline(ggi_visual *vis,int y)
+int GGI_svga_setsplitline(ggi_visual *vis, int y)
 {
 #define CRT_LINECOMPARE      0x18
 #define CR07_LINECOMPARE_B8  0x10

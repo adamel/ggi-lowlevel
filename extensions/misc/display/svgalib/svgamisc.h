@@ -1,9 +1,9 @@
-/* $Id:$
+/* $Id: svgamisc.h,v 1.4 1998/12/18 21:36:24 marcus Exp $
 ******************************************************************************
 
    Misc extension for LibGGI SVGAlib-target
 
-   Copyright (C) 1998 Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
  
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -27,8 +27,6 @@
 
 #ifndef _GGI_SVGAMISC_H
 #define _GGI_SVGAMISC_H
-
-#include <ggi/display/svgalib.h>
 
 /*
 ******************************************************************************
@@ -59,6 +57,13 @@
    Do not change anything below this line.
 ******************************************************************************
 */
+
+#include <ggi/internal/ggi-dl.h>
+#include <ggi/display/svgalib.h>
+#include "misc_int.h"
+
+ggimiscfunc_setsplitline  GGI_svga_setsplitline;
+ggimiscfunc_waitraypos GGI_svga_waitraypos;
 
 struct svgamisc_priv
 {
