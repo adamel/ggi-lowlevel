@@ -1,7 +1,7 @@
-dnl $Id: configure.in,v 1.17 2004/07/11 12:10:43 cegger Exp $
+dnl $Id: configure.in,v 1.18 2004/09/10 06:18:00 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
-AC_PREREQ(2.13)
+AC_PREREQ([2.59])
 
 AC_INIT(include/ggi/ovl.h)
 
