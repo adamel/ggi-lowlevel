@@ -1,4 +1,4 @@
-/* $Id: ovl_debug.h,v 1.6 2004/11/27 01:19:20 soyt Exp $
+/* $Id: ovl_debug.h,v 1.7 2004/11/27 19:38:54 soyt Exp $
 ******************************************************************************
 
    OVL debugging macros
@@ -26,8 +26,8 @@
 ******************************************************************************
 */
 
-#ifndef _OVL_INTERNAL_DEBUG_H
-#define _OVL_INTERNAL_DEBUG_H
+#ifndef _GGI_INTERNAL_OVL_DEBUG_H
+#define _GGI_INTERNAL_OVL_DEBUG_H
 
 #include <ggi/ovl-defs.h>
 #include <ggi/internal/debug_macros.h>
@@ -57,4 +57,4 @@ static inline void DPRINT_EVENTS(const char *form,...) { DPRINTIF(_ovlDebug,DEBU
 
 __END_DECLS
 
-#endif /* _OVL_INTERNAL_DEBUG_H */
+#endif /* _GGI_INTERNAL_OVL_DEBUG_H */

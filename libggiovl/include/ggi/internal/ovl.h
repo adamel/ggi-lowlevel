@@ -1,4 +1,4 @@
-/* $Id: ovl.h,v 1.12 2004/09/18 12:28:38 cegger Exp $
+/* $Id: ovl.h,v 1.13 2004/11/03 21:48:43 cegger Exp $
 ******************************************************************************
 
    LibOVL: extension internals
@@ -26,8 +26,8 @@
 ******************************************************************************
 */
 
-#ifndef _GGI_OVL_INT_H
-#define _GGI_OVL_INT_H
+#ifndef _GGI_INTERNAL_OVL_H
+#define _GGI_INTERNAL_OVL_H
 
 #include <ggi/internal/internal.h>
 #include <ggi/galloc.h>
@@ -173,4 +173,4 @@ typedef struct ovlpriv {
 
 int _ggiOvlSync(ggiOvl_t ovl);
 
-#endif /* _GGI_OVL_INT_H */
+#endif /* _GGI_INTERNAL_OVL_H */
