@@ -30,12 +30,60 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 #include <ggi/galloc.h>
 #include <ggi/buf.h>
 
+void drawsquares(ggi_visual_t vis, ggiBuf_t z, ggiBuf_t a, 
+		 int x, int y, int w, int h,
+		 char *title) {
+  ggi_color c;
+
+  ggiBufSetGCForeground(a, 128);
+  ggiBufSetGCBackground(a, 128);
+  ggiBufSetGCForeground(z, 0);
+  ggiBufSetGCBackground(z, 255);
+
+  c.r = c.g = c.b = 65535;
+  ggiSetGCForeground(vis, ggiMapColor(vis, &c));
+  ggiBufSetGCForeground(z, 128);
+  ggiDrawBox(vis, x + w/8, y, 6*w/8, 3*h/8);
+  ggiFlush(vis);
+  
+  c.b = 0; c.r = 0;
+  ggiSetGCForeground(vis, ggiMapColor(vis, &c));
+  ggiBufSetGCForeground(z, 200);
+  ggiDrawBox(vis, x, y + h/8, 3*w/8, 6*h/8);
+  ggiFlush(vis);
+
+  c.b = 65535; c.g = 0;
+  ggiSetGCForeground(vis, ggiMapColor(vis, &c));
+  ggiBufSetGCForeground(z, 20);
+  ggiDrawBox(vis, x + 5*w/8, y + h/8, 3*w/8, 6*h/8);
+  ggiFlush(vis);
+  
+  c.r = 65535; c.b = 0;
+  ggiSetGCForeground(vis, ggiMapColor(vis, &c));
+  ggiBufSetGCForeground(z, 199);
+  ggiDrawBox(vis, x + w/8, y + 5*h/8, 6*w/8, 3*h/8);
+  ggiFlush(vis);
+
+  c.r = c.g = c.b = 65535;
+  ggiSetGCForeground(vis, ggiMapColor(vis, &c));
+  c.r = c.g = c.b = 0;
+  ggiSetGCBackground(vis, ggiMapColor(vis, &c));
+  ggiBufSetGCForeground(z, 0);
+  ggiBufSetGCBackground(z, 0);
+  ggiBufSetGCForeground(a, 255);
+  ggiBufSetGCBackground(a, 255);
+  ggiBufSetGCFlags(a, 0);
+  ggiPuts(vis, x, y + 7*h/8, title);
+
+}
+
 int main(void)
 {
 	ggiGA_resource_list reqlist;
 	ggi_visual_t vis;
 	ggiBuf_t z, a, bufbunch[2];
-	ggi_color c;
+	ggi_mode mode;
+	int i, j;
 
 	reqlist = NULL; /* Needed for Create* functions */
 
@@ -62,6 +110,8 @@ int main(void)
 	if (ggiSetSimpleMode(vis, GGI_AUTO, GGI_AUTO, GGI_AUTO, GT_AUTO) < 0) {
 		ggiPanic("Unable to set default mode\n");
 	}
+
+	ggiGetMode(vis, &mode);
 	
 	/* Attach the LibBuf extension to the visual */
 	if (ggiBufAttach(vis, &reqlist) < 0) {
@@ -70,44 +120,86 @@ int main(void)
 	/* Try the API functions */
 	a = ggiBufCreateAlpha(vis, NULL, GA_STORAGE_SWAP, 8, 0);
 	z = ggiBufCreateZ(vis, NULL, GA_STORAGE_SWAP, 8, 0);
+	ggiBufSetGCForeground(a, 0);
+	ggiBufSetGCBackground(a, 0);
+	ggiBufSetGCForeground(z, 255);
+	ggiBufSetGCBackground(z, 255);
+	ggiBufClearBuffer(a);
+	ggiBufClearBuffer(z);
 
 	bufbunch[0] = z;
 	bufbunch[1] = a;
 	ggiBufCladVis(vis, 2, bufbunch);
 
-	c.r = c.g = c.b = 65535;
-	ggiSetGCForeground(vis, ggiMapColor(vis, &c));
-	ggiBufSetGCForeground(z, 128);
-	ggiBufSetGCForeground(a, 128);
-	ggiDrawBox(vis, 40, 10, 50, 50);
-	ggiFlush(vis);
+	ggiBufSetGCFlags(z, BUF_CMP_LTE);
 
-	sleep(3);
 
-	c.b = 0;
-	ggiSetGCForeground(vis, ggiMapColor(vis, &c));
-	ggiBufSetGCForeground(z, 20);
-	ggiBufSetGCForeground(a, 75);
-	ggiDrawBox(vis, 10, 20, 50, 50);
-	ggiFlush(vis);
+#define drawblendsquares(blend, title) 				\
+	  ggiBufSetGCFlags(a, blend | BUF_BLEND_POSTDIV);	\
+	  drawsquares(vis, z, a, (i * mode.visible.x)/11, 	\
+		      (j * mode.visible.y)/11, 			\
+		      mode.visible.x/12, mode.visible.y/13, title);
+	
+	i = 1; j = 0;
+	
+	drawblendsquares(BUF_BLEND_OVER, "Over");		i++;
+	drawblendsquares(BUF_BLEND_UNDER, "Under");		i++;
+	drawblendsquares(BUF_BLEND_SRC_IN, "Source In");	i++;
+	drawblendsquares(BUF_BLEND_DST_IN, "Dest In");		i++;
+	drawblendsquares(BUF_BLEND_SRC_OUT, "Source Out");	i++;
+	drawblendsquares(BUF_BLEND_DST_OUT, "Dest Out");	i++;
+	drawblendsquares(BUF_BLEND_TOP, "Top");			i++;
+	drawblendsquares(BUF_BLEND_BOTTOM, "Bottom");		i++;
+	drawblendsquares(BUF_BLEND_XOR, "XOR");			i++;
+	drawblendsquares(BUF_BLEND_PLUS, "Plus");		i++;
 
-	sleep(3);	
+	i = 0; j = 1;
 
-	ggiSetGCForeground(vis, ggiMapColor(vis, &c));
-	ggiBufSetGCForeground(z, 200);
-	ggiDrawBox(vis, 60, 20, 50, 50);
-	ggiFlush(vis);
+	drawblendsquares(BUF_BLEND_OVER, "Over");		j++;
+	drawblendsquares(BUF_BLEND_UNDER, "Under");		j++;
+	drawblendsquares(BUF_BLEND_SRC_IN, "Source In");	j++;
+	drawblendsquares(BUF_BLEND_DST_IN, "Dest In");		j++;
+	drawblendsquares(BUF_BLEND_SRC_OUT, "Source Out");	j++;
+	drawblendsquares(BUF_BLEND_DST_OUT, "Dest Out");	j++;
+	drawblendsquares(BUF_BLEND_TOP, "Top");			j++;
+	drawblendsquares(BUF_BLEND_BOTTOM, "Bottom");		j++;
+	drawblendsquares(BUF_BLEND_XOR, "XOR");			j++;
+	drawblendsquares(BUF_BLEND_PLUS, "Plus");		j++;
 
-	sleep(3);	
+#undef drawblendsquares
+#define drawblendsquares(blend1, blend2) 				     \
+	  ggiBufSetGCFlags(a, (blend2 << BUF_ALTBLEND_SHIFT)                 \
+			       | blend1 | BUF_BLEND_ALT | BUF_BLEND_POSTDIV);\
+	  drawsquares(vis, z, a, (i * mode.visible.x)/11, 		     \
+		      (j * mode.visible.y)/11, 			             \
+		      mode.visible.x/12, mode.visible.y/12, "");
 
-	c.r = c.g = 0;
-	ggiSetGCForeground(vis, ggiMapColor(vis, &c));
-	ggiBufSetGCForeground(z, 199);
-	ggiBufSetGCForeground(a, 10);
-	ggiDrawBox(vis, 40, 40, 50, 50);
-	ggiFlush(vis);
+#define drawcolumn(blend1) \
+	j = 1;			\
+	drawblendsquares(blend1, BUF_BLEND_OVER);		j++;\
+	drawblendsquares(blend1, BUF_BLEND_UNDER);		j++;\
+	drawblendsquares(blend1, BUF_BLEND_SRC_IN);		j++;\
+	drawblendsquares(blend1, BUF_BLEND_DST_IN);		j++;\
+	drawblendsquares(blend1, BUF_BLEND_SRC_OUT);		j++;\
+	drawblendsquares(blend1, BUF_BLEND_DST_OUT);		j++;\
+	drawblendsquares(blend1, BUF_BLEND_TOP);		j++;\
+	drawblendsquares(blend1, BUF_BLEND_BOTTOM);		j++;\
+	drawblendsquares(blend1, BUF_BLEND_XOR);		j++;\
+	drawblendsquares(blend1, BUF_BLEND_PLUS);		j++;
 
-	sleep(3);	
+	i = 1;
+	drawcolumn(BUF_BLEND_OVER);		i++;
+	drawcolumn(BUF_BLEND_UNDER);		i++;
+	drawcolumn(BUF_BLEND_SRC_IN);		i++;
+	drawcolumn(BUF_BLEND_DST_IN);		i++;
+	drawcolumn(BUF_BLEND_SRC_OUT);		i++;
+	drawcolumn(BUF_BLEND_DST_OUT);		i++;
+	drawcolumn(BUF_BLEND_TOP);		i++;
+	drawcolumn(BUF_BLEND_BOTTOM);		i++;
+	drawcolumn(BUF_BLEND_XOR);		i++;
+	drawcolumn(BUF_BLEND_PLUS);		i++;
+
+	sleep(60);
 
 	/* Detach the LibBuf extension from visual */
 	ggiBufDetach(vis);
@@ -123,3 +215,7 @@ int main(void)
 
 	return 0;
 }
+
+
+
+

@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.1 2001/09/01 06:11:23 skids Exp $
+/* $Id: pixel.c,v 1.2 2001/09/18 05:32:20 skids Exp $
 ******************************************************************************
 
    Graphics library for GGI. Pixels.
@@ -34,19 +34,21 @@
 
 int GGI_stubs_a8_z8_drawpixel(ggi_visual *vis,int x,int y)
 {
-	ggi_pixel curr;
+	ggi_pixel curr, col;
 	CHECKXY(vis,x,y);
-	ggiGetGCForeground(vis, &curr);
+	ggiGetGCForeground(vis, &col);
+	LIBGGI_BUFEXT(vis)->old_opdraw->getpixel(vis, x, y, &curr);
 	return LIBGGI_BUFEXT(vis)->old_opdraw->putpixel_nc(
-	        vis, x, y, calc_pixel(vis, x, y, curr));
+	        vis, x, y, calc_pixel(vis, x, y, col, curr));
 }
 
 int GGI_stubs_a8_z8_drawpixel_nc(ggi_visual *vis,int x,int y)
 {
-	ggi_pixel curr;
-	ggiGetGCForeground(vis, &curr);
+	ggi_pixel curr, col;
+	ggiGetGCForeground(vis, &col);
+  	LIBGGI_BUFEXT(vis)->old_opdraw->getpixel(vis, x, y, &curr);
 	return LIBGGI_BUFEXT(vis)->old_opdraw->putpixel_nc(
-	        vis, x, y, calc_pixel(vis, x, y, curr));
+	        vis, x, y, calc_pixel(vis, x, y, col, curr));
 }
 
 int GGI_stubs_a8_z8_putpixel_nc(ggi_visual *vis,int x,int y,ggi_pixel col)
@@ -54,7 +56,7 @@ int GGI_stubs_a8_z8_putpixel_nc(ggi_visual *vis,int x,int y,ggi_pixel col)
 	ggi_pixel curr;
 	LIBGGI_BUFEXT(vis)->old_opdraw->getpixel(vis, x, y, &curr);
 	return LIBGGI_BUFEXT(vis)->old_opdraw->putpixel_nc(
-	        vis, x, y, calc_pixel(vis, x, y, curr));
+	        vis, x, y, calc_pixel(vis, x, y, col, curr));
 }
 
 int GGI_stubs_a8_z8_putpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
@@ -63,5 +65,5 @@ int GGI_stubs_a8_z8_putpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
 	CHECKXY(vis,x,y);
 	LIBGGI_BUFEXT(vis)->old_opdraw->getpixel(vis, x, y, &curr);
 	return LIBGGI_BUFEXT(vis)->old_opdraw->putpixel_nc(
-	        vis, x, y, calc_pixel(vis, x, y, curr));
+	        vis, x, y, calc_pixel(vis, x, y, col, curr));
 }

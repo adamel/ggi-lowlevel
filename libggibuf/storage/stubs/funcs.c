@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.1 2001/09/01 23:13:42 skids Exp $
+/* $Id: funcs.c,v 1.2 2001/09/20 12:37:16 cegger Exp $
 ******************************************************************************
 
    Raw buffer storage access default implementation.
@@ -160,7 +160,7 @@ int Buf_storage_stubs_BufConst2Buf(ggiBuf_t dest, size_t xoffset,
 
 	case 8:
 		while (numlines--) {
-			memset(dest->write + xoffset, linewidth, val);
+			memset(dest->write + xoffset, val, linewidth);
 			xoffset += stride;
 		}	/* while */
 		break;
