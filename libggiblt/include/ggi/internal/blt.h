@@ -89,7 +89,7 @@ struct queue_t {
 
 
 struct ggiBlt {
-	struct ggiGA_ResourceProperties *props;
+	struct ggiGA_resource_props *props;
 	ggiGA_resource_handle res_handle, req_handle;
 	ggi_visual_t vis;
 	int w,h;

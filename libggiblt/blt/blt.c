@@ -33,7 +33,7 @@
 
 
 int ggiBltAddBob(ggiGA_resource_list *reqlist,
-		 struct ggiGA_ResourceProperties *props,
+		 struct ggiGA_resource_props *props,
 		 ggiGA_resource_handle *handle)
 {
 	if (reqlist == NULL) return GGI_EARGINVAL;
@@ -45,7 +45,7 @@ int ggiBltAddBob(ggiGA_resource_list *reqlist,
 
 
 ggiBlt_t ggiBltCreateBob(ggi_visual_t vis,
-			 struct ggiGA_ResourceProperties *props)
+			 struct ggiGA_resource_props *props)
 {
 	ggiGA_resource_handle reqhandle = NULL;
 	ggiGA_resource_handle reshandle = NULL;
