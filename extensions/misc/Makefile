@@ -1,4 +1,4 @@
-# $Id: Makefile,v 1.1 1998/06/21 15:09:07 becka Exp $
+# $Id: Makefile,v 1.2 1998/06/23 18:40:41 marcus Exp $
 # -----------------------------------------------------------------------------
 #
 #	Copyright (C) 1997 by The GGI Project
@@ -63,7 +63,10 @@ else
 	$(HOST_LIBGGI_RULE)
 endif
 
-install::
+libggimisc.conf:: templates/libggimisc.conf.templ
+	cat templates/libggi.conf.templ | sed -e "s|CONFDIR|$(CONFDIR)|g" -e "s|GGIDIR|$(PREFIX)/lib/ggi|g" -e "s|DLLEXT|$(DLLEXT)|g" > libggimisc.conf             
+
+install:: libggimisc.conf
 	$(MKDIR) $(INST_CONFIG)
 	$(MKDIR) $(INST_LIB)
 	$(MKDIR) $(INST_INCLUDE)
@@ -79,6 +82,7 @@ ifeq ($(OS),IRIX)
 	ln -sf $(INST_LIB)/libggimisc.$(DLLEXT).$(SOMAJOR) /usr/lib$(_IRIX_ARCH)/libggimisc.$(DLLEXT).$(SOMAJOR)
 	ln -sf $(INST_LIB)/libggimisc.$(DLLEXT).$(SOMAJOR).$(SOMINOR) /usr/lib$(_IRIX_ARCH)/libggimisc.$(DLLEXT).$(SOMAJOR).$(SOMINOR)
 else
+	install libggimisc.conf $(INST_CONFIG)
 	install $(SHLIBGGI) $(INST_LIB)
 	ln -sf $(SHLIBGGI)  $(INST_LIB)/$(SONAME)
 	ln -sf $(SONAME) $(INST_LIB)/libggimisc.$(DLLEXT)
