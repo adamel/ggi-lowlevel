@@ -145,18 +145,6 @@ int ggiOvlSetImage(ggiOvl_t ovl, ggi_visual_t vis,
 }	/* ggiOvlSetImage */
 
 
-int ggiOvlSetPos(ggiOvl_t ovl, long x, long y)
-{
-	return LIBGGI_OVLEXT(ovl->vis)->setpos(ovl, x, y);
-}	/* ggiOvlSetPos */
-
-
-int ggiOvlSetSize(ggiOvl_t ovl, long w, long h)
-{
-	return LIBGGI_OVLEXT(ovl->vis)->setsize(ovl, w, h);
-}	/* ggiOvlSetSize */
-
-
 int ggiOvlMove(ggiOvl_t ovl, long x, long y)
 {
 	return LIBGGI_OVLEXT(ovl->vis)->move(ovl, x, y);

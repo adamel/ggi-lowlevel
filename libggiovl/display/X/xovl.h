@@ -51,8 +51,6 @@ int sprite_hide(ggiOvl_t ovl);
  */
 OvlTie		OVL_X_tie;
 OvlSetImage	OVL_X_setimage;
-OvlSetPos	OVL_X_setpos;
-OvlSetSize	OVL_X_setsize;
 OvlMove		OVL_X_move;
 OvlShow		OVL_X_show;
 OvlHide		OVL_X_hide;

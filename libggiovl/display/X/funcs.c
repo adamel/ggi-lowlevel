@@ -311,19 +311,6 @@ int OVL_X_setimage(ggiOvl_t ovl, ggi_visual_t vis,
 
 
 
-int OVL_X_setsize(ggiOvl_t ovl, long w, long h)
-{
-#warning Handle other units than pixels here
-#warning Handle snapping to grid here
-
-	/* fail as long as not implemented */
-
-	return GALLOC_EFAILED;
-}	/* OVL_X_setsize */
-
-
-
-
 static int display(ggiOvl_t ovl)
 {
 	int rc = GALLOC_OK;
@@ -342,7 +329,7 @@ static int display(ggiOvl_t ovl)
 }	/* display */
 
 
-int OVL_X_setpos(ggiOvl_t ovl, long x, long y)
+int OVL_X_move(ggiOvl_t ovl, long x, long y)
 {
 	int rc = GALLOC_OK;
 
@@ -365,28 +352,6 @@ int OVL_X_setpos(ggiOvl_t ovl, long x, long y)
 
 	return rc;
 }	/* OVL_X_move */
-
-
-int OVL_X_move(ggiOvl_t ovl, long x, long y)
-{
-	int rc = GALLOC_OK;
-
-#warning Handle other units than pixels here
-#warning Handle snapping to grid here
-
-	ovl->x += x;
-	ovl->y += y;
-
-	if (ovl->hidecount != 0) {
-		return rc;	/* It's hidden */
-	}	/* if */
-
-
-	rc = display(ovl);
-
-	return rc;
-}	/* OVL_X_move */
-
 
 
 int OVL_X_show(ggiOvl_t ovl)

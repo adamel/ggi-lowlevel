@@ -272,6 +272,24 @@ int ggiOvlSetCoordBase(ggiOvl_t ovl, unsigned int val)
 }	/* ggiOvlSetCoordBase */
 
 
+int ggiOvlSetPos(ggiOvl_t ovl, long x, long y)
+{
+#warning manipulates motor
+	/* not implemented yet */
+
+	return GALLOC_EFAILED;
+}	/* ggiOvlSetPos */  
+
+ 
+int ggiOvlSetSize(ggiOvl_t ovl, long w, long h)
+{
+#warning manipulates motor
+	/* not implemented yet */
+
+	return GALLOC_EFAILED;
+}	/* ggiOvlSetSize */
+
+
 int ggiOvlScale(ggiOvl_t ovl, long x, long y)
 {
 

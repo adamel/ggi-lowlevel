@@ -168,8 +168,6 @@ typedef int (OvlTie)(ggiOvl_t ovl, ggiGA_resource_handle handle);
 typedef int (OvlSetImage)(ggiOvl_t ovl, ggi_visual_t vis,
 			long x, long y, unsigned char *alpha);
 
-typedef int (OvlSetPos)(ggiOvl_t ovl, long x, long y);
-typedef int (OvlSetSize)(ggiOvl_t ovl, long w, long h);
 typedef int (OvlMove)(ggiOvl_t ovl, long x, long y);
 
 typedef int (OvlShow)(ggiOvl_t ovl);
@@ -181,8 +179,6 @@ typedef struct ovlpriv {
 	OvlTie		*tie;
 
 	OvlSetImage	*setimage;
-	OvlSetPos	*setpos;
-	OvlSetSize	*setsize;
 	OvlMove		*move;
 
 	OvlShow		*show;

@@ -74,8 +74,6 @@ static void clearfuncs(ovlpriv *priv)
 	priv->tie = (void *)dummyfunc;
 
 	priv->setimage = (void *)dummyfunc;
-	priv->setpos = (void *)dummyfunc;
-	priv->setsize = (void *)dummyfunc;
 	priv->move = (void *)dummyfunc;
 
 	priv->show = (void *)dummyfunc;

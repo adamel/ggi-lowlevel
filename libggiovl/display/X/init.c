@@ -45,8 +45,6 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	LIBGGI_OVLEXT(vis)->tie = OVL_X_tie;
 
 	LIBGGI_OVLEXT(vis)->setimage = OVL_X_setimage;
-	LIBGGI_OVLEXT(vis)->setpos = OVL_X_setpos;
-	LIBGGI_OVLEXT(vis)->setsize = OVL_X_setsize;
 	LIBGGI_OVLEXT(vis)->move = OVL_X_move;
 
 	LIBGGI_OVLEXT(vis)->show = OVL_X_show;
