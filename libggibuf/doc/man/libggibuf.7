@@ -1,4 +1,4 @@
-.TH "libggibuf" 7 "2003-04-18" "libggibuf-current" GGI
+.TH "libggibuf" 7 "2004-10-27" "libggibuf-current" GGI
 .SH NAME
 \fBlibggibuf\fR : An extension to LibGGI handling auxiliary buffers
 .SH DESCRIPTION
@@ -50,4 +50,11 @@ program's output.
 Turn on synchronous debugging output, flushing the output buffers
 before returning from \fBGGIDPRINT\fR calls.
 
+.TP
+\fBGGI_CONFDIR\fR
+Override compiled-in path to global config files (Win32 only,
+but not Cygwin).
+
 .PP
+Note that the last environment variable really begin with \fBGGI\fR,
+and not \fBBUF\fR.

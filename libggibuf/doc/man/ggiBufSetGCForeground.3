@@ -1,4 +1,4 @@
-.TH "ggiBufSetGCForeground" 3 "2003-04-18" "libggibuf-current" GGI
+.TH "ggiBufSetGCForeground" 3 "2004-06-05" "libggibuf-current" GGI
 .SH NAME
 \fBggiBufSetGCForeground\fR, \fBggiBufSetGCBackground\fR, \fBggiBufSetGCFlags\fR, \fBggiBufGetGCForeground\fR, \fBggiBufGetGCBackground\fR, \fBggiBufGetGCFlags\fR : Set or get the foreground, background default values and flags of a buffer
 .SH SYNOPSIS
@@ -231,5 +231,5 @@ All four functions \fB0\fR for OK or a negative value on failure.  In the
 case of \fBggiSetGCFlags\fR, failures usually mean that the display does
 not support the desired blend or comparison.  You can avoid such
 failures by insisting that the blend be available when the buffer is
-created with \fBggiBufAddAlpha\fR/\fBggiBufCreateAlpha\fR or
-\fBggiBufAddZ\fR/\fBggiBufCreateZ\fR.
+created with \fBggiBufAddAlpha\fR/\fBggiBufCreateAlpha(3)\fR or
+\fBggiBufAddZ\fR/\fBggiBufCreateZ(3)\fR.

@@ -1,4 +1,4 @@
-.TH "ggiBufClearBuffer" 3 "2003-04-18" "libggibuf-current" GGI
+.TH "ggiBufClearBuffer" 3 "2004-06-05" "libggibuf-current" GGI
 .SH NAME
 \fBggiBufClearBuffer\fR, \fBggiBufBuf2Mem\fR, \fBggiBufMem2Buf\fR, \fBggiBufBuf2Buf\fR, \fBggiBufConst2Buf\fR, \fBggiBufGetValue\fR, \fBggiBufPutValue\fR : Methods for raw access to buffer data
 .SH SYNOPSIS
@@ -35,46 +35,46 @@ int ggiBufPutValue(ggiBuf_t buf, size_t xoffset, size_t yoffset,
 .SH DESCRIPTION
 \fBggiBufPutValue\fR and \fBggiBufGetValue\fR set or retrieve a single value
 from the data inside a buffer.  The value is taken from or stored in
-the parameter named \fBval\fR, respectively.
+the parameter named \fIval\fR, respectively.
 
 \fBggiBufConst2Buf\fR fills data locations inside the buffer with the
-constant value given in the parameter \fBmem\fR.  \fBggiBufClear\fR fills
+constant value given in the parameter \fImem\fR.  \fBggiBufClear\fR fills
 the entire buffer with the default background value of the buffer.
 
 \fBggiBufMem2Buf\fR and \fBggiBufBuf2Mem\fR set or retrieve values from the
 data inside the buffer.  The values are taken from or stored to the
-memory area pointed to by the parameter named \fBmembuf\fR.  After each
-line of data is transferred, \fBmemstride\fR \fIbytes\fR are skipped in the
+memory area pointed to by the parameter named \fImembuf\fR.  After each
+line of data is transferred, \fImemstride\fR \fIbytes\fR are skipped in the
 memory area.
 
 \fBggiBuf2Buf\fR moves values from one buffer to another.
 
-In all functions, the parameter \fBsrc\fR, if present, designates the
-buffer from which to take data and the parameter \fBdest\fR, if
+In all functions, the parameter \fIsrc\fR, if present, designates the
+buffer from which to take data and the parameter \fIdest\fR, if
 present, designates the buffer into which to store data.
 
-In all functions, the parameter \fBstride\fR (and \fBsrcstride\fR, if
+In all functions, the parameter \fIstride\fR (and \fIsrcstride\fR, if
 present) represent the number of values between two consecutive
 \fIlines\fR of the buffer.  However, if the value 0 is given, the default
 stride stored in the \fBggiBuf_t\fR is used.
 
-In all functions, the \fBxoffset\fR, \fByoffset\fR parameters (and
-\fBsrcxoffset\fR, \fBsrcyoffset\fR, if present) give the number of
+In all functions, the \fIxoffset\fR, \fIyoffset\fR parameters (and
+\fIsrcxoffset\fR, \fIsrcyoffset\fR, if present) give the number of
 values from the start of the buffer to skip before beginning to access
 the data.  The first data item accessed is the value at offset
-\fByoffset\fR * \fBstride\fR + \fBxoffset\fR (or \fBsrcyoffset\fR *
-\fBsrcstride\fR + \fBsrcyoffset\fR).
+\fIyoffset\fR * \fIstride\fR + \fIxoffset\fR (or \fIsrcyoffset\fR *
+\fIsrcstride\fR + \fIsrcyoffset\fR).
 .SH RETURN VALUE
 The functions return zero or a positive value on success, or a
 negative value on failure.  The positive value will contain bitflags:
-\fBBUF_ACCESSFUNC_UNNEEDED\fR, designates that there is no special
+\fB'BUF_ACCESSFUNC_UNNEEDED'\fR, designates that there is no special
 access method or non-trivial data layout involved in accessing the
 data inside the buffer, and as such the user may proceed to access the
 contents of the buffer directly through the pointers provided in the
-object as if it were normal system RAM, provided \fBggiFlush\fR has been
+object as if it were normal system RAM, provided \fBggiFlush(3)\fR has been
 called to clear any pending drawing functions which may also be
-accessing the data.  The positive value \fBBUF_ACCESSFUNC_NOFLUSH\fR
-means that it is not necessary to call \fBggiFlush\fR before accessing the
+accessing the data.  The positive value \fB'BUF_ACCESSFUNC_NOFLUSH'\fR
+means that it is not necessary to call \fBggiFlush(3)\fR before accessing the
 data.
 .SH HELPER MACROS
 The following macros can be used if the buffer is 1D:

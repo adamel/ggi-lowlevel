@@ -1,4 +1,4 @@
-.TH "ggiBufCreateBuffer" 3 "2003-04-18" "libggibuf-current" GGI
+.TH "ggiBufCreateBuffer" 3 "2004-06-05" "libggibuf-current" GGI
 .SH NAME
 \fBggiBufCreateBuffer\fR, \fBggiBufCreateZ\fR, \fBggiBufCreateAlpha\fR : Allocate and activate an auxillary buffer resource on the fly
 .SH SYNOPSIS
@@ -22,32 +22,32 @@ ggiBuf_t ggiBufCreateAlpha(ggi_visual_t vis, ggiBuf_t forthis,
 
 .SH DESCRIPTION
 \fBggiBufCreateZ\fR allocates and creates a Z buffer suitable for use with
-the buffer referenced by \fBforthis\fR.  If \fBforthis\fR is \fBNULL\fR, a Z
-buffer for the main framebuffer of \fBvis\fR is created.  The parameter
-\fBstype\fR designates the type of storage which the Z buffer is to
+the buffer referenced by \fIforthis\fR.  If \fIforthis\fR is \fB'NULL'\fR, a Z
+buffer for the main framebuffer of \fIvis\fR is created.  The parameter
+\fIstype\fR designates the type of storage which the Z buffer is to
 use, for example, \fBGA_STORAGE_SWAP\fR will get normal system memory, and
 \fBGA_STORAGE_VRAM\fR will get video board memory.  \fBGA_STORAGE_DONTCARE\fR will
 pick the preferred storage type for the visual automatically.  See the
 storage type definitions in the LibGAlloc documentation for full a
 list of values and their meanings for this field.
 
-The parameter \fBgt\fR chooses the bit depth of the buffer and
+The parameter \fIgt\fR chooses the bit depth of the buffer and
 specifies whether the buffer contains greyscale or RGB data, as per a
-normal LibGGI graphtype.  The parameter \fBflags\fR can contain
+normal LibGGI graphtype.  The parameter \fIflags\fR can contain
 contains any combination of the following flags: \fBBUF_DISPOSE\fR,
 \fBBUF_PUTGET\fR, \fBBUF_BLEND_ALT\fR, \fBBUF_CMP_GT\fR, \fBBUF_CMP_LT\fR (or
 alternatively \fBBUF_CMP_GTE\fR, \fBBUF_CMP_LTE\fR), \fBBUF_CMP_SIGNED\fR.  The
 meaning of these flags is described in the documentation for
-\fBggiBufSetGCFlags(3)\fR.  The value \fBBUF_DISPOSE <<
-BUF_TOGGLE_SHIFT\fR may also be used to ensure that these flags may be
-turned on or off with \fBggiBufSetGCFlags\fR.  Otherwise, you may be
+\fBggiBufSetGCFlags(3)\fR.  The value \fB'BUF_DISPOSE <<
+BUF_TOGGLE_SHIFT'\fR may also be used to ensure that these flags may be
+turned on or off with \fBggiBufSetGCFlags(3)\fR.  Otherwise, you may be
 restricted to only operating in the modes represented by their
 presence`nonpresence.
 
 \fBggiBufCreateAlpha\fR allocates and creates a Alpha side-buffer suitable
-for use with the buffer referenced by \fBforthis\fR.  If \fBforthis\fR
-is \fBNULL\fR, an Alpha buffer for the main framebuffer of \fBvis\fR is
-created.  The parameter \fBstype\fR designates the type of storage
+for use with the buffer referenced by \fIforthis\fR.  If \fIforthis\fR
+is \fB'NULL'\fR, an Alpha buffer for the main framebuffer of \fIvis\fR is
+created.  The parameter \fIstype\fR designates the type of storage
 which the Alpha buffer is to use, for example, \fBGA_STORAGE_SWAP\fR will
 get normal system memory, and \fBGA_STORAGE_VRAM\fR will get video board
 memory.  \fBGA_STORAGE_DONTCARE\fR will pick the preferred storage type
@@ -55,9 +55,9 @@ for the visual automatically.  See the storage type definitions in the
 LibGAlloc documentation for full a list of values and their meanings
 for this field.
 
-The parameter \fBgt\fR chooses the bit depth of the buffer and
+The parameter \fIgt\fR chooses the bit depth of the buffer and
 specifies whether the buffer contains greyscale or RGB data, as per a
-normal LibGGI graphtype.  The parameter \fBflags\fR can contain any
+normal LibGGI graphtype.  The parameter \fIflags\fR can contain any
 combination of the following flag values: \fBBUF_DISPOSE\fR, \fBBUF_PUTGET\fR,
 \fBBUF_BLEND_ALT\fR, \fBBUF_BLEND_SRC_PREMULT\fR, \fBBUF_BLEND_DST_PREMULT\fR,
 \fBBUF_BLEND_OVER\fR (\fBBUF_BLEND_SRC_OVER\fR), \fBBUF_BLEND_UNDER\fR
@@ -71,7 +71,7 @@ of these flags is described in the documentation for
 These flags, except for \fBBUF_BLEND_ALT\fR, \fBBUF_PUTGET\fR,
 \fBBUF_BLEND_SRC_PREMULT\fR and \fBBUF_BLEND_DST_PREMULT\fR, may also be
 shifted left by \fBBUF_TOGGLE_SHIFT\fR bits to ensure that they may be
-turned on or off with \fBggiBufSetGCFlags\fR, though certain combinations
+turned on or off with \fBggiBufSetGCFlags(3)\fR, though certain combinations
 of flags do ensure this implicitly where it makes sense.
 
 Note that hardware acceleration for alpha side-buffers is rare, and
@@ -85,11 +85,11 @@ This doesn't seem to exist anymore, but \fBggiBufCreateBuffer\fR needs
 description
 
 \fBggiBufCreateSwatch\fR allocates and creates a swatch buffer 
-suitable for use with the buffer referenced by \fBforthis\fR.  
+suitable for use with the buffer referenced by \fIforthis\fR.  
 A swatch is a dimensionless area full of pixels in the same pixel 
 format as the buffer it was created for.  If the parameter 
-\fBforthis\fR is NULL, a Swatch buffer for the main framebuffer 
-of \fBvis\fR is created.  The parameter \fBstype\fR 
+\fIforthis\fR is NULL, a Swatch buffer for the main framebuffer 
+of \fIvis\fR is created.  The parameter \fIstype\fR 
 designates the type of storage which the swatch buffer is to use, for 
 example, GA_STORAGE_SWAP will get normal system memory, and GA_STORAGE_VRAM 
 will get video board memory.    GA_STORAGE_DONTCARE will pick the preferred 
@@ -99,7 +99,7 @@ their meanings for this field.
 .RE
 .SH RETURN VALUE
 For all three functions a \fBggiBuf_t\fR object handle will be returned if
-the buffer was successfully allocated and activated.  On error, \fBNULL\fR
+the buffer was successfully allocated and activated.  On error, \fB'NULL'\fR
 will be returned.
 .SH EXAMPLES
 Activate an emulated 8-bit Z buffer for the main framebuffer:
