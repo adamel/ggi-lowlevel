@@ -1,5 +1,5 @@
 INCLUDES = -DBUILDING_LIBOVL  -I$(top_srcdir)/include $(extra_includes)
-libggiovl_la_LIBADD = -lggi -lgg
+libggiovl_la_LIBADD = -lggigalloc -lggi -lgg
 
 lib_LTLIBRARIES = libggiovl.la
 

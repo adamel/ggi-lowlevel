@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.8 2002/11/27 21:58:45 cegger Exp $
+dnl $Id: configure.in,v 1.9 2002/12/16 20:41:23 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -110,7 +110,7 @@ galloc_missing_part=no
 math_missing_part=no
 
 AC_CHECK_LIB(ggi,ggiInit,foo=bar,ggi_missing_part=yes)
-AC_CHECK_LIB(galloc,ggiGAInit,foo=bar,galloc_missing_part=yes)
+AC_CHECK_LIB(ggigalloc,ggiGAInit,foo=bar,galloc_missing_part=yes)
 AC_CHECK_LIB(m,rint,foo=bar,math_missing_part=yes)
 
 if test "$ac_cv_header_ggi_ggi_h" != "yes"; then
