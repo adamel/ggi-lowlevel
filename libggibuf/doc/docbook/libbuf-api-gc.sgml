@@ -171,7 +171,7 @@ A = Ad * As
 Values are blended using the following rule expressed with normalized 
 Alpha values:
 D = As * S * (1 - Ad)
-A = As * Ad
+A = As * (1 - Ad)
 </para></listitem>
 </varlistentry>
 
@@ -181,7 +181,7 @@ A = As * Ad
 Values are blended using the following rule expressed with normalized 
 Alpha values:
 D = Ad * D * (1 - As)
-A = Ad * As
+A = Ad * (1 - As)
 </para></listitem>
 </varlistentry>
 

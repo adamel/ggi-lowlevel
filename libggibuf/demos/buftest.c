@@ -83,6 +83,7 @@ int main(void)
 	ggi_visual_t vis;
 	ggiBuf_t z, a, bufbunch[2];
 	ggi_mode mode;
+	enum ggiBuf_flags postdiv;
 	int i, j;
 
 	reqlist = NULL; /* Needed for Create* functions */
@@ -119,26 +120,9 @@ int main(void)
 	}
 
 
-	for (i = 0; i < mode.visible.x; i++) {
-	  ggi_color c;
-	  c.r = c.g = c.b = i % 10 * 6553;
-	  ggiSetGCForeground(vis, ggiMapColor(vis, &c));
-	  ggiDrawVLine(vis, i, 0, mode.visible.y);
-	}
-
 	/* Try the API functions */
 	a = ggiBufCreateAlpha(vis, NULL, GA_STORAGE_SWAP, 8, 0);
 	z = ggiBufCreateZ(vis, NULL, GA_STORAGE_SWAP, 8, 0);
-	ggiBufSetGCForeground(a, 0);
-	ggiBufSetGCBackground(a, 0);
-	ggiBufSetGCForeground(z, 255);
-	ggiBufSetGCBackground(z, 255);
-	ggiBufClearBuffer(a);
-	ggiBufClearBuffer(z);
-
-	for (i = 0; i < mode.visible.y; i++) {
-	  ggiBufConst2Buf(a, 0, i, 0, (i % 10) * 25, mode.visible.x, 1);
-	}
 
 	bufbunch[0] = z;
 	bufbunch[1] = a;
@@ -146,9 +130,38 @@ int main(void)
 
 	ggiBufSetGCFlags(z, BUF_CMP_LTE);
 
+	ggiBufSetGCForeground(a, 0);
+	ggiBufSetGCBackground(a, 0);
+	ggiBufSetGCForeground(z, 255);
+	ggiBufSetGCBackground(z, 255);
+	ggiBufClearBuffer(a);
+	ggiBufClearBuffer(z);
+
+	postdiv = BUF_BLEND_POSTDIV;
+	while (1) {
+
+	ggiBufSetGCForeground(a, 255);
+	ggiBufSetGCFlags(a, 0);
+	ggiBufSetGCForeground(z, 0);
+	for (i = 0; i < mode.visible.x; i++) {
+	  ggi_color c;
+	  c.r = c.g = c.b = i % 10 * 6553;
+	  ggiSetGCForeground(vis, ggiMapColor(vis, &c));
+	  ggiDrawVLine(vis, i, 0, mode.visible.y);
+	}
+	ggiBufSetGCBackground(z, 255);
+	ggiBufClearBuffer(z);
+
+	for (i = 0; i < mode.visible.y; i++) {
+	  if (i % 9) 
+	    ggiBufConst2Buf(a, 0, i, 0, ((i % 9) << 5) - 1, mode.visible.x, 1);
+	  else 
+	    ggiBufConst2Buf(a, 0, i, 0, 0, mode.visible.x, 1);
+	}
+
 
 #define drawblendsquares(blend, title) 				\
-	  ggiBufSetGCFlags(a, blend | BUF_BLEND_POSTDIV);	\
+	  ggiBufSetGCFlags(a, blend | postdiv);	\
 	  drawsquares(vis, z, a, (i * mode.visible.x)/11, 	\
 		      (j * mode.visible.y)/11, 			\
 		      mode.visible.x/12, mode.visible.y/13, title);
@@ -170,7 +183,7 @@ int main(void)
 
 #undef drawblendsquares
 #define drawblendsquares(blend, title) 				\
-	  ggiBufSetGCFlags(a, ((blend | BUF_BLEND_POSTDIV)	\
+	  ggiBufSetGCFlags(a, ((blend | postdiv)	\
 		      << BUF_ALTBLEND_SHIFT) | BUF_BLEND_ALT);	\
 	  drawsquares(vis, z, a, (i * mode.visible.x)/11, 	\
 		      (j * mode.visible.y)/11, 			\
@@ -189,9 +202,9 @@ int main(void)
 
 #undef drawblendsquares
 #define drawblendsquares(blend1, blend2) 				     \
-	  ggiBufSetGCFlags(a, ((blend2 | BUF_BLEND_POSTDIV)                  \
+	  ggiBufSetGCFlags(a, ((blend2 | postdiv)                  \
                                       << BUF_ALTBLEND_SHIFT)                 \
-			       | blend1 | BUF_BLEND_POSTDIV | BUF_BLEND_ALT);\
+			       | blend1 | postdiv | BUF_BLEND_ALT);\
 	  drawsquares(vis, z, a, (i * mode.visible.x)/11, 		     \
 		      (j * mode.visible.y)/11, 			             \
 		      mode.visible.x/12, mode.visible.y/12, "");
@@ -221,7 +234,16 @@ int main(void)
 	drawcolumn(BUF_BLEND_TOP);		i++;
 	drawcolumn(BUF_BLEND_BOTTOM);		i++;
 
-	sleep(60);
+	if (!postdiv) break;
+	postdiv = 0;
+
+	sleep (5);
+
+
+
+	}
+
+	sleep(15);
 
 	/* Detach the LibBuf extension from visual */
 	ggiBufDetach(vis);
