@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.11 2003/04/16 23:09:02 cegger Exp $
+dnl $Id: configure.in,v 1.12 2003/04/22 20:43:40 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -30,15 +30,17 @@ build_my_target="no"
 dnl ========================================================================
 dnl Checks for programs.
 
-dnl Check for C compiler
+
+AC_PROG_AWK
 AC_PROG_CC
-dnl Tell the build system that this is a well-written extension from which
-dnl it is possible to build Win32 DLLs
-AC_LIBTOOL_WIN32_DLL
-dnl Configure libtool
-AM_PROG_LIBTOOL
-dnl Check for the 'install' program
+AC_PROG_CPP
 AC_PROG_INSTALL
+AC_PROG_LN_S
+AC_PROG_MAKE_SET
+AC_PROG_RANLIB
+
+AC_LIBTOOL_WIN32_DLL
+AM_PROG_LIBTOOL
 
 
 dnl ========================================================================
@@ -80,18 +82,17 @@ dnl Checks for header files.
 dnl Check for standard C headers
 AC_HEADER_STDC
 dnl Check for ggi/ggi.h
-AC_CHECK_HEADERS(ggi/ggi.h ggi/galloc.h math.h)
+AC_CHECK_HEADERS([ggi/ggi.h ggi/galloc.h math.h fcntl.h stdint.h])
 
 
 dnl ========================================================================
 dnl Checks for typedefs, structures, and compiler characteristics.
 
-dnl Check if the compiler supports the 'const' keyword, otherwise define
-dnl 'const' to empty.
 AC_C_CONST
-dnl Check if the compiler supports inlining. If it does define 'inline' to
-dnl the apropriate keyword, otherwise define it to empty.
 AC_C_INLINE
+AC_TYPE_SIZE_T
+AC_HEADER_TIME
+
 
 dnl Check for the extension of shared libraries (excluding the dot) and
 dnl put it in the @DLLEXT@ Makefile variable.
@@ -101,6 +102,7 @@ GGI_DLLEXT
 dnl ========================================================================
 dnl Checks for library functions.
 
+AC_FUNC_VPRINTF
 
 dnl ========================================================================
 dnl LibGGI must be built
