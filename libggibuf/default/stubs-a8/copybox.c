@@ -1,4 +1,4 @@
-/* $Id: copybox.c,v 1.8 2003/12/13 08:56:15 agraef Exp $
+/* $Id: copybox.c,v 1.9 2003/12/13 09:01:10 agraef Exp $
 ******************************************************************************
 
    Graphics library for GGI.
@@ -94,10 +94,10 @@ int GGI_stubs_a8_copybox(ggi_visual * vis, int sx, int sy, int w, int h,
 			vis->opcolor->unpackpixels(vis, dpix, dcol, w);
 			stops->storage2mem(ststate, (size_t) sx,
 					   (size_t) (sy + h - y - 1), 0,
-					   sa, 1, w, 1);
+					   sa, 1, (size_t)(w), 1);
 			stops->storage2mem(ststate, (size_t) dx,
 					   (size_t) (dy + h - y - 1), 0,
-					   da, 1, w, 1);
+					   da, 1, (size_t)(w), 1);
 			if (aflags & BUF_BLEND_POSTDIV)
 				switch (aflags & BUF_BLENDTYPE_MASK) {
 				case BUF_BLEND_OVER:
@@ -315,7 +315,7 @@ int GGI_stubs_a8_copybox(ggi_visual * vis, int sx, int sy, int w, int h,
 				stops->mem2storage(ststate, (size_t) dx,
 						   (size_t) (dy + h - y -
 							     1), 0, da, 1,
-						   w, 1);
+						   (size_t)(w), 1);
 	} else if (sx < dx)
 		for (y = 0; y < h; y++) {
 			LIBGGI_BUFEXT(vis)->old_opdraw->gethline(vis, sx,
@@ -327,11 +327,11 @@ int GGI_stubs_a8_copybox(ggi_visual * vis, int sx, int sy, int w, int h,
 			vis->opcolor->unpackpixels(vis, spix, scol, w);
 			vis->opcolor->unpackpixels(vis, dpix, dcol, w);
 			stops->storage2mem(ststate, (size_t) sx,
-					   (size_t) (sy + y), 0, sa, 1, w,
-					   1);
+					   (size_t) (sy + y), 0, sa, 1,
+					   (size_t)(w), 1);
 			stops->storage2mem(ststate, (size_t) dx,
-					   (size_t) (dy + y), 0, da, 1, w,
-					   1);
+					   (size_t) (dy + y), 0, da, 1,
+					   (size_t)(w), 1);
 			if (aflags & BUF_BLEND_POSTDIV)
 				switch (aflags & BUF_BLENDTYPE_MASK) {
 				case BUF_BLEND_OVER:
@@ -680,7 +680,7 @@ int GGI_stubs_a8_copybox(ggi_visual * vis, int sx, int sy, int w, int h,
 			if (!(aflags & BUF_DISPOSE))
 				stops->mem2storage(ststate, (size_t) dx,
 						   (size_t) (dy + y), 0,
-						   da, 1, w, 1);
+						   da, 1, (size_t)(w), 1);
 	} else
 		for (y = 0; y < h; y++) {
 			LIBGGI_BUFEXT(vis)->old_opdraw->gethline(vis, sx,
@@ -692,11 +692,11 @@ int GGI_stubs_a8_copybox(ggi_visual * vis, int sx, int sy, int w, int h,
 			vis->opcolor->unpackpixels(vis, spix, scol, w);
 			vis->opcolor->unpackpixels(vis, dpix, dcol, w);
 			stops->storage2mem(ststate, (size_t) sx,
-					   (size_t) (sy + y), 0, sa, 1, w,
-					   1);
+					   (size_t) (sy + y), 0, sa, 1,
+					   (size_t)(w), 1);
 			stops->storage2mem(ststate, (size_t) dx,
-					   (size_t) (dy + y), 0, da, 1, w,
-					   1);
+					   (size_t) (dy + y), 0, da, 1,
+					   (size_t)(w), 1);
 			if (aflags & BUF_BLEND_POSTDIV)
 				switch (aflags & BUF_BLENDTYPE_MASK) {
 				case BUF_BLEND_OVER:
@@ -912,7 +912,7 @@ int GGI_stubs_a8_copybox(ggi_visual * vis, int sx, int sy, int w, int h,
 			if (!(aflags & BUF_DISPOSE))
 				stops->mem2storage(ststate, (size_t) dx,
 						   (size_t) (dy + y), 0,
-						   da, 1, w, 1);
+						   da, 1, (size_t)(w), 1);
 		}
 
 	free(spix);
