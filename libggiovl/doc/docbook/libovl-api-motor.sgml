@@ -1,0 +1,434 @@
+<refentry id="ggiOvlSetPriority">
+
+<refmeta>
+<refentrytitle><function/ggiOvlSetPriority/</refentrytitle>
+<manvolnum/3ggi/
+<refmiscinfo/GGI/
+</refmeta>
+
+<refnamediv>
+<refname/ggiOvlHide/
+<refname/ggiOvlIsHidden/
+<refname/ggiOvlShow/
+<refname/ggiOvlSetPriority/
+<refname/ggiOvlGetPriority/
+<refpurpose>Set the display priority of an overlay within its group.
+</refpurpose>
+</refnamediv>
+
+<refsynopsisdiv>
+<funcsynopsis>
+<funcsynopsisinfo>#include &lt;ggi/ovl.h&gt;</funcsynopsisinfo>
+
+<funcprototype>
+<funcdef>ggiOvl_t <function/ggiOvlHide/</funcdef>
+<paramdef>
+ggiOvl_t <parameter/ovl/
+</paramdef>
+</funcprototype>
+
+<funcprototype>
+<funcdef>ggiOvl_t <function/ggiIsHidden/</funcdef>
+<paramdef>
+ggiOvl_t <parameter/ovl/
+</paramdef>
+</funcprototype>
+
+<funcprototype>
+<funcdef>ggiOvl_t <function/ggiOvlShow/</funcdef>
+<paramdef>
+ggiOvl_t <parameter/ovl/
+</paramdef>
+</funcprototype>
+
+<funcprototype>
+<funcdef>ggiOvl_t <function/ggiOvlSetPriority/</funcdef>
+<paramdef>
+<paramdef>
+ggiOvl_t <parameter/ovl/
+int <parameter/slot/
+int <parameter/swap/
+</paramdef>
+</funcprototype>
+
+<funcprototype>
+<funcdef>ggiOvl_t <function/ggiOvlGetPriority/</funcdef>
+<paramdef>
+<paramdef>
+ggiOvl_t <parameter/ovl/
+int *<parameter/slot/
+</paramdef>
+</funcprototype>
+
+</funcsynopsis>
+</refsynopsisdiv>
+
+<refsect1>
+<title>Description</title>
+
+<para>
+<function/ggiOvlHide/ turns off display of a graphics overlay so
+it cannot be seen.  <function/ggiOvlShow/ will cause the overlay to 
+be turned on such that, as long as it is not obscured by another
+overlay or positioned, sized, colored, or filtered in such a way 
+that makes it effectively invisible, it will be visible to the user.  
+<function/ggiOvlIsHidden/ returns a positive value if an overlay 
+has the potential to be seen, or a value of zero if the overlay 
+has been turned off with <function/ggiOvlHide/.  That is to say, 
+ggiOvlIsHidden will *not* return a positive value if the overlay has 
+been activated with <function/ggiOvlShow/ but is obscured by another 
+overlay, or is for some other reason not visible to the user.
+</para>
+<para>
+<function/ggiOvlSetPriority/ and <function/ggiOvlGetPriority/ sets or
+gets the priority slot of an overlay which is a member of a group, e.g. a 
+sprite engine.  An overlay in a higher priority slot will appear to be 
+in front of overlays in lower priority slots.  Overlays with negative 
+priorities are hidden from view.  The parameter swap, if set to 1, will 
+cause the overlay which currently occupies that priority slot to exchange 
+priorities with the overlay ovl, or if swap is set to 0, if there is an overlay
+currently residing in the requested slot, it will be moved to a slot
+with a negative number thus causing it to be hidden.  Values other than
+one or zero for the parameter swap are reserved for future use.  
+</para>
+For ggiOvlSetPriority, the special slot value of OVL_SLOT_FIND will
+look for an unoccupied slot in the priority group, starting at the
+highest priority, and if found, will put ovl in that slot.  Otherwise,
+the ovl will be left in its current slot and <function/ggiOvlSetPriority/ 
+fails.
+</para>
+</refsect1>
+
+<refsect1>
+<title/Return value/
+
+<para>
+Except for ggiOvlIsHidden, the return value for which is described above,
+all functions return zero on success or a negative value on failure.
+</para>
+
+</refsect1>
+
+<refsect1>
+<title>See Also</title>
+
+<simplelist TYPE=inline>
+<member><xref linkend="ggiOvlMove"></member>
+</simplelist>
+
+</refsect1>
+
+</refentry>
+
+<refentry id="ggiOvlSetVals">
+
+<refmeta>
+<refentrytitle><function/ggiOvlSetVals/</refentrytitle>
+<manvolnum/3ggi/
+<refmiscinfo/GGI/
+</refmeta>
+
+<refnamediv>
+<refname/ggiOvlSetPos/
+<refname/ggiOvlMove/
+<refname/ggiOvlGetPos/
+<refname/ggiOvlSetSize/
+<refname/ggiOvlGetSize/
+<refname/ggiOvlSetZoom/
+<refname/ggiOvlGetZoom/
+<refname/ggiOvlSetVals/
+<refpurpose>Position, resize and zoom a graphics overlay.
+</refpurpose>
+</refnamediv>
+
+<refsynopsisdiv>
+<funcsynopsis>
+<funcsynopsisinfo>#include &lt;ggi/ovl.h&gt;</funcsynopsisinfo>
+
+<funcprototype>
+<funcdef>int <function/ggiOvlSetPos/</funcdef>
+<paramdef>
+ggiOvl_t <parameter/ovl/
+int <parameter/x/
+int <parameter/y/
+</paramdef>
+</funcprototype>
+
+<funcprototype>
+<funcdef>int <function/ggiOvlMove/</funcdef>
+<paramdef>
+ggiOvl_t <parameter/ovl/
+int <parameter/x/
+int <parameter/y/
+</paramdef>
+</funcprototype>
+
+<funcprototype>
+<funcdef>int <function/ggiOvlGetPos/</funcdef>
+<paramdef>
+ggiOvl_t <parameter/ovl/
+int *<parameter/x/
+int *<parameter/y/
+</paramdef>
+</funcprototype>
+
+<funcprototype>
+<funcdef>int <function/ggiOvlSetSize/</funcdef>
+<paramdef>
+ggiOvl_t <parameter/ovl/
+int <parameter/w/
+int <parameter/h/
+</paramdef>
+</funcprototype>
+
+<funcprototype>
+<funcdef>int <function/ggiOvlGetSize/</funcdef>
+<paramdef>
+ggiOvl_t <parameter/ovl/
+int *<parameter/w/
+int *<parameter/h/
+</paramdef>
+</funcprototype>
+
+<funcprototype>
+<funcdef>int <function/ggiOvlSetZoom/</funcdef>
+<paramdef>
+ggiOvl_t <parameter/ovl/
+int <parameter/x/
+int <parameter/y/
+int <parameter/w/
+int <parameter/h/
+</paramdef>
+</funcprototype>
+
+<funcprototype>
+<funcdef>int <function/ggiOvlGetZoom/</funcdef>
+<paramdef>
+ggiOvl_t <parameter/ovl/
+int *<parameter/x/
+int *<parameter/y/
+int *<parameter/w/
+int *<parameter/h/
+</paramdef>
+</funcprototype>
+
+<funcdef>int <function/ggiOvlSetVals/</funcdef>
+<paramdef>
+ggiOvl_t <parameter/ovl/
+int <parameter/x/
+int <parameter/y/
+int <parameter/w/
+int <parameter/h/
+int <parameter/zx/
+int <parameter/zy/
+int <parameter/zw/
+int <parameter/zh/
+</paramdef>
+</funcprototype>
+
+</funcsynopsis>
+</refsynopsisdiv>
+
+<refsect1>
+<title>Description</title>
+
+<para>
+Important Note: all the coordinates and sizes are given in the units 
+which were last set with the function ggiOvlSetCoordBase.  In addition,
+where noted below, coordinates are offset by the values last passed
+to ggiOvlSetCoordBase.  New resources, opon which ggiOvlSetCoorbase has
+never been used, start with their point of origin at the top left corner 
+of the visual, and use the same units that were used to negotiate them 
+via the ggiOvlAdd* or ggiOvlCreate* functions.  If you didn't specifically 
+ask for certain units, then you should call ggiOvlSetCoordBase to set 
+the desired units before attempting to use these functions.
+</para>
+<para>
+<function/ggiOvlSetPos/ positions the graphics overlay with the top left 
+corner at the given coordinates x and y.  The actual coordinates used may be 
+altered by the target subsystem if their are restrictions on the 
+placement of the resource.  ggiOvlGetPos will read the actual position
+of the resource into the offered parameters x and y.  ggiOvlMove is just
+another name for ggiOvlSetPos.
+</para>
+<para>
+<function/ggiOvlSetSize/ alters the visible size of a graphics overlay.
+The actual sizes used may be altered by the target subsystem if their 
+are restrictions on the pplacement of the resource.  ggiOvlGetSize will 
+read the actual position of the resource into the offered parameters x and y.
+The zoom parameters (see below) are interpolated to the new size of the 
+resource.
+</para>
+<para>
+<function/ggiOvlSetZoom/ alters the contents displayed inside the 
+overlay on resources which support zooming and panning.  The parameters
+are given in the same units as those of the above five functions, and 
+if the contents are not panned or zoomed, x, y will have the same values
+as last supplied to ggiOvlSetPos and w, h will have the same values as last
+supplied to ggiOvlSetZoom.  Their usage is best described by example,
+see below.
+</para>
+<para>
+<function/ggiOvlSetVals/ is used to set all the positioning and zooming
+parameters at the same time.  It is recommended to use this function,
+rather than the above, when you need to perform a combination of
+positioning, sizing, or zooming, operations on the overlay, for two 
+reasons:  Firstly, if you are setting these parameters on an overlay 
+which is not hidden, this will likely induce less user-visible
+artifacts; Secondly, some resources may not support the intermediate
+states you traverse by using combinations of the other functions above, 
+and you may find they fail to actually implement the requested changes.
+</para>
+</refsect1>
+
+<refsect1>
+<title/Return value/
+
+<para>
+All functions return 0 on success, or a negative value if an error occurred.
+</para>
+
+</refsect1>
+
+<refsect1>
+<title>Examples</title>
+
+<example>
+<title>Move, zoom, and pan a video overlay.</title>
+<programlisting>
+
+ggi_mode mode;
+
+/* Set the units to pixels */
+ggiGASetCoordBase(GA_COORBASE_PIXELS,0,0,0,0);
+
+/* Get the current size of the overlay */
+ggiOvlGetSize(ovl, &sizex, &sizey);
+
+err = ggiOvlMove(video,(mode.visible.x - sizex/2),(mode.visible.y - sizey/2));
+if (err) {
+	fprintf(stderr, "Could not center the video display\n");
+}
+
+/* Get the current position of the overlay, 
+   which may be slightly off from the above. */
+ggiOvlGetPos(ovl, &posx, &posy);
+
+/* Zoom the contents of the overlay to twice their normal size. */
+ggiOvlZoom(ovl, sizex * 2, sizey * 2, posx, posy);
+
+/* Slowly pan over from the top left quadrant of the video image, 
+   where we are now, to the lower right quadrant */
+for (i = 100; i > 0; i++) {
+	ggiOvlZoom(ovl, sizex * 2, sizey * 2, 
+	           posx + sizex / i, posy + sizey / i);
+	usleep(10000);
+}
+
+</programlisting>
+</example>
+
+</refsect1>
+
+<refsect1>
+<title>See Also</title>
+
+<simplelist TYPE=inline>
+<member><xref linkend="ggiOvlSetCoordBase"></member>
+</simplelist>
+
+</refsect1>
+
+</refentry>
+
+<refentry id="ggiSetCoordBase">
+
+<refmeta>
+<refentrytitle><function/ggiOvlSetCoordBase/</refentrytitle>
+<manvolnum/3ggi/
+<refmiscinfo/GGI/
+</refmeta>
+
+<refnamediv>
+<refname/ggiOvlSetCoordBase/
+<refpurpose>Set the units and point of origin used when positioning an overlay
+</refpurpose>
+</refnamediv>
+
+<refsynopsisdiv>
+<funcsynopsis>
+<funcsynopsisinfo>#include &lt;ggi/ovl.h&gt;</funcsynopsisinfo>
+
+<funcprototype>
+<funcdef>ggiOvl_t <function/ggiOvlSetCoordBase/</funcdef>
+<paramdef>
+ggiOvl_t <parameter/ovl/
+unsigned int <parameter/units/
+long <parameter/x/
+long <parameter/y/
+long <parameter/w/
+long <parameter/h/
+</paramdef>
+</funcprototype>
+
+</funcsynopsis>
+</refsynopsisdiv>
+
+<refsect1>
+<title>Description</title>
+
+<para>
+<function/ggiOvlSetCoordBase/ sets the units used by future calls to
+ggiOvl* functions on the provided object ovl, not including the
+x,y,w,h parameters passed in the current call.
+(TODO: current unit #defines)
+</para>
+<para>
+The parameters x,y set the origin offset for the object ovl. Coordinates
+passed to any future calls on ovl will be subject to translation from
+this point of reference.  The parameters w,h are anologous to that for
+sizing operations; generally you should leave them alone by setting 
+them to 0; most people will never need them.
+</para>
+</refsect1>
+
+<refsect1>
+<title/Return value/
+
+<para>
+<function/ggiOvlSetCoordBase/ returns 0 on success or a negative error
+value on failure.
+</para>
+
+</refsect1>
+
+<refsect1>
+<title>Examples</title>
+
+<example>
+<title>Center a sprite at 50mm, 50mm and spiral it out from there</title>
+<programlisting>
+
+ggiOvlSetCoordBase(GA_COORDBASE_MILLIMETERS, 0, 0, 0, 0);
+ggiOvlGetSize(sprite, &sx, &sy)
+ggiOvlSetCoordBase(ovl, GA_COORDBASE_RESET, 50 - sx/2, 50 - sy/2, 0, 0);
+for (i = 0; i < 500; i++) {
+	/* Note lack of "+ offset" in below.  Handy, eh? */
+	ggiOvlSetPos(ovl, sin(i/100) * i / 10, cos(i/100) * i / 10);
+}
+
+</programlisting>
+</example>
+
+</refsect1>
+
+<refsect1>
+<title>See Also</title>
+
+<simplelist TYPE=inline>
+<member><xref linkend="ggiOvlSetFlags"></member>
+</simplelist>
+
+</refsect1>
+
+</refentry>
