@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.9 2002/01/12 16:46:29 cegger Exp $
+dnl $Id: configure.in,v 1.10 2002/11/27 21:51:41 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -6,7 +6,7 @@ AC_PREREQ(2.13)
 AC_INIT(include/ggi/buf.h)
 
 dnl Put the name and version of the package here
-AM_INIT_AUTOMAKE(libbuf,0.0.0,-)
+AM_INIT_AUTOMAKE(libggibuf,0.0.0,-)
 
 AM_MAINTAINER_MODE
 AM_DISABLE_STATIC
@@ -17,7 +17,7 @@ dnl Set some defaults
 
 PATHTAG="pAtHTAg"
 TAGLEN="7"
-buf_conffile="libbuf.conf"
+buf_conffile="libggibuf.conf"
 ggi_subdir="ggi"
 
 use_debug="yes"
@@ -96,7 +96,7 @@ GGI_DLLEXT
 dnl ========================================================================
 dnl - Checks for library functions.
 
-AC_CHECK_LIB(galloc,ggiGAInit,foo=bar,extension_missing_part=yes)
+AC_CHECK_LIB(ggigalloc,ggiGAInit,foo=bar,extension_missing_part=yes)
 
 
 dnl ========================================================================
@@ -200,7 +200,7 @@ demos/Makefile
 doc/Makefile
 doc/man/Makefile
 m4/Makefile
-libbuf.conf
+libggibuf.conf
 display/stubs/Makefile
 )
 

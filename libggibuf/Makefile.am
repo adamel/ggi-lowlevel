@@ -3,8 +3,8 @@ AUTOMAKE_OPTIONS = 1.4 foreign
 SUBDIRS = include buf display default storage demos doc m4
 
 ggiconfdatadir = $(sysconfdir)/$(ggi_subdir)
-ggiconfdata_DATA = libbuf.conf
+ggiconfdata_DATA = libggibuf.conf
 
-DISTCLEANFILES = libbuf.conf
+DISTCLEANFILES = libggibuf.conf
 
 EXTRA_DIST = autogen.sh
