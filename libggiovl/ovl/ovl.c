@@ -56,6 +56,7 @@ ggiGA_resource_handle ggiOvlGetCarbHandle(ggiOvl_t ovl)
 
 
 
+
 /* Fills properties with useful default values */
 int ggiOvlClearMotorProperties(struct ggiGA_resource_props *prop)
 {
@@ -94,13 +95,14 @@ int ggiOvlClearTankProperties(struct ggiGA_resource_props *prop)
 
 
 
+
 int ggiOvlSetCoordBase(ggiOvl_t ovl, unsigned int val)
 {
 	uint16 tmp;
 
-	tmp = GA_FLAG_SET_COORDBASE(val);
+	tmp = (val & GA_FLAG_COORDBASE_MASK);
 	if (tmp == GA_COORDBASE_PIXELS || tmp == GA_COORDBASE_DOTS) {
-		tmp |= GA_FLAG_SET_UNIT(val);
+		tmp |= (val & GA_FLAG_UNIT_MASK);
 	}	/* if */
 
 	if (tmp != val) return GALLOC_EFAILED;
@@ -111,70 +113,12 @@ int ggiOvlSetCoordBase(ggiOvl_t ovl, unsigned int val)
 }	/* ggiOvlSetCoordBase */
 
 
-int ggiOvlSetPos(ggiOvl_t ovl, long x, long y)
-{
-	struct ggiGA_resource_props *motor_props = NULL;
-
-	LIB_ASSERT(ovl != NULL);
-	LIB_ASSERT(ovl->res_handle_motor != NULL);
-
-	motor_props = ggiGAGetProperties(ovl->res_handle_motor);
-
-
-#warning convert x and y to the unit set in ovl->cb
-#warning snap x and y down to nearest snap grid.
-#warning Check, if resource accepts the new position
-
-	motor_props->sub.motor.grid_start.x = x;
-	motor_props->sub.motor.grid_start.y = y;
-
-	return GALLOC_EFAILED;
-}	/* ggiOvlSetPos */
-
- 
-int ggiOvlSetSize(ggiOvl_t ovl, long w, long h)
-{
-	struct ggiGA_resource_props *motor_props = NULL;
-
-	LIB_ASSERT(ovl != NULL);
-	LIB_ASSERT(ovl->res_handle_motor != NULL);
-
-	motor_props = ggiGAGetProperties(ovl->res_handle_motor);
-
-#warning convert w and h to the unit set in ovl->cb
-#warning snap w and h down to nearest snap grid.
-#warning Check, if resource accepts the new position
-
-	motor_props->sub.motor.grid_size.x = w;
-	motor_props->sub.motor.grid_size.y = h;
-
-	return GALLOC_EFAILED;
-}	/* ggiOvlSetSize */
-
-
-int ggiOvlScale(ggiOvl_t ovl, long x, long y)
-{
-	int rc;
-	long w, h;
-
-	rc = ggiOvlGetSize(ovl, &w, &h);
-	LIB_ASSERT(rc != GALLOC_OK);
-	if (rc != GALLOC_OK) goto exit;
-
-#warning perform scaling here
-
-	rc = ggiOvlSetSize(ovl, w, h);
-	LIB_ASSERT(rc != GALLOC_OK);
-
-exit:
-	return rc;
-}	/* ggiOvlScale */
 
 
 int ggiOvlGetPos(ggiOvl_t ovl, long *x, long *y)
 {
-	*x = ovl->x;
-	*y = ovl->y;
+	*x = ovl->cur_x;
+	*y = ovl->cur_y;
 
 #warning convert *x and *y to the unit set in ovl->user_cb
 
@@ -184,16 +128,66 @@ int ggiOvlGetPos(ggiOvl_t ovl, long *x, long *y)
 
 int ggiOvlGetSize(ggiOvl_t ovl, long *w, long *h)
 {
-	struct ggiGA_resource_props *motor_props = NULL;
 	LIB_ASSERT(ovl != NULL);
-	LIB_ASSERT(ovl->res_handle_motor != NULL);
 
-	motor_props = ggiGAGetProperties(ovl->res_handle_motor);
-
-	*w = motor_props->sub.motor.grid_size.x;
-	*h = motor_props->sub.motor.grid_size.y;
+	*w = ovl->cur_w;
+	*h = ovl->cur_h;
 
 #warning convert *w and *h to the unit set in ovl->user_cb
 
 	return GALLOC_EFAILED;
 }	/* ggiOvlGetSize */
+
+
+int ggiOvlGetZoom(ggiOvl_t ovl, long *x, long *y, long *w, long *h)
+{
+	LIB_ASSERT(ovl != NULL);
+
+	*x = ovl->cur_x;
+	*y = ovl->cur_y;
+
+	*w = ovl->cur_w;
+	*h = ovl->cur_h;
+
+#warning convert *x, *y, *w and *h to the unit set in ovl->user_cb
+
+	return GALLOC_EFAILED;
+}	/* ggiOvlGetZoom */
+
+
+int ggiOvlGetPriority(ggiOvl_t ovl, uint32 *slot)
+{
+	LIB_ASSERT(ovl != NULL);
+	LIB_ASSERT(slot != NULL);
+
+	*slot = ovl->slot;
+
+	return GALLOC_OK;
+}	/* ggiOvlGetPriority */
+
+
+enum ggiOvl_flags ggiOvlGetFlags(ggiOvl_t ovl)
+{
+	LIB_ASSERT(ovl != NULL);
+
+	return (enum ggiOvl_flags)(ovl->flags);
+}	/* ggiOvlGetFlags */
+
+
+
+int _ggiOvlSync(ggiOvl_t ovl)
+{
+	LIB_ASSERT(ovl != NULL);
+
+	if (!ovl->zoomed) {
+
+		ovl->x = ovl->cur_x;
+		ovl->y = ovl->cur_y;
+
+		ovl->w = ovl->cur_w;
+		ovl->h = ovl->cur_h;
+
+	}	/* if */
+
+	return GALLOC_OK;
+}	/* _ggiOvlSync */

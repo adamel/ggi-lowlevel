@@ -64,7 +64,10 @@ typedef struct ggiOvl *ggiOvl_t;
 enum ggiOvl_flags {
 
 	/* autotrack-feature */
-	OVL_FLAGS_AUTOTRACK	= 0x0001,
+	OVL_FLAGS_AUTOTRACK	= GA_FLAG_AUTOTRACK,
+
+	/* priority flag */
+	OVL_FLAGS_ALWAYS_ON_TOP	= GA_FLAG_ALWAYS_ON_TOP,
 };
 
 
@@ -142,6 +145,17 @@ ggiGA_resource_handle ggiOvlGetCarbHandle	(ggiOvl_t ovl);
 ggiGA_resource_handle ggiOvlGetTankHandle	(ggiOvl_t ovl);
 
 
+
+void *ggiOvl2Buf(ggiOvl_t ovl);
+
+int ggiOvlSetFlags(ggiOvl_t ovl, enum ggiOvl_flags flags);
+enum ggiOvl_flags ggiOvlGetFlags(ggiOvl_t ovl);
+
+int ggiOvlSetPriority(ggiOvl_t ovl, uint32 slot, int swap);
+int ggiOvlGetPriority(ggiOvl_t ovl, uint32 *slot);
+
+
+
 /* Note, this don't change the internal coordbase. It merely tells
  * the overlay resource, which coordbase the params of the following
  * called APIs (i.e. ggiOvlSetPos(), ggiOvlMove(), ...) have.
@@ -164,6 +178,17 @@ int ggiOvlSetImage(ggiOvl_t ovl, ggi_visual_t vis,
  * down to nearest coordinates that fit on the grid.
  */
 int ggiOvlSetPos(ggiOvl_t ovl, long x, long y);
+int ggiOvlGetPos(ggiOvl_t ovl, long *x, long *y);
+
+
+/* moves the overlay at (x,y) If the overlay must be positioned
+ * on a "snap to" grid, then the actual coordinates used will be
+ * rounded down to nearest coordinates that fit on the grid.
+ */
+int ggiOvlMove(ggiOvl_t ovl, long x, long y);
+
+
+
 
 
 /* set the size of the ovl-area. Note, this doesn't change the
@@ -173,31 +198,12 @@ int ggiOvlSetPos(ggiOvl_t ovl, long x, long y);
  * to nearest coordinates that fit on the grid.
  */
 int ggiOvlSetSize(ggiOvl_t ovl, long w, long h);
-
-
-/* scales the size of the overlay about (x,y). If athe overlay must
- * be positioned on a "snap to" grid, then the new size (by scaling)
- * will be rounded down to nearest coordinates that fit on the grid.
- * Also note, that (x,y) are required to be given as fixed point (16.16)
- * values.
- */
-int ggiOvlScale(ggiOvl_t ovl, long x, long y);
-
-
-/* returns the current position/size of the overlay. This can also be
- * used to check, whether the last ggiOvlMove/SetPos/SetSize call
- * snapped the position/size to the grid.
- */
-int ggiOvlGetPos(ggiOvl_t ovl, long *x, long *y);
 int ggiOvlGetSize(ggiOvl_t ovl, long *w, long *h);
 
 
-/* moves the overlay to (x,y), where (x,y) is the top-left corner
- * of the ovl-area. If the overlay must be positioned on a "snap to"
- * grid, then the actual coordinates used will be rounded down to
- * nearest coordinates that fit on the grid.
- */
-int ggiOvlMove(ggiOvl_t ovl, long x, long y);
+int ggiOvlSetZoom(ggiOvl_t ovl, long x, long y, long w, long h, int keep_ratio);
+int ggiOvlGetZoom(ggiOvl_t ovl, long *x, long *y, long *w, long *h);
+
 
 
 /* shows/hides the ovl-area
@@ -205,6 +211,14 @@ int ggiOvlMove(ggiOvl_t ovl, long x, long y);
 int ggiOvlShow(ggiOvl_t ovl);
 int ggiOvlHide(ggiOvl_t ovl);
 int ggiOvlIsHidden(ggiOvl_t ovl);
+
+
+/* enables/disables the ovl-area
+ */
+int ggiOvlEnable(ggiOvl_t ovl);
+int ggiOvlDisable(ggiOvl_t ovl);
+int ggiOvlIsEnabled(ggiOvl_t ovl);
+
 
 
 __END_DECLS

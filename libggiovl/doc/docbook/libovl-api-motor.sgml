@@ -21,40 +21,40 @@
 <funcsynopsisinfo>#include &lt;ggi/ovl.h&gt;</funcsynopsisinfo>
 
 <funcprototype>
-<funcdef>ggiOvl_t <function/ggiOvlHide/</funcdef>
+<funcdef>int <function/ggiOvlHide/</funcdef>
 <paramdef>
 ggiOvl_t <parameter/ovl/
 </paramdef>
 </funcprototype>
 
 <funcprototype>
-<funcdef>ggiOvl_t <function/ggiIsHidden/</funcdef>
+<funcdef>int <function/ggiIsHidden/</funcdef>
 <paramdef>
 ggiOvl_t <parameter/ovl/
 </paramdef>
 </funcprototype>
 
 <funcprototype>
-<funcdef>ggiOvl_t <function/ggiOvlShow/</funcdef>
+<funcdef>int <function/ggiOvlShow/</funcdef>
 <paramdef>
 ggiOvl_t <parameter/ovl/
 </paramdef>
 </funcprototype>
 
 <funcprototype>
-<funcdef>ggiOvl_t <function/ggiOvlSetPriority/</funcdef>
+<funcdef>int <function/ggiOvlSetPriority/</funcdef>
 <paramdef>
 ggiOvl_t <parameter/ovl/
-int <parameter/slot/
+uint32 <parameter/slot/
 int <parameter/swap/
 </paramdef>
 </funcprototype>
 
 <funcprototype>
-<funcdef>ggiOvl_t <function/ggiOvlGetPriority/</funcdef>
+<funcdef>int <function/ggiOvlGetPriority/</funcdef>
 <paramdef>
 ggiOvl_t <parameter/ovl/
-int *<parameter/slot/
+uint32 *<parameter/slot/
 </paramdef>
 </funcprototype>
 

@@ -88,16 +88,19 @@ ggiOvl_t ggiOvlTie(ggi_visual_t vis,
 	/* We position the ovl at (0,0), which is the top-left-corner
 	 * of the screen.
 	 */
-	ovl->x = 0;
-	ovl->y = 0;
+	ovl->x = ovl->cur_x = 0;
+	ovl->y = ovl->cur_y = 0;
 
 	LIB_ASSERT(ovl->x != GGI_AUTO);
 	LIB_ASSERT(ovl->y != GGI_AUTO);
 
-	ovl->w = ovl->props->size.area.x;
-	ovl->h = ovl->props->size.area.y;
+	ovl->w = ovl->cur_w = ovl->props->size.area.x;
+	ovl->h = ovl->cur_h = ovl->props->size.area.y;
 
 	ovl->hidecount = 1;	/* Come up hidden! */
+	ovl->disablecount = 0;	/* Come up enabled (active) */
+	ovl->zoomed = 0;	/* not zoomed */
+	ovl->slot = 0;		/* default value */
 
 	ovl->cb = ggiGAGetCoordBase(ovl->res_handle_tank);
 
@@ -169,10 +172,32 @@ int ggiOvlSetImage(ggiOvl_t ovl, ggi_visual_t vis,
 }	/* ggiOvlSetImage */
 
 
+
+int ggiOvlSetPos(ggiOvl_t ovl, long x, long y)
+{
+	return LIBGGI_OVLEXT(ovl->vis)->setpos(ovl, x, y);
+}	/* ggiOvlSetPos */
+
+
 int ggiOvlMove(ggiOvl_t ovl, long x, long y)
 {
 	return LIBGGI_OVLEXT(ovl->vis)->move(ovl, x, y);
 }	/* ggiOvlMove */
+
+
+
+
+int ggiOvlSetSize(ggiOvl_t ovl, long w, long h)
+{
+	return LIBGGI_OVLEXT(ovl->vis)->setsize(ovl, w, h);
+}	/* ggiOvlSetSize */
+
+
+int ggiOvlSetPriority(ggiOvl_t ovl, uint32 slot, int swap)
+{
+	return LIBGGI_OVLEXT(ovl->vis)->setpriority(ovl, slot, swap);
+}	/* ggiOvlSetPriority */
+
 
 
 int ggiOvlShow(ggiOvl_t ovl)
@@ -191,4 +216,31 @@ int ggiOvlIsHidden(ggiOvl_t ovl)
 {
 	return (ovl->hidecount > 0) ? 1 : 0;
 }	/* ggiOvlIsHidden */
+
+
+
+
+int ggiOvlEnable(ggiOvl_t ovl)
+{
+	return LIBGGI_OVLEXT(ovl->vis)->enable(ovl);
+}	/* ggiOvlEnable */
+
+
+int ggiOvlDisable(ggiOvl_t ovl)
+{
+	return LIBGGI_OVLEXT(ovl->vis)->disable(ovl);
+}	/* ggiOvlDisable */
+
+
+int ggiOvlIsEnabled(ggiOvl_t ovl)
+{
+	return (ovl->disablecount > 0) ? 0 : 1;
+}	/* ggiOvlIsEnabled */
+
+
+
+int ggiOvlSetZoom(ggiOvl_t ovl, long x, long y, long w, long h, int keep_ratio)
+{
+	return LIBGGI_OVLEXT(ovl->vis)->setzoom(ovl, x,y, w,h, keep_ratio);
+}	/* ggiOvlSetZoom */
 

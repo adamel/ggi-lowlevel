@@ -50,10 +50,22 @@ int sprite_hide(ggiOvl_t ovl);
  *	"exported" Function prototypes
  */
 OvlTie		OVL_X_tie;
+
 OvlSetImage	OVL_X_setimage;
+OvlSetPos	OVL_X_setpos;
 OvlMove		OVL_X_move;
+
+OvlSetSize	OVL_X_setsize;
+OvlSetPriority	OVL_X_setpriority;
+OvlSetFlags	OVL_X_setflags;
+
+OvlSetZoom	OVL_X_setzoom;
+
 OvlShow		OVL_X_show;
 OvlHide		OVL_X_hide;
+
+OvlEnable	OVL_X_enable;
+OvlDisable	OVL_X_disable;
 
 
 

@@ -330,6 +330,8 @@ int OVL_X_setimage(ggiOvl_t ovl, ggi_visual_t vis,
 
 
 
+
+
 static int display(ggiOvl_t ovl)
 {
 	int rc = GALLOC_OK;
@@ -348,29 +350,69 @@ static int display(ggiOvl_t ovl)
 }	/* display */
 
 
-int OVL_X_move(ggiOvl_t ovl, long x, long y)
+
+
+
+
+int OVL_X_setpos(ggiOvl_t ovl, long x, long y)
 {
 	int rc = GALLOC_OK;
 
-#warning Handle other units than pixels here
+	if (!ggiOvlIsEnabled(ovl)) {
+		return GALLOC_EFAILED;
+	}	/* if */
+
+#warning Convert x,y to unit set in ovl->cb
 #warning Handle snapping to grid here
 
-	if (x == ovl->x && y == ovl->y) {
+	if (x == ovl->cur_x && y == ovl->cur_y) {
 		return rc;	/* It's already there */
 	}	/* if */
 
-	ovl->x = x;
-	ovl->y = y;
+	ovl->cur_x = x;
+	ovl->cur_y = y;
 
 	if (ovl->hidecount != 0) {
 		return rc;	/* It's hidden */
 	}	/* if */
+
+	_ggiOvlSync(ovl);
+
+
+	rc = display(ovl);
+
+	return rc;
+}	/* OVL_X_setpos */
+
+
+
+int OVL_X_move(ggiOvl_t ovl, long x, long y)
+{
+	int rc = GALLOC_OK;
+
+	if (!ggiOvlIsEnabled(ovl)) {
+		return GALLOC_EFAILED;
+	}	/* if */
+
+#warning Convert x,y to unit set in ovl->cb
+#warning Handle snapping to grid here
+
+	ovl->cur_x += x;
+	ovl->cur_y += y;
+
+	if (ovl->hidecount != 0) {
+		return rc;	/* It's hidden */
+	}	/* if */
+
+	_ggiOvlSync(ovl);
 
 
 	rc = display(ovl);
 
 	return rc;
 }	/* OVL_X_move */
+
+
 
 
 int OVL_X_show(ggiOvl_t ovl)
@@ -399,7 +441,7 @@ int OVL_X_hide(ggiOvl_t ovl)
 
 	if (ovl->hidecount == 0) {
 
-		switch (ovl->res_type & GA_RT_TYPE_MASK) {
+		switch (ggiGA_TYPE(ovl)) {
 		case GA_RT_SPRITE:
 
 			rc = sprite_hide(ovl);
@@ -414,3 +456,131 @@ int OVL_X_hide(ggiOvl_t ovl)
 	ovl->hidecount++;
 	return rc;
 }	/* OVL_X_hide */
+
+
+
+int OVL_X_enable(ggiOvl_t ovl)
+{
+	int rc = GALLOC_EFAILED;
+
+	if (ovl->disablecount > 0) {
+		ovl->disablecount--;
+	}	/* if */
+
+	if (ovl->disablecount != 0) {
+		return GALLOC_OK;	/* still disabled */
+	}	/* if */
+
+
+	switch (ggiGA_TYPE(ovl)) {
+	case GA_RT_SPRITE:
+
+#warning TODO
+		break;
+
+	case GA_RT_WINDOW:
+
+#warning TODO
+		break;
+
+	case GA_RT_VIDEO:
+
+#warning TODO
+		break;
+
+	default:
+		return GALLOC_EFAILED;
+	}	/* switch */
+
+	return rc;
+}	/* OVL_X_enable */
+
+
+
+int OVL_X_disable(ggiOvl_t ovl)
+{
+	int rc = GALLOC_OK;
+
+	if (ovl->disablecount == 0) {
+
+		switch (ggiGA_TYPE(ovl)) {
+		case GA_RT_SPRITE:
+			break;
+
+		case GA_RT_WINDOW:
+			break;
+
+		case GA_RT_VIDEO:
+			break;
+
+		default:
+			return GALLOC_EFAILED;
+		}	/* switch */
+
+	}	/* if */
+
+
+	ovl->disablecount++;	
+	return rc;
+}	/* OVL_X_disable */
+
+
+
+int OVL_X_setsize(ggiOvl_t ovl, long w, long h)
+{
+	LIB_ASSERT(ovl != NULL);
+
+#warning TODO
+
+	/* fail as long as not ready implemented */
+	return GALLOC_EFAILED;
+}	/* OVL_X_setsize */
+
+
+int OVL_X_setpriority(ggiOvl_t ovl, uint32 slot, int swap)
+{
+	LIB_ASSERT(ovl != NULL);
+
+#warning TODO
+
+	/* fail as long as not ready implemented */
+	return GALLOC_EFAILED;
+}	/* OVL_X_setpriority */
+
+
+int OVL_X_setflags(ggiOvl_t ovl, enum ggiOvl_flags flags)
+{
+	LIB_ASSERT(ovl != NULL);
+
+#warning TODO
+
+	/* fail as long as not ready implemented */
+	return GALLOC_EFAILED;
+}	/* OVL_X_setflags */
+
+
+int OVL_X_setzoom(ggiOvl_t ovl, long x, long y, long w, long h, int keep_ratio)
+{
+	LIB_ASSERT(ovl != NULL);
+
+
+#warning Convert x,y,w and h to unit set in ovl->cb
+
+	if (keep_ratio) {
+		double ratio;
+
+		if (w < h) {
+			ratio = ovl->cur_h / ovl->cur_w;
+			h = w * ratio;
+		} else {
+			ratio = ovl->cur_w / ovl->cur_h;
+			w = h * ratio;
+		}	/* if */		
+	}	/* if */
+
+
+#warning TODO
+
+	/* fail as long as not ready implemented */
+	return GALLOC_EFAILED;
+}	/* OVL_X_setzoom */

@@ -126,8 +126,22 @@ struct ggiOvl {
 
 	enum ggiGA_resource_type res_type;
 	ggi_visual_t vis;
-	long x,y,w,h;		/* the size of the STORAGE */
+	long x,y;	/* current position */
+	long w,h;	/* the size of the STORAGE */
+
+	/* current pos/size - needed for pixel-doubling and zooming */
+	long cur_x, cur_y;
+	long cur_w, cur_h;
+
+
 	int hidecount;
+	int disablecount;
+
+
+	uint32 slot;
+	uint32 flags;
+	int zoomed;
+
 
 	void *alpha;
 	size_t alpha_size;
@@ -169,20 +183,48 @@ typedef int (OvlTie)(ggi_visual_t vis, ggiOvl_t ovl);
 typedef int (OvlSetImage)(ggiOvl_t ovl, ggi_visual_t vis,
 			long x, long y, unsigned char *alpha);
 
+
+typedef int (OvlSetPos)(ggiOvl_t ovl, long x, long y);
 typedef int (OvlMove)(ggiOvl_t ovl, long x, long y);
+
+typedef int (OvlSetSize)(ggiOvl_t ovl, long w, long h);
+typedef int (OvlSetPriority)(ggiOvl_t ovl, uint32 slot, int swap);
+typedef int (OvlSetFlags)(ggiOvl_t ovl, enum ggiOvl_flags flags);
+
+typedef int (OvlSetZoom)(ggiOvl_t ovl, long x, long y,
+			long w, long h, int keep_ratio);
+
 
 typedef int (OvlShow)(ggiOvl_t ovl);
 typedef int (OvlHide)(ggiOvl_t ovl);
+
+typedef int (OvlEnable)(ggiOvl_t ovl);
+typedef int (OvlDisable)(ggiOvl_t ovl);
 
 
 typedef struct ovlpriv {
 	OvlTie		*tie;
 
 	OvlSetImage	*setimage;
+
+	OvlSetPos	*setpos;
 	OvlMove		*move;
+
+	OvlSetSize	*setsize;
+	OvlSetPriority	*setpriority;
+	OvlSetFlags	*setflags;
+
+	OvlSetZoom	*setzoom;
 
 	OvlShow		*show;
 	OvlHide		*hide;
+
+	OvlEnable	*enable;
+	OvlDisable	*disable;
+
+
+
+
 	
 	ggiGA_resource_list *reqlist;  /* Pointer to application provided 
 					  "global" request list for lazy API */
@@ -195,6 +237,10 @@ typedef struct ovlpriv {
 
 /* Used to access the ovlpriv structure for a particular visual. */
 #define LIBGGI_OVLEXT(vis) ((ovlpriv *)LIBGGI_EXT((vis),_ovlID))
+
+
+
+int _ggiOvlSync(ggiOvl_t ovl);
 
 
 #endif /* _GGI_OVL_INT_H */

@@ -94,10 +94,9 @@ enum ggiOvl_flags <parameter/flags/
 </funcprototype>
 
 <funcprototype>
-<funcdef>int <function/ggiOvlGetFlags/</funcdef>
+<funcdef>enum ggiOvl_flags <function/ggiOvlGetFlags/</funcdef>
 <paramdef>
 ggiOvl_t <parameter/ovl/
-enum ggiOvl_flags *<parameter/flags/
 </paramdef>
 </funcprototype>
 
