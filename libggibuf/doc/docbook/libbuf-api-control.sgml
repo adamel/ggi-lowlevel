@@ -155,7 +155,7 @@ LibBuf API may be used on the visual handle.  This function must be called
 before using other LibBuf functions on the visual handle.  The parameter
 <parameter/reslist/ is a pointer to a LibGAlloc resource list kept by the 
 application, and such an object must exist and be passed to 
-<function/ggiOvlAttach/ in order to use the simple-form ggiBufCreate* 
+<function/ggiBltAttach/ in order to use the simple-form ggiBufCreate* 
 functions.
 </para>
 
