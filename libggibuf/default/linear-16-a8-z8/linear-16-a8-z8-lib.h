@@ -1,4 +1,4 @@
-/* $Id: linear-16-a8-z8-lib.h,v 1.3 2002/09/08 03:05:46 skids Exp $
+/* $Id: linear-16-a8-z8-lib.h,v 1.4 2003/04/23 05:22:18 cegger Exp $
 ******************************************************************************
 
    Inlines and typedefs for linear version of emulated alpha/z support.
@@ -25,6 +25,7 @@
 ******************************************************************************
 */
 
+#include "config.h"
 #include <ggi/internal/buf.h>
 #include <ggi/internal/ggi-dl.h>
 

@@ -1,4 +1,4 @@
-/* $Id: storage-stubs-lib.h,v 1.2 2001/10/06 04:26:39 skids Exp $
+/* $Id: storage-stubs-lib.h,v 1.3 2002/09/08 03:05:47 skids Exp $
 ******************************************************************************
 
    Raw buffer storage access default implementation.
@@ -26,6 +26,7 @@
 ******************************************************************************
 */
 
+#include "config.h"
 #include <ggi/ggi.h>
 #include <ggi/ll.h>
 

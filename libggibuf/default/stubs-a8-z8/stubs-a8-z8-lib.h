@@ -1,4 +1,4 @@
-/* $Id: stubs-a8-z8-lib.h,v 1.9 2002/09/08 03:05:46 skids Exp $
+/* $Id: stubs-a8-z8-lib.h,v 1.10 2003/04/23 05:19:04 cegger Exp $
 ******************************************************************************
 
    Inlines and typedefs for stubs version of emulated alpha/z support.
@@ -25,6 +25,7 @@
 ******************************************************************************
 */
 
+#include "config.h"
 #include <ggi/internal/buf.h>
 #include <ggi/internal/ggi-dl.h>
 

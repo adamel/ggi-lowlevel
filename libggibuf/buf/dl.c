@@ -24,6 +24,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ******************************************************************************
 */
 
+#include "config.h"
 #include <ggi/internal/buf.h>
 
 /* Generate a string representing the pixelformat e.g. r5g6b5 */

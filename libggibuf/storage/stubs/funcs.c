@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.8 2002/11/27 01:56:40 cegger Exp $
+/* $Id: funcs.c,v 1.9 2003/04/23 05:24:59 cegger Exp $
 ******************************************************************************
 
    Raw storage area access default (direct memory access) implementation.
@@ -190,10 +190,3 @@ int storage_stubs_const2storage(ggi_ll_ststate_t dest, size_t xoffset,
 
 	return GGI_ACCESSFUNC_UNNEEDED | GGI_ACCESSFUNC_NOFLUSH;
 }	/* Buf_storage_stubs_BufConst2Buf */
-
-
-
-
-
-
-
