@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
+/* $Id$
 ******************************************************************************
 
    LibGGIMisc implementation for "svgalib" target -- API functions.
@@ -74,7 +74,7 @@ int GGIMISC_Svgalib_SetSplitline(ggi_visual *vis, int y) {
         register uint8 foo;
 	unsigned short CRTI,CRTD;
 	
-	if (y<0 || y>LIBGGI_MODE(vis)->visible.y) return -1;
+	if (y<0 || y>LIBGGI_MODE(vis)->visible.y) return GGI_ENOSPACE;
 	if (LIBGGI_MODE(vis)->visible.y<0x100) y <<= 1;
 	
 	CRTI=SVGAMISC_PRIV(vis)->CRTI;
