@@ -54,7 +54,7 @@ uint32 _ovlDebugState = 0;
 /* Extension ID. Defaulting to -1 should make segfault on abuse more likely...
  * This is exported so that sublibs can use it.
  */
-EXPORTVAR ggi_extid _ovlID = -1;
+ggi_extid _ovlID = -1;
 
 #define SUBLIB_PREFIX	"OVLdl_"
 
