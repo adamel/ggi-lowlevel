@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.6 2002/09/08 03:05:46 skids Exp $
+/* $Id: pixel.c,v 1.7 2003/04/23 05:01:02 cegger Exp $
 ******************************************************************************
 
    Graphics library for GGI.  Pixels with 8-bit Z.
@@ -44,11 +44,12 @@ int GGI_stubs_z8_drawpixel(ggi_visual *vis,int x,int y)
 
 	Z_COMMON_INIT;
 
-	stops->storage2mem(ststate, x, y, 0, &z, 1, 1, 1);
+	stops->storage2mem(ststate, (size_t)(x), (size_t)(y), 0,
+			&z, 1, 1, 1);
 
 	Z_SWITCH_SINGLE(z,
 			priv->old_opdraw->drawpixel_nc(vis, x, y),
-			stops->mem2storage(ststate, x, y, 0, 
+			stops->mem2storage(ststate, (size_t)(x), (size_t)(y), 0, 
 					   &defz, 1, 1, 1)
 			);
 	return 0;
@@ -60,11 +61,12 @@ int GGI_stubs_z8_drawpixel_nc(ggi_visual *vis,int x,int y)
 	uint8_t z;
 	Z_COMMON_INIT;
 
-	stops->storage2mem(ststate, x, y, 0, &z, 1, 1, 1);
+	stops->storage2mem(ststate, (size_t)(x), (size_t)(y), 0,
+				&z, 1, 1, 1);
 
 	Z_SWITCH_SINGLE(z,
 			priv->old_opdraw->drawpixel_nc(vis, x, y),
-			stops->mem2storage(ststate, x, y, 0, 
+			stops->mem2storage(ststate, (size_t)(x), (size_t)(y), 0, 
 					   &defz, 1, 1, 1)
 			);
 	return 0;
@@ -79,11 +81,12 @@ int GGI_stubs_z8_putpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
 
 	Z_COMMON_INIT;
 
-	stops->storage2mem(ststate, x, y, 0, &z, 1, 1, 1);
+	stops->storage2mem(ststate, (size_t)(x), (size_t)(y), 0,
+				&z, 1, 1, 1);
 
 	Z_SWITCH_SINGLE(z,
 			priv->old_opdraw->putpixel_nc(vis, x, y, col),
-			stops->mem2storage(ststate, x, y, 0, 
+			stops->mem2storage(ststate, (size_t)(x), (size_t)(y), 0, 
 					   &defz, 1, 1, 1)
 			);
 
@@ -98,11 +101,12 @@ int GGI_stubs_z8_putpixel_nc(ggi_visual *vis,int x,int y,ggi_pixel col)
 
 	Z_COMMON_INIT;
 
-	stops->storage2mem(ststate, x, y, 0, &z, 1, 1, 1);
+	stops->storage2mem(ststate, (size_t)(x), (size_t)(y), 0,
+				&z, 1, 1, 1);
 
 	Z_SWITCH_SINGLE(z,
 			priv->old_opdraw->putpixel_nc(vis, x, y, col),
-			stops->mem2storage(ststate, x, y, 0, 
+			stops->mem2storage(ststate, (size_t)(x), (size_t)(y), 0, 
 					   &defz, 1, 1, 1)
 			);
 	return 0;
