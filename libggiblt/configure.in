@@ -1,9 +1,10 @@
-dnl $Id: configure.in,v 1.23 2004/10/19 20:04:49 cegger Exp $
+dnl $Id: configure.in,v 1.24 2004/10/23 14:28:24 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
-AC_PREREQ([2.59])
+AC_PREREQ(2.59)
 
-AC_INIT(include/ggi/blt.h)
+AC_INIT
+AC_CONFIG_SRCDIR([include/ggi/blt.h])
 
 dnl Put the name and version of the package here
 AM_INIT_AUTOMAKE(libggiblt,1.0,-)
@@ -187,7 +188,7 @@ if test "x$use_debug" = "xyes"; then
   if test "x$ac_cv_prog_cc_g" = "xyes"; then
     CFLAGS="$CFLAGS -g"
   fi
-  if test "$ac_cv_prog_gcc" = "yes"; then
+  if test "$ac_cv_c_compiler_gnu" = "yes"; then
     # Common warning flags
     CFLAGS="$CFLAGS -Wall -Wpointer-arith -Wsign-compare"
     CFLAGS="$CFLAGS -Wstrict-prototypes -Wswitch"
@@ -261,8 +262,7 @@ AC_DEFINE_UNQUOTED([BLTCONFDIR],"$PATHTAG$static_sysconfdir/$ggi_subdir",
 
 AM_CONFIG_HEADER(config.h)
 
-AC_OUTPUT(
-Makefile
+AC_CONFIG_FILES([Makefile
 include/Makefile
 include/ggi/Makefile
 include/ggi/internal/Makefile
@@ -275,7 +275,8 @@ doc/Makefile
 doc/man/Makefile
 m4/Makefile
 libggiblt.conf
-)
+])
+AC_OUTPUT
 
 if test "$galloc_missing_part" = "yes"; then 
   AC_MSG_WARN([
