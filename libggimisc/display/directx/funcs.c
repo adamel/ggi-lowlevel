@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.3 2004/09/18 11:55:35 cegger Exp $
+/* $Id: funcs.c,v 1.4 2004/11/14 23:10:33 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "directx" target -- API functions.
@@ -54,10 +54,10 @@ int GGIMISC_directx_WaitRayPos(ggi_visual *vis, sint32 *x, sint32 *y)
 		return 1;
 	}
 	
-	EnterCriticalSection(&priv->cs);
+	GGI_directx_Lock(priv->cs);
 	IDirectDraw_AddRef(priv->lpdd);
 	lpdd = priv->lpdd;
-	LeaveCriticalSection(&priv->cs);
+	GGI_directx_Unlock(priv->cs);
 
 	while(1) {
 		hr = IDirectDraw_WaitForVerticalBlank(
@@ -77,10 +77,10 @@ int GGIMISC_directx_GetRayPos(ggi_visual *vis, sint32 *x, sint32 *y)
 	DWORD line;
 	HRESULT hr;
 
-	EnterCriticalSection(&priv->cs);
+	GGI_directx_Lock(&priv->cs);
 	IDirectDraw_AddRef(priv->lpdd);
 	lpdd = priv->lpdd;
-	LeaveCriticalSection(&priv->cs);
+	GGI_directx_Unlock(&priv->cs);
 
 	hr = IDirectDraw_GetScanLine(lpdd, &line);
 	if(hr == DDERR_VERTICALBLANKINPROGRESS)
