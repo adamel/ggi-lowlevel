@@ -29,15 +29,16 @@
 
 #include "ggi-dl.h"
 #include "vgavisual.h"
+#include "../../misc.h"
 
 int GGIwaitraypos(ggi_visual *vis,sint32 *x,sint32 *y)
 {
-	if (*y == GGIRP_SYNC && *x == GGIRP_DONTCARE) {
+	if (*y == GGI_RP_SYNC && *x == GGI_RP_DONTCARE) {
 		vga_waitretrace();
 		return 0;
 	}
-	*x = GGIRP_DONTCARE;
-	*y = GGIRP_SYNC;
+	*x = GGI_RP_DONTCARE;
+	*y = GGI_RP_SYNC;
 
 	return 1;
 }

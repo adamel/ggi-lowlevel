@@ -211,7 +211,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	if (LIBGGI_PRIVATE(vis) != NULL)
 		free(LIBGGI_PRIVATE(vis)); 
 
-	return EOK;
+	return 0;
 }
 
 #include "ggidlinit.h"
