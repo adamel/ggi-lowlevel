@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.28 2004/08/17 06:55:38 pekberg Exp $
+dnl $Id: configure.in,v 1.29 2004/09/10 05:42:15 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -6,7 +6,7 @@ AC_PREREQ(2.13)
 AC_INIT(include/ggi/misc.h)
 
 dnl Put the name and version of the package here
-AM_INIT_AUTOMAKE(libggimisc,2.0.2,-)
+AM_INIT_AUTOMAKE(libggimisc,2.2,-)
 
 AM_MAINTAINER_MODE
 AM_DISABLE_STATIC
