@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.1 2001/09/01 05:32:25 skids Exp $
+/* $Id: funcs.c,v 1.1 2001/09/01 23:13:42 skids Exp $
 ******************************************************************************
 
    Raw buffer storage access default implementation.
@@ -31,133 +31,160 @@
 int Buf_storage_stubs_BufBuf2Mem(ggiBuf_t src, size_t xoffset,
 				 size_t yoffset, size_t stride,
 				 void *membuf, size_t memstride,
-				 size_t linewidth, size_t numlines) {
-  if (stride == 0) stride = src->stride;
+				 size_t linewidth, size_t numlines)
+{
+	if (stride == 0) stride = src->stride;
 
-  xoffset += yoffset * stride;
-  if (src->depth < 8) { 
-    return -1;
-    /* TODO */ 
-  }
-  if ((src->depth % 8) || (src->depth > 32)) return -1;
-  xoffset *= src->depth >> 3;
-  stride  *= src->depth >> 3;
-  linewidth  *= src->depth >> 3;
-  if (src->vis != NULL) ggiFlush(src->vis);
-  while (numlines--) {
-    memcpy(membuf, (char *)src->read + xoffset, linewidth);
-    xoffset += stride;
-    membuf  += memstride;
-  }
-  return BUF_ACCESSFUNC_UNNEEDED;
-}
+	xoffset += yoffset * stride;
+	if (src->depth < 8) { 
+#warning TODO
+		return -1;
+	}	/* if */
+
+	if ((src->depth % 8) || (src->depth > 32)) return -1;
+	xoffset *= src->depth >> 3;
+	stride  *= src->depth >> 3;
+	linewidth  *= src->depth >> 3;
+	if (src->vis != NULL) ggiFlush(src->vis);
+
+	while (numlines--) {
+		memcpy(membuf, (char *)src->read + xoffset, linewidth);
+		xoffset += stride;
+		membuf  += memstride;
+	}	/* while */
+
+	return BUF_ACCESSFUNC_UNNEEDED;
+}	/* Buf_storage_stubs_BufBuf2Mem */
+
 
 int Buf_storage_stubs_BufMem2Buf(ggiBuf_t dest, size_t xoffset,
 				 size_t yoffset, size_t stride,
 				 void *membuf, size_t memstride,
-				 size_t linewidth, size_t numlines) {
-  if (stride == 0) stride = dest->stride;
-  xoffset += yoffset * stride;
-  if (dest->depth < 8) { 
-    return -1;
-    /* TODO */ 
-  }
-  if ((dest->depth % 8) || (dest->depth > 32)) return -1;
-  xoffset *= dest->depth >> 3;
-  stride  *= dest->depth >> 3;
-  linewidth  *= dest->depth >> 3;
-  if (dest->vis != NULL) ggiFlush(dest->vis);
-  while (numlines--) {
-    memcpy((char *)dest->write + xoffset, membuf, linewidth);
-    xoffset += stride;
-    membuf  += memstride;
-  }
-  return BUF_ACCESSFUNC_UNNEEDED;
-}
+				 size_t linewidth, size_t numlines)
+{
+	if (stride == 0) stride = dest->stride;
+	xoffset += yoffset * stride;
+	if (dest->depth < 8) { 
+#warning TODO
+		return -1;
+	}	/* if */
+
+	if ((dest->depth % 8) || (dest->depth > 32)) return -1;
+	xoffset *= dest->depth >> 3;
+	stride  *= dest->depth >> 3;
+	linewidth  *= dest->depth >> 3;
+	if (dest->vis != NULL) ggiFlush(dest->vis);
+
+	while (numlines--) {
+		memcpy((char *)dest->write + xoffset, membuf, linewidth);
+		xoffset += stride;
+		membuf  += memstride;
+	}	/* while */
+
+	return BUF_ACCESSFUNC_UNNEEDED;
+}	/* Buf_storage_stubs_BufMem2Buf */
+
 
 int Buf_storage_stubs_BufBuf2Buf(ggiBuf_t dest, size_t xoffset,
 				 size_t yoffset, size_t stride,
 				 ggiBuf_t src, size_t srcxoffset,
 				 size_t srcyoffset, size_t srcstride,
-				 size_t linewidth, size_t numlines) {
-  if (stride == 0) stride = dest->stride;
-  if (srcstride == 0) srcstride = src->stride;
+				 size_t linewidth, size_t numlines)
+{
+	if (stride == 0) stride = dest->stride;
+	if (srcstride == 0) srcstride = src->stride;
 
-  xoffset += yoffset * stride;
+	xoffset += yoffset * stride;
 
-  if (dest->depth != src->depth) return -1;
-  if (dest->depth < 8) { 
-    return -1;
-    /* TODO */ 
-  }
-  if ((dest->depth % 8) || (dest->depth > 32)) return -1;
+	if (dest->depth != src->depth) return -1;
+	if (dest->depth < 8) { 
+#warning TODO 
+		return -1;
+	}	/* if */
 
-  if (src->ops->buf2mem == Buf_storage_stubs_BufBuf2Mem) { 
-    /* Insider trading :-) */
-    if (dest->vis != NULL) ggiFlush(dest->vis);
-    if (src->vis != NULL)  ggiFlush(src->vis);
-    srcxoffset += srcyoffset * srcstride;
-    xoffset *= dest->depth >> 3;
-    stride  *= dest->depth >> 3;
-    linewidth *= dest->depth >> 3;
-    srcxoffset *= src->depth >> 3;
-    srcstride  *= src->depth >> 3;
-    while (numlines--) {
-      memcpy((char *)dest->write + xoffset,
-	     (char *)src->read + srcxoffset, linewidth);
-      xoffset += stride;
-      srcxoffset  += srcstride;
-    }
-  }
-  else {
-    xoffset *= dest->depth >> 3;
-    stride  *= dest->depth >> 3;
-    if (dest->vis != NULL) ggiFlush(dest->vis);
-    src->ops->buf2mem(src, srcxoffset, srcyoffset, stride,
-		      (char *)dest->write + xoffset, 
-		      stride, linewidth, numlines);
-  }
+	if ((dest->depth % 8) || (dest->depth > 32)) return -1;
 
-  return BUF_ACCESSFUNC_UNNEEDED;
-}
+	if (src->ops->buf2mem == Buf_storage_stubs_BufBuf2Mem) {
+
+		/* Insider trading :-) */
+		if (dest->vis != NULL) ggiFlush(dest->vis);
+		if (src->vis != NULL)  ggiFlush(src->vis);
+		srcxoffset += srcyoffset * srcstride;
+		xoffset *= dest->depth >> 3;
+		stride  *= dest->depth >> 3;
+		linewidth *= dest->depth >> 3;
+		srcxoffset *= src->depth >> 3;
+		srcstride  *= src->depth >> 3;
+
+		while (numlines--) {
+			memcpy((char *)dest->write + xoffset,
+				(char *)src->read + srcxoffset, linewidth);
+			xoffset += stride;
+			srcxoffset  += srcstride;
+		}	/* while */
+	} else {
+		xoffset *= dest->depth >> 3;
+		stride  *= dest->depth >> 3;
+
+		if (dest->vis != NULL) ggiFlush(dest->vis);
+		src->ops->buf2mem(src, srcxoffset, srcyoffset, stride,
+				(char *)dest->write + xoffset, 
+				stride, linewidth, numlines);
+	}	/* if */
+
+	return BUF_ACCESSFUNC_UNNEEDED;
+}	/* Buf_storage_stubs_BufBuf2Buf */
+
 
 int Buf_storage_stubs_BufConst2Buf(ggiBuf_t dest, size_t xoffset,
-		 size_t yoffset, size_t stride,
-		 ggi_bufval val, size_t linewidth, 
-		 size_t numlines) {
-  if (stride == 0) stride = dest->stride;
-  xoffset += yoffset * stride;
-  switch (dest->depth) {
-  case 1:
-  case 2:
-  case 4:
-    /* TODO */
-    break;
-  case 8:
-    while (numlines--) {
-      memset(dest->write + xoffset, linewidth, val);
-      xoffset += stride;
-    }
-    break;
-  case 16:
-    while (numlines--) {
-      yoffset = linewidth;
-      while (yoffset--) {
-	*(((u_int16_t *)dest->write) + xoffset) = val;
-      }
-      xoffset += stride;
-    }
-    break;
-  case 32:
-    while (numlines--) {
-      yoffset = linewidth;
-      while (yoffset--) {
-	*(((u_int32_t *)dest->write) + xoffset) = val;
-      }
-      xoffset += stride;
-    }
-    break;
-  }
-  return BUF_ACCESSFUNC_UNNEEDED;
-}
+				size_t yoffset, size_t stride,
+				ggi_bufval val, size_t linewidth, 
+				size_t numlines)
+{
+	if (stride == 0) stride = dest->stride;
 
+	xoffset += yoffset * stride;
+
+	switch (dest->depth) {
+	case 1:
+#warning TODO
+		break;
+
+	case 2:
+#warning TODO
+		break;
+
+	case 4:
+#warning TODO
+		break;
+
+	case 8:
+		while (numlines--) {
+			memset(dest->write + xoffset, linewidth, val);
+			xoffset += stride;
+		}	/* while */
+		break;
+
+	case 16:
+		while (numlines--) {
+			yoffset = linewidth;
+			while (yoffset--) {
+				*(((u_int16_t *)dest->write + (yoffset * stride)) + xoffset) = val;
+			}	/* while */
+			xoffset += stride;
+		}	/* while */
+		break;
+
+	case 32:
+		while (numlines--) {
+			yoffset = linewidth;
+			while (yoffset--) {
+				*(((u_int32_t *)dest->write + (yoffset * stride)) + xoffset) = val;
+			}	/* while */
+			xoffset += stride;
+		}	/* while */
+		break;
+	}	/* switch */
+
+	return BUF_ACCESSFUNC_UNNEEDED;
+}	/* Buf_storage_stubs_BufConst2Buf */
