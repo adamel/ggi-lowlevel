@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.13 2002/11/27 21:57:11 cegger Exp $
+dnl $Id: configure.in,v 1.14 2002/12/10 20:35:33 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -25,7 +25,8 @@ use_debug="yes"
 dnl - Targets
 build_fbdev_target="auto"
 build_svgalib_target="auto"
-build_x_target="auto"
+dnl build_x_target="auto"
+build_x_target="no"  # x-target is disabled until someone updated it
 
 dnl ========================================================================
 dnl Checks for programs.
