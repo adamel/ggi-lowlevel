@@ -648,7 +648,6 @@ These values may be combined with a few bit flags:
     applied, and the units are in pixels.
 
 ``LL_COORDBASE_SUBUNIT``
-
     alters the scale to match any underlying natural unit which the
     resource has as defined in the LibGAlloc resource properties of
     ovl's motor resource.  This is only useful to deal with some very
