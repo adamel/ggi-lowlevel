@@ -27,7 +27,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 #include "misc_int.h"
 #include "vgavisual.h"
 #include "svgamisc.h"

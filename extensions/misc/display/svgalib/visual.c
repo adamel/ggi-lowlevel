@@ -26,7 +26,7 @@
 #include <stdlib.h>
 #include <unistd.h>
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 #include "misc_int.h"
 #include "vgavisual.h"
 #include "svgamisc.h"
@@ -71,4 +71,4 @@ int GGIdlcleanup(ggi_visual *vis)
 	return 0;
 }
 
-#include "ggidlinit.h"
+#include <ggi/internal/ggidlinit.h>

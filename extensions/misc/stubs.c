@@ -18,9 +18,6 @@
 
 #include <stdio.h>
 
-#include "../../include/internal.h"
-
-#include "misc.h"
 #include "misc_int.h"
 
 int ggiSetSplitline(ggi_visual_t vis,int y)

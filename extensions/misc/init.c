@@ -20,9 +20,6 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "../../include/internal.h"
-
-#include "misc.h"
 #include "misc_int.h"
 
 /*

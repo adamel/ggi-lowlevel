@@ -1,6 +1,7 @@
 #ifndef _GGI_MISC_INT_H
 #define _GGI_MISC_INT_H
 
+#include <ggi/internal/internal.h>
 #include "misc.h"
 
 extern ggi_extid ggiMiscID;
