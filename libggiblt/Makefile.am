@@ -7,4 +7,4 @@ ggiconfdata_DATA = libggiblt.conf
 
 DISTCLEANFILES = libggiblt.conf
 
-EXTRA_DIST = autogen.sh
+EXTRA_DIST = autogen.sh checkversion.sh
