@@ -1,0 +1,16 @@
+version: pre-alpha
+date: ????-??-??
+http:
+ftp:
+
+Current state:
+
+The design is quite complete. Just the part how it works transparently to the user
+together with libovl and libblt needs more investigation.
+
+The demos works as expected.
+
+Once, the above issue is done, we can make the alpha1 release.
+
+Currently, it is only in CVS available.
+Documentation is available at http://www.ggi-project.org/docs/lowlevel-book.html
