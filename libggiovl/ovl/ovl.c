@@ -329,8 +329,18 @@ int ggiOvlSetCoordBase(ggiOvl_t ovl, unsigned int val)
 
 int ggiOvlSetPos(ggiOvl_t ovl, long x, long y)
 {
-#warning manipulates motor
-	/* not implemented yet */
+	struct ggiGA_resource_props *motor_props = NULL;
+	LIB_ASSERT(ovl != NULL);
+	LIB_ASSERT(ovl->res_handle_motor != NULL);
+
+	motor_props = ggiGAGetProperties(ovl->res_handle_motor);
+
+#warning convert x and y to the unit set in ovl->cb
+#warning snap x and y down to nearest snap grid.
+#warning Check, if resource accepts the new position
+
+	motor_props->sub.motor.grid_start.x = x;
+	motor_props->sub.motor.grid_start.y = y;
 
 	return GALLOC_EFAILED;
 }	/* ggiOvlSetPos */  
@@ -338,8 +348,18 @@ int ggiOvlSetPos(ggiOvl_t ovl, long x, long y)
  
 int ggiOvlSetSize(ggiOvl_t ovl, long w, long h)
 {
-#warning manipulates motor
-	/* not implemented yet */
+	struct ggiGA_resource_props *motor_props = NULL;
+	LIB_ASSERT(ovl != NULL);
+	LIB_ASSERT(ovl->res_handle_motor != NULL);
+
+	motor_props = ggiGAGetProperties(ovl->res_handle_motor);
+
+#warning convert w and h to the unit set in ovl->cb
+#warning snap w and h down to nearest snap grid.
+#warning Check, if resource accepts the new position
+
+	motor_props->sub.motor.grid_size.x = w;
+	motor_props->sub.motor.grid_size.y = h;
 
 	return GALLOC_EFAILED;
 }	/* ggiOvlSetSize */
@@ -370,8 +390,16 @@ int ggiOvlGetPos(ggiOvl_t ovl, long *x, long *y)
 
 int ggiOvlGetSize(ggiOvl_t ovl, long *w, long *h)
 {
-#warning get the current size out from the motor
-#warning this requires to add something like ggiGAGetMotorGrid() in libgalloc
+	struct ggiGA_resource_props *motor_props = NULL;
+	LIB_ASSERT(ovl != NULL);
+	LIB_ASSERT(ovl->res_handle_motor != NULL);
+
+	motor_props = ggiGAGetProperties(ovl->res_handle_motor);
+
+	*w = motor_props->sub.motor.grid_size.x;
+	*h = motor_props->sub.motor.grid_size.y;
+
+#warning convert *w and *h to the unit set in ovl->user_cb
 
 	return GALLOC_EFAILED;
 }	/* ggiOvlGetSize */
