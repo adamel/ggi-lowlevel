@@ -58,7 +58,8 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 	*dlret = GGI_DL_EXTENSION;
 	return 0;
-}
+}	/* GGIopen */
+
 
 static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
@@ -68,26 +69,30 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 
 
 	return 0;
-}
+}	/* GGIclose */
+
 
 int GGIMISCdl_fbdev_ggimisc(int func, void **funcptr)
 {
-      switch (func) {
-      case GGIFUNC_open:
-	*funcptr = GGIopen;
-	return 0;
-      case GGIFUNC_exit:
-	*funcptr = NULL;
-	return 0;
-      case GGIFUNC_close:
-	*funcptr = GGIclose;
-	return 0;
-      default:
-	*funcptr = NULL;
-      }
+	switch (func) {
+	case GGIFUNC_open:
+		*funcptr = GGIopen;
+		return 0;
+
+	case GGIFUNC_exit:
+		*funcptr = NULL;
+		return 0;
+
+	case GGIFUNC_close:
+		*funcptr = GGIclose;
+		return 0;
+
+	default:
+		*funcptr = NULL;
+	}	/* switch */
       
-      return GGI_ENOTFOUND;
-}
+	return GGI_ENOTFOUND;
+}	/* GGIMISCdl_fbdev_ggimisc */
 
 /* This should be included by exactly _one_ file in each sublib. */
 #include <ggi/internal/ggidlinit.h>

@@ -38,7 +38,7 @@
 ******************************************************************************
 */
 
-#include "ggimisc_int.h"
+#include <ggi/internal/misc.h>
 
 /*-* Function prototypes */
 

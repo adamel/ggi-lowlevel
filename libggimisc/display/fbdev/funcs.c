@@ -52,7 +52,8 @@
 /*-* API Implementation */
 
 
-int GGIMISC_Fbdev_GetRayPos(ggi_visual *vis, sint32 *x, sint32 *y) {
+int GGIMISC_Fbdev_GetRayPos(ggi_visual *vis, sint32 *x, sint32 *y)
+{
 	int res;
 	struct fb_vblank raypos;
 	struct fb_var_screeninfo *s;
@@ -138,7 +139,8 @@ int GGIMISC_Fbdev_GetRayPos(ggi_visual *vis, sint32 *x, sint32 *y) {
 }
 
 
-int GGIMISC_Fbdev_WaitRayPos(ggi_visual *vis, sint32 *x, sint32 *y) {
+int GGIMISC_Fbdev_WaitRayPos(ggi_visual *vis, sint32 *x, sint32 *y)
+{
   struct fb_vblank raypos;
   uint32 flags = 0;
   int res;
@@ -182,9 +184,11 @@ int GGIMISC_Fbdev_WaitRayPos(ggi_visual *vis, sint32 *x, sint32 *y) {
   }
 }
 
+
 /* Expecting this to work?  Read the source... the only
    fb driver that seems to really do it now is amifb. */
-int GGIMISC_Fbdev_SetSplitline(ggi_visual *vis, int y) {
+int GGIMISC_Fbdev_SetSplitline(ggi_visual *vis, int y)
+{
   int res;
   struct fb_var_screeninfo var;
   if (FBDEV_PRIV(vis)->orig_fix.ypanstep == 0)
