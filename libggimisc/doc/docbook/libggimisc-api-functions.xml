@@ -9,7 +9,7 @@
 
 <refmeta>
 <refentrytitle><function>ggiGetRayPos</function></refentrytitle>
-<manvolnum>3ggimisc</manvolnum>
+<manvolnum>3</manvolnum>
 <refmiscinfo>GGI</refmiscinfo>
 </refmeta>
 
@@ -75,7 +75,7 @@
 
 <refmeta>
 <refentrytitle><function>ggiWaitRayPos</function></refentrytitle>
-<manvolnum>3ggimisc</manvolnum>
+<manvolnum>3</manvolnum>
 <refmiscinfo>GGI</refmiscinfo>
 </refmeta>
 
@@ -144,7 +144,7 @@
 
 <refmeta>
 <refentrytitle><function>ggiSetSplitline</function></refentrytitle>
-<manvolnum>3ggimisc</manvolnum>
+<manvolnum>3</manvolnum>
 <refmiscinfo>GGI</refmiscinfo>
 </refmeta>
 
