@@ -29,6 +29,7 @@
 #include <string.h>
 
 #include <ggi/internal/ovl.h>
+#include <ggi/internal/ovl_debug.h>
 
 #include <ggi/gg.h> /* We use LibGG to manage config files */
 

@@ -30,7 +30,7 @@
 
 #include <ggi/internal/internal.h>
 #include <ggi/galloc.h>
-#include <ggi/internal/ovl_debug.h>
+
 
 #define HAVE_STRUCT_OVL
 #include <ggi/ovl.h>

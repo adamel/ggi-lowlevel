@@ -26,6 +26,7 @@
 */
 
 #include <ggi/internal/ovl.h>
+#include <ggi/internal/ovl_debug.h>
 #include <ggi/internal/galloc_ops.h>
 
 
