@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.4 2004/09/18 11:55:35 cegger Exp $
+/* $Id: funcs.c,v 1.5 2004/09/19 08:02:12 cegger Exp $
 ******************************************************************************
 
    LibGgiMisc implementation for "fbdev" target -- API functions.
@@ -53,7 +53,7 @@
 /*-* API Implementation */
 
 
-int GGIMISC_Fbdev_GetRayPos(ggi_visual *vis, sint32 *x, sint32 *y)
+int GGIMISC_Fbdev_GetRayPos(ggi_visual * vis, sint32 * x, sint32 * y)
 {
 	int res;
 	struct fb_vblank raypos;
@@ -79,9 +79,9 @@ int GGIMISC_Fbdev_GetRayPos(ggi_visual *vis, sint32 *x, sint32 *y)
 	   screen dimensions not being quite 2^31 large,
 	   I would say best bet is to define the flags as so:
 	   #define GGI_RP_BORDER   0x7ffffffe
-           #define GGI_RP_BLANK    0x7ffffffd
-           #define GGI_RP_SYNC     0x7ffffffb
-           #define GGI_RP_DONTCARE 0x7ffffff7
+	   #define GGI_RP_BLANK    0x7ffffffd
+	   #define GGI_RP_SYNC     0x7ffffffb
+	   #define GGI_RP_DONTCARE 0x7ffffff7
 
 	   These are relatively impossible for a counter to 
 	   hit, and they leave negative numbers for us to 
@@ -106,100 +106,122 @@ int GGIMISC_Fbdev_GetRayPos(ggi_visual *vis, sint32 *x, sint32 *y)
 	   device that has this does provide a vcount, so
 	   the code would not be reached.
 
-	*/
-	*y = 0; *x = 0;
-	if ((res = ioctl(LIBGGI_FD(vis),FBIOGET_VBLANK,&raypos))) return(res);
-	if (!raypos.flags) return(GGI_ENOFUNC); /* Got functionality? */
+	 */
+	*y = 0;
+	*x = 0;
+	if ((res = ioctl(LIBGGI_FD(vis), FBIOGET_VBLANK, &raypos)))
+		return (res);
+	if (!raypos.flags)
+		return (GGI_ENOFUNC);	/* Got functionality? */
 	if ((raypos.flags & FB_VBLANK_HAVE_VBLANK)
 	    && (raypos.flags & FB_VBLANK_VBLANKING))
-	  *y |= GGI_RP_BLANK;
+		*y |= GGI_RP_BLANK;
 	if ((raypos.flags & FB_VBLANK_HAVE_VSYNC)
-	    && (raypos.flags &  FB_VBLANK_VSYNCING))
-	  *y |= GGI_RP_SYNC;
+	    && (raypos.flags & FB_VBLANK_VSYNCING))
+		*y |= GGI_RP_SYNC;
 	if ((raypos.flags & FB_VBLANK_HAVE_VCOUNT) && raypos.vcount)
-	  *y = raypos.vcount & 0x7fffffff;
+		*y = raypos.vcount & 0x7fffffff;
 	if ((raypos.flags & FB_VBLANK_HAVE_HBLANK)
 	    && (raypos.flags & FB_VBLANK_HBLANKING))
-	  *x |= GGI_RP_BLANK;
+		*x |= GGI_RP_BLANK;
 	if ((raypos.flags & FB_VBLANK_HAVE_HCOUNT) && raypos.hcount)
-	  *x = raypos.hcount & 0x7fffffff;
-	if (*x | *y) return 0;
-	if (!((raypos.flags & FB_VBLANK_HAVE_COUNT) && raypos.count)) 
-	  return(0);
-	
-	/* Now it gets ugly. */	
+		*x = raypos.hcount & 0x7fffffff;
+	if (*x | *y)
+		return 0;
+	if (!((raypos.flags & FB_VBLANK_HAVE_COUNT) && raypos.count))
+		return (0);
+
+	/* Now it gets ugly. */
 	/* Punt!
 	   We're going to assume that counter is in pixels from
 	   the origin for now.
-	*/
+	 */
 	s = &(FBDEV_PRIV(vis)->var);
-	if (s->xres == 0) return(0);
+	if (s->xres == 0)
+		return (0);
 	*y = raypos.count / s->xres;
 	*x = raypos.count - *y * s->xres;
-	return(0);
+	return (0);
 }
 
 
-int GGIMISC_Fbdev_WaitRayPos(ggi_visual *vis, sint32 *x, sint32 *y)
+int GGIMISC_Fbdev_WaitRayPos(ggi_visual * vis, sint32 * x, sint32 * y)
 {
-  struct fb_vblank raypos;
-  uint32 flags = 0;
-  int res;
+	struct fb_vblank raypos;
+	uint32 flags = 0;
+	int res;
 
-  /* This implementation is just wrong.  Needs a lot of work 
-     and clearer API definition. */
-  if (*x == GGI_RP_DONTCARE && *y == GGI_RP_DONTCARE) return(0);
-  if ((res = ioctl(LIBGGI_FD(vis),FBIOGET_VBLANK,&raypos))) return(res);
-  if (!raypos.flags) return(GGI_ENOFUNC); /* Got functionality? */
-  if (*x & GGI_RP_BLANK) flags |= FB_VBLANK_HAVE_HBLANK;
-  if (*y & GGI_RP_BLANK) flags |= FB_VBLANK_HAVE_VBLANK;
-  if (*y & GGI_RP_SYNC)  flags |= FB_VBLANK_HAVE_VSYNC;
-  if ((flags & raypos.flags) != flags) {
-    *x = 0; *y = 0; /* This tells user to try using numbers instead */
-    return(GGI_ENOFUNC);
-  }
-  if (flags) {
-    flags = 0;
-    if (*x & GGI_RP_BLANK) flags |= FB_VBLANK_HBLANKING;
-    if (*y & GGI_RP_BLANK) flags |= FB_VBLANK_VBLANKING;
-    if (*y & GGI_RP_SYNC)  flags |= FB_VBLANK_VSYNCING;
-    /* Yeah, we busy poll.  
-       Weren't expecting something fancy, were you? */   
-    while (1) {
-      res = ioctl(LIBGGI_FD(vis),FBIOGET_VBLANK,&raypos);
-      if (res) return(GGI_EUNKNOWN);
-      if ((flags & raypos.flags) == flags) return(0);
-    }
-  }
-  /* I may have hacked getraypos, but this could cause a hang,
-     so we won't do FB_VBLANK_HAVE_COUNT this time. */
-  if ((*x != GGI_RP_DONTCARE) && !(raypos.flags & FB_VBLANK_HAVE_HCOUNT)) 
-    return(GGI_ENOFUNC);
-  if ((*y != GGI_RP_DONTCARE) && !(raypos.flags & FB_VBLANK_HAVE_VCOUNT)) 
-    return(GGI_ENOFUNC);
-  while(1) {
-    res = ioctl(LIBGGI_FD(vis),FBIOGET_VBLANK,&raypos);
-    if (res) return(GGI_EUNKNOWN);
-    if (((*x == GGI_RP_DONTCARE) || (*x < raypos.hcount)) &&
-	((*y == GGI_RP_DONTCARE) || (*y < raypos.vcount))) return(0);
-  }
+	/* This implementation is just wrong.  Needs a lot of work 
+	   and clearer API definition. */
+	if (*x == GGI_RP_DONTCARE && *y == GGI_RP_DONTCARE)
+		return (0);
+	if ((res = ioctl(LIBGGI_FD(vis), FBIOGET_VBLANK, &raypos)))
+		return (res);
+	if (!raypos.flags)
+		return (GGI_ENOFUNC);	/* Got functionality? */
+	if (*x & GGI_RP_BLANK)
+		flags |= FB_VBLANK_HAVE_HBLANK;
+	if (*y & GGI_RP_BLANK)
+		flags |= FB_VBLANK_HAVE_VBLANK;
+	if (*y & GGI_RP_SYNC)
+		flags |= FB_VBLANK_HAVE_VSYNC;
+	if ((flags & raypos.flags) != flags) {
+		*x = 0;
+		*y = 0;		/* This tells user to try using numbers instead */
+		return (GGI_ENOFUNC);
+	}
+	if (flags) {
+		flags = 0;
+		if (*x & GGI_RP_BLANK)
+			flags |= FB_VBLANK_HBLANKING;
+		if (*y & GGI_RP_BLANK)
+			flags |= FB_VBLANK_VBLANKING;
+		if (*y & GGI_RP_SYNC)
+			flags |= FB_VBLANK_VSYNCING;
+		/* Yeah, we busy poll.  
+		   Weren't expecting something fancy, were you? */
+		while (1) {
+			res =
+			    ioctl(LIBGGI_FD(vis), FBIOGET_VBLANK, &raypos);
+			if (res)
+				return (GGI_EUNKNOWN);
+			if ((flags & raypos.flags) == flags)
+				return (0);
+		}
+	}
+	/* I may have hacked getraypos, but this could cause a hang,
+	   so we won't do FB_VBLANK_HAVE_COUNT this time. */
+	if ((*x != GGI_RP_DONTCARE)
+	    && !(raypos.flags & FB_VBLANK_HAVE_HCOUNT))
+		return (GGI_ENOFUNC);
+	if ((*y != GGI_RP_DONTCARE)
+	    && !(raypos.flags & FB_VBLANK_HAVE_VCOUNT))
+		return (GGI_ENOFUNC);
+	while (1) {
+		res = ioctl(LIBGGI_FD(vis), FBIOGET_VBLANK, &raypos);
+		if (res)
+			return (GGI_EUNKNOWN);
+		if (((*x == GGI_RP_DONTCARE) || (*x < raypos.hcount)) &&
+		    ((*y == GGI_RP_DONTCARE) || (*y < raypos.vcount)))
+			return (0);
+	}
 }
 
 
 /* Expecting this to work?  Read the source... the only
    fb driver that seems to really do it now is amifb. */
-int GGIMISC_Fbdev_SetSplitline(ggi_visual *vis, int y)
+int GGIMISC_Fbdev_SetSplitline(ggi_visual * vis, int y)
 {
-  int res;
-  struct fb_var_screeninfo var;
-  if (FBDEV_PRIV(vis)->orig_fix.ypanstep == 0)
-    return(GGI_ENOFUNC);
+	int res;
+	struct fb_var_screeninfo var;
+	if (FBDEV_PRIV(vis)->orig_fix.ypanstep == 0)
+		return (GGI_ENOFUNC);
 #warning threadsafe?
-  memcpy(&var, &(FBDEV_PRIV(vis)->var), sizeof(var));
-  var.yoffset = y;
-  var.xoffset = 0;
-  var.vmode |= FB_VMODE_YWRAP; 
-  if ((res = ioctl(LIBGGI_FD(vis),FBIOGET_VBLANK,&var))) 
-    return(res); 
-  return(0);
+	memcpy(&var, &(FBDEV_PRIV(vis)->var), sizeof(var));
+	var.yoffset = y;
+	var.xoffset = 0;
+	var.vmode |= FB_VMODE_YWRAP;
+	if ((res = ioctl(LIBGGI_FD(vis), FBIOGET_VBLANK, &var)))
+		return (res);
+	return (0);
 }

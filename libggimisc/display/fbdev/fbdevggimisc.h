@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
+/* $Id: fbdevggimisc.h,v 1.3 2004/09/18 11:55:35 cegger Exp $
 ******************************************************************************
 
    LibGgiMisc implementation for "fbdev" target -- header.
@@ -47,4 +47,3 @@ ggiMiscfunc_GetRayPos GGIMISC_Fbdev_GetRayPos;
 ggiMiscfunc_SetSplitline GGIMISC_Fbdev_SetSplitline;
 
 /*-* Structure holding private data. */
-

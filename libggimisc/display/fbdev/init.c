@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.3 2004/09/18 11:55:35 cegger Exp $
+/* $Id: init.c,v 1.4 2004/09/19 08:05:06 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "fbdev" target -- Initialization.
@@ -40,11 +40,12 @@
 
 #include "fbdevggimisc.h"
 
-static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
-		   const char *args, void *argptr, uint32 *dlret)
+static int GGIopen(ggi_visual * vis, struct ggi_dlhandle *dlh,
+		   const char *args, void *argptr, uint32 * dlret)
 {
-	GGIDPRINT("LibGgiMisc: GGIopen(%p, %p, %s, %p, %p) called for Fbdev_GgiMisc sublib\n",
-	       vis, dlh, args ? args : "(NULL)", argptr, dlret);
+	GGIDPRINT
+	    ("LibGgiMisc: GGIopen(%p, %p, %s, %p, %p) called for Fbdev_GgiMisc sublib\n",
+	     vis, dlh, args ? args : "(NULL)", argptr, dlret);
 
 	/*-* Initialize target-private data structure */
 
@@ -54,26 +55,27 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	LIBGGI_GGIMISCEXT(vis)->getraypos = GGIMISC_Fbdev_GetRayPos;
 	LIBGGI_GGIMISCEXT(vis)->setsplitline = GGIMISC_Fbdev_SetSplitline;
 
-        /*-* Apply initial values */
+	/*-* Apply initial values */
 
 	*dlret = GGI_DL_EXTENSION;
 	return 0;
-}	/* GGIopen */
+}				/* GGIopen */
 
 
-static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
+static int GGIclose(ggi_visual * vis, struct ggi_dlhandle *dlh)
 {
-	printf("LibGgiMisc: GGIdlclose(%p, %p) called for FbdevGgiMisc sublib\n", vis, dlh);
+	printf
+	    ("LibGgiMisc: GGIdlclose(%p, %p) called for FbdevGgiMisc sublib\n",
+	     vis, dlh);
 
 	/*-* Free target-private structure */
 
 
 	return 0;
-}	/* GGIclose */
+}				/* GGIclose */
 
 
-EXPORTFUNC
-int GGIMISCdl_fbdev_ggimisc(int func, void **funcptr);
+EXPORTFUNC int GGIMISCdl_fbdev_ggimisc(int func, void **funcptr);
 
 int GGIMISCdl_fbdev_ggimisc(int func, void **funcptr)
 {
@@ -92,10 +94,10 @@ int GGIMISCdl_fbdev_ggimisc(int func, void **funcptr)
 
 	default:
 		*funcptr = NULL;
-	}	/* switch */
-      
+	}			/* switch */
+
 	return GGI_ENOTFOUND;
-}	/* GGIMISCdl_fbdev_ggimisc */
+}				/* GGIMISCdl_fbdev_ggimisc */
 
 /* This should be included by exactly _one_ file in each sublib. */
 #include <ggi/internal/ggidlinit.h>
