@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.21 2004/09/18 12:25:03 cegger Exp $
+/* $Id: init.c,v 1.22 2004/10/27 10:10:15 pekberg Exp $
 ******************************************************************************
 
    LibBuf extension API header file.
@@ -42,8 +42,7 @@ static char     *_Bufconfdir       = _Bufconfstub+BUFTAGLEN;
 
 static ggiGA_resource_list reqdummy = NULL;
 
-int _bufDebugSync = 0;
-uint32 _bufDebugState = 0;
+uint32 _bufDebug = 0;
 
 
 
@@ -138,16 +137,18 @@ int ggiBufInit(void)
 	_BufLibIsUp++;
 	if (_BufLibIsUp > 1) return 0; /* Initialize only at first call. */
 
-	str = getenv("BUF_DEBUG");
-	if (str != NULL) {
-		_bufDebugState = atoi(str);
-		BUFDPRINT_CORE("Debugging=%d\n", _bufDebugState);
-	}	/* if */
-
 	str = getenv("BUF_DEBUGSYNC");
 	if (str != NULL) {
-		_bufDebugSync = 1;
-	}	/* if */
+		_bufDebug |= BUFDEBUG_SYNC;
+	}
+	
+	str = getenv("BUF_DEBUG");
+	if (str != NULL) {
+		_bufDebug |= atoi(str) & BUFDEBUG_ALL;
+		BUFDPRINT_CORE("%s Debugging=%d\n",
+			       BUFDEBUG_ISSYNC ? "sync" : "async",
+			       _bufDebug);
+	}
 
 	conffile = malloc(strlen(ggiBufGetConfDir()) + 1
 			  + strlen(BUFCONFFILE) +1);
@@ -290,7 +291,7 @@ int ggiBufDetach(ggi_visual_t vis)
 	if (rc != 0) return rc;
 
 	rc = ggiGAGet(vis, &list);
-	LIB_ASSERT(rc == GALLOC_OK);
+	BUF_ASSERT(rc == GALLOC_OK);
 
 	current = list;
 	while (current != NULL) {
@@ -305,7 +306,7 @@ int ggiBufDetach(ggi_visual_t vis)
 		type = (ggiGAGetType(current) & GA_RT_TYPE_MASK);
 		if (type == GA_RT_BUFFER) {
 			rc = ggiGARelease(vis, &list, &current);
-			LIB_ASSERT(rc == GALLOC_OK);
+			BUF_ASSERT(rc == GALLOC_OK);
 		}	/* if */
 
 		current = next;

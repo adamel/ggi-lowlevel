@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $
+/* $Id: funcs.c,v 1.29 2004/09/18 12:25:04 cegger Exp $
 ******************************************************************************
 
    Libbuf implementation for "stubs" target -- API functions.
@@ -53,7 +53,7 @@ ggiBuf_t BUF_Stubs_ggiBuf_tie(ggi_visual_t vis,
 	priv = LIBGGI_BUFEXT(vis);
 
 	/* Check is we actually own the resource we are being asked to tie */
-	LIB_ASSERT(ggiGAGetVisual(tank_h) == vis);
+	BUF_ASSERT(ggiGAGetVisual(tank_h) == vis);
 	if (ggiGAGetVisual(tank_h) != vis) goto err0;
 
 	/* TODO: Check some other stuff about the resources.  Note some
@@ -133,7 +133,7 @@ int BUF_Stubs_ggiBuf_untie(ggi_visual *vis, ggiBuf_t *buf,
 
 	/* TODO: Sync here?  Or just doc that user has to? */
 
-	LIB_ASSERT(priv->def_ops.usage);
+	BUF_ASSERT(priv->def_ops.usage);
 	if (!--(priv->def_ops.usage)) {
 	  priv->def_ops.usage = 0; /* Keep gcc happy */
 	  /* TODO: unload the default storage ops library. */
@@ -232,7 +232,7 @@ int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags,
 		}	/* if */
 
 		ga = GA_LL(bufs[idx]);
-		LIB_ASSERT(ga);
+		BUF_ASSERT(ga);
 		gat = 0;
 		while (*ga) {
 		  gat = ggiGAGetType(*ga);

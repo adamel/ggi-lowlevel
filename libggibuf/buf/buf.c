@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
+/* $Id: buf.c,v 1.25 2004/09/18 12:25:03 cegger Exp $
 ******************************************************************************
 
    LibBUF: plain functions
@@ -233,7 +233,7 @@ ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis,
 	 * and add our buffer to it.
 	 */
 	rc = ggiGAGet(vis, &reqlist);
-	LIB_ASSERT(rc == GALLOC_OK);
+	BUF_ASSERT(rc == GALLOC_OK);
 	if (rc != GALLOC_OK) return NULL;
 
 	if (forthis == NULL) {
@@ -248,7 +248,7 @@ ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis,
 #endif
 	}	/* if */
 
-	LIB_ASSERT(rc == GALLOC_OK);
+	BUF_ASSERT(rc == GALLOC_OK);
 	if (rc != GALLOC_OK) goto err0;
 
 	BUFDPRINT_CORE("Checking resources.\n");
@@ -263,12 +263,12 @@ ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis,
 
 	/* Get the handle of the filled-out resource. */
 	res_h = ggiGAHandle(reslist, reqlist, req_h);
-	LIB_ASSERT(res_h != NULL);
+	BUF_ASSERT(res_h != NULL);
 	if (res_h == NULL) goto err1;
 	
-	LIB_ASSERT(ggiGAFindCompoundHead(reslist, res_h) != NULL);
-	LIB_ASSERT(_ggiBufFindRendererCarb(ggiGAFindCompoundHead(reslist, res_h)) != NULL);
-	LIB_ASSERT(_ggiBufFindRendererMotor(reslist) != NULL);
+	BUF_ASSERT(ggiGAFindCompoundHead(reslist, res_h) != NULL);
+	BUF_ASSERT(_ggiBufFindRendererCarb(ggiGAFindCompoundHead(reslist, res_h)) != NULL);
+	BUF_ASSERT(_ggiBufFindRendererMotor(reslist) != NULL);
 
 	buf = LIBGGI_BUFEXT(vis)->_tie(vis, _ggiBufFindRendererMotor(reslist),
 				       _ggiBufFindRendererCarb(ggiGAFindCompoundHead(reslist, res_h)),
@@ -277,11 +277,11 @@ ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis,
 	if (buf == NULL) goto err2;
 
 	rc = ggiGAEmptyList(&reqlist);
-	LIB_ASSERT(rc == GALLOC_OK);
+	BUF_ASSERT(rc == GALLOC_OK);
 
 	/* perform touch-up surgery on the reqlist */
 	rc = ggiGASpliceList(LIBGGI_BUFEXT(vis)->reqlist, &reslist);
-	LIB_ASSERT(rc == GALLOC_OK);
+	BUF_ASSERT(rc == GALLOC_OK);
 
 	BUFDPRINT("%s:%s:%i: completed successfully\n", DEBUG_INFO);
 	return buf;
@@ -289,15 +289,15 @@ ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis,
  err2:
 	BUFDPRINT("%s:%s:%i: err2\n", DEBUG_INFO);
 	rc = ggiGARelease(vis, &reslist, &res_h);
-	LIB_ASSERT(rc == GALLOC_OK);
+	BUF_ASSERT(rc == GALLOC_OK);
  err1:
 	BUFDPRINT("%s:%s:%i: err1\n", DEBUG_INFO);
 	rc = ggiGAEmptyList(&reslist);
-	LIB_ASSERT(rc == GALLOC_OK);
+	BUF_ASSERT(rc == GALLOC_OK);
  err0:
 	BUFDPRINT("%s:%s:%i: err0\n", DEBUG_INFO);
 	rc = ggiGAEmptyList(&reqlist);
-	LIB_ASSERT(rc == GALLOC_OK);
+	BUF_ASSERT(rc == GALLOC_OK);
 
 	BUFDPRINT("%s:%s:%i: returning with error %i\n", DEBUG_INFO, rc);
 	return NULL;
@@ -356,7 +356,7 @@ int ggiBufDestroyBuffer(ggiBuf_t *buf)
 	if (buf == NULL) return GGI_EARGINVAL;
 	if (buf[0] == NULL) return GGI_EARGINVAL;
 
-	LIB_ASSERT(buf[0]->vis == ggiGAGetVisual(buf[0]->res_handle));
+	BUF_ASSERT(buf[0]->vis == ggiGAGetVisual(buf[0]->res_handle));
 	vis = buf[0]->vis;
 
 	if (buf[0]->type == 0) {
@@ -367,14 +367,14 @@ int ggiBufDestroyBuffer(ggiBuf_t *buf)
 	}
 
 	handle = buf[0]->req_handle;
-	LIB_ASSERT(handle != NULL);
+	BUF_ASSERT(handle != NULL);
 
 	rc = ggiBufUntie(buf);
-	LIB_ASSERT(rc == GALLOC_OK);
+	BUF_ASSERT(rc == GALLOC_OK);
 
 #warning check if other ggiBuf_t are using this resource.
 	rc = ggiGARelease(vis, LIBGGI_BUFEXT(vis)->reqlist, &handle);
-	LIB_ASSERT(rc == GALLOC_OK);
+	BUF_ASSERT(rc == GALLOC_OK);
 
 	return rc;
 #endif
@@ -386,11 +386,11 @@ ggiGA_resource_handle ggiBufGetMotorHandle(ggiBuf_t buf)
 {
 	ggiGA_resource_handle *buf_ga;
 
-	LIB_ASSERT(buf != NULL);
+	BUF_ASSERT(buf != NULL);
 	if (buf == NULL) return NULL;
 
 	buf_ga = GA_LL(buf);
-	LIB_ASSERT(buf_ga != NULL);
+	BUF_ASSERT(buf_ga != NULL);
         if (buf_ga == NULL) return NULL;
 
         while (*buf_ga) {
@@ -405,11 +405,11 @@ ggiGA_resource_handle ggiBufGetCarbHandle(ggiBuf_t buf)
 {
 	ggiGA_resource_handle *buf_ga;
 
-	LIB_ASSERT(buf != NULL);
+	BUF_ASSERT(buf != NULL);
 	if (buf == NULL) return NULL;
 
 	buf_ga = GA_LL(buf);
-	LIB_ASSERT(buf_ga != NULL);
+	BUF_ASSERT(buf_ga != NULL);
         if (buf_ga == NULL) return NULL;
 
         while (*buf_ga) {
@@ -424,11 +424,11 @@ ggiGA_resource_handle ggiBufGetTankHandle(ggiBuf_t buf)
 {
 	ggiGA_resource_handle *buf_ga;
 
-	LIB_ASSERT(buf != NULL);
+	BUF_ASSERT(buf != NULL);
 	if (buf == NULL) return NULL;
 
 	buf_ga = GA_LL(buf);
-	LIB_ASSERT(buf_ga != NULL);
+	BUF_ASSERT(buf_ga != NULL);
         if (buf_ga == NULL) return NULL;
 
         while (*buf_ga) {
@@ -444,10 +444,10 @@ ggiGA_resource_handle ggiBufGetTankHandle(ggiBuf_t buf)
 int ggiBufClearMotorProperties(struct ggiGA_resource_props *prop)
 {
 	int rc = GALLOC_OK;
-	LIB_ASSERT(prop != NULL);
+	BUF_ASSERT(prop != NULL);
 
 	rc = ggiGAClearMotorProperties(prop);
-	LIB_ASSERT(rc == GALLOC_OK);
+	BUF_ASSERT(rc == GALLOC_OK);
 
 	return rc;
 }	/* ggiBufClearMotorProperties */
@@ -456,10 +456,10 @@ int ggiBufClearMotorProperties(struct ggiGA_resource_props *prop)
 int ggiBufClearCarbProperties(struct ggiGA_resource_props *prop)
 {
 	int rc = GALLOC_OK;
-	LIB_ASSERT(prop != NULL);
+	BUF_ASSERT(prop != NULL);
 
 	rc = ggiGAClearCarbProperties(prop);
-	LIB_ASSERT(rc == GALLOC_OK);
+	BUF_ASSERT(rc == GALLOC_OK);
 
 	return rc;
 }	/* ggiBufClearCarbProperties */
@@ -468,10 +468,10 @@ int ggiBufClearCarbProperties(struct ggiGA_resource_props *prop)
 int ggiBufClearTankProperties(struct ggiGA_resource_props *prop)
 {
 	int rc = GALLOC_OK;
-	LIB_ASSERT(prop != NULL);
+	BUF_ASSERT(prop != NULL);
 
 	rc = ggiGAClearTankProperties(prop);
-	LIB_ASSERT(rc == GALLOC_OK);
+	BUF_ASSERT(rc == GALLOC_OK);
 
 	return rc;
 }	/* ggiBufTankProperties */

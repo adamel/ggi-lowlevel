@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
+/* $Id: stubs.c,v 1.13 2004/09/18 12:25:03 cegger Exp $
 ******************************************************************************
 
    LibBuf extension stubs.
@@ -82,7 +82,7 @@ int ggiBufUntie(ggiBuf_t *buf)
 
 	buf = NULL;
 
-	LIB_ASSERT(rc == GALLOC_OK);
+	BUF_ASSERT(rc == GALLOC_OK);
 	return rc;
 }	/* ggiBufUntie */
 

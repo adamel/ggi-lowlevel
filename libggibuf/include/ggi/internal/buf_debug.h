@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $
+/* $Id: buf_debug.h,v 1.6 2004/11/27 01:19:20 soyt Exp $
 ******************************************************************************
 
    BUF debugging macros
@@ -41,8 +41,7 @@
 __BEGIN_DECLS
 
 /* Exported variables */
-GGIBUFAPIVAR uint32     _bufDebugState;
-GGIBUFAPIVAR int        _bufDebugSync;
+GGIBUFAPIVAR uint32     _bufDebug;
 
 __END_DECLS
 
@@ -52,44 +51,36 @@ __END_DECLS
 
 #define BUFDEBUG_CORE		(1<<1)	/*   2 */
 #define BUFDEBUG_MODE		(1<<2)	/*   4 */
-#define BUFDEBUG_TARGET		(1<<3)	/*   8 */
+#define BUFDEBUG_COLOR		(1<<3)	/*   8 */
 #define BUFDEBUG_DRAW		(1<<4)	/*  16 */
 #define BUFDEBUG_MISC		(1<<5)	/*  32 */
 #define BUFDEBUG_LIBS		(1<<6)	/*  64 */
 #define BUFDEBUG_EVENTS		(1<<7)	/* 128 */
 
-#define BUFDEBUG_ALL	0xffffffff
+#define BUFDEBUG_ALL	 0x7fffffff
+#define BUFDEBUG_SYNC	 0x80000000
 
-#define DEBUG_INFO	__FILE__,__PRETTY_FUNCTION__,__LINE__
-
-#ifdef DEBUG
-#define LIB_ASSERT(x)	\
-	if (!(x))	\
-		fprintf(stderr,"LIBBUF:%s:%s:%d: assertion \"%s\" failed.\n", DEBUG_INFO, #x);
-#else
-#define LIB_ASSERT(x)	do{}while(0)
-#endif
-
+#define BUFDEBUG_ISSYNC  (_bufDebug&BUFDEBUG_SYNC)
 
 #ifdef __GNUC__
 
 #ifdef DEBUG
-#define BUFDPRINT(args...)	   if (_bufDebugState) { ggDPrintf(_bufDebugSync, "LibBUF",args); }
-#define BUFDPRINT_CORE(args...)   if (_bufDebugState & BUFDEBUG_CORE) { ggDPrintf(_bufDebugSync,"LibBUF",args); }
-#define BUFDPRINT_MODE(args...)   if (_bufDebugState & BUFDEBUG_MODE) { ggDPrintf(_bufDebugSync,"LibBUF",args); }
-#define BUFDPRINT_TARGET(args...)  if (_bufDebugState & BUFDEBUG_TARGET) { ggDPrintf(_bufDebugSync,"LibBUF",args); }
-#define BUFDPRINT_DRAW(args...)   if (_bufDebugState & BUFDEBUG_DRAW) { ggDPrintf(_bufDebugSync,"LibBUF",args); }
-#define BUFDPRINT_MISC(args...)   if (_bufDebugState & BUFDEBUG_MISC) { ggDPrintf(_bufDebugSync,"LibBUF",args); }
-#define BUFDPRINT_LIBS(args...)   if (_bufDebugState & BUFDEBUG_LIBS) { ggDPrintf(_bufDebugSync,"LibBUF",args); }
-#define BUFDPRINT_EVENTS(args...) if (_bufDebugState & BUFDEBUG_EVENTS) { ggDPrintf(_bufDebugSync,"LibBUF",args); }
+#define BUFDPRINT(args...)        if (_bufDebug & BUFDEBUG_ALL)    ggDPrintf(BUFDEBUG_ISSYNC,"LibBUF",args)
+#define BUFDPRINT_CORE(args...)   if (_bufDebug & BUFDEBUG_CORE)   ggDPrintf(BUFDEBUG_ISSYNC,"LibBUF",args)
+#define BUFDPRINT_MODE(args...)   if (_bufDebug & BUFDEBUG_MODE)   ggDPrintf(BUFDEBUG_ISSYNC,"LibBUF",args)
+#define BUFDPRINT_COLOR(args...)  if (_bufDebug & BUFDEBUG_COLOR)  ggDPrintf(BUFDEBUG_ISSYNC,"LibBUF",args)
+#define BUFDPRINT_DRAW(args...)   if (_bufDebug & BUFDEBUG_DRAW)   ggDPrintf(BUFDEBUG_ISSYNC,"LibBUF",args)
+#define BUFDPRINT_MISC(args...)   if (_bufDebug & BUFDEBUG_MISC)   ggDPrintf(BUFDEBUG_ISSYNC,"LibBUF",args)
+#define BUFDPRINT_LIBS(args...)   if (_bufDebug & BUFDEBUG_LIBS)   ggDPrintf(BUFDEBUG_ISSYNC,"LibBUF",args)
+#define BUFDPRINT_EVENTS(args...) if (_bufDebug & BUFDEBUG_EVENTS) ggDPrintf(BUFDEBUG_ISSYNC,"LibBUF",args)
 #else /* DEBUG */
 #define BUFDPRINT(args...)		do{}while(0)
-#define BUFDPRINT_CORE(args...)	do{}while(0)
-#define BUFDPRINT_MODE(args...)	do{}while(0)
-#define BUFDPRINT_TARGET(args...)	do{}while(0)
-#define BUFDPRINT_DRAW(args...)	do{}while(0)
-#define BUFDPRINT_MISC(args...)	do{}while(0)
-#define BUFDPRINT_LIBS(args...)	do{}while(0)
+#define BUFDPRINT_CORE(args...)		do{}while(0)
+#define BUFDPRINT_MODE(args...)		do{}while(0)
+#define BUFDPRINT_COLOR(args...)	do{}while(0)
+#define BUFDPRINT_DRAW(args...)		do{}while(0)
+#define BUFDPRINT_MISC(args...)		do{}while(0)
+#define BUFDPRINT_LIBS(args...)		do{}while(0)
 #define BUFDPRINT_EVENTS(args...)	do{}while(0)
 #endif /* DEBUG */
 
@@ -97,125 +88,29 @@ __END_DECLS
 
 __BEGIN_DECLS
 
-static inline void BUFDPRINT(const char *form,...)
-{
 #ifdef DEBUG
-	if (_bufDebugState) {
-		va_list args;
+#define BUFDPRINTIF(mask) do {                   \
+    if (_bufDebug & mask) {                      \
+	    va_list args;                        \
+	    fprintf(stderr, "LibBUF: ");         \
+	    va_start(args, form);                \
+	    vfprintf(stderr, form, args);        \
+	    va_end(args);                        \
+	    if (BUFDEBUG_ISSYNC) fflush(stderr); \
+    }                                            \
+} while(0)
+#else /* DEBUG */
+#define BUFDPRINTIF(mask)  do{}while(0)
+#endif  /* DEBUG */
 
-		fprintf(stderr, "BUF: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_bufDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void BUFDPRINT_CORE(const char *form,...)
-{
-#ifdef DEBUG
-	if (_bufDebugState & BUFDEBUG_CORE) {
-		va_list args;
-
-		fprintf(stderr, "BUF: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_bufDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void BUFDPRINT_MODE(const char *form,...)
-{
-#ifdef DEBUG
-	if (_bufDebugState & BUFDEBUG_MODE) {
-		va_list args;
-
-		fprintf(stderr, "BUF: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_bufDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void BUFDPRINT_TARGET(const char *form,...)
-{
-#ifdef DEBUG
-	if (_bufDebugState & BUFDEBUG_TARGET) {
-		va_list args;
-
-		fprintf(stderr, "BUF: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_bufDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void BUFDPRINT_DRAW(const char *form,...)
-{
-#ifdef DEBUG
-	if (_bufDebugState & BUFDEBUG_DRAW) {
-		va_list args;
-
-		fprintf(stderr, "BUF: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_bufDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void BUFDPRINT_MISC(const char *form,...)
-{
-#ifdef DEBUG
-	if (_bufDebugState & BUFDEBUG_MISC) {
-		va_list args;
-
-		fprintf(stderr, "BUF: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_bufDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void BUFDPRINT_LIBS(const char *form,...)
-{
-#ifdef DEBUG
-	if (_bufDebugState & BUFDEBUG_LIBS) {
-		va_list args;
-
-		fprintf(stderr, "BUF: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_bufDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void BUFDPRINT_EVENTS(const char *form,...)
-{
-#ifdef DEBUG
-	if (_bufDebugState & BUFDEBUG_EVENTS) {
-		va_list args;
-
-		fprintf(stderr, "BUF: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_bufDebugSync) fflush(stderr);
-	}
-#endif
-}
+static inline void BUFDPRINT(const char *form,...)        { BUFDPRINTIF(BUFDEBUG_ALL);    }
+static inline void BUFDPRINT_CORE(const char *form,...)   { BUFDPRINTIF(BUFDEBUG_CORE);   }
+static inline void BUFDPRINT_MODE(const char *form,...)   { BUFDPRINTIF(BUFDEBUG_MODE);   }
+static inline void BUFDPRINT_COLOR(const char *form,...)  { BUFDPRINTIF(BUFDEBUG_COLOR);  }
+static inline void BUFDPRINT_DRAW(const char *form,...)   { BUFDPRINTIF(BUFDEBUG_DRAW);   }
+static inline void BUFDPRINT_MISC(const char *form,...)   { BUFDPRINTIF(BUFDEBUG_MISC);   }
+static inline void BUFDPRINT_LIBS(const char *form,...)   { BUFDPRINTIF(BUFDEBUG_LIBS);   }
+static inline void BUFDPRINT_EVENTS(const char *form,...) { BUFDPRINTIF(BUFDEBUG_EVENTS); }
 
 __END_DECLS
 
@@ -224,12 +119,12 @@ __END_DECLS
 #ifdef DEBUG
 #define BUF_ASSERT(x,str) \
 { if (!(x)) { \
-	fprintf(stderr,"BUF:%s:%d: INTERNAL ERROR: %s\n",__FILE__,__LINE__,str); \
+	fprintf(stderr,"LibBUF:%s:%d: INTERNAL ERROR: %s\n",__FILE__,__LINE__,str); \
 	exit(1); \
 } }
 #define BUF_APPASSERT(x,str) \
 { if (!(x)) { \
-	fprintf(stderr,"BUF:%s:%d: APPLICATION ERROR: %s\n",__FILE__,__LINE__,str); \
+	fprintf(stderr,"LibBUF:%s:%d: APPLICATION ERROR: %s\n",__FILE__,__LINE__,str); \
 	exit(1); \
 } }
 #else /* DEBUG */
