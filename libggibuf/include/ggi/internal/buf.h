@@ -67,7 +67,6 @@ struct ggiBuf {
 
 	/* The rest are all per-buffer */
 	int w, h; 
-	int stride, bitdepth;
 	struct ggi_bufgc gc;
 
 	/* GA_TYPE of the resource, or 0 if a clad buffer. */

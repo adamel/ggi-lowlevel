@@ -68,11 +68,12 @@ ggiBuf_t BUF_Stubs_ggiBuf_tie(ggi_visual_t vis,
 
 	/* This all needs to be cleaned up nicely */
 	if (!priv->def_ops.usage) {
-		/* gcc: warning: assignment discards qualifiers from pointer target type */
+		/* TODO: gcc: warning: assignment discards qualifiers from 
+                 * pointer target type */
 		fname = ggMatchConfig(priv->cfghand, "storage-stubs", NULL);
 		if (fname == NULL) goto err2;
 		ggiExtensionLoadDL(vis, fname, NULL,
-			     &(priv->def_ops), "STORAGEdl_");
+				   &(priv->def_ops), "STORAGEdl_");
 		free(fname);
 	}	/* if */
 	priv->def_ops.usage++;
@@ -94,7 +95,7 @@ ggiBuf_t BUF_Stubs_ggiBuf_tie(ggi_visual_t vis,
 
 	newbuf->w = newbuf->tank_p->size.area.x;
 	newbuf->h = newbuf->tank_p->size.area.y;
-	newbuf->stride = newbuf->w;
+	newstorage->stride = newbuf->w;
 
 #warning TODO: use props->sub.tank.db
 
@@ -160,6 +161,7 @@ int BUF_Stubs_getapi(ggi_visual_t vis,int num, char *apiname ,char *arguments)
 
 	apiname[255] = '\0'; /* color me me paranoid */	
 	ptr = apiname + strlen(apiname);
+
 	if (priv->achannel || (priv->abuf != NULL)) {
 	  	if ((*(ptr - 2) == '-') || (*(ptr - 3) == '-')) {
 			flags |= BUF_GETAPI_GIVE_PIXFMT;
@@ -170,19 +172,6 @@ int BUF_Stubs_getapi(ggi_visual_t vis,int num, char *apiname ,char *arguments)
 	if (priv->zbuf != NULL) {
 		sprintf(zstr, "-z%d", priv->zbuf->storage->bitdepth);
 	}	/* if */
-	if (strstr(apiname, "-stubs") == NULL) {
-		BUF_getapi_fstr(vis, fstr, flags);
-
-		if (priv->abuf == NULL) {
-			flags |= BUF_GETAPI_ALPHA_USED;
-		} else {
-#warning Make sure, that bitdepth is initialized correctly
-			sprintf(astr, "-a%d", priv->abuf->bitdepth);
-		}	/* if */
-	}	/* if */
-
-#warning Make sure, that bitdepth is initialized correctly
-	if (priv->zbuf != NULL) sprintf(zstr, "-z%d", priv->zbuf->bitdepth);
 	if (strstr(apiname, "-stubs") == NULL) {
 		BUF_getapi_fstr(vis, fstr, flags);
 	}	/* if */
@@ -248,7 +237,7 @@ int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags,
 
 	if ((priv->zbuf != NULL) || (priv->abuf != NULL)) {
 		/* For now, until we have our own complete generic stubs,
-		 * we need a copy of vanilla GGI seneric-stubs.
+		 * we need a copy of vanilla GGI generic-stubs.
 		 */
 		err = _ggiOpenDL(vis, "generic-stubs", NULL, NULL);
 		if (err) {

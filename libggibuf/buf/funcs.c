@@ -42,9 +42,6 @@ int ggiBufCladVis(ggi_visual_t vis, int numbufs, ggiBuf_t *bufs)
 	return ggiBuf_clad(vis, BUF_CLAD_VISUAL, numbufs, bufs, NULL);
 }	/* ggiBufCladVis */
 
-
-
-
 int ggiBufSetGCForeground(ggiBuf_t buf, ggi_bufval val)
 {
 	if (buf == NULL) return GGI_EARGINVAL;
@@ -52,7 +49,6 @@ int ggiBufSetGCForeground(ggiBuf_t buf, ggi_bufval val)
 	buf->gc.fg_val = val;
 	return 0;
 }	/* ggiBufSetGCForeground */
-
 
 int ggiBufSetGCBackground(ggiBuf_t buf, ggi_bufval val)
 {
@@ -81,7 +77,6 @@ int ggiBufGetGCForeground(ggiBuf_t buf, ggi_bufval *val)
 	return 0;
 }	/* ggiBufGetGCForeground */
 
-
 int ggiBufGetGCBackground(ggiBuf_t buf, ggi_bufval *val)
 {
 	if (buf == NULL) return GGI_EARGINVAL;
@@ -97,7 +92,6 @@ int ggiBufGetGCFlags(ggiBuf_t buf, enum ggiBuf_flags *flags)
 	flags[0] = buf->gc.flags;
 	return 0;
 }	/* ggiBufGetGCForeground */
-
 
 int ggiBufClearBuffer(ggiBuf_t buf)
 {
@@ -117,7 +111,6 @@ int ggiBufGetValue(ggiBuf_t buf, size_t xoffset, size_t yoffset,
 	return ggiBufBuf2Mem(buf, xoffset, yoffset, stride,
 			val, sizeof(*val), sizeof(*val), 1);
 }	/* ggiBufGetValue */
-
 
 int ggiBufPutValue(ggiBuf_t buf, size_t xoffset, size_t yoffset,
 		   size_t stride, ggi_bufval val)
