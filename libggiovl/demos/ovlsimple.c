@@ -39,18 +39,24 @@ static int do_demo(ggi_visual_t vis)
 	int inc, temp;
 	char *pr;
 
-	struct ggiGA_resource_props props;
+	struct ggiGA_resource_props props_motor;
+	struct ggiGA_resource_props props_tank;
+	struct ggiGA_resource_props props_carb;
 
 	ggiGA_resource_list reqlist = NULL;
 	ggiGA_resource_list reslist = NULL;
 
 
-	ggiGAClearProperties(&props);
+	ggiGAClearMotorProperties(&props_motor);
+	ggiGAClearTankProperties(&props_tank);
+	ggiGAClearCarbProperties(&props_carb);
 
-	props.sub.motor.grid_start.x = props.sub.motor.grid_start.y = 0;
-	props.size.area.x = 174;
-	props.size.area.y = 57;
-	props.sub.tank.gt = GT_AUTO;
+	props_motor.sub.motor.grid_start.x =
+	props_motor.sub.motor.grid_start.y = 0;
+
+	props_tank.size.area.x = 174;
+	props_tank.size.area.y = 57;
+	props_tank.sub.tank.gt = GT_AUTO;
 
 	printf("call ggiSetSimpleMode...");
 	rc = ggiSetSimpleMode(vis, GGI_AUTO, GGI_AUTO, GGI_AUTO, GT_AUTO);
@@ -68,19 +74,19 @@ static int do_demo(ggi_visual_t vis)
 	free(pr);
 	ggiGAEmptyList(&reslist);
 
-	printf("call ggiOvlCreateSprite...");
-	ovl_sprite_ptr = ggiOvlCreateSprite(vis, &props,
-					    GA_RT_SPRITE_POINTER);
+	printf("Add Sprite-Pointer...");
+	ovl_sprite_ptr = ggiOvlCreateOvl(vis, &props_motor, &props_tank,
+					&props_carb, GA_RT_SPRITE_POINTER);
 	printf("done -- ovl_sprite_ptr: %p\n", ovl_sprite_ptr);
 
 
-	props.sub.motor.grid_start.x = props.sub.motor.grid_start.y = 0;
-	props.size.area.x = GGI_AUTO;
-	props.size.area.y = GGI_AUTO;
-	props.sub.tank.gt = GT_AUTO;
+	props_tank.size.area.x = GGI_AUTO;
+	props_tank.size.area.y = GGI_AUTO;
+	props_tank.sub.tank.gt = GT_AUTO;
 
-	printf("call ggiOvlCreateSprite...");
-	ovl_sprite_cursor = ggiOvlCreateSprite(vis, &props,
+	printf("Add Sprite-Cursor...");
+	ovl_sprite_cursor = ggiOvlCreateOvl(vis, &props_motor,
+					    &props_tank, &props_carb,
 					    GA_RT_SPRITE_CURSOR);
 	printf("done -- ovl_sprite_cursor: %p\n", ovl_sprite_cursor);
 
@@ -213,13 +219,13 @@ cleanup:
         printf("%s", pr);
         free(pr);
 
-	rc = ggiOvlDestroySprite(&ovl_sprite_ptr);
-	printf("ret-val from ggiOvlDestroySprite: %i\n", rc);
+	rc = ggiOvlDestroyOvl(&ovl_sprite_ptr);
+	printf("ret-val from ggiOvlDestroyOvl: %i\n", rc);
 
-	rc = ggiOvlDestroySprite(&ovl_sprite_cursor);
-	printf("ret-val from ggiOvlDestroySprite: %i\n", rc);
+	rc = ggiOvlDestroyOvl(&ovl_sprite_cursor);
+	printf("ret-val from ggiOvlDestroyOvl: %i\n", rc);
 
-	printf("Reqlist after ggiOvlDestroySprite (%p)\n", reqlist);
+	printf("Reqlist after ggiOvlDestroyOvl (%p)\n", reqlist);
 	ggiGAanprintf(vis, reqlist, 1024, NULL, &pr);
         printf("%s", pr);
         free(pr);
@@ -231,7 +237,7 @@ cleanup:
 	ggiOvlDetach(vis);
 
 	return 0;
-}
+}	/* do_demo */
 
 
 
@@ -243,17 +249,17 @@ int main(void)
 	if (ggiInit() != 0) {
 		fprintf(stderr, "Unable to initialize LibGGI\n");
 		exit(1);
-	}
+	}	/* if */
 	
 	/* Initialize OVL extension */
 	if (ggiOvlInit() != 0) {
 		ggiPanic("Unable to initialize LibOVL extension\n");
-	}
+	}	/* if */
 
 	/* Open the default visual */
 	if ((vis = ggiOpen(NULL)) == NULL) {
 		ggiPanic("Unable to open default visual\n");
-	}
+	}	/* if */
 	
 	/* Turn on asynchronous mode (which should always be used) */
 	ggiSetFlags(vis, GGIFLAG_ASYNC);
@@ -273,4 +279,4 @@ int main(void)
 	ggiExit();
 
 	return 0;
-}
+}	/* main */

@@ -61,52 +61,61 @@ typedef struct ggiOvl *ggiOvl_t;
 /* API functions
  */
 
+/* type is always a subtype of either
+ * GA_RT_SPRITE_*, GA_RT_VIDEO_* or GA_RT_WINDOW_*.
+ * Otherwise, everything fails.
+ */
 
-int ggiOvlAddSprite(ggiGA_resource_list *reqlist,
-		struct ggiGA_resource_props *props,
+
+
+int ggiOvlAddOvl(ggiGA_resource_list *reqlist,
+		struct ggiGA_resource_props *prop_motor,
+		struct ggiGA_resource_props *prop_tank,
+		struct ggiGA_resource_props *prop_tank_cap,
+		struct ggiGA_resource_props *prop_carb,
 		enum ggiGA_resource_type type,
-		ggiGA_resource_handle *handle);
+		ggiGA_resource_handle *handle_motor,
+		ggiGA_resource_handle *handle_tank,
+		ggiGA_resource_handle *handle_tank_cap,
+		ggiGA_resource_handle *handle_carb);
 
-int ggiOvlAddVideo(ggiGA_resource_list *reqlist,
-		struct ggiGA_resource_props *props,
+
+int ggiOvlAddOvl2Group(ggiGA_resource_list *reqlist,
+		struct ggiGA_resource_props *prop_tank,
+		struct ggiGA_resource_props *prop_tank_cap,
 		enum ggiGA_resource_type type,
-		ggiGA_resource_handle *handle);
-
-int ggiOvlAddWindow(ggiGA_resource_list *reqlist,
-		struct ggiGA_resource_props *props,
-		enum ggiGA_resource_type type,
-		ggiGA_resource_handle *handle);
+		ggiGA_resource_handle handle_carb,
+		ggiGA_resource_handle *handle_tank,
+		ggiGA_resource_handle *handle_tank_cap);
 
 
-ggiOvl_t ggiOvlTie(ggiGA_resource_handle handle);
+ggiOvl_t ggiOvlTie(ggiGA_resource_list reslist,
+		   ggiGA_resource_handle handle_motor,
+		   ggiGA_resource_handle handle_tank,
+		   ggiGA_resource_handle handle_carb);
+
 
 int ggiOvlUntie(ggiOvl_t *ovl);
 
 
 
 
-ggiOvl_t ggiOvlCreateSprite(ggi_visual_t vis,
-			    struct ggiGA_resource_props *props,
+ggiOvl_t ggiOvlCreateOvl(ggi_visual_t vis,
+			    struct ggiGA_resource_props *prop_motor,
+			    struct ggiGA_resource_props *prop_tank,
+			    struct ggiGA_resource_props *prop_carb,
 			    enum ggiGA_resource_type type);
 
-int ggiOvlDestroySprite(ggiOvl_t *ovl);
-
-
-ggiOvl_t ggiOvlCreateVideo(ggi_visual_t vis,
-			    struct ggiGA_resource_props *props,
+ggiOvl_t ggiOvlCreateOvl2Group(ggi_visual_t vis, ggiOvl_t group_leader,
+			    struct ggiGA_resource_props *prop_tank,
 			    enum ggiGA_resource_type type);
 
-int ggiOvlDestroyVideo(ggiOvl_t *ovl);
+int ggiOvlDestroyOvl(ggiOvl_t *ovl);
 
 
-ggiOvl_t ggiOvlCreateWindow(ggi_visual_t vis,
-			    struct ggiGA_resource_props *props,
-			    enum ggiGA_resource_type type);
-
-int ggiOvlDestroyWindow(ggiOvl_t *ovl);
-
-
-ggiGA_resource_handle ggiOvlGetHandle(ggiOvl_t ovl);
+ggiGA_resource_handle ggiOvlGetMotorHandle(ggiOvl_t ovl);
+ggiGA_resource_handle ggiOvlGetTankHandle(ggiOvl_t ovl);
+ggiGA_resource_handle ggiOvlGetCarbHandle(ggiOvl_t ovl);
 
 
 

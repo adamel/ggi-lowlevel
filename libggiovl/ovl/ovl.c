@@ -30,100 +30,152 @@
 #include <ggi/internal/galloc_ops.h>
 
 
-int ggiOvlAddSprite(ggiGA_resource_list *reqlist,
-                struct ggiGA_resource_props *props,
-                enum ggiGA_resource_type type,
-                ggiGA_resource_handle *handle)
-{
-	if (reqlist == NULL) return GGI_EARGINVAL;
-	if (props == NULL) return GGI_EARGINVAL;
-	if (handle == NULL) return GGI_EARGINVAL;
-
-
-	if ((type & GA_RT_TYPE_MASK) != GA_RT_SPRITE) {
-		return GALLOC_ESPECIFY;
-	}	/* if */
-
-	return ggiGAAdd(reqlist, props, type, handle);
-}	/* ggiOvlAddSprite */
 
 
 
-int ggiOvlAddVideo(ggiGA_resource_list *reqlist,
-		struct ggiGA_resource_props *props,
+int ggiOvlAddOvl(ggiGA_resource_list *reqlist,
+		struct ggiGA_resource_props *prop_motor,
+		struct ggiGA_resource_props *prop_tank,
+		struct ggiGA_resource_props *prop_tank_cap,
+		struct ggiGA_resource_props *prop_carb,
 		enum ggiGA_resource_type type,
-		ggiGA_resource_handle *handle)
+		ggiGA_resource_handle *handle_motor,
+		ggiGA_resource_handle *handle_tank,
+		ggiGA_resource_handle *handle_tank_cap,
+		ggiGA_resource_handle *handle_carb)
 {
+	int rc = GALLOC_OK;
+
 	if (reqlist == NULL) return GGI_EARGINVAL;
-	if (props == NULL) return GGI_EARGINVAL;
-	if (handle == NULL) return GGI_EARGINVAL;
+	if (prop_motor == NULL) return GGI_EARGINVAL;
+	if (prop_tank == NULL) return GGI_EARGINVAL;
+	if (prop_carb == NULL) return GGI_EARGINVAL;
+	if (handle_motor == NULL) return GGI_EARGINVAL;
+	if (handle_tank == NULL) return GGI_EARGINVAL;
+	if (handle_carb == NULL) return GGI_EARGINVAL;
 
 
-	if ((type & GA_RT_TYPE_MASK) != GA_RT_VIDEO) {
+	if (  (!(type & GA_RT_TYPE_MASK) == GA_RT_SPRITE)
+	   || (!(type & GA_RT_TYPE_MASK) == GA_RT_VIDEO)
+	   || (!(type & GA_RT_TYPE_MASK) == GA_RT_WINDOW))
+	{
 		return GALLOC_ESPECIFY;
 	}	/* if */
 
-	return ggiGAAdd(reqlist, props, type, handle);
-}	/* ggiOvlAddVideo */
+	rc = ggiGAAdd(reqlist, prop_motor, GA_RT_MOTOR, handle_motor);
+	LIB_ASSERT(rc != GALLOC_OK);
+
+	rc = ggiGAAdd(reqlist, prop_tank, type, handle_tank);
+	LIB_ASSERT(rc != GALLOC_OK);
+
+	if (prop_tank_cap != NULL) {
+		rc = ggiGAAdd(reqlist, prop_tank_cap, type,
+				handle_tank_cap);
+		LIB_ASSERT(rc != GALLOC_OK);
+
+		ggiGAAddStateFlag(handle_tank_cap[0], GA_STATE_CAP);
+	} else {
+		if (handle_tank_cap != NULL) {
+			handle_tank_cap[0] = NULL;
+		}	/* if */
+	}	/* if */
+
+	rc = ggiGAAdd(reqlist, prop_tank, GA_RT_CARB, handle_carb);
+	LIB_ASSERT(rc != GALLOC_OK);
+
+	return rc;
+}	/* ggiOvlAddOvl */
 
 
 
-int ggiOvlAddWindow(ggiGA_resource_list *reqlist,
-		struct ggiGA_resource_props *props,
+int ggiOvlAddOvl2Group(ggiGA_resource_list *reqlist,
+		struct ggiGA_resource_props *prop_tank,
+		struct ggiGA_resource_props *prop_tank_cap,
 		enum ggiGA_resource_type type,
-		ggiGA_resource_handle *handle)
+		ggiGA_resource_handle handle_carb,
+		ggiGA_resource_handle *handle_tank,
+		ggiGA_resource_handle *handle_tank_cap)
 {
+	int rc = GALLOC_OK;
+
 	if (reqlist == NULL) return GGI_EARGINVAL;
-	if (props == NULL) return GGI_EARGINVAL;
-	if (handle == NULL) return GGI_EARGINVAL;
+	if (prop_tank == NULL) return GGI_EARGINVAL;
+	if (handle_tank == NULL) return GGI_EARGINVAL;
+	if (handle_carb == NULL) return GGI_EARGINVAL;
 
-
-	if ((type & GA_RT_TYPE_MASK) != GA_RT_WINDOW) {
+	if (  (!(type & GA_RT_TYPE_MASK) == GA_RT_SPRITE)
+	   || (!(type & GA_RT_TYPE_MASK) == GA_RT_VIDEO)
+	   || (!(type & GA_RT_TYPE_MASK) == GA_RT_WINDOW))
+	{
 		return GALLOC_ESPECIFY;
 	}	/* if */
 
-	return ggiGAAdd(reqlist, props, type, handle);
-}	/* ggiOvlAddWindow */
+	rc = ggiGAAdd(reqlist, prop_tank, type, handle_tank);
+	LIB_ASSERT(rc != GALLOC_OK);
+
+	if (prop_tank_cap != NULL) {
+		rc = ggiGAAdd(reqlist, prop_tank_cap, type,
+				handle_tank_cap);
+		LIB_ASSERT(rc != GALLOC_OK);
+
+		ggiGAAddStateFlag(handle_tank_cap[0], GA_STATE_CAP);
+	} else {
+		if (handle_tank_cap != NULL) {
+			handle_tank_cap[0] = NULL;
+		}	/* if */
+	}	/* if */
+
+	rc = ggiGAAppend(handle_carb, reqlist);	
+	LIB_ASSERT(rc != GALLOC_OK);
+
+	return rc;
+}	/* ggiOvlAddOvl2Group */
 
 
 
 
 
-
-
-typedef int (add_resource)(ggiGA_resource_list *reqlist,
-			struct ggiGA_resource_props *props,
-			enum ggiGA_resource_type type,
-			ggiGA_resource_handle *handle);
-
-
-static __inline__ ggiOvl_t create(ggi_visual_t vis,
-			struct ggiGA_resource_props *props,
-			enum ggiGA_resource_type type,
-			add_resource *callback)
+ggiOvl_t ggiOvlCreateOvl(ggi_visual_t vis,
+			 struct ggiGA_resource_props *prop_motor,
+			 struct ggiGA_resource_props *prop_tank,
+			 struct ggiGA_resource_props *prop_carb,
+			 enum ggiGA_resource_type type)
 {
-	ggiGA_resource_handle reqhandle = NULL;
-	ggiGA_resource_handle reshandle = NULL;
-	ggiGA_resource_handle reshandle2 = NULL;
+	ggiGA_resource_handle reqhandle_motor = NULL;
+	ggiGA_resource_handle reqhandle_tank = NULL;
+	ggiGA_resource_handle reqhandle_carb = NULL;
+
+	ggiGA_resource_handle reshandle_motor = NULL;
+	ggiGA_resource_handle reshandle_tank = NULL;
+	ggiGA_resource_handle reshandle_carb = NULL;
+
+	ggiGA_resource_handle reshandle2_motor = NULL;
+	ggiGA_resource_handle reshandle2_tank = NULL;
+	ggiGA_resource_handle reshandle2_carb = NULL;
+
 	ggiGA_resource_list reslist = NULL;
 	ggiGA_resource_list reslist2 = NULL;
 
 	ggiOvl_t ovl;
 	int rc;
 
+
 	/* Prime the pump -- in case no mode resource in visual yet. */
 	if (*(LIBGGI_OVLEXT(vis)->reqlist) == NULL) {
 		ggiGAGet(vis, LIBGGI_OVLEXT(vis)->reqlist);
 	}	/* if */
 
-	/* Copy the current resource list into the local reslist1, 
+	/* Copy the current resource list into the local reslist1,
 	 * and add our sprite to it, save the handle.
 	 */
 	rc = ggiGAGet(vis, &reslist);
 	LIB_ASSERT(rc == GALLOC_OK);
 	if (rc != GALLOC_OK) return NULL;
 
-	rc = (*callback)(&reslist, props, type, &reshandle);
+	rc = ggiOvlAddOvl(&reslist, prop_motor, prop_tank,
+			 NULL, prop_carb, type,
+			 &reshandle_motor, &reshandle_tank,
+			 NULL, &reshandle_carb);
 	LIB_ASSERT(rc == GALLOC_OK);
 	if (rc != GALLOC_OK) goto err0;
 
@@ -137,32 +189,51 @@ static __inline__ ggiOvl_t create(ggi_visual_t vis,
 
 
 	/* Get the handle of the filled-out resource. */
-	reshandle2 = ggiGAHandle(reslist2, reslist, reshandle);
-	LIB_ASSERT(reshandle2 != NULL);
-	if (reshandle2 == NULL) goto err1;
+	reshandle2_motor = ggiGAHandle(reslist2, reslist, reshandle_motor);
+	LIB_ASSERT(reshandle2_tank != NULL);
+	if (reshandle2_tank == NULL) goto err1;
+
+	reshandle2_tank = ggiGAHandle(reslist2, reslist, reshandle_tank);
+	LIB_ASSERT(reshandle2_tank != NULL);
+	if (reshandle2_tank == NULL) goto err2;
+
+	reshandle2_carb = ggiGAHandle(reslist2, reslist, reshandle_carb);
+	LIB_ASSERT(reshandle2_tank != NULL);
+	if (reshandle2_tank == NULL) goto err3;
 
 
-	ovl = ggiOvlTie(reshandle2);
-	if (ovl == NULL) goto err2;
+	ovl = ggiOvlTie(reslist2, reshandle2_motor,
+			reshandle2_tank, reshandle2_carb);
+	if (ovl == NULL) goto err4;
 
 
-	rc = (*callback)(LIBGGI_OVLEXT(vis)->reqlist,
-			     props, type, &reqhandle);
+	rc = ggiOvlAddOvl(LIBGGI_OVLEXT(vis)->reqlist,
+			     prop_motor, prop_tank, NULL, prop_carb, type,
+			     &reqhandle_motor, &reqhandle_tank, NULL,
+			     &reqhandle_carb);
 	LIB_ASSERT(rc == GALLOC_OK);
-	if (rc != GALLOC_OK) goto err3;
+	if (rc != GALLOC_OK) goto err5;
 
-	ovl->req_handle = reqhandle;
+	ovl->req_handle_motor = reqhandle_motor;
+	ovl->req_handle_tank = reqhandle_tank;
+	ovl->req_handle_carb = reqhandle_carb;
 	rc = ggiGAEmptyList(&reslist2);
 	LIB_ASSERT(rc == GALLOC_OK);
 
 
 	return ovl;
 
- err3:
+ err5:
 	rc = ggiOvlUntie(&ovl);
 	LIB_ASSERT(rc == GALLOC_OK);
+ err4:
+	rc = ggiGARelease(vis, &reslist2, &reshandle2_carb);
+	LIB_ASSERT(rc == GALLOC_OK);
+ err3:
+	rc = ggiGARelease(vis, &reslist2, &reshandle2_tank);
+	LIB_ASSERT(rc == GALLOC_OK);
  err2:
-	rc = ggiGARelease(vis, &reslist2, &reshandle2);
+	rc = ggiGARelease(vis, &reslist2, &reshandle2_motor);
 	LIB_ASSERT(rc == GALLOC_OK);
  err1:
 	rc = ggiGAEmptyList(&reslist2);
@@ -172,12 +243,14 @@ static __inline__ ggiOvl_t create(ggi_visual_t vis,
 	LIB_ASSERT(rc == GALLOC_OK);
 
 	return NULL;
-}	/* create */
+}	/* ggiOvlCreateOvl */
 
 
-static __inline__ int destroy(ggiOvl_t *ovl)
+int ggiOvlDestroyOvl(ggiOvl_t *ovl)
 {
-	ggiGA_resource_handle handle = NULL;
+	ggiGA_resource_handle handle_tank = NULL;
+	ggiGA_resource_handle handle_carb = NULL;
+	ggiGA_resource_handle handle_motor = NULL;
 	ggi_visual_t vis;
 	int rc;
 
@@ -186,73 +259,55 @@ static __inline__ int destroy(ggiOvl_t *ovl)
 	if (ovl[0] == NULL) return GGI_EARGINVAL;
 
 
-	LIB_ASSERT(ovl[0]->vis == ggiGAGetVisual(ovl[0]->res_handle));
+	LIB_ASSERT(ovl[0]->vis == ggiGAGetVisual(ovl[0]->res_handle_tank));
 	vis = ovl[0]->vis;
 
-	handle = ovl[0]->req_handle;
-	LIB_ASSERT(handle != NULL);
+	handle_tank = ovl[0]->req_handle_tank;
+	LIB_ASSERT(handle_tank != NULL);
+	handle_carb = ovl[0]->req_handle_carb;
+	LIB_ASSERT(handle_carb != NULL);
+	handle_motor = ovl[0]->req_handle_motor;
+	LIB_ASSERT(handle_motor != NULL);
 
 	rc = ggiOvlUntie(ovl);
 	LIB_ASSERT(rc == GALLOC_OK);
 
-	rc = ggiGARelease(vis, LIBGGI_OVLEXT(vis)->reqlist, &handle);
+	rc = ggiGARelease(vis, LIBGGI_OVLEXT(vis)->reqlist, &handle_tank);
+	LIB_ASSERT(rc == GALLOC_OK);
+	rc = ggiGARelease(vis, LIBGGI_OVLEXT(vis)->reqlist, &handle_carb);
 	LIB_ASSERT(rc == GALLOC_OK);
 
+	if (!ggiGAMotorHasTanks(LIBGGI_OVLEXT(vis)->reqlist[0], handle_motor)) {
+		rc = ggiGARelease(vis, LIBGGI_OVLEXT(vis)->reqlist,
+				  &handle_motor);
+		LIB_ASSERT(rc == GALLOC_OK);
+	}	/* if */
+
 	return rc;
-}	/* destroy */
+}	/* ggiOvlDestroyOvl */
 
 
 
-ggiOvl_t ggiOvlCreateSprite(ggi_visual_t vis,
-			    struct ggiGA_resource_props *props,
-			    enum ggiGA_resource_type type)
-{
-	return create(vis, props, type, ggiOvlAddSprite);
-}	/* ggiOvlCreateSprite */
-
-
-int ggiOvlDestroySprite(ggiOvl_t *ovl)
-{
-	return destroy(ovl);
-}	/* ggiOvlDestroySprite */
-
-
-
-ggiOvl_t ggiOvlCreateVideo(ggi_visual_t vis,
-			   struct ggiGA_resource_props *props,
-			   enum ggiGA_resource_type type)
-{
-	return create(vis, props, type, ggiOvlAddVideo);
-}	/* ggiOvlCreateVideo */
-
-
-int ggiOvlDestroyVideo(ggiOvl_t *ovl)
-{
-	return destroy(ovl);
-}	/* ggiOvlDestroyVideo */
-
-
-
-ggiOvl_t ggiOvlCreateWindow(ggi_visual_t vis,
-			    struct ggiGA_resource_props *props,
-			    enum ggiGA_resource_type type)
-{
-	return create(vis, props, type, ggiOvlAddWindow);
-}	/* ggiOvlCreateWindow */
-
-
-int ggiOvlDestroyWindow(ggiOvl_t *ovl)
-{
-	return destroy(ovl);
-}	/* ggiOvlDestroyWindow */
-
-
-ggiGA_resource_handle ggiOvlGetHandle(ggiOvl_t ovl)
+ggiGA_resource_handle ggiOvlGetMotorHandle(ggiOvl_t ovl)
 {
 	if (ovl == NULL) return NULL;
 
-	return ovl->res_handle;
-}	/* ggiOvlGetHandle */
+	return ovl->res_handle_motor;
+}	/* ggiOvlGetMotorHandle */
+
+ggiGA_resource_handle ggiOvlGetTankHandle(ggiOvl_t ovl)
+{
+	if (ovl == NULL) return NULL;
+
+	return ovl->res_handle_tank;
+}	/* ggiOvlGetTankHandle */
+
+ggiGA_resource_handle ggiOvlGetCarbHandle(ggiOvl_t ovl)
+{
+	if (ovl == NULL) return NULL;
+
+	return ovl->res_handle_carb;
+}	/* ggiOvlGetCarbHandle */
 
 
 int ggiOvlSetCoordBase(ggiOvl_t ovl, unsigned int val)

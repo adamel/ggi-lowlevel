@@ -40,13 +40,18 @@
 
 
 
-int OVL_X_tie(ggiOvl_t ovl, ggiGA_resource_handle handle)
+int OVL_X_tie(ggiOvl_t ovl,
+		ggiGA_resource_list reslist,
+		ggiGA_resource_handle handle_motor,
+		ggiGA_resource_handle handle_tank,
+		ggiGA_resource_handle handle_carb)
 {
 	int rc = GALLOC_OK;
 
 	if (ovl == NULL) return GGI_EARGINVAL;
-	if (handle == NULL) return GGI_EARGINVAL;
-
+	if (handle_motor == NULL) return GGI_EARGINVAL;
+	if (handle_tank == NULL) return GGI_EARGINVAL;
+	if (handle_carb == NULL) return GGI_EARGINVAL;
 
 	switch (ovl->res_type & GA_RT_TYPE_MASK) {
 	case GA_RT_SPRITE:
@@ -57,13 +62,15 @@ int OVL_X_tie(ggiOvl_t ovl, ggiGA_resource_handle handle)
 		if (!sprite) return GGI_ENOMEM;
 		ovl->Ovltype.sprite.target = (void *)sprite;
 
-		sprite->sprite = ggiGAGetPriv(handle);
+		sprite->sprite = ggiGAGetPriv(handle_tank);
 		LIB_ASSERT(sprite->sprite != NULL);
 		if (!sprite->sprite) {
 			free(sprite);
 			rc = GALLOC_EFAILED;
-			break;
+			goto err;
 		}	/* if */
+
+#warning Handle Motor-Grid here (div_min/max, mul_min/max).
 
 		rc = GALLOC_OK;
 		break;
@@ -77,13 +84,15 @@ int OVL_X_tie(ggiOvl_t ovl, ggiGA_resource_handle handle)
 		if (!window) return GGI_ENOMEM;
 		ovl->Ovltype.window.target = (void *)window;
 
-		window->window = ggiGAGetPriv(handle);
+		window->window = ggiGAGetPriv(handle_tank);
 		LIB_ASSERT(window->window != NULL);
 		if (!window->window) {
 			free(window);
 			rc = GALLOC_EFAILED;
-			break;
+			goto err;
 		}	/* if */
+
+#warning Handle Motor-Grid here (div_min/max, mul_min/max).
 
 		rc = GALLOC_OK;
 		break;
@@ -97,19 +106,29 @@ int OVL_X_tie(ggiOvl_t ovl, ggiGA_resource_handle handle)
 		if (!video) return GGI_ENOMEM;
 		ovl->Ovltype.video.target = (void *)video;
 
-		video->video = ggiGAGetPriv(handle);
+		video->video = ggiGAGetPriv(handle_tank);
 		LIB_ASSERT(video->video != NULL);
 		if (!video->video) {
 			free(video);
 			rc = GALLOC_EFAILED;
-			break;
+			goto err;
 		}	/* if */
+
+#warning Handle Motor-Grid here (div_min/max, mul_min/max).
 
 		rc = GALLOC_OK;
 		break;
 		}
 	}	/* switch */
 
+
+	/* "Connect" motor and carb together
+	 */
+	rc = ggiGATagMotorCarb(reslist, handle_motor, handle_carb);
+
+	return GALLOC_OK;
+
+err:
 	return rc;
 }	/* OVL_X_tie */
 

@@ -37,16 +37,24 @@ static int do_demo(ggi_visual_t vis)
 	int inc, temp;
 	char *pr;
 
-	struct ggiGA_resource_props props;
+	struct ggiGA_resource_props props_motor;
+	struct ggiGA_resource_props props_tank;
+	struct ggiGA_resource_props props_carb;
 
 	ggiGA_resource_list reqlist = NULL;
 	ggiGA_resource_list reslist = NULL;
 	ggiGA_resource_handle frame_handle = NULL;
-	ggiGA_resource_handle sprite_ptr = NULL;
-	ggiGA_resource_handle sprite_cursor = NULL;
+	ggiGA_resource_handle sprite_ptr_motor = NULL;
+	ggiGA_resource_handle sprite_ptr_tank = NULL;
+	ggiGA_resource_handle sprite_ptr_carb = NULL;
+	ggiGA_resource_handle sprite_cursor_motor = NULL;
+	ggiGA_resource_handle sprite_cursor_tank = NULL;
+	ggiGA_resource_handle sprite_cursor_carb = NULL;
 
 
-	ggiGAClearProperties(&props);
+	ggiGAClearMotorProperties(&props_motor);
+	ggiGAClearTankProperties(&props_tank);
+	ggiGAClearCarbProperties(&props_carb);
 
 
 	printf("call ggiGAAddSimpleMode...");
@@ -56,26 +64,33 @@ static int do_demo(ggi_visual_t vis)
 
 
 
-	props.sub.motor.grid_start.x = props.sub.motor.grid_start.y = 0;
-	props.size.area.x = 50;
-	props.size.area.y = 50;
-	props.sub.tank.gt = GT_AUTO;
+	props_motor.sub.motor.grid_start.x = 0;
+	props_motor.sub.motor.grid_start.y = 0;
+	props_tank.size.area.x = 50;
+	props_tank.size.area.y = 50;
+	props_tank.sub.tank.gt = GT_AUTO;
 
-	printf("call ggiOvlAddSprite...");
-	rc = ggiOvlAddSprite(&reqlist, &props,
-			GA_RT_SPRITE_POINTER, &sprite_ptr);
-	printf("done -- rc: %i, sprite_ptr: %p\n", rc, sprite_ptr);
+	printf("Add Sprite-Pointer...");
+	rc = ggiOvlAddOvl(&reqlist,
+			&props_motor, &props_tank, NULL, &props_carb,
+			GA_RT_SPRITE_POINTER,
+			&sprite_ptr_motor, &sprite_ptr_tank, NULL,
+			&sprite_ptr_carb);
+	printf("done -- rc: %i, sprite_ptr (motor/tank/carb) %p,%p,%p\n", rc,
+		sprite_ptr_motor, sprite_ptr_tank, sprite_ptr_carb);
 
 
-	props.sub.motor.grid_start.x = props.sub.motor.grid_start.y = 0;
-	props.size.area.x = GGI_AUTO;
-	props.size.area.y = GGI_AUTO;
-	props.sub.tank.gt = GT_AUTO;
+	props_tank.size.area.x = GGI_AUTO;
+	props_tank.size.area.y = GGI_AUTO;
+	props_tank.sub.tank.gt = GT_AUTO;
 
-	printf("call ggiOvlAddSprite...");
-	rc = ggiOvlAddSprite(&reqlist, &props,
-			GA_RT_SPRITE_CURSOR, &sprite_cursor);
-	printf("done -- rc: %i, sprite_cursor: %p\n", rc, sprite_cursor);
+	printf("Add Sprite-Cursor...");
+	rc = ggiOvlAddOvl(&reqlist, &props_motor, &props_tank, NULL,
+			&props_carb, GA_RT_SPRITE_CURSOR,
+			&sprite_cursor_motor, &sprite_cursor_tank, NULL,
+			&sprite_cursor_carb);
+	printf("done -- rc: %i, sprite_cursor (motor/tank/carb) %p,%p,%p\n", rc,
+		sprite_cursor_motor, sprite_cursor_tank, sprite_cursor_carb);
 
 
 
@@ -115,18 +130,28 @@ static int do_demo(ggi_visual_t vis)
 
 
 	frame_handle = ggiGAHandle(reslist, reqlist, frame_handle);
-	sprite_ptr = ggiGAHandle(reslist, reqlist, sprite_ptr);
-	sprite_cursor = ggiGAHandle(reslist, reqlist, sprite_cursor);
+	sprite_ptr_motor = ggiGAHandle(reslist, reqlist, sprite_ptr_motor);
+	sprite_ptr_tank = ggiGAHandle(reslist, reqlist, sprite_ptr_tank);
+	sprite_ptr_carb = ggiGAHandle(reslist, reqlist, sprite_ptr_carb);
+	sprite_cursor_motor = ggiGAHandle(reslist, reqlist, sprite_cursor_motor);
+	sprite_cursor_tank = ggiGAHandle(reslist, reqlist, sprite_cursor_tank);
+	sprite_cursor_carb = ggiGAHandle(reslist, reqlist, sprite_cursor_carb);
 
 	printf("call ggiOvlTie()...\n");
-	ovl_sprite_ptr = ggiOvlTie(sprite_ptr);
+	ovl_sprite_ptr = ggiOvlTie(reslist,
+				   sprite_ptr_motor,
+				   sprite_ptr_tank,
+				   sprite_ptr_carb);
 	if (!ovl_sprite_ptr) {
 		printf("tie failed!\n");
 		return -1;
 	}	/* if */
 
 	printf("call ggiOvlTie()...\n");
-	ovl_sprite_cursor = ggiOvlTie(sprite_cursor);
+	ovl_sprite_cursor = ggiOvlTie(reslist,
+				      sprite_cursor_motor,
+				      sprite_cursor_tank,
+				      sprite_cursor_carb);
 	if (!ovl_sprite_ptr) {
 		printf("tie failed!\n");
 		return -1;
@@ -231,7 +256,7 @@ cleanup:
 	ggiGAEmptyList(&reqlist);
 
 	return 0;
-}
+}	/* do_demo */
 
 
 
@@ -243,17 +268,17 @@ int main(void)
 	if (ggiInit() != 0) {
 		fprintf(stderr, "Unable to initialize LibGGI\n");
 		exit(1);
-	}
+	}	/* if */
 	
 	/* Initialize OVL extension */
 	if (ggiOvlInit() != 0) {
 		ggiPanic("Unable to initialize LibOVL extension\n");
-	}
+	}	/* if */
 
 	/* Open the default visual */
 	if ((vis = ggiOpen(NULL)) == NULL) {
 		ggiPanic("Unable to open default visual\n");
-	}
+	}	/* if */
 	
 	/* Turn on asynchronous mode (which should always be used) */
 	ggiSetFlags(vis, GGIFLAG_ASYNC);
@@ -262,7 +287,7 @@ int main(void)
 	/* Attach the OVL extension to the visual */
 	if (ggiOvlAttach(vis, NULL) < 0) {
 		ggiPanic("Unable to attach OVL extension to visual\n");
-	}
+	}	/* if */
 
 
 	/* Try the API functions */
@@ -282,4 +307,4 @@ int main(void)
 	ggiExit();
 
 	return 0;
-}
+}	/* main */

@@ -30,17 +30,26 @@
 #include <ggi/internal/galloc_ops.h>
 
 
-ggiOvl_t ggiOvlTie(ggiGA_resource_handle handle)
+ggiOvl_t ggiOvlTie(ggiGA_resource_list reslist,
+		   ggiGA_resource_handle handle_motor,
+                   ggiGA_resource_handle handle_tank,
+                   ggiGA_resource_handle handle_carb)
 {
 	int rc = GALLOC_OK;
 	ggiOvl_t ovl;
 
-	if (handle == NULL) {
+	if (handle_motor == NULL
+	   || handle_tank == NULL
+	   || handle_carb == NULL)
+	{
 		/* invalid argument */
 		goto err0;
 	}	/* if */
 
-	if (ggiGAIsFailed(handle)) {
+	if (ggiGAIsFailed(handle_motor)
+	   || ggiGAIsFailed(handle_tank)
+	   || ggiGAIsFailed(handle_carb))
+	{
 		/* libGAlloc failed! */
 		goto err0;
 	}	/* if */
@@ -52,24 +61,35 @@ ggiOvl_t ggiOvlTie(ggiGA_resource_handle handle)
 		goto err0;
 	}	/* if */
 
-	/* Copy resource at handle to ovl->res_handle.
+	/* Copy resource at handle to ovl->res_handle_tank.
 	 * Note: ggiGAAppend() is black-ops.  We should perhaps
 	 * have something in grey-ops if not the external API 
 	 * to copy a single resource, minus the ->next.
 	 */
-	ovl->res_handle = NULL;
-	ggiGAAppend(handle, &(ovl->res_handle));
-	if (ovl->res_handle == NULL) goto err1;
+	ovl->res_handle_motor = NULL;
+	ggiGAAppend(handle_motor, &(ovl->res_handle_motor));
+	if (ovl->res_handle_motor == NULL) goto err1;
+
+	ovl->res_handle_tank = NULL;
+	ggiGAAppend(handle_tank, &(ovl->res_handle_tank));
+	if (ovl->res_handle_tank == NULL) goto err2;
+
+	ovl->res_handle_carb = NULL;
+	ggiGAAppend(handle_carb, &(ovl->res_handle_carb));
+	if (ovl->res_handle_carb == NULL) goto err3;
 
 
-	ovl->vis = ggiGAGetVisual(ovl->res_handle);
+	ovl->vis = ggiGAGetVisual(ovl->res_handle_tank);
 	LIB_ASSERT(ovl->vis != NULL);
-	ovl->res_type = ggiGAGetType(ovl->res_handle);
-	ovl->props = ggiGAGetProperties(ovl->res_handle);
+	ovl->res_type = ggiGAGetType(ovl->res_handle_tank);
+	ovl->props = ggiGAGetProperties(ovl->res_handle_tank);
 
 
-	ovl->x = ovl->props->sub.motor.grid_start.x;
-	ovl->y = ovl->props->sub.motor.grid_start.y;
+	/* We position the ovl at (0,0), which is the top-left-corner
+	 * of the screen.
+	 */
+	ovl->x = 0;
+	ovl->y = 0;
 
 	LIB_ASSERT(ovl->x != GGI_AUTO);
 	LIB_ASSERT(ovl->y != GGI_AUTO);
@@ -79,9 +99,12 @@ ggiOvl_t ggiOvlTie(ggiGA_resource_handle handle)
 
 	ovl->hidecount = 1;	/* Come up hidden! */
 
-	ovl->cb = ggiGAGetCoordBase(ovl->res_handle);
+	ovl->cb = ggiGAGetCoordBase(ovl->res_handle_tank);
 
-	rc = LIBGGI_OVLEXT(ovl->vis)->tie(ovl, ovl->res_handle);
+	rc = LIBGGI_OVLEXT(ovl->vis)->tie(ovl, reslist,
+					ovl->res_handle_motor,
+					ovl->res_handle_tank,
+					ovl->res_handle_carb);
 
 	LIB_ASSERT(rc == GALLOC_OK);
 	if (rc != GALLOC_OK) {
@@ -92,8 +115,10 @@ ggiOvl_t ggiOvlTie(ggiGA_resource_handle handle)
 	LIB_ASSERT(rc == GALLOC_OK);
 	return ovl;
 
+err3:
+	ggiGAEmptyList(&(ovl->res_handle_tank));
 err2:
-	ggiGAEmptyList(&(ovl->res_handle));
+	ggiGAEmptyList(&(ovl->res_handle_motor));
 err1:
 	free(ovl);
 err0:
@@ -127,7 +152,9 @@ int ggiOvlUntie(ggiOvl_t *ovl)
 
 	/* release the resource */
 	ovl[0]->props = NULL;
-	ggiGAEmptyList(&(ovl[0]->res_handle));
+	ggiGAEmptyList(&(ovl[0]->res_handle_motor));
+	ggiGAEmptyList(&(ovl[0]->res_handle_tank));
+	ggiGAEmptyList(&(ovl[0]->res_handle_carb));
 
 	free(ovl[0]);
 	ovl = NULL;

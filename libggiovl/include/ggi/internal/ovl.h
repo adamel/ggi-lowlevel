@@ -115,9 +115,10 @@ struct Window {
 
 struct ggiOvl {
 	struct ggiGA_resource_props *props;
-	ggiGA_resource_handle res_handle, req_handle;
+	ggiGA_resource_handle res_handle_tank, req_handle_tank;
 
-	ggiGA_resource_handle motor, carb;
+	ggiGA_resource_handle res_handle_motor, req_handle_motor;
+	ggiGA_resource_handle res_handle_carb, req_handle_carb;
 
 	int motor_count;	/* usage counter of the motor */
 	int carb_count;		/* usage counter of the carb */
@@ -163,7 +164,11 @@ struct ggiOvl {
 
 
 /* Data types for the API functions */
-typedef int (OvlTie)(ggiOvl_t ovl, ggiGA_resource_handle handle);
+typedef int (OvlTie)(ggiOvl_t ovl,
+		ggiGA_resource_list reslist,
+		ggiGA_resource_handle handle_motor,
+		ggiGA_resource_handle handle_tank,
+		ggiGA_resource_handle handle_carb);
 
 typedef int (OvlSetImage)(ggiOvl_t ovl, ggi_visual_t vis,
 			long x, long y, unsigned char *alpha);
@@ -172,7 +177,6 @@ typedef int (OvlMove)(ggiOvl_t ovl, long x, long y);
 
 typedef int (OvlShow)(ggiOvl_t ovl);
 typedef int (OvlHide)(ggiOvl_t ovl);
-typedef int (OvlIsHidden)(ggiOvl_t ovl);
 
 
 typedef struct ovlpriv {
@@ -183,7 +187,6 @@ typedef struct ovlpriv {
 
 	OvlShow		*show;
 	OvlHide		*hide;
-	OvlIsHidden	*ishidden;
 	
 	ggiGA_resource_list *reqlist;  /* Pointer to application provided 
 					  "global" request list for lazy API */
