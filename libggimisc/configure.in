@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.33 2004/10/23 14:30:28 cegger Exp $
+dnl $Id: configure.in,v 1.34 2004/10/23 15:00:02 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.59)
@@ -54,7 +54,7 @@ AC_MSG_NOTICE([======= Running genlibtool now =======])
 dnl Safe confdefs.h
 cp ./confdefs.h ./conf.bak
 
-$SHELL ./genlibtool --quiet
+$SHELL ${srcdir}/genlibtool --quiet
 
 dnl Restore confdefs.h
 if test ! -f ./confdefs.h; then
