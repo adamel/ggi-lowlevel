@@ -3,7 +3,7 @@ libbuf_la_LIBADD = -lggi -lgg  -lgalloc
 
 lib_LTLIBRARIES = libbuf.la
 
-libbuf_la_SOURCES = init.c stubs.c funcs.c buf.c
+libbuf_la_SOURCES = dl.c init.c stubs.c funcs.c buf.c
 libbuf_la_LDFLAGS = $(extra_libraries) -version-info 0:0:0 -no-undefined \
 	-export-symbols $(srcdir)/EXPSYMS
 

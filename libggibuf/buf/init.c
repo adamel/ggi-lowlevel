@@ -73,7 +73,6 @@ static void clearfuncs(bufpriv *priv)
 	priv->_clad  = (void *) dummyfunc;
 	priv->_tie    = (void *) dummyfunc;
 
-	priv->getapi = (void *) dummyfunc;
 }	/* clearfuncs */
 
 
@@ -215,6 +214,7 @@ int ggiBufAttach(ggi_visual_t vis, ggiGA_resource_list *reqlist)
 	LIBGGI_BUFEXT(vis)->zbuf = NULL;
 	LIBGGI_BUFEXT(vis)->getapi = vis->opdisplay->getapi;
 	LIBGGI_BUFEXT(vis)->cfghand = _BufConfigHandle;
+	LIBGGI_BUFEXT(vis)->achannel = 0;
 	
 	if (reqlist == NULL) {
 		LIBGGI_BUFEXT(vis)->reqlist = &reqdummy;

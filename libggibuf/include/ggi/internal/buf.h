@@ -30,6 +30,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 #include <ggi/internal/structs.h>
 #include <ggi/galloc.h>
 #include <ggi/ga_prop.h>
+#include <string.h>
 
 #define HAVE_STRUCT_BUF
 #include <ggi/buf.h>
@@ -44,6 +45,11 @@ IMPORTVAR ggi_extid _BufID;
 #endif
 
 __END_DECLS
+
+/* Our lovely getapi suggest string munger */
+#define BUF_GETAPI_GIVE_PIXFMT 1
+#define BUF_GETAPI_ALPHA_USED  2
+void BUF_getapi_fstr (ggi_visual *vis, char* str, int flags);
 
 
 /* Protos for the overloadable access methods. */
@@ -176,6 +182,7 @@ typedef struct bufpriv {
 
 	/* We are clad with this Alpha buffer */
 	ggiBuf_t abuf;	
+	int achannel;
 	struct ggi_bufgc abuf_gc; /* hw state kept here. */
 
 	/* We are clad with this Z buffer */
