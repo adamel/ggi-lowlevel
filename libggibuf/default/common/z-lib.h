@@ -1,4 +1,4 @@
-/* $Id: z-lib.h,v 1.2 2002/09/08 03:05:45 skids Exp $
+/* $Id: z-lib.h,v 1.3 2003/04/06 19:46:48 cegger Exp $
 ******************************************************************************
 
    Graphics library for GGI.  Handy macros and inlines for Z buffer.
@@ -107,14 +107,17 @@ while (w) {								\
   									\
 	if (skipping) goto skip; 					\
   									\
-	while (1) {							\
+	for (;;) {							\
+		int jmploop = 0;					\
 		while (!(defz op z[bufidx])) {				\
 			bufidx++;					\
 			if (bufidx == bufw) {				\
 				x += bufidx - idx;			\
-				goto nextloop;				\
+				jmploop = 1;				\
+				break;					\
 			}						\
 		}							\
+		if (jmploop) break;					\
 		x += bufidx - idx;					\
 		idx = bufidx;						\
     									\
@@ -124,16 +127,17 @@ while (w) {								\
 			if (bufidx == bufw) {				\
 				skipping += bufidx - idx;		\
 				idx = bufidx;				\
-				goto nextloop;				\
+				jmploop = 1;				\
+				break;					\
 			}						\
 		}							\
+		if (jmploop) break;					\
 		do_op;							\
 		if (!(zflags & BUF_DISPOSE)) updatez;			\
 		x += skipping + bufidx - idx;				\
 		idx = bufidx;						\
 		skipping = 0;						\
 	}								\
- nextloop:								\
 }									\
 if (skipping) {								\
 	do_op;								\
