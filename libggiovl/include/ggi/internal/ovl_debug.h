@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $
+/* $Id: ovl_debug.h,v 1.5 2004/11/27 01:30:57 soyt Exp $
 ******************************************************************************
 
    OVL debugging macros
@@ -41,13 +41,8 @@
 __BEGIN_DECLS
 
 /* Exported variables */
-#ifdef BUILDING_OVL
-extern uint32     _ovlDebugState;
-extern int        _ovlDebugSync;
-#else
-IMPORTVAR uint32  _ovlDebugState;
-IMPORTVAR int     _ovlDebugSync;
-#endif
+GGIOVLAPIVAR uint32     _ovlDebug;
+
 __END_DECLS
 
 
@@ -62,43 +57,30 @@ __END_DECLS
 #define OVLDEBUG_LIBS		(1<<6)	/*  64 */
 #define OVLDEBUG_EVENTS		(1<<7)	/* 128 */
 
-#define OVLDEBUG_ALL	0xffffffff
+#define OVLDEBUG_ALL	 0x7fffffff
+#define OVLDEBUG_SYNC	 0x80000000
 
-
-#define DEBUG_INFO	__FILE__,__PRETTY_FUNCTION__,__LINE__
-
-#ifdef DEBUG
-#define LIB_ASSERT(x)	\
-	if (!(x))	\
-		fprintf(stderr,"LIBOVL:%s:%s:%d: assertion \"%s\" failed.\n", DEBUG_INFO, #x);
-#define APP_ASSERT(x)	\
-	if (!(x))	\
-		fprintf(stderr,"LIBOVL:%s:%s:%d: APPLICATION ERROR: assertion \"%s\" failed.\n", DEBUG_INFO, #x);
-#else
-#define LIB_ASSERT(x)	do{}while(0)
-#define APP_ASSERT(x)	do{}while(0)
-#endif
-
+#define OVLDEBUG_ISSYNC  (_ovlDebug&OVLDEBUG_SYNC)
 
 #ifdef __GNUC__
 
 #ifdef DEBUG
-#define OVLDPRINT(args...)	   if (_ovlDebugState) { ggDPrintf(_ovlDebugSync, "LibOVL",args); }
-#define OVLDPRINT_CORE(args...)   if (_ovlDebugState & OVLDEBUG_CORE) { ggDPrintf(_ovlDebugSync,"LibOVL",args); }
-#define OVLDPRINT_MODE(args...)   if (_ovlDebugState & OVLDEBUG_MODE) { ggDPrintf(_ovlDebugSync,"LibOVL",args); }
-#define OVLDPRINT_COLOR(args...)  if (_ovlDebugState & OVLDEBUG_COLOR) { ggDPrintf(_ovlDebugSync,"LibOVL",args); }
-#define OVLDPRINT_DRAW(args...)   if (_ovlDebugState & OVLDEBUG_DRAW) { ggDPrintf(_ovlDebugSync,"LibOVL",args); }
-#define OVLDPRINT_MISC(args...)   if (_ovlDebugState & OVLDEBUG_MISC) { ggDPrintf(_ovlDebugSync,"LibOVL",args); }
-#define OVLDPRINT_LIBS(args...)   if (_ovlDebugState & OVLDEBUG_LIBS) { ggDPrintf(_ovlDebugSync,"LibOVL",args); }
-#define OVLDPRINT_EVENTS(args...) if (_ovlDebugState & OVLDEBUG_EVENTS) { ggDPrintf(_ovlDebugSync,"LibOVL",args); }
+#define OVLDPRINT(args...)        if (_ovlDebug & OVLDEBUG_ALL)    ggDPrintf(OVLDEBUG_ISSYNC,"LibOVL",args)
+#define OVLDPRINT_CORE(args...)   if (_ovlDebug & OVLDEBUG_CORE)   ggDPrintf(OVLDEBUG_ISSYNC,"LibOVL",args)
+#define OVLDPRINT_MODE(args...)   if (_ovlDebug & OVLDEBUG_MODE)   ggDPrintf(OVLDEBUG_ISSYNC,"LibOVL",args)
+#define OVLDPRINT_COLOR(args...)  if (_ovlDebug & OVLDEBUG_COLOR)  ggDPrintf(OVLDEBUG_ISSYNC,"LibOVL",args)
+#define OVLDPRINT_DRAW(args...)   if (_ovlDebug & OVLDEBUG_DRAW)   ggDPrintf(OVLDEBUG_ISSYNC,"LibOVL",args)
+#define OVLDPRINT_MISC(args...)   if (_ovlDebug & OVLDEBUG_MISC)   ggDPrintf(OVLDEBUG_ISSYNC,"LibOVL",args)
+#define OVLDPRINT_LIBS(args...)   if (_ovlDebug & OVLDEBUG_LIBS)   ggDPrintf(OVLDEBUG_ISSYNC,"LibOVL",args)
+#define OVLDPRINT_EVENTS(args...) if (_ovlDebug & OVLDEBUG_EVENTS) ggDPrintf(OVLDEBUG_ISSYNC,"LibOVL",args)
 #else /* DEBUG */
 #define OVLDPRINT(args...)		do{}while(0)
-#define OVLDPRINT_CORE(args...)	do{}while(0)
-#define OVLDPRINT_MODE(args...)	do{}while(0)
+#define OVLDPRINT_CORE(args...)		do{}while(0)
+#define OVLDPRINT_MODE(args...)		do{}while(0)
 #define OVLDPRINT_COLOR(args...)	do{}while(0)
-#define OVLDPRINT_DRAW(args...)	do{}while(0)
-#define OVLDPRINT_MISC(args...)	do{}while(0)
-#define OVLDPRINT_LIBS(args...)	do{}while(0)
+#define OVLDPRINT_DRAW(args...)		do{}while(0)
+#define OVLDPRINT_MISC(args...)		do{}while(0)
+#define OVLDPRINT_LIBS(args...)		do{}while(0)
 #define OVLDPRINT_EVENTS(args...)	do{}while(0)
 #endif /* DEBUG */
 
@@ -106,125 +88,29 @@ __END_DECLS
 
 __BEGIN_DECLS
 
-static inline void OVLDPRINT(const char *form,...)
-{
 #ifdef DEBUG
-	if (_ovlDebugState) {
-		va_list args;
+#define OVLDPRINTIF(mask) do {                   \
+    if (_ovlDebug & mask) {                      \
+	    va_list args;                        \
+	    fprintf(stderr, "LibOVL: ");         \
+	    va_start(args, form);                \
+	    vfprintf(stderr, form, args);        \
+	    va_end(args);                        \
+	    if (OVLDEBUG_ISSYNC) fflush(stderr); \
+    }                                            \
+} while(0)
+#else /* DEBUG */
+#define OVLDPRINTIF(mask)  do{}while(0)
+#endif  /* DEBUG */
 
-		fprintf(stderr, "OVL: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_ovlDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void OVLDPRINT_CORE(const char *form,...)
-{
-#ifdef DEBUG
-	if (_ovlDebugState & OVLDEBUG_CORE) {
-		va_list args;
-
-		fprintf(stderr, "OVL: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_ovlDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void OVLDPRINT_MODE(const char *form,...)
-{
-#ifdef DEBUG
-	if (_ovlDebugState & OVLDEBUG_MODE) {
-		va_list args;
-
-		fprintf(stderr, "OVL: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_ovlDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void OVLDPRINT_COLOR(const char *form,...)
-{
-#ifdef DEBUG
-	if (_ovlDebugState & OVLDEBUG_COLOR) {
-		va_list args;
-
-		fprintf(stderr, "OVL: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_ovlDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void OVLDPRINT_DRAW(const char *form,...)
-{
-#ifdef DEBUG
-	if (_ovlDebugState & OVLDEBUG_DRAW) {
-		va_list args;
-
-		fprintf(stderr, "OVL: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_ovlDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void OVLDPRINT_MISC(const char *form,...)
-{
-#ifdef DEBUG
-	if (_ovlDebugState & OVLDEBUG_MISC) {
-		va_list args;
-
-		fprintf(stderr, "OVL: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_ovlDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void OVLDPRINT_LIBS(const char *form,...)
-{
-#ifdef DEBUG
-	if (_ovlDebugState & OVLDEBUG_LIBS) {
-		va_list args;
-
-		fprintf(stderr, "OVL: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_ovlDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void OVLDPRINT_EVENTS(const char *form,...)
-{
-#ifdef DEBUG
-	if (_ovlDebugState & OVLDEBUG_EVENTS) {
-		va_list args;
-
-		fprintf(stderr, "OVL: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_ovlDebugSync) fflush(stderr);
-	}
-#endif
-}
+static inline void OVLDPRINT(const char *form,...)        { OVLDPRINTIF(OVLDEBUG_ALL);    }
+static inline void OVLDPRINT_CORE(const char *form,...)   { OVLDPRINTIF(OVLDEBUG_CORE);   }
+static inline void OVLDPRINT_MODE(const char *form,...)   { OVLDPRINTIF(OVLDEBUG_MODE);   }
+static inline void OVLDPRINT_COLOR(const char *form,...)  { OVLDPRINTIF(OVLDEBUG_COLOR);  }
+static inline void OVLDPRINT_DRAW(const char *form,...)   { OVLDPRINTIF(OVLDEBUG_DRAW);   }
+static inline void OVLDPRINT_MISC(const char *form,...)   { OVLDPRINTIF(OVLDEBUG_MISC);   }
+static inline void OVLDPRINT_LIBS(const char *form,...)   { OVLDPRINTIF(OVLDEBUG_LIBS);   }
+static inline void OVLDPRINT_EVENTS(const char *form,...) { OVLDPRINTIF(OVLDEBUG_EVENTS); }
 
 __END_DECLS
 
@@ -233,12 +119,12 @@ __END_DECLS
 #ifdef DEBUG
 #define OVL_ASSERT(x,str) \
 { if (!(x)) { \
-	fprintf(stderr,"OVL:%s:%d: INTERNAL ERROR: %s\n",__FILE__,__LINE__,str); \
+	fprintf(stderr,"LibOVL:%s:%d: INTERNAL ERROR: %s\n",__FILE__,__LINE__,str); \
 	exit(1); \
 } }
 #define OVL_APPASSERT(x,str) \
 { if (!(x)) { \
-	fprintf(stderr,"OVL:%s:%d: APPLICATION ERROR: %s\n",__FILE__,__LINE__,str); \
+	fprintf(stderr,"LibOVL:%s:%d: APPLICATION ERROR: %s\n",__FILE__,__LINE__,str); \
 	exit(1); \
 } }
 #else /* DEBUG */

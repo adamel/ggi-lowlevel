@@ -1,4 +1,4 @@
-/* $Id: cb.c,v 1.5 2004/11/03 21:51:43 cegger Exp $
+/* $Id: cb.c,v 1.6 2004/11/03 21:54:47 cegger Exp $
 ******************************************************************************
 
    LibOVL: Coordinate Base functions
@@ -65,7 +65,7 @@ ggi_ll_cb_t _ovl_match_cb(ggiGA_resource_handle motor, ggi_ll_cb_t cb) {
 ggi_ll_cb_t _ovl_new_cb(ggiOvl_t ovl, ggi_ll_cb_t cb) {
 	ggi_ll_cb_t result;
 
-	LIB_ASSERT(ovl != NULL);
+	OVL_ASSERT(ovl != NULL);
 
 	/* Create the new structure. */
 	result = malloc(sizeof(struct ggi_ll_cb));
@@ -223,7 +223,7 @@ int ggiOvlSetCoordBase(ggiOvl_t ovl, enum ggi_ll_coordbase units,
 		struct ggiGA_resource_props *motorp;
 
 		motor = ggiOvlGetMotorHandle(ovl);
-		LIB_ASSERT(motor);
+		OVL_ASSERT(motor);
 		motorp = ggiGAGetProperties(motor);
 
 		if (units & LL_COORDBASE_SUBUNITS) {

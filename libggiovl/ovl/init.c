@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $
+/* $Id: init.c,v 1.16 2004/09/18 12:28:38 cegger Exp $
 ******************************************************************************
 
    LibOVL: extension initialization.
@@ -46,8 +46,7 @@ static char     *_ovlconffile      = _ovlconfstub+OVLTAGLEN;
 static ggiGA_resource_list reqdummy = NULL;
 
 
-int _ovlDebugSync = 0;
-uint32 _ovlDebugState = 0;
+uint32 _ovlDebug = 0;
 
 
 
@@ -134,18 +133,20 @@ int ggiOvlInit(void)
 
 	_ovlLibIsUp++;
 	if (_ovlLibIsUp > 1) return 0; /* Initialize only at first call. */
-
-	str = getenv("OVL_DEBUG");
-	if (str != NULL) {
-		_ovlDebugState = atoi(str);
-		OVLDPRINT_CORE("Debugging=%d\n", _ovlDebugState);
-	}	/* if */
-
+	
+	
 	str = getenv("OVL_DEBUGSYNC");
 	if (str != NULL) {
-		_ovlDebugSync = 1;
-	}	/* if */
-
+		_ovlDebug |= OVLDEBUG_SYNC;
+	}
+	
+	str = getenv("OVL_DEBUG");
+	if (str != NULL) {
+		_ovlDebug |= atoi(str) & OVLDEBUG_ALL;
+		OVLDPRINT_CORE("%s Debugging=%d\n",
+			       OVLDEBUG_ISSYNC ? "sync" : "async",
+			       _ovlDebug);
+	}
 
 	err = ggLoadConfig(_ovlconffile, &_ovlConfigHandle);
 	if (err != GGI_OK) {
@@ -266,7 +267,7 @@ int ggiOvlDetach(ggi_visual_t vis)
 	if (rc != 0) return rc;
 
 	rc = ggiGAGet(vis, &list);
-	LIB_ASSERT(rc == GALLOC_OK);
+	OVL_ASSERT(rc == GALLOC_OK);
 
 	current = list;
 	while (current != NULL) {
@@ -284,14 +285,14 @@ int ggiOvlDetach(ggi_visual_t vis)
 			type == GA_RT_VIDEO)
 		{
 			rc = ggiGARelease(vis, &list, &current);
-			LIB_ASSERT(rc == GALLOC_OK);
+			OVL_ASSERT(rc == GALLOC_OK);
 		}	/* if */
 
 		current = next;
 	}	/* while */
 
 	rc = ggiGAEmptyList(&list);
-	LIB_ASSERT(rc == GALLOC_OK);
+	OVL_ASSERT(rc == GALLOC_OK);
 
 	if (priv != NULL) {
 		free(priv);

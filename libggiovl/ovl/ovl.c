@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $
+/* $Id: ovl.c,v 1.27 2004/09/18 12:28:38 cegger Exp $
 ******************************************************************************
 
    LibOVL: misc API functions
@@ -93,7 +93,7 @@ int ggiOvlClearMotorProperties(struct ggiGA_resource_props *prop)
 	APP_ASSERT(prop != NULL);
 
 	rc = ggiGAClearMotorProperties(prop);
-	LIB_ASSERT(rc == GALLOC_OK);
+	OVL_ASSERT(rc == GALLOC_OK);
 
 	/* Add Ovl-specific massaging here */
 
@@ -107,7 +107,7 @@ int ggiOvlClearCarbProperties(struct ggiGA_resource_props *prop)
 	APP_ASSERT(prop != NULL);
 
 	rc = ggiGAClearCarbProperties(prop);
-	LIB_ASSERT(rc == GALLOC_OK);
+	OVL_ASSERT(rc == GALLOC_OK);
 
 	/* Add Ovl-specific massaging here */
 
@@ -121,7 +121,7 @@ int ggiOvlClearTankProperties(struct ggiGA_resource_props *prop)
 	APP_ASSERT(prop != NULL);
 
 	rc = ggiGAClearTankProperties(prop);
-	LIB_ASSERT(rc == GALLOC_OK);
+	OVL_ASSERT(rc == GALLOC_OK);
 
 	/* Add Ovl-specific massaging here */
 
@@ -218,7 +218,7 @@ int ggiOvlGetPriority(ggiOvl_t ovl, uint32 *slot)
 
 	ovlext = OVL_LL(ovl);
 
-	LIB_ASSERT(ovlext);
+	OVL_ASSERT(ovlext);
 
 	*slot = ovlext->slot;
 
@@ -228,7 +228,7 @@ int ggiOvlGetPriority(ggiOvl_t ovl, uint32 *slot)
 
 enum ggiOvl_flags ggiOvlGetFlags(ggiOvl_t ovl)
 {
-	LIB_ASSERT(ovl != NULL);
+	OVL_ASSERT(ovl != NULL);
 
 #warning TODO
 
@@ -238,7 +238,7 @@ enum ggiOvl_flags ggiOvlGetFlags(ggiOvl_t ovl)
 
 int _ggiOvlSync(ggiOvl_t ovl)
 {
-	LIB_ASSERT(ovl != NULL);
+	OVL_ASSERT(ovl != NULL);
 
 #warning TODO
 

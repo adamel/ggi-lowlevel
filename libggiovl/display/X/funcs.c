@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $
+/* $Id: funcs.c,v 1.11 2004/09/18 12:28:37 cegger Exp $
 ******************************************************************************
 
    OVL implementation for X target - API functions.
@@ -61,7 +61,7 @@ int OVL_X_tie(ggi_visual_t vis, ggiOvl_t ovl)
 		ovl->Ovltype.sprite.target = (void *)sprite;
 
 		sprite->sprite = ggiGAGetPriv(ovl->res_handle_tank);
-		LIB_ASSERT(sprite->sprite != NULL);
+		OVL_ASSERT(sprite->sprite != NULL);
 		if (!sprite->sprite) {
 			free(sprite);
 			rc = GALLOC_EFAILED;
@@ -83,7 +83,7 @@ int OVL_X_tie(ggi_visual_t vis, ggiOvl_t ovl)
 		ovl->Ovltype.window.target = (void *)window;
 
 		window->window = ggiGAGetPriv(ovl->res_handle_tank);
-		LIB_ASSERT(window->window != NULL);
+		OVL_ASSERT(window->window != NULL);
 		if (!window->window) {
 			free(window);
 			rc = GALLOC_EFAILED;
@@ -105,7 +105,7 @@ int OVL_X_tie(ggi_visual_t vis, ggiOvl_t ovl)
 		ovl->Ovltype.video.target = (void *)video;
 
 		video->video = ggiGAGetPriv(ovl->res_handle_tank);
-		LIB_ASSERT(video->video != NULL);
+		OVL_ASSERT(video->video != NULL);
 		if (!video->video) {
 			free(video);
 			rc = GALLOC_EFAILED;
@@ -199,7 +199,7 @@ int OVL_X_setimage(ggiOvl_t ovl, ggi_visual_t vis,
 						col.b*50) / 256;
 
 					pix = (int)rint((double)(pix / 65536.0f));
-					LIB_ASSERT(pix == 0 || pix == 1);
+					OVL_ASSERT(pix == 0 || pix == 1);
 
 					i = yy * ovl->w + xx;
 
@@ -532,7 +532,7 @@ int OVL_X_disable(ggiOvl_t ovl)
 
 int OVL_X_setsize(ggiOvl_t ovl, long w, long h)
 {
-	LIB_ASSERT(ovl != NULL);
+	OVL_ASSERT(ovl != NULL);
 
 #warning TODO
 
@@ -543,7 +543,7 @@ int OVL_X_setsize(ggiOvl_t ovl, long w, long h)
 
 int OVL_X_setpriority(ggiOvl_t ovl, uint32 slot, int swap)
 {
-	LIB_ASSERT(ovl != NULL);
+	OVL_ASSERT(ovl != NULL);
 
 #warning TODO
 
@@ -554,7 +554,7 @@ int OVL_X_setpriority(ggiOvl_t ovl, uint32 slot, int swap)
 
 int OVL_X_setflags(ggiOvl_t ovl, enum ggiOvl_flags flags)
 {
-	LIB_ASSERT(ovl != NULL);
+	OVL_ASSERT(ovl != NULL);
 
 #warning TODO
 
@@ -565,7 +565,7 @@ int OVL_X_setflags(ggiOvl_t ovl, enum ggiOvl_flags flags)
 
 int OVL_X_setzoom(ggiOvl_t ovl, long x, long y, long w, long h, int keep_ratio)
 {
-	LIB_ASSERT(ovl != NULL);
+	OVL_ASSERT(ovl != NULL);
 
 
 #warning Convert x,y,w and h to unit set in ovl->cb
