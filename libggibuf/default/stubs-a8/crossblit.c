@@ -1,4 +1,4 @@
-/* $Id: crossblit.c,v 1.12 2004/01/25 11:26:51 cegger Exp $
+/* $Id: crossblit.c,v 1.13 2004/01/25 14:26:35 cegger Exp $
 ******************************************************************************
 
    Graphics library for GGI.
@@ -62,8 +62,8 @@ GGI_stubs_a8_crossblit(ggi_visual * src, int sx, int sy, int w, int h,
 	    !(dpix = calloc((size_t) w, pack_size(dst, w))) ||
 	    !(scol = calloc((size_t) w, sizeof(ggi_color))) ||
 	    !(dcol = calloc((size_t) w, sizeof(ggi_color)))
-	    || !(sa = calloc((size_t) w, 1))
-	    || !(da = calloc((size_t) w, 1))) {
+	    || !(sa = calloc((size_t) w, (size_t) (1)))
+	    || !(da = calloc((size_t) w, (size_t) (1)))) {
 		if (spix)
 			free(spix);
 		if (dpix)
@@ -93,11 +93,13 @@ GGI_stubs_a8_crossblit(ggi_visual * src, int sx, int sy, int w, int h,
 			dst->opcolor->unpackpixels(dst, dpix, dcol, w);
 			/* get the alpha values */
 			sstops->storage2mem(sststate, (size_t) sx,
-					    (size_t) (sy + y), 0, sa, 1,
-					    (size_t) (w), 1);
+					    (size_t) (sy + y),
+					    (size_t) (0), sa, (size_t) (1),
+					    (size_t) (w), (size_t) (1));
 			dstops->storage2mem(dststate, (size_t) dx,
-					    (size_t) (dy + y), 0, da, 1,
-					    (size_t) (w), 1);
+					    (size_t) (dy + y),
+					    (size_t) (0), da, (size_t) (1),
+					    (size_t) (w), (size_t) (1));
 			/* blend */
 			blend(dst, daflags, scol, dcol, sa, da, w);
 			/* pack */
@@ -109,9 +111,11 @@ GGI_stubs_a8_crossblit(ggi_visual * src, int sx, int sy, int w, int h,
 			/* put back the alpha values */
 			if (!(daflags & BUF_DISPOSE))
 				dstops->mem2storage(dststate, (size_t) dx,
-						    (size_t) (dy + y), 0,
-						    da, 1, (size_t) (w),
-						    1);
+						    (size_t) (dy + y),
+						    (size_t) (0), da,
+						    (size_t) (1),
+						    (size_t) (w),
+						    (size_t) (1));
 	} else {
 		/* same for the case that src has no alpha buffer or the BUF_PUTGET
 		   flag is not set (use foreground alpha value of the target visual) */
@@ -124,8 +128,9 @@ GGI_stubs_a8_crossblit(ggi_visual * src, int sx, int sy, int w, int h,
 			src->opcolor->unpackpixels(src, spix, scol, w);
 			dst->opcolor->unpackpixels(dst, dpix, dcol, w);
 			dstops->storage2mem(dststate, (size_t) dx,
-					    (size_t) (dy + y), 0, da, 1,
-					    (size_t) (w), 1);
+					    (size_t) (dy + y),
+					    (size_t) (0), da, (size_t) (1),
+					    (size_t) (w), (size_t) (1));
 			blend1(dst, daflags, scol, dcol, sa1, da, w);
 			dst->opcolor->packcolors(dst, dpix, dcol, w);
 			LIBGGI_BUFEXT(dst)->old_opdraw->puthline(dst, dx,
@@ -133,9 +138,11 @@ GGI_stubs_a8_crossblit(ggi_visual * src, int sx, int sy, int w, int h,
 								 dpix);
 			if (!(daflags & BUF_DISPOSE))
 				dstops->mem2storage(dststate, (size_t) dx,
-						    (size_t) (dy + y), 0,
-						    da, 1, (size_t) (w),
-						    1);
+						    (size_t) (dy + y),
+						    (size_t) (0), da,
+						    (size_t) (1),
+						    (size_t) (w),
+						    (size_t) (1));
 		}
 	}
 

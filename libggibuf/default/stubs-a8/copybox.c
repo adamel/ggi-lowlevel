@@ -1,4 +1,4 @@
-/* $Id: copybox.c,v 1.12 2004/01/25 11:26:48 cegger Exp $
+/* $Id: copybox.c,v 1.13 2004/01/25 14:26:35 cegger Exp $
 ******************************************************************************
 
    Graphics library for GGI.
@@ -55,8 +55,8 @@ GGI_stubs_a8_copybox(ggi_visual * vis, int sx, int sy, int w, int h,
 	    !(dpix = calloc((size_t) w, pack_size(vis, w))) ||
 	    !(scol = calloc((size_t) w, sizeof(ggi_color))) ||
 	    !(dcol = calloc((size_t) w, sizeof(ggi_color)))
-	    || !(sa = calloc((size_t) w, 1))
-	    || !(da = calloc((size_t) w, 1))) {
+	    || !(sa = calloc((size_t) w, (size_t) (1)))
+	    || !(da = calloc((size_t) w, (size_t) (1)))) {
 		if (spix)
 			free(spix);
 		if (dpix)
@@ -88,12 +88,18 @@ GGI_stubs_a8_copybox(ggi_visual * vis, int sx, int sy, int w, int h,
 							   w);
 				stops->storage2mem(ststate, (size_t) sx,
 						   (size_t) (sy + h - y -
-							     1), 0, sa, 1,
-						   (size_t) (w), 1);
+							     1),
+						   (size_t) (0), sa,
+						   (size_t) (1),
+						   (size_t) (w),
+						   (size_t) (1));
 				stops->storage2mem(ststate, (size_t) dx,
 						   (size_t) (dy + h - y -
-							     1), 0, da, 1,
-						   (size_t) (w), 1);
+							     1),
+						   (size_t) (0), da,
+						   (size_t) (1),
+						   (size_t) (w),
+						   (size_t) (1));
 				blend(vis, aflags, scol, dcol, sa, da, w);
 				vis->opcolor->packcolors(vis, dpix, dcol,
 							 w);
@@ -106,10 +112,12 @@ GGI_stubs_a8_copybox(ggi_visual * vis, int sx, int sy, int w, int h,
 							   (size_t) (dy +
 								     h -
 								     y -
-								     1), 0,
-							   da, 1,
+								     1),
+							   (size_t) (0),
+							   da,
+							   (size_t) (1),
 							   (size_t) (w),
-							   1);
+							   (size_t) (1));
 		} else
 			for (y = 0; y < h; y++) {
 				LIBGGI_BUFEXT(vis)->old_opdraw->
@@ -121,11 +129,17 @@ GGI_stubs_a8_copybox(ggi_visual * vis, int sx, int sy, int w, int h,
 				vis->opcolor->unpackpixels(vis, dpix, dcol,
 							   w);
 				stops->storage2mem(ststate, (size_t) sx,
-						   (size_t) (sy + y), 0,
-						   sa, 1, (size_t) (w), 1);
+						   (size_t) (sy + y),
+						   (size_t) (0), sa,
+						   (size_t) (1),
+						   (size_t) (w),
+						   (size_t) (1));
 				stops->storage2mem(ststate, (size_t) dx,
-						   (size_t) (dy + y), 0,
-						   da, 1, (size_t) (w), 1);
+						   (size_t) (dy + y),
+						   (size_t) (0), da,
+						   (size_t) (1),
+						   (size_t) (w),
+						   (size_t) (1));
 				blend(vis, aflags, scol, dcol, sa, da, w);
 				vis->opcolor->packcolors(vis, dpix, dcol,
 							 w);
@@ -135,10 +149,12 @@ GGI_stubs_a8_copybox(ggi_visual * vis, int sx, int sy, int w, int h,
 					stops->mem2storage(ststate,
 							   (size_t) dx,
 							   (size_t) (dy +
-								     y), 0,
-							   da, 1,
+								     y),
+							   (size_t) (0),
+							   da,
+							   (size_t) (1),
 							   (size_t) (w),
-							   1);
+							   (size_t) (1));
 	} else {
 		sa1 = (GGI_LL_GC(abuf))->fgsrc;
 		if (sy < dy)
@@ -155,8 +171,11 @@ GGI_stubs_a8_copybox(ggi_visual * vis, int sx, int sy, int w, int h,
 							   w);
 				stops->storage2mem(ststate, (size_t) dx,
 						   (size_t) (dy + h - y -
-							     1), 0, da, 1,
-						   (size_t) (w), 1);
+							     1),
+						   (size_t) (0), da,
+						   (size_t) (1),
+						   (size_t) (w),
+						   (size_t) (1));
 				blend1(vis, aflags, scol, dcol, sa1, da,
 				       w);
 				vis->opcolor->packcolors(vis, dpix, dcol,
@@ -170,10 +189,12 @@ GGI_stubs_a8_copybox(ggi_visual * vis, int sx, int sy, int w, int h,
 							   (size_t) (dy +
 								     h -
 								     y -
-								     1), 0,
-							   da, 1,
+								     1),
+							   (size_t) (0),
+							   da,
+							   (size_t) (1),
 							   (size_t) (w),
-							   1);
+							   (size_t) (1));
 		} else
 			for (y = 0; y < h; y++) {
 				LIBGGI_BUFEXT(vis)->old_opdraw->
@@ -185,8 +206,11 @@ GGI_stubs_a8_copybox(ggi_visual * vis, int sx, int sy, int w, int h,
 				vis->opcolor->unpackpixels(vis, dpix, dcol,
 							   w);
 				stops->storage2mem(ststate, (size_t) dx,
-						   (size_t) (dy + y), 0,
-						   da, 1, (size_t) (w), 1);
+						   (size_t) (dy + y),
+						   (size_t) (0), da,
+						   (size_t) (1),
+						   (size_t) (w),
+						   (size_t) (1));
 				blend1(vis, aflags, scol, dcol, sa1, da,
 				       w);
 				vis->opcolor->packcolors(vis, dpix, dcol,
@@ -197,10 +221,12 @@ GGI_stubs_a8_copybox(ggi_visual * vis, int sx, int sy, int w, int h,
 					stops->mem2storage(ststate,
 							   (size_t) dx,
 							   (size_t) (dy +
-								     y), 0,
-							   da, 1,
+								     y),
+							   (size_t) (0),
+							   da,
+							   (size_t) (1),
 							   (size_t) (w),
-							   1);
+							   (size_t) (1));
 			}
 	}
 
