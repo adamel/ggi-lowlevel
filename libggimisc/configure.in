@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.18 2003/05/09 22:10:32 cegger Exp $
+dnl $Id: configure.in,v 1.19 2004/04/25 20:19:21 pekberg Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -27,6 +27,7 @@ build_fbdev_target="auto"
 build_svgalib_target="auto"
 dnl build_x_target="auto"
 build_x_target="no"  # x-target is disabled until someone updated it
+build_directx_target="auto"
 
 dnl ========================================================================
 dnl Checks for programs.
@@ -90,6 +91,9 @@ dnl FreeBSD specific Targets
 
 
 dnl Win32 specific Targets
+AC_ARG_ENABLE(directx,
+[  --disable-directx             don't build the directx target],
+build_directx_target=$enableval)
 
 
 dnl Helpers
@@ -107,7 +111,12 @@ dnl Checks for header files.
 dnl Check for standard C headers
 AC_HEADER_STDC
 dnl - Check for other headers
-AC_CHECK_HEADERS(ggi/ggi.h linux/fb.h)
+AC_CHECK_HEADERS(ggi/ggi.h linux/fb.h windows.h)
+
+AC_CHECK_HEADERS(ddraw.h, [], [],
+	[#ifdef HAVE_WINDOWS_H
+	 # include <windows.h>
+	 #endif])
 
 dnl - Must have these extra headers to build.
 
@@ -177,6 +186,11 @@ int i =  FB_VBLANK_VBLANKING;
     build_fbdev_target="no")
 fi
 
+dnl If ddraw.h was not found above we disable the "directx" target.
+if test "x$ac_cv_header_ddraw_h" != "xyes"; then
+  build_directx_target="no"
+fi
+
 
 dnl ========================================================================
 dnl - Check for targets
@@ -207,6 +221,16 @@ if test "x$build_x_target" = "xno"; then
 else
   DISPLAYSUBDIRS="$DISPLAYSUBDIRS X"
   build_x_target="yes"
+  AC_MSG_RESULT(yes)
+fi
+
+
+AC_MSG_CHECKING(if we should build directx  target)
+if test "x$build_directx_target" = "xno"; then
+  AC_MSG_RESULT(no)
+else
+  DISPLAYSUBDIRS="$DISPLAYSUBDIRS directx"
+  build_directx_target="yes"
   AC_MSG_RESULT(yes)
 fi
 
@@ -274,6 +298,7 @@ display/Makefile
 display/X/Makefile
 display/svgalib/Makefile
 display/fbdev/Makefile
+display/directx/Makefile
 demos/Makefile
 doc/Makefile
 doc/man/Makefile
