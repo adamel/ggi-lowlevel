@@ -1,4 +1,4 @@
-/* $Id: copybox.c,v 1.2 2003/12/12 18:52:26 agraef Exp $
+/* $Id: copybox.c,v 1.3 2003/12/12 20:25:20 cegger Exp $
 ******************************************************************************
 
    Graphics library for GGI.
@@ -48,7 +48,7 @@ int GGI_stubs_a8_copybox(ggi_visual * vis, int sx, int sy, int w, int h,
 
 	LIBGGICLIP_COPYBOX(vis, sx, sy, w, h, dx, dy);
 
-	if (sx == dx && sy == dy || w <= 0 || h <= 0)
+	if ((sx == dx && sy == dy) || (w <= 0) || (h <= 0))
 		return 0;
 
 	/* allocate line buffers */
