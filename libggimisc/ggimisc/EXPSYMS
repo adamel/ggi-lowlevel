@@ -2,9 +2,7 @@ ggiMiscInit
 ggiMiscExit
 ggiMiscAttach
 ggiMiscDetach
-
 _ggiMiscID
-
 ggiSetSplitline
 ggiGetRayPos
 ggiWaitRayPos
