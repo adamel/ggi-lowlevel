@@ -89,7 +89,7 @@ int GGIMISC_directx_GetRayPos(ggi_visual *vis, sint32 *x, sint32 *y)
 		*y = line;
 	else
 		*y = -1;
-	*x = 0;
+	*x = GGI_RP_DONTCARE;
 
 	IDirectDraw_Release(lpdd);
 	return *y < 0 ? -1 : 0;
