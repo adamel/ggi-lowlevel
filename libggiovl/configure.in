@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.7 2002/01/12 16:46:29 cegger Exp $
+dnl $Id: configure.in,v 1.8 2002/11/27 21:58:45 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -6,7 +6,7 @@ AC_PREREQ(2.13)
 AC_INIT(include/ggi/ovl.h)
 
 dnl Put the name and version of the package here
-AM_INIT_AUTOMAKE(libovl,1.0.0,-)
+AM_INIT_AUTOMAKE(libggiovl,1.0.0,-)
 
 AM_MAINTAINER_MODE
 AM_DISABLE_STATIC
@@ -17,7 +17,7 @@ dnl Set some defaults
 
 PATHTAG="pAtHTAg"
 TAGLEN="7"
-ovl_conffile="libovl.conf"
+ovl_conffile="libggiovl.conf"
 ggi_subdir="ggi"
 
 use_debug="yes"
@@ -236,7 +236,7 @@ display/X/Makefile
 demos/Makefile
 doc/Makefile
 m4/Makefile
-libovl.conf
+libggiovl.conf
 )
 
 if test "$ggi_missing_part" = "yes"; then 
