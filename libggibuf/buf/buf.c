@@ -348,10 +348,11 @@ ggiBuf_t ggiBufCreateAlpha(ggi_visual_t vis, ggiBuf_t forthis,
 
 int ggiBufDestroyBuffer(ggiBuf_t *buf)
 {
+#if 0
 	ggiGA_resource_handle handle = NULL;
 	ggi_visual_t vis;
 	int rc;
-#if 0
+
 	if (buf == NULL) return GGI_EARGINVAL;
 	if (buf[0] == NULL) return GGI_EARGINVAL;
 

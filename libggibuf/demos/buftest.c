@@ -33,7 +33,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 #include <ggi/buf.h>
 
 
-void drawsquares(ggi_visual_t vis, ggiBuf_t z, ggiBuf_t a, 
+static void drawsquares(ggi_visual_t vis, ggiBuf_t z, ggiBuf_t a, 
 		 int x, int y, int w, int h,
 		 char *title)
 {
@@ -81,8 +81,8 @@ void drawsquares(ggi_visual_t vis, ggiBuf_t z, ggiBuf_t a,
 }	/* drawsquares */
 
 
-void drawthings (ggi_visual_t vis, ggiBuf_t z,
-		 int x, int y, int w, int h, int bgval, double phase,
+static void drawthings (ggi_visual_t vis, ggiBuf_t z,
+		 int x, int y, int w, int h, ggi_bufval bgval, double phase,
 		 char *title)
 {
 	int i;
@@ -117,7 +117,7 @@ void drawthings (ggi_visual_t vis, ggiBuf_t z,
 		bw = w / 10 - sini * w / 100;
 		bh = h / 10 - sini * h / 100;
 		ggiSetGCForeground(vis, ggiMapColor(vis, &c));
-		ggiBufSetGCForeground(z, 127 + 127 * sini);
+		ggiBufSetGCForeground(z, (ggi_bufval)(127 + 127 * sini));
 		ggiDrawBox(vis, 
 			(int)floor(x + w/2 + w * sini/6) - bw/2, 
 			(int)floor(y + h/2 + h * cosi/3) - bh/2,
@@ -138,7 +138,7 @@ void drawthings (ggi_visual_t vis, ggiBuf_t z,
 		c.b = (int)(65535 + 65535 * sini)/2;
 
 		ggiSetGCForeground(vis, ggiMapColor(vis, &c));
-		ggiBufSetGCForeground(z, 127 - 127 * sini);
+		ggiBufSetGCForeground(z, (ggi_bufval)(127 - 127 * sini));
 
 		sini = sin(phase + 3.14159265 * 2 * (double)i/numobjs); 
 		cosi = cos(phase + 3.14159265 * 2 * (double)i/numobjs);
@@ -270,9 +270,12 @@ int main(void)
 
 	for (i = 0; i < mode.visible.y; i++) {
 		if (i % 9) {
-			ggiBufConst2Buf(a, 0, i, 0, ((i % 9) << 5) - 1, mode.visible.x, 1);
+			ggiBufConst2Buf(a, 0, (size_t)(i), 0,
+					(size_t)(((i % 9) << 5) - 1),
+					(size_t)(mode.visible.x), (size_t)(1));
 		} else {
-			ggiBufConst2Buf(a, 0, i, 0, 0, mode.visible.x, 1);
+			ggiBufConst2Buf(a, 0, (size_t)(i), 0, 0,
+					(size_t)(mode.visible.x), (size_t)(1));
 		}	/* if */
 	}	/* for */
 

@@ -280,7 +280,7 @@ int ggiBufClearBuffer(ggiBuf_t buf)
 			       0,		/* yoffset */
 			       0,		/* stride */
 			       gc->bgsrc,	/* bg_val */
-			       ststate->w, ststate->h);
+			       (size_t)ststate->w, (size_t)ststate->h);
 }	/* ggiBufClearBuffer */
 
 int ggiBufGetValue(ggiBuf_t buf, size_t xoffset, size_t yoffset,

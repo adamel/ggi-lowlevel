@@ -90,13 +90,13 @@ ggiBuf_t BUF_Stubs_ggiBuf_tie(ggi_visual_t vis,
 	switch (ggiGAGetType(tank_h)) {
 	case GA_RT_BUFFER_ZBUFFER:
 		ggiBufSetGCFlags(buf, BUF_CMP_LTE);
-		ggiBufSetGCForeground(buf, (1 << ststate->bitdepth) - 1);
+		ggiBufSetGCForeground(buf, (ggi_bufval)((1 << ststate->bitdepth) - 1));
 		ggiBufSetGCBackground(buf, 0);
 		break;
 
 	case GA_RT_BUFFER_ABUFFER:
 		ggiBufSetGCFlags(buf, BUF_BLEND_OVER);
-		ggiBufSetGCForeground(buf, (1 << ststate->bitdepth) - 1);
+		ggiBufSetGCForeground(buf, (ggi_bufval)((1 << ststate->bitdepth) - 1));
 		ggiBufSetGCBackground(buf, 0);
 		break;
 
