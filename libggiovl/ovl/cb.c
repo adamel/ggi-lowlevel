@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $
+/* $Id: cb.c,v 1.4 2004/09/18 12:28:38 cegger Exp $
 ******************************************************************************
 
    LibOVL: Coordinate Base functions
@@ -91,7 +91,7 @@ ggi_ll_cb_t _ovl_new_cb(ggiOvl_t ovl, ggi_ll_cb_t cb) {
  splice:
 	/* Attach the structure to the llobj */
 	GGI_LL_FIT(ovl, GGI_LL_POS_SHIFT, GGI_LL_POS_NUMPTRS);
-	GGI_LL_CB(ovl) = result;
+	GGI_LL_CB_SET(ovl) = result;
 	return result;
 }
 
