@@ -40,7 +40,7 @@ ggiOvl_t ggiOvlTie(ggiGA_resource_handle handle)
 		goto err0;
 	}	/* if */
 
-	if (ggiGAGetState(handle) & GA_STATE_FAILED) {
+	if (ggiGAIsFailed(handle)) {
 		/* libGAlloc failed! */
 		goto err0;
 	}	/* if */
