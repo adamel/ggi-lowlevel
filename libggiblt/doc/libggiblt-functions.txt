@@ -151,7 +151,7 @@ be supported by the blit (this term *rop* is used loosely in LibGGIBlt
 to cover various operations like color keying and alpha blends in
 addition to traditional boolean raster operations.)  See the LibGAlloc
 documentation for a full list of values and their meanings for this
-feild.
+field.
 
 The parameter :p:`flags` determines some behavioral charactersistics
 of the blit when operations or graphics context are altered.  It may
