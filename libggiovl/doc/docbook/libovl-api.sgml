@@ -1,4 +1,6 @@
 <reference id="libovl-api"><title>LibOvl API</title>
 &libovl-api-control;
 &libovl-api-alloc;
+&libovl-api-motor;
+&libovl-api-misc;
 </reference>

@@ -1,0 +1,135 @@
+<refentry id="ggiOvl2Buf">
+
+<refmeta>
+<refentrytitle><function/ggiOvl2Buf/</refentrytitle>
+<manvolnum/3ggi/
+<refmiscinfo/GGI/
+</refmeta>
+
+<refnamediv>
+<refname/ggiOvl2Buf/
+<refpurpose/Represent the data inside an overlay with a LibBuf object/
+</refnamediv>
+
+<refsynopsisdiv><funcsynopsis>
+<funcsynopsisinfo>#include &lt;ggi/ovl.h&gt;</funcsynopsisinfo>
+<funcsynopsisinfo>#include &lt;ggi/buf.h&gt;</funcsynopsisinfo>
+
+<funcprototype>
+<funcdef>void *<function/ggiOvl2Buf/</funcdef>
+<paramdef>
+ggiOvl_t <parameter/Ovl/
+</paramdef>
+</funcprototype>
+
+</funcsynopsis></refsynopsisdiv>
+
+<refsect1>
+<title/Description/
+
+<para>
+<function/ggiOvl2Buf/ creates a LibBuf object corresponding to a LibOvl
+object.  In order to keep the libraries separate on the API level, you
+must cast the returned void* pointer to a LibBuf ggiBuf_t yourself.
+For resources with data buffers, such a sprite bitmaps, the LibBuf_t
+object can be used to load data to/from the data buffer.  For certain
+other resources, a LibBuf object may be useful for use-time (vs resource
+creation-time) configuration of Alpha blending rules, and other such 
+features not accessible through ggiOvlSetFlags.  If still further 
+functionality is needed, such as logical bitwise raster ops, the LibBuf 
+object can be converted into a LibBlt ggiBlt_source_t using ggiBuf2BltSource.
+</para>
+
+</refsect1>
+
+<refsect1>
+<title/Return value/
+
+<para>
+<function/ggiOvl2Buf/ returns a void* pointer which must be cast to type
+ggiBuf_t, or NULL in the event of an error.
+</para>
+
+</refsect1>
+
+<refsect1>
+<title/Examples/
+
+<example>
+<title/Load a texture into a sprite./
+<programlisting>
+
+buf = (ggiBuf_t)ggiOvl2Buf(sprite);
+ggiBufMem2Buf(buf,0,0,0,texture,0,64,64);
+
+</programlisting>
+</example>
+
+</refsect1>
+</refentry>
+
+<refentry id="ggiOvlSetFlags">
+
+<refmeta>
+<refentrytitle><function/ggiOvlSetFlags/</refentrytitle>
+<manvolnum/3ggi/
+<refmiscinfo/GGI/
+</refmeta>
+
+<refnamediv>
+<refname/ggiOvlSetFlags/
+<refname/ggiOvlGetFlags/
+<refpurpose/Change use-time features of an overlay/
+</refnamediv>
+
+<refsynopsisdiv><funcsynopsis>
+<funcsynopsisinfo>#include &lt;ggi/ovl.h&gt;</funcsynopsisinfo>
+
+<funcprototype>
+<funcdef>int <function/ggiOvlSetFlags/</funcdef>
+<paramdef>
+ggiOvl_t <parameter/ovl/
+enum ggiOvl_flags <parameter/flags/
+</paramdef>
+</funcprototype>
+
+<funcprototype>
+<funcdef>int <function/ggiOvlGetFlags/</funcdef>
+<paramdef>
+ggiOvl_t <parameter/ovl/
+enum ggiOvl_flags *<parameter/flags/
+</paramdef>
+</funcprototype>
+
+</funcsynopsis></refsynopsisdiv>
+
+<refsect1>
+<title/Description/
+
+<para>
+<function/ggiOvlSetFlags/ sets the use-time flags on a resource,
+for example, to enable or disable mouse autotracking or transparency
+in a mouse cursor.  Available flags:
+
+ (TODO: Get those flags in one place and doc this)
+
+</para>
+
+<para>
+<function/ggiOvlGetFlags/ retrieves the current state of the flags in the
+overlay *ovl.
+</para>
+
+</refsect1>
+
+<refsect1>
+<title/Return value/
+
+<para>
+Both functions return <returnvalue/0/ for OK, otherwise an error code.
+</para>
+
+</refsect1>
+</refentry>
+
+
