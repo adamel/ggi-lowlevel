@@ -34,7 +34,7 @@
 
 int ggiBufAttach2Handle(ggiGA_resource_list *reqlist,
 			ggiGA_resource_handle tothis,
-			struct ggiGA_ResourceProperties *props,
+			struct ggiGA_resource_props *props,
 			enum ggiGA_resource_type subtype,
 			ggiGA_resource_handle *handle)
 {
@@ -53,7 +53,7 @@ int ggiBufAttach2Handle(ggiGA_resource_list *reqlist,
 
 int ggiBufAdd(ggi_visual_t vis,
 	      enum ggiGA_resource_type subtype,
-	      struct ggiGA_ResourceProperties *props,
+	      struct ggiGA_resource_props *props,
 	      ggiGA_resource_handle tothis,
 	      ggiGA_resource_list *reqlist,
 	      ggiGA_resource_handle *handle)
@@ -89,7 +89,7 @@ int ggiBufAddRaw(ggi_visual_t vis, enum ggiGA_storage_type sneed,
 		ggiGA_resource_handle *handle)
 {
 #ifdef BUILD_WIDTH_LIBGALLOC
-	struct ggiGA_ResourceProperties props;
+	struct ggiGA_resource_props props;
 
 	ggiGAClearProperties(&props);
 	props.storage_need = sneed;
@@ -114,7 +114,7 @@ int ggiBufAddZ(ggi_visual_t vis,
 	       ggiGA_resource_handle *handle)
 {
 #ifdef BUILD_WIDTH_LIBGALLOC
-	struct ggiGA_ResourceProperties props;
+	struct ggiGA_resource_props props;
 
 	ggiGAClearProperties(&props);
 	props.storage_need = sneed;
@@ -140,7 +140,7 @@ int ggiBufAddAlpha(ggi_visual_t vis,
 		   ggiGA_resource_handle *handle)
 {
 #ifdef BUILD_WIDTH_LIBGALLOC
-	struct ggiGA_ResourceProperties props;
+	struct ggiGA_resource_props props;
 
 	ggiGAClearProperties(&props);
 	props.storage_need = sneed;
@@ -167,7 +167,7 @@ int ggiBufAddSwatch(ggi_visual_t vis,
 		    ggiGA_resource_handle *handle)
 {
 #ifdef BUILD_WIDTH_LIBGALLOC
-	struct ggiGA_ResourceProperties props;
+	struct ggiGA_resource_props props;
 
 	ggiGAClearProperties(&props);
 	props.storage_need = sneed;
@@ -190,7 +190,7 @@ int ggiBufAddStereo(ggi_visual_t vis,
 		    ggiGA_resource_list *reqlist,
 		    ggiGA_resource_handle *handle)
 {
-	struct ggiGA_ResourceProperties props;
+	struct ggiGA_resource_props props;
 
 	ggiGAClearProperties(&props);
 	props.storage_need = sneed;
@@ -208,7 +208,7 @@ int ggiBufAddStencil(ggi_visual_t vis,
 		     ggiGA_resource_list *reqlist,
 		     ggiGA_resource_handle *handle)
 {
-	struct ggiGA_ResourceProperties props;
+	struct ggiGA_resource_props props;
 
 	ggiGAClearProperties(&props);
 	props.storage_need = sneed;
@@ -686,39 +686,3 @@ ggiGA_resource_handle ggiBufGetHandle(ggiBuf_t buf)
 
 	return buf->res_handle;
 }	/* ggiBufGetHandle */
-
-
-int ggiBufSetGCForeground(ggiBuf_t buf, ggi_bufval val)
-{
-	if (buf == NULL) return GGI_EARGINVAL;
-
-	buf->fg_val = val;
-	return GALLOC_OK;
-}	/* ggiBufSetGCForeground */
-
-
-int ggiBufSetGCBackground(ggiBuf_t buf, ggi_bufval val)
-{
-	if (buf == NULL) return GGI_EARGINVAL;
-
-	buf->bg_val = val;
-	return GALLOC_OK;
-}	/* ggiBufSetGCBackground */
-
-
-int ggiBufGetGCForeground(ggiBuf_t buf, ggi_bufval *val)
-{
-	if (buf == NULL) return GGI_EARGINVAL;
-
-	val[0] = buf->fg_val;
-	return GALLOC_OK;
-}	/* ggiBufGetGCForeground */
-
-
-int ggiBufGetGCBackground(ggiBuf_t buf, ggi_bufval *val)
-{
-	if (buf == NULL) return GGI_EARGINVAL;
-
-	val[0] = buf->bg_val;
-	return GALLOC_OK;
-}	/* ggiBufGetGCForeground */

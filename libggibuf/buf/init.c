@@ -258,9 +258,9 @@ int ggiBufDetach(ggi_visual_t vis)
 	ggiGA_resource_list list = NULL;
 	ggiGA_resource_handle current = NULL;
 	ggiGA_resource_handle next = NULL;
-#endif
 
 	int type;
+#endif
 
 	bufpriv *priv = NULL;
 

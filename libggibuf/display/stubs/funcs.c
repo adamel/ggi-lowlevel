@@ -51,7 +51,7 @@ int BUF_Stubs_ggiBuf_untie(ggi_visual *vis, ggiBuf_t *buf) {
 
 
 int BUF_Stubs_ggiBufStrip(ggi_visual *vis) {
-	Bufpriv *priv;
+	bufpriv *priv;
 	priv = LIBGGI_BUFEXT(vis);
 	
 	if (priv->old_opdraw != NULL) {
@@ -112,7 +112,7 @@ int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags,
 	int err, idx;
 
 	if (flags & BUF_CLAD_VISUAL) {
-		Bufpriv *priv;
+		bufpriv *priv;
 		char fstr[150], zstr[5], astr[5], lstr[200];
 		priv = LIBGGI_BUFEXT(vis);
 		fstr[0] = zstr[0] = astr[0] = '\0';

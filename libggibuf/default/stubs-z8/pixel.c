@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.1.1.1 2001/08/29 13:01:46 skids Exp $
+/* $Id: pixel.c,v 1.1 2001/08/31 20:33:56 skids Exp $
 ******************************************************************************
 
    Graphics library for GGI. Pixels.
@@ -38,7 +38,7 @@
 int GGI_stubs_z8_drawpixel(ggi_visual *vis,int x,int y)
 {
 	ggi_bufval z, defz;
-	Bufpriv *priv;
+	bufpriv *priv;
 	CHECKXY(vis,x,y);
 
 	priv = LIBGGI_BUFEXT(vis);
@@ -62,7 +62,7 @@ int GGI_stubs_z8_drawpixel(ggi_visual *vis,int x,int y)
 int GGI_stubs_z8_drawpixel_nc(ggi_visual *vis,int x,int y)
 {
 	ggi_bufval z, defz;
-	Bufpriv *priv;
+	bufpriv *priv;
 
 	priv = LIBGGI_BUFEXT(vis);
 
@@ -85,7 +85,7 @@ int GGI_stubs_z8_drawpixel_nc(ggi_visual *vis,int x,int y)
 int GGI_stubs_z8_putpixel_nc(ggi_visual *vis,int x,int y,ggi_pixel col)
 { 
 	ggi_bufval z, defz;
-	Bufpriv *priv;
+	bufpriv *priv;
 
 	priv = LIBGGI_BUFEXT(vis);
 
@@ -108,7 +108,7 @@ int GGI_stubs_z8_putpixel_nc(ggi_visual *vis,int x,int y,ggi_pixel col)
 int GGI_stubs_z8_putpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
 { 
 	ggi_bufval z, defz;
-	Bufpriv *priv;
+	bufpriv *priv;
 	CHECKXY(vis,x,y);
 
 	priv = LIBGGI_BUFEXT(vis);
