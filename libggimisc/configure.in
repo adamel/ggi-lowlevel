@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.23 2004/05/06 06:35:28 pekberg Exp $
+dnl $Id: configure.in,v 1.24 2004/05/06 19:17:19 pekberg Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -111,7 +111,7 @@ dnl Checks for header files.
 dnl Check for standard C headers
 AC_HEADER_STDC
 dnl - Check for other headers
-AC_CHECK_HEADERS(ggi/ggi.h linux/fb.h windows.h)
+AC_CHECK_HEADERS(linux/fb.h windows.h)
 
 AC_CHECK_HEADERS(ddraw.h, [], [],
 	[#ifdef HAVE_WINDOWS_H
@@ -134,6 +134,9 @@ dnl Check for the extension of shared libraries (excluding the dot) and
 dnl put it in the @DLLEXT@ Makefile variable.
 GGI_DLLEXT
 
+dnl Thread autodetection. Sets $THREADLIBS
+GGI_THREADLIBS
+
 dnl ========================================================================
 dnl - Checks for library functions.
 
@@ -141,23 +144,7 @@ dnl - Checks for library functions.
 dnl ========================================================================
 dnl LibGGI must be built
 
-ggi_missing_part=no
-
-dnl Testing libs should use libtool but doesn't - grrrr!
-dnl This isn't a problem during the build because libtool is always used.
-dnl Wish I could use $LIBTOOL, but it is written for Makefile use.
-save_CC="$CC"
-CC="$SHELL ./libtool $CC"
-AC_CHECK_LIB(ggi,ggiInit,foo=bar,ggi_missing_part=yes)
-CC="$save_CC"
-
-if test "$ac_cv_header_ggi_ggi_h" != "yes" -o \
-        "$ggi_missing_part" = "yes" ; then
-  AC_MSG_ERROR([Either wrong include path is used or LibGGI is
-		not properly installed on the system. You need LibGGI for
-		building LibGGIMisc. Please compile LibGGI first.])
-fi
-
+GGI_CHECKLIB([libggimisc])
 
 dnl ========================================================================
 dnl - Checks for target-specific libraries and headers
