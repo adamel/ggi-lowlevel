@@ -55,7 +55,7 @@ static int changed(ggi_visual_t vis,int whatchanged)
 	return 0;
 }
 
-static int _ggi_error() { return -1; }
+static int _ggi_error(void) { return -1; }
 
 int ggiMiscInit(void)
 {
@@ -82,9 +82,12 @@ int ggiMiscAttach(ggi_visual_t vis)
 
 	if (rc==0) {	/* We are actually creating the primary instance. */
 		memset(LIBGGI_MISCEXT(vis),0,sizeof(miscext));
-		LIBGGI_MISCEXT(vis)->setsplitline=
+		LIBGGI_MISCEXT(vis)->setsplitline
+			=(int (*)(ggi_visual *vis,int y)) _ggi_error;
                 LIBGGI_MISCEXT(vis)->getraypos=
-		LIBGGI_MISCEXT(vis)->waitraypos=_ggi_error;
+		LIBGGI_MISCEXT(vis)->waitraypos
+			=(int (*)(ggi_visual* vis,sint32 *x,sint32 *y))
+			_ggi_error;
                         
 		/* Now fake an "API change" so the right libs get loaded */
 		changed(vis,GGI_CHG_APILIST);

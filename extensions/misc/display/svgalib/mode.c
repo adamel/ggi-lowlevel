@@ -29,7 +29,7 @@
 
 #include "ggi-dl.h"
 #include "misc_int.h"
-#include "misc.h"
+#include "vgavisual.h"
 #include "svgamisc.h"
 
 int GGIwaitraypos(ggi_visual *vis,sint32 *x,sint32 *y)
