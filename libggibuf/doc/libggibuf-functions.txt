@@ -646,7 +646,6 @@ type of blend performed:
     both the primary and secondary blend.
 
 `BUF_BLEND_POSTDIV`
-
     The values obtained from the above formulas are divided by the
     resultant Alpha. This is generally desired for OVER/UNDER/XOR/PLUS
     blends, and generally not desired for the IN/OUT blends.
