@@ -219,19 +219,21 @@ ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis,
 	if (forthis == NULL) {
 		rc = ggiBufAdd(vis, &reqlist, fulltype, props, flags, 
 			       NULL, &req_h);
-	}
-	else {
+	} else {
 		if (forthis->type == 0) goto err0; /* Not a real buffer */
 		rc = ggiBufAdd(vis, &reqlist, fulltype, props, flags,
 			       forthis->parts.res.tank, &req_h);
-	}
+	}	/* if */
+	BUFDPRINT("%s:%s:%i: return code of ggiBufAdd(): %i\n", DEBUG_INFO, rc);
 	LIB_ASSERT(rc == GALLOC_OK);
 	if (rc != GALLOC_OK) goto err0;
 
 	rc = ggiGACheck(vis, reqlist, NULL);
+	BUFDPRINT("%s:%s:%i: return code of ggiGACheck(): %i\n", DEBUG_INFO, rc);
 	if (rc != GALLOC_OK) goto err0;
 
 	rc = ggiGASet(vis, reqlist, &reslist);
+	BUFDPRINT("%s:%s:%i: return code of ggiGASet(): %i\n", DEBUG_INFO, rc);
 	if (rc != GALLOC_OK) goto err1;
 
 	/* Get the handle of the filled-out resource. */
@@ -247,7 +249,7 @@ ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis,
 				       _ggiBufFindRendererCarb(ggiGAFindCompoundHead(reslist, res_h)),
 				       _ggiBufFindRendererMotor(reslist),
 				       0, NULL);
-        if (buf == NULL) goto err2;
+	if (buf == NULL) goto err2;
 
 	rc = ggiGAEmptyList(&reqlist);
 	LIB_ASSERT(rc == GALLOC_OK);
@@ -260,12 +262,15 @@ ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis,
 	return buf;
 
  err2:
+	BUFDPRINT("%s:%s:%i: err2\n", DEBUG_INFO);
 	rc = ggiGARelease(vis, &reslist, &res_h);
 	LIB_ASSERT(rc == GALLOC_OK);
  err1:
+	BUFDPRINT("%s:%s:%i: err1\n", DEBUG_INFO);
 	rc = ggiGAEmptyList(&reslist);
 	LIB_ASSERT(rc == GALLOC_OK);
  err0:
+	BUFDPRINT("%s:%s:%i: err0\n", DEBUG_INFO);
 	rc = ggiGAEmptyList(&reqlist);
 	LIB_ASSERT(rc == GALLOC_OK);
 
