@@ -3,7 +3,8 @@ INCLUDES = -I${top_srcdir}/extensions/misc/ggimisc \
 svgalib_misc_la_LIBADD = ${top_builddir}/ggi/libggi.la \
 	${top_builddir}/extensions/misc/ggimisc/libggimisc.la \
 	-lvga
-LDFLAGS = ${extra_libraries} -module -avoid-version -export-symbols ${srcdir}/EXPSYMS
+svgalib_misc_la_LDFLAGS = ${extra_libraries} -module -avoid-version \
+	-export-symbols ${srcdir}/EXPSYMS
 
 sublib_LTLIBRARIES = svgalib-misc.la
 

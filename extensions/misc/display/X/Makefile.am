@@ -4,7 +4,8 @@ X_misc_la_LIBADD = ${top_builddir}/ggi/libggi.la \
 	${top_builddir}/extensions/misc/ggimisc/libggimisc.la \
 	${X_LIBS} -lX11 -lXext ${X_EXTRA_LIBS}
 
-LDFLAGS = ${extra_libraries} -module -avoid-version -export-symbols ${srcdir}/EXPSYMS
+X_misc_la_LDFLAGS = ${extra_libraries} -module -avoid-version \
+	-export-symbols ${srcdir}/EXPSYMS
 
 sublib_LTLIBRARIES = X-misc.la
 
