@@ -1,4 +1,4 @@
-dnl $Id: genlibtool.in,v 1.1 2004/10/23 13:27:54 cegger Exp $
+dnl $Id: genlibtool.in,v 1.2 2004/10/25 08:53:51 cegger Exp $
 dnl Process this file with autoconf to produce genlibtool script.
 
 dnl Why do we need this?
@@ -45,11 +45,7 @@ AC_CONFIG_SRCDIR([include/ggi/blt.h])
 AM_INIT_AUTOMAKE(libggiblt,1.0,-)
 
 AM_MAINTAINER_MODE
-_LT_SET_OPTION([disable-static])
 
-
-_LT_SET_OPTION([dlopen])
-_LT_SET_OPTION([win32-dll])
-LT_INIT()
+LT_INIT([disable-static dlopen win32-dll])
 
 AC_OUTPUT
