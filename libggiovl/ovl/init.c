@@ -261,9 +261,6 @@ int ggiOvlDetach(ggi_visual_t vis)
 	rc = ggiGAEmptyList(&list);
 	LIB_ASSERT(rc == GALLOC_OK);
 
-
-#warning TODO Fix segfault here due to missing query to libggi for times of attaches...
-
 	if (LIBGGI_OVLEXT(vis)->priv != NULL) {
 		free (LIBGGI_OVLEXT(vis)->priv);
 	}	/* if */
