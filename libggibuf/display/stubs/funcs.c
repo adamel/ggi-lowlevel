@@ -26,6 +26,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 #include <stdio.h>
 #include "stubsbuf.h"
+#include <ggi/gg.h>
 
 
 /* _All_ non-local (ie not declared 'static') functions and variables _must_
@@ -275,5 +276,6 @@ int BUF_Stubs_ggiBufStrip(ggi_visual *vis) {
 		free(priv->old_opdraw);
 		priv->is_clad = 0;
         }       /* if */
-	
+
+	return GALLOC_OK;	
 }	/* BUF_Stubs_ggiBufStrip */
