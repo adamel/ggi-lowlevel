@@ -1,0 +1,32 @@
+LibGGIBlt Types and structures
+==============================
+
+ggiBlt_source needs documentation.
+
+Blit source description
+~~~~~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 ggiBlt_source ggiBlt_source_flags
+
+Synopsis
+--------
+
+::
+
+  #include <ggi/blt.h>
+
+  enum ggiBlt_source_flags;
+
+  typedef struct ggiBlt_source *ggiBlt_source_t;
+
+  typedef struct ggiBlt_source *ggiBlt_source_list;
+
+  struct ggiBlt_source {
+	enum ggiBlt_source_flags flags;
+
+        void *src1;
+        void *src2;
+
+	void *dst;
+	ggiBlt_source_list next;
+  };
