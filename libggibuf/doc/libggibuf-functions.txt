@@ -368,7 +368,7 @@ or both.
 The following pertains only to users performing their own memory
 management: If the :p:`narg` parameter is not zero but the :p:`args`
 parameter is NULL, the ggiBuf_t created will refer to the :p:`narg`'th
-instance in a resource where the qty feild > 1.  If the converse (the
+instance in a resource where the qty field > 1.  If the converse (the
 :p:`narg` parameter is zero but the :p:`args` parameter contains a
 non-NULL value, then :p:`args` is assumed to point to a size_t
 containing an offset at which the ggiBuf_t object should manage data.
