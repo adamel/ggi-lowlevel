@@ -1,4 +1,4 @@
-/* $Id: copybox.c,v 1.7 2003/12/12 23:40:25 agraef Exp $
+/* $Id: copybox.c,v 1.8 2003/12/13 08:56:15 agraef Exp $
 ******************************************************************************
 
    Graphics library for GGI.
@@ -39,9 +39,8 @@ static size_t pack_size(ggi_visual * vis, int n)
 	return (bpp * n) / 8 + r;
 }
 
-int
-GGI_stubs_a8_copybox(ggi_visual * vis, int sx, int sy, int w, int h,
-		     int dx, int dy)
+int GGI_stubs_a8_copybox(ggi_visual * vis, int sx, int sy, int w, int h,
+			 int dx, int dy)
 {
 	void *spix = NULL, *dpix = NULL;
 	ggi_color *scol = NULL, *dcol = NULL;
