@@ -69,11 +69,13 @@ int main(void)
 	c.r = c.g = c.b = 65535;
 	ggiSetGCForeground(vis, ggiMapColor(vis, &c));
 
-	a = ggiBufCreateAlpha(vis, 0 /* LibGAlloc related */,
-			      8, 1);
+	a = ggiBufCreateAlpha(vis, NULL /* */,
+				0 /* LibGAlloc related */,
+				8, 1);
 
-	z = ggiBufCreateZ(vis, 0 /* LibGAlloc related */,
-			      8, 1);
+	z = ggiBufCreateZ(vis, NULL /* */,
+				0 /* LibGAlloc related */,
+				8, 1);
 
 	bufbunch[0] = z;
 	bufbunch[1] = a;

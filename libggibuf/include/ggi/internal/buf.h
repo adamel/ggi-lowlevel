@@ -152,9 +152,8 @@ typedef int (Buffunc_ggiBuf_untie)(ggi_visual *vis,
 typedef int (Buffunc_ggiBuf_clad)(ggi_visual *vis,
 				int flags, int numbufs,
 				ggiBuf_t *bufs, ggiBuf_t *res);
-typedef ggiBuf_t *(Buffunc_ggiBufTie)(ggi_visual *vis,
-				ggiGA_resource_handle);
-
+typedef ggiBuf_t (Buffunc_ggiBufTie)(ggi_visual_t vis,
+				ggiGA_resource_handle handle_tank);
 
 
 

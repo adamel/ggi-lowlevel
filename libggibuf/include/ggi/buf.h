@@ -69,8 +69,24 @@ typedef ggi_pixel ggi_bufval;
 /* Flags
  */
 
-#define BUF_UNSIGNED    0
-#define BUF_SIGNED      1
+
+enum ggiBuf_flags {
+
+	BUF_FLAGS_UNSIGNED	= 0x0000,
+	BUF_FLAGS_SIGNED	= 0x0001,
+
+	/* stereo buffer property */
+	BUF_FLAGS_NORMAL	= 0x0000,
+	BUF_FLAGS_LEFT		= 0x0002,
+	BUF_FLAGS_RIGHT		= 0x0004,
+
+	/* */
+	BUF_FLAGS_REVERSE_SENSE	= 0x0008,
+
+	/* */
+	BUF_FLAGS_SOURCE_WINS	= 0x0010,
+};
+
 
 
 /* API functions
@@ -78,64 +94,41 @@ typedef ggi_pixel ggi_bufval;
 
 #ifdef USE_LIBGALLOC
 
-/* Hands-on raw resource version.  Of all functions in this and last section,
- * this is the only one that needs a stub/ops entry. The rest just call this.
- */
-int ggiBufAdd(ggi_visual_t vis,
-	      enum ggiGA_resource_type subtype,
-	      struct ggiGA_ResourceProperties *props,
-	      ggiGA_resource_handle tothis,
-	      ggiGA_resource_list *reqlist,
-	      ggiGA_resource_handle *handle);
-
-int ggiBufAddRaw(ggi_visual_t vis, enum ggiGA_storage_type sneed,
-		 ggi_graphtype gt, int sign, size_t size,
-		 ggiGA_resource_handle tothis,
-		 ggiGA_resource_list *reqlist,
-		 ggiGA_resource_handle *handle);
-
-int ggiBufAddZ(ggi_visual_t vis,
-	       enum ggiGA_storage_type sneed,
-	       int depth, int sign,
-	       ggiGA_resource_handle tothis,
-	       ggiGA_resource_list *reqlist,
-	       ggiGA_resource_handle *handle);
-
-int ggiBufAddAlpha(ggi_visual_t vis,
-		   enum ggiGA_storage_type sneed,
-		   int depth, int sign,
-		   ggiGA_resource_handle tothis,
-		   ggiGA_resource_list *reqlist,
-		   ggiGA_resource_handle *handle);
-
-int ggiBufAddSwatch(ggi_visual_t vis,
-		    enum ggiGA_storage_type sneed,
-		    size_t numpixels,
-		    ggiGA_resource_handle tothis,
-		    ggiGA_resource_list *reqlist,
-		    ggiGA_resource_handle *handle);
-
-#if 0
-int ggiBufAddStereo(ggi_visual_t vis,
-		    enum ggiGA_storage_type sneed,
-		    /* ?? what params */
-		    ggiGA_resource_handle tothis,
-		    ggiGA_resource_list *reqlist,
-		    ggiGA_resource_handle *handle);
+int ggiBufAddBuffer(ggi_visual_t vis, 
+		ggiGA_resource_list *reqlist,
+		ggiGA_resource_handle tothis,
+		struct ggiGA_resource_props *prop_motor,
+		struct ggiGA_resource_props *prop_tank,
+		struct ggiGA_resource_props *prop_tank_cap,
+		struct ggiGA_resource_props *prop_carb,
+		enum ggiGA_resource_type type,
+		ggiGA_resource_handle *handle_motor,
+		ggiGA_resource_handle *handle_tank,
+		ggiGA_resource_handle *handle_tank_cap,
+		ggiGA_resource_handle *handle_carb);
 
 
-int ggiBufAddStencil(ggi_visual_t vis,
-		     enum ggiGA_storage_type sneed,
-		     /* ?? what params ?? */
-		     ggiGA_resource_handle tothis,
-		     ggiGA_resource_list *reqlist,
-		     ggiGA_resource_handle *handle);
+int ggiBufAddBuf2Group(ggiGA_resource_list *reqlist,
+		struct ggiGA_resource_props *prop_tank,
+		struct ggiGA_resource_props *prop_tank_cap,
+		enum ggiGA_resource_type type,
+		ggiGA_resource_handle handle_carb,
+		ggiGA_resource_handle *handle_tank,
+		ggiGA_resource_handle *handle_tank_cap)
+
+#endif	/* USE_LIBGALLOC */
+
+
+#ifdef USE_LIBGALLOC
+ggiBuf_t ggiBufTie(ggiGA_resource_list reslist,
+		   ggiGA_resource_handle handle_motor,
+		   ggiGA_resource_handle handle_tank,
+		   ggiGA_resource_handle handle_carb);
+#else
+
+ggiBuf_t ggiBufTie(ggi_visual_t vis, ggiGA_resource_handle handle_tank);
+
 #endif
-
-#endif	/* LIBGALLOC */
-
-
-ggiBuf_t ggiBufTie(ggiGA_resource_handle handle);
 
 int ggiBufUntie(ggiBuf_t *buf);
 
@@ -144,16 +137,33 @@ ggiGA_resource_handle ggiBufGetHandle(ggiBuf_t buf);
 
 
 
-/* Group buffers together, e.g. add an alpha channel to a sprite. */
+/* Group buffers together, e.g. add an alpha channel to a sprite.
+ */
 int ggiBufClad(ggiBuf_t buf, int numbufs, ggiBuf_t *bufs, ggiBuf_t *res);
 
+
 /* Use given buffers to overload a visual's drawops.  Will also activate
-   in-pixel alpha channel. */
+ * in-pixel alpha channel.
+ */
 int ggiBufCladVis(ggi_visual_t vis, int numbufs, ggiBuf_t *bufs);
 
-/* Restores to simple GGI visual */
+
+/* Restores to simple GGI visual
+ */
 int ggiBufStrip(ggi_visual_t vis);
 
+
+
+
+/* Allocate a buffer channel for a running resource.
+ * If "forthis" is NULL, then it is treated as though "forthis" == vis.
+ * (This allows us to get rid of the void * we were thinking of using.)
+ */
+ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis, ggiBuf_t *forthis,
+			struct ggiGA_resource_props *prop_motor,
+			struct ggiGA_resource_props *prop_tank,
+			struct ggiGA_resource_props *prop_carb,
+			enum ggiGA_storage_type type);
 
 
 
@@ -161,26 +171,28 @@ int ggiBufStrip(ggi_visual_t vis);
  * it is treated as though "forthis" == vis. (This allows us to get rid of
  * the void * we were thinking of using.)
  */
-ggiBuf_t ggiBufCreateZ(ggi_visual_t vis, enum ggiGA_storage_type stype,
-			int depth, int sign);
+ggiBuf_t ggiBufCreateZ(ggi_visual_t vis, ggiBuf_t *forthis,
+			enum ggiGA_storage_type stype,
+			int depth, enum ggiBuf_flags flags);
 
 /* Same for alpha */
-ggiBuf_t ggiBufCreateAlpha(ggi_visual_t vis, enum ggiGA_storage_type stype,
-			   int depth, int sign);
+ggiBuf_t ggiBufCreateAlpha(ggi_visual_t vis, ggiBuf_t *forthis,
+			enum ggiGA_storage_type stype,
+			int depth, enum ggiBuf_flags flags);
+
 
 /* Same for swatch */
-ggiBuf_t ggiBufCreateSwatch(ggi_visual_t vis, enum ggiGA_storage_type stype,
-			    size_t numpixels);
+ggiBuf_t ggiBufCreateSwatch(ggi_visual_t vis, ggiBuf_t *forthis,
+			enum ggiGA_storage_type stype,
+			size_t numpixels, enum ggiBuf_flags flags);
 
-#if 0
-/* Same for Stereo buffers */
-ggiBuf_t ggiBufCreateStereo(ggi_visual_t vis, enum ggiGA_storage_type stype,
-                            /* ?? what parms ?? */);
 
 /* Same for Stencil buffers */
-ggiBuf_t ggiBufCreateStencil(ggi_visual_t vis, enum ggiGA_storage_type stype,
-                             /* ?? what parms ?? */);
-#endif
+ggiBuf_t ggiBufCreateStencil(ggi_visual_t vis, ggiBuf_t *forthis,
+			enum ggiGA_storage_type stype,
+			enum ggiBuf_flags flags);
+
+
 
 
 ggiBuf_t ggiBufCreateBufFromVis(ggi_visual_t vis, ggi_visual_t bufvis,
@@ -189,8 +201,9 @@ ggiBuf_t ggiBufCreateBufFromVis(ggi_visual_t vis, ggi_visual_t bufvis,
 
 
 
-/* Destroys the object and releases the resource if it is the last one 
-   holding. */
+/* Destroys the object and releases the resource if it is the
+ * last one holding.
+ */
 int ggiBufDestroyBuffer(ggiBuf_t *buf);
 
 
@@ -274,7 +287,7 @@ int ggiBufConst2Buf(ggiBuf_t dest, size_t xoffset, size_t yoffset,
 
 
 
-/* User convinient helper functions */
+/* User convenient helper functions */
 
 enum ggiBuf_test {
 	BUF_EQUAL,	/* equal to */

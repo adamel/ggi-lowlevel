@@ -31,10 +31,13 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 #endif
 
 
-ggiBuf_t ggiBufTie(ggiGA_resource_handle handle)
-{
 #ifdef USE_LIBGALLOC
 
+ggiBuf_t ggiBufTie(ggiGA_resource_list reslist,
+		   ggiGA_resource_handle handle_motor,
+		   ggiGA_resource_handle handle_tank,
+		   ggiGA_resource_handle handle_carb)
+{
 	int rc = GALLOC_OK;
 	ggiBuf_t buf;
 
@@ -140,13 +143,18 @@ err1:
 err0:
 	return NULL;
 
+}	/* ggiBufTie */
+
+
 #else
 
-	return LIBGGI_BUFEXT(vis)->tie(vis, handle);
+ggiBuf_t ggiBufTie(ggi_visual_t vis, ggiGA_resource_handle handle_tank)
+{
+	return LIBGGI_BUFEXT(vis)->tie(vis, handle_tank);
+}
 
 #endif	/* USE_LIBGALLOC */
 
-}	/* ggiBufTie */
 
 
 #ifdef USE_LIBGALLOC

@@ -37,8 +37,8 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 /*-* API Implementation */
 
-ggiBuf_t *BUF_Stubs_ggiBufTie(ggi_visual *vis, 
-			ggiGA_resource_handle handle)
+ggiBuf_t BUF_Stubs_ggiBufTie(ggi_visual_t vis,
+			ggiGA_resource_handle handle_tank)
 {
 	BUFDPRINT("Function BUF_Stubs_ggiBufTie(ggi_visual *vis,
 		handle, ggiBuf_t *res) called.\n");
