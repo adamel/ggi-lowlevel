@@ -239,13 +239,16 @@ int main(void)
 	if (!postdiv) break;
 	postdiv = 0;
 
-	sleep (5);
-
+	/* Wait for any keypress. 
+	 * This is a blocking call which returns a 16 bit wide unicode
+	 * character
+	 */
+	(void) ggiGetc(vis);
 
 
 	}
 
-	sleep(15);
+	(void) ggiGetc(vis);
 
 	/* Detach the LibBuf extension from visual */
 	ggiBufDetach(vis);
