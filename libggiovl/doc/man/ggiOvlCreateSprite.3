@@ -1,4 +1,4 @@
-.TH "ggiOvlCreateSprite" 3 "2004-02-27" "libggiovl-current" GGI
+.TH "ggiOvlCreateSprite" 3 "2004-11-03" "libggiovl-current" GGI
 .SH NAME
 \fBggiOvlCreateSprite\fR, \fBggiOvlCreateWindow\fR, \fBggiOvlCreateVideo\fR, \fBggiOvlCreate\fR, \fBggiOvlCreateInGroup\fR : Allocate and activate a video overlay resource on the fly
 .SH SYNOPSIS
@@ -43,7 +43,7 @@ trying one of the former two resources.  The value zero, or the value
 it's type.  For resources of subtype \fB'GA_RT_SPRITE_POINTER'\fR, the
 flag value \fB'OVL_FLAGS_AUTOTRACK'\fR designates that the target has the
 ability to automatically move the mouse cursor based on user input,
-transparent the LibGII input handler.  Some targets, in fact, must
+transparently for the LibGII input handler.  Some targets, in fact, must
 always do so, and in those cases ggiOvlCreateSprite will fail unless
 the flag value \fB'OVL_FLAGS_AUTOTRACK'\fR is set.
 
@@ -71,7 +71,7 @@ directbuffer for display-sub.)  The value zero, or the value
 regardless of its type, which is of dubious utility since overlay
 windows vary widely in their application.
 
-In the above three functions, the width and height parameters request
+In the above three functions, the \fIwidth\fR and \fIheight\fR parameters request
 a minimum visual size of the object.  This size is given in pixels.
 If sub-pixel accuracy is desired at creation time, you should use
 \fBggiOvlCreate\fR.
@@ -79,7 +79,7 @@ If sub-pixel accuracy is desired at creation time, you should use
 \fBggiOvlCreate\fR and ggiOvlCreateInGroup are provided for advanced
 users.  The three parameters \fIprops_motor\fR, \fIprops_carb\fR, and
 \fIprops_tank\fR represent LibGAlloc properties structures, and are
-documented in the LibGAlloc documentation.  The parameter type selects
+documented in the LibGAlloc documentation.  The parameter \fItype\fR selects
 the type of the resource. \fBggiOvlCreateInGroup\fR allows the creation of
 new members of groups of resources that share something, e.g. a set of
 sprites which share a priority engine.  The parameter group_leader can
