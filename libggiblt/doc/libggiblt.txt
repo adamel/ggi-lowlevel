@@ -15,7 +15,7 @@ LibGGIBlt libraries and targets
 An extension to LibGGI blitting operations
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. manpage:: 7 libggibtl
+.. manpage:: 7 libggiblt
 
 Description
 -----------
