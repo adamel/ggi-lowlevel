@@ -244,8 +244,9 @@ ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis, ggiBuf_t *forthis,
         if (reshandle2_tank == NULL) goto err3;
 
 
-	buf = ggiBufTie(reslist2, reshandle2_motor,
-			reshandle2_tank, reshandle2_carb);
+	buf = LIBGGI_BUFEXT(vis)->_tie(vis, reslist2, reshandle2_motor,
+				       reshandle2_tank, reshandle2_carb, 
+				       0, NULL);
         if (buf == NULL) goto err4;
 
 
@@ -332,9 +333,6 @@ ggiBuf_t ggiBufCreateZ(ggi_visual_t vis, ggiBuf_t *forthis,
 
 	ggiBuf_t result;
 
-	fprintf(stderr, "CreateZ called\n");
-
-	/* LibGAlloc related code */
 
 	/* Here we are punting to get something up and running
 	 * for the stubs, instead of using LibGAlloc.  This is
@@ -607,14 +605,12 @@ int ggiBufDestroyBuffer(ggiBuf_t *buf)
 }	/* ggiBufDestroyBuffer */
 
 
-#ifdef USE_LIBGALLOC
-
 ggiGA_resource_handle ggiBufGetMotorHandle(ggiBuf_t buf)
 {
 	LIB_ASSERT(buf != NULL);
 	if (buf == NULL) return NULL;
 
-	retrun buf->res_handle_motor;
+	return buf->res_handle_motor;
 }	/* ggiBufGetMotorHandle */
 
 
@@ -623,7 +619,7 @@ ggiGA_resource_handle ggiBufGetTankHandle(ggiBuf_t buf)
 	LIB_ASSERT(buf != NULL);
 	if (buf == NULL) return NULL;
 
-	retrun buf->res_handle_tank;
+	return buf->res_handle_tank;
 }	/* ggiBufGetTankHandle */
 
 
@@ -632,21 +628,8 @@ ggiGA_resource_handle ggiBufGetCarbHandle(ggiBuf_t buf)
 	LIB_ASSERT(buf != NULL);
 	if (buf == NULL) return NULL;
 
-	retrun buf->res_handle_carb;
+	return buf->res_handle_carb;
 }	/* ggiBufGetCarbHandle */
-
-#else
-
-
-ggiGA_resource_handle ggiBufGetHandle(ggiBuf_t buf)
-{
-	if (buf == NULL) return NULL;
-
-	return buf->res_handle;
-}	/* ggiBufGetHandle */
-
-#endif
-
 
 
 #ifdef USE_LIBGALLOC

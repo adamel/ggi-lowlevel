@@ -33,7 +33,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 /*-* Function prototypes */
 
-Buffunc_ggiBufTie	BUF_Stubs_ggiBufTie;
+Buffunc_ggiBuf_tie	BUF_Stubs_ggiBuf_tie;
 Buffunc_ggiBuf_untie	BUF_Stubs_ggiBuf_untie;
 Buffunc_ggiBufStrip	BUF_Stubs_ggiBufStrip;
 Buffunc_ggiBuf_clad	BUF_Stubs_ggiBuf_clad;

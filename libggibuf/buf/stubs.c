@@ -26,134 +26,30 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 #include <ggi/internal/buf.h>
 #include <ggi/internal/buf_debug.h>
 
-#ifdef USE_LIBGALLOC
-#include <ggi/internal/galloc_ops.h>
-#endif
-
-
-#ifdef USE_LIBGALLOC
-
-ggiBuf_t ggiBufTie(ggiGA_resource_list reslist,
-		   ggiGA_resource_handle handle_motor,
-		   ggiGA_resource_handle handle_tank,
-		   ggiGA_resource_handle handle_carb)
+ggiBuf_t ggiBufTie(ggi_visual_t vis, ggiGA_resource_handle handle_tank,
+                   int narg, void *args)
 {
-	int rc = GALLOC_OK;
-	ggiBuf_t buf;
 
-	if (handle == NULL) {
-		printf("%s:%s:%i: error point A\n", DEBUG_INFO);
-
-		/* invalid argument */
-		goto err0;
-	}	/* if */
-
-	if (ggiGAIsFailed(handle)) {
-		printf("%s:%s:%i: error point B\n", DEBUG_INFO);
-
-		/* libGAlloc failed! */
-		goto err0;
-	}	/* if */
-
-	buf = calloc(1, sizeof(*buf));
-	if (!buf) {
-		printf("%s:%s:%i: error point C\n", DEBUG_INFO);
-
-		/* not enough memory */
-		goto err0;
-	}	/* if */
-
-	/* Copy resource at handle to buf->res_handle.
-	 * Note: ggiGAAppend is black-ops.  We should perhaps
-	 * have something in grey-ops if not the external API
-	 * to copy a single resource, minus the ->next.
+	/* Perform only *very basic* checks here, as we 
+	 * wish to leave control of things up to the target sublib
+	 * as much as possible.
 	 */
-	buf->res_handle = NULL;
-	ggiGAAppend(handle, &(buf->res_handle));
-	if (buf->res_handle == NULL) goto err1;
-
-	buf->vis = ggiGAGetVisual(buf->res_handle);
-	LIB_ASSERT(buf->vis != NULL);
-	buf->props = ggiGAGetProperties(buf->res_handle);
-	buf->type = ggiGAGetType(buf->res_handle);
-
-	/* These I can understand copying, like fb.h _var and _fix... */
-	buf->w = buf->props->size.area.x;
-	buf->h = buf->props->size.area.y;
-	buf->depth = buf->props->sub.tank.gt;
-
-	/* set default values */
-	switch (ggiGAGetType(buf->res_handle) & GA_RT_SUBTYPE_MASK) {
-	case GA_RT_BUFFER_DONTCARE:
-
-		ggiBufSetTestRule(buf, BUF_GT);
-		ggiBufSetGCForeground(buf, LIBGGI_GC_FGCOLOR(buf->vis));
-		ggiBufSetGCBackground(buf, 0);
-		break;
-
-	case GA_RT_BUFFER_RAW:
-
-		ggiBufSetTestRule(buf, BUF_GT);
-		ggiBufSetGCForeground(buf, LIBGGI_GC_FGCOLOR(buf->vis));
-		ggiBufSetGCBackground(buf, 0);
-		break;
-
-	case GA_RT_BUFFER_ZBUFFER:
-
-		ggiBufSetTestRule(buf, BUF_GT);
-		ggiBufSetGCForeground(buf, 0);
-		ggiBufSetGCBackground(buf, 0);
-		break;
-
-	case GA_RT_BUFFER_ABUFFER:
-
-		ggiBufSetTestRule(buf, BUF_GT);
-		ggiBufSetGCForeground(buf, ~0);
-		ggiBufSetGCBackground(buf, 0);
-		break;
-
-	case GA_RT_BUFFER_SBUFFER:
-	case GA_RT_BUFFER_TBUFFER:
-	case GA_RT_BUFFER_LSTEREO:
-	case GA_RT_BUFFER_RSTEREO:
-	case GA_RT_BUFFER_SWATCH:
-
-		ggiBufSetTestRule(buf, BUF_GT);
-		ggiBufSetGCForeground(buf, LIBGGI_GC_FGCOLOR(buf->vis));
-		ggiBufSetGCBackground(buf, 0);
-		break;
-
-	}	/* switch */
-
-	rc = LIBGGI_BUFEXT(buf->vis)->tie(buf, buf->res_handle);
-
-	LIB_ASSERT(rc == GALLOC_OK);
-	if (rc != GALLOC_OK) {
-		/* something went wrong */
-		goto err2;
+	if (vis == NULL) return NULL;
+	if (handle_tank == NULL) {
+		printf("%s:%s:%i: Cannot tie NULL handle\n", DEBUG_INFO);
+		return NULL;
 	}	/* if */
 
-	LIB_ASSERT(rc == GALLOC_OK);
-	return buf;
+	if (ggiGAIsFailed(handle_tank)) {
+		printf("%s:%s:%i: Cannot tie failed handle.\n", DEBUG_INFO);
+		/* libGAlloc failed! */
+		return NULL;
+	}	/* if */
 
-err2:
-	ggiGAEmptyList(&(buf->res_handle));
-err1:
-	free(buf);
-err0:
-	return NULL;
+	return LIBGGI_BUFEXT(vis)->_tie(vis, handle_tank, 
+					NULL, NULL, narg, args);
 
 }	/* ggiBufTie */
-
-
-#else
-
-ggiBuf_t ggiBufTie(ggi_visual_t vis, ggiGA_resource_handle handle_tank)
-{
-	return LIBGGI_BUFEXT(vis)->tie(vis, handle_tank);
-}
-
-#endif	/* USE_LIBGALLOC */
 
 
 
@@ -167,6 +63,7 @@ int ggiBufUntie(ggiBuf_t *buf)
 	if (buf[0] == NULL) return GGI_EARGINVAL;
 
 	/* release the resource */
+#warn First check to see if we are the last Buf_t using this resource.
 	buf[0]->props = NULL;
 	ggiGAEmptyList(&(buf[0]->res_handle));
 
@@ -186,7 +83,6 @@ int ggiBufUntie(ggiBuf_t *buf)
 }	/* ggiBufUntie */
 
 #endif
-
 
 
 /*-* Stub function code. */

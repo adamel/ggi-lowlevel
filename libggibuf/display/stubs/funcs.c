@@ -5,8 +5,7 @@
   
    Copyright (c) Wed Aug 29 2001 by: 
 	Brian S. Julin		bri@tull.umassp.edu
-
-  
+        Christoph Egger         Christoph_Egger@t-online.de
    
 This software may be redistributed under the terms of the GNU Library
 (a.k.a. "Lesser") Public License -- see the file COPYING in the parent 
@@ -37,18 +36,99 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 /*-* API Implementation */
 
-ggiBuf_t BUF_Stubs_ggiBufTie(ggi_visual_t vis,
-			ggiGA_resource_handle handle_tank)
+ggiBuf_t BUF_Stubs_ggiBuf_tie(ggi_visual_t vis, 
+			      ggiGA_resource_handle handle_tank,
+			      ggiGA_resource_handle handle_motor,
+			      ggiGA_resource_handle handle_carb, 
+			      int narg, void *args)
 {
-	BUFDPRINT("Function BUF_Stubs_ggiBufTie(ggi_visual *vis,
-		handle, ggiBuf_t *res) called.\n");
+	int err;
+	ggiBuf_t newbuf;
+	struct ggiGA_resource_props *props;
+	bufpriv *priv;
 
+	priv = LIBGGI_BUFEXT(vis);
+
+	/* Check is we actually own the resource we are being asked to tie */
+	if(ggiGAGetVisual(handle_tank) != vis) return NULL;
+	/* TODO: Check some other stuff about the resource */
+	props = ggiGAGetProperties(handle_tank);
+	/* TODO: Check that we have code to deal with this type/subtype */
+
+	newbuf = calloc(1, sizeof(struct ggiBuf));
+	if (newbuf == NULL) goto err0;
+
+	if (priv->def_ops.usage == 0) {
+	  if(_ggiOpenDL(vis, "storage-stubs", NULL, &(priv->def_ops)))
+	    goto err1;
+	}
+	priv->def_ops.usage++;
+	newbuf->ops = &(priv->def_ops);
+
+	newbuf->res_handle_tank = handle_tank;
+	newbuf->props = ggiGAGetProperties(handle_tank);
+	newbuf->type = ggiGAGetType(handle_tank) & GA_RT_SUBTYPE_MASK;
+	/* TODO: handle narg/qty or (size_t)*args/tank.buf_snap as per docs */
+	newbuf->read =  newbuf->props->sub.tank.read;
+	newbuf->write = newbuf->props->sub.tank.write;
+
+	newbuf->w = props->size.area.x; /* TODO: use size.linear for 1d */
+	newbuf->h = props->size.area.y;
+	/* depth is perhaps a bad name. */
+	newbuf->depth = GT_SIZE(props->sub.tank.gt);
+
+	switch (newbuf->type & GA_RT_SUBTYPE_MASK) {
+	case GA_RT_BUFFER_DONTCARE:
+
+		ggiBufSetTestRule(newbuf, BUF_GT);
+		ggiBufSetGCForeground(newbuf, LIBGGI_GC_FGCOLOR(newbuf->vis));
+		ggiBufSetGCBackground(newbuf, 0);
+		break;
+
+	case GA_RT_BUFFER_RAW:
+
+		ggiBufSetTestRule(newbuf, BUF_GT);
+		ggiBufSetGCForeground(newbuf, LIBGGI_GC_FGCOLOR(newbuf->vis));
+		ggiBufSetGCBackground(newbuf, 0);
+		break;
+
+	case GA_RT_BUFFER_ZBUFFER:
+
+		ggiBufSetTestRule(newbuf, BUF_GT);
+		ggiBufSetGCForeground(newbuf, (1 << newbuf->depth) - 1);
+		ggiBufSetGCBackground(newbuf, 0);
+		break;
+
+	case GA_RT_BUFFER_ABUFFER:
+
+		ggiBufSetTestRule(newbuf, BUF_GT);
+		ggiBufSetGCForeground(newbuf, (1 << newbuf->depth) - 1);
+		ggiBufSetGCBackground(newbuf, 0);
+		break;
+
+	case GA_RT_BUFFER_SBUFFER:
+	case GA_RT_BUFFER_TBUFFER:
+	case GA_RT_BUFFER_LSTEREO:
+	case GA_RT_BUFFER_RSTEREO:
+	case GA_RT_BUFFER_SWATCH:
+
+		ggiBufSetTestRule(newbuf, BUF_GT);
+		ggiBufSetGCForeground(newbuf, LIBGGI_GC_FGCOLOR(newbuf->vis));
+		ggiBufSetGCBackground(newbuf, 0);
+		break;
+
+	}	/* switch */
+
+ err1:
+	free(newbuf);
+ err0:
 	return(0);
 }	/* BUF_Stubs_ggiBufTie */
 
 
 int BUF_Stubs_ggiBuf_untie(ggi_visual *vis, ggiBuf_t *buf)
 {
+
 	BUFDPRINT("Function BUF_Stubs_ggiBuf_untie(ggi_visual *vis,
 			ggiBuf_t *buf) called.\n");
 	return(0);

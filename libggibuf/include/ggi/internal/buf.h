@@ -5,7 +5,7 @@
 
    Copyright (c) Wed Aug 29 2001 by: 
 	Brian S. Julin		bri@tull.umassp.edu
-
+        Christoph Egger         Christoph_Egger@t-online.de
   
    
 This software may be redistributed under the terms of the GNU Library
@@ -93,17 +93,9 @@ struct ggi_bufgc {
 struct ggiBuf {
 	struct ggiGA_resource_props *props;
 
-#ifdef USE_LIBGALLOC
 	ggiGA_resource_handle res_handle_tank, req_handle_tank;
-
 	ggiGA_resource_handle res_handle_motor, req_handle_motor;
 	ggiGA_resource_handle res_handle_carb, req_handle_carb;
-
-#else
-	ggiGA_resource_handle res_handle, req_handle;
-
-#endif
-
 
 	/* We need this, because we can't access directly into
 	 * res_handle.
@@ -135,10 +127,6 @@ struct ggiBuf {
 };
 
 
-
-
-
-
 /* These are per-visual overloads but not visible in public API */
 int ggiBuf_untie(ggi_visual *vis, ggiBuf_t *buf);
 int ggiBuf_clad(ggi_visual *vis, int flags, int numbufs, 
@@ -162,22 +150,24 @@ typedef int (Buffunc_ggiBuf_untie)(ggi_visual *vis,
 typedef int (Buffunc_ggiBuf_clad)(ggi_visual *vis,
 				int flags, int numbufs,
 				ggiBuf_t *bufs, ggiBuf_t *res);
-typedef ggiBuf_t (Buffunc_ggiBufTie)(ggi_visual_t vis,
-				ggiGA_resource_handle handle_tank);
-
-
+typedef ggiBuf_t (Buffunc_ggiBuf_tie)(ggi_visual_t vis, 
+				      ggiGA_resource_handle handle_tank,
+				      ggiGA_resource_handle handle_motor,
+				      ggiGA_resource_handle handle_carb, 
+				      int narg, void *args);
 
 typedef struct bufpriv {
 	/*-* API function pointers */
 	Buffunc_ggiBufStrip	*strip;
 	Buffunc_ggiBuf_untie	*_untie;
 	Buffunc_ggiBuf_clad	*_clad;
-	Buffunc_ggiBufTie	*tie;
+	Buffunc_ggiBuf_tie	*_tie;
 
 
 	/* pointer is needed to override libggi's getapi function */
 	ggifunc_getapi		*getapi;
 
+	struct buf_ops def_ops;
 
 	/*-* Other structure members */
 	int is_clad;
@@ -192,11 +182,9 @@ typedef struct bufpriv {
 	struct ggi_bufgc zbuf_gc; /* hw state kept here */
 
 
-#ifdef USE_LIBGALLOC
 	ggiGA_resource_list *reqlist;  /* Pointer to application provided
                                           "global" request list for lazy API
                                         */
-#endif
 
 	void *priv;	/* Here sublibs can store visual specific private data.
 			 * If you have more than one sublib (for each visual)

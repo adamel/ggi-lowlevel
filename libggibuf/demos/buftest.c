@@ -32,9 +32,12 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 int main(void)
 {
+	ggiGA_resource_list reqlist;
 	ggi_visual_t vis;
 	ggiBuf_t z, a, bufbunch[2];
 	ggi_color c;
+
+	reqlist = NULL; /* Needed for Create* functions */
 
 	/* Initialize LibGGI */
 	if (ggiInit() != 0) {
@@ -61,14 +64,11 @@ int main(void)
 	}
 	
 	/* Attach the LibBuf extension to the visual */
-	if (ggiBufAttach(vis) < 0) {
+	if (ggiBufAttach(vis, &reqlist) < 0) {
 		ggiPanic("Unable to attach LibBuf extension to visual\n");
 	}
 
 	/* Try the API functions */
-	c.r = c.g = c.b = 65535;
-	ggiSetGCForeground(vis, ggiMapColor(vis, &c));
-
 	a = ggiBufCreateAlpha(vis, NULL /* */,
 				0 /* LibGAlloc related */,
 				8, 1);
@@ -81,6 +81,10 @@ int main(void)
 	bufbunch[1] = a;
 	ggiBufCladVis(vis, 2, bufbunch);
 
+	c.r = c.g = c.b = 65535;
+	ggiSetGCForeground(vis, ggiMapColor(vis, &c));
+	ggiBufSetGCForeground(z, 128);
+	ggiBufSetGCForeground(a, 128);
 	ggiDrawBox(vis, 40, 10, 50, 50);
 	ggiFlush(vis);
 

@@ -39,9 +39,7 @@ static void	*_BufConfigHandle  = NULL;
 static char      _Bufconfstub[512] = BUFCONFFILE;
 static char     *_Bufconffile      = _Bufconfstub+BUFTAGLEN;
 
-#ifdef USE_LIBGALLOC
 static ggiGA_resource_list reqdummy = NULL;
-#endif
 
 int _bufDebugSync = 0;
 uint32 _bufDebugState = 0;
@@ -73,7 +71,7 @@ static void clearfuncs(bufpriv *priv)
 	priv->strip  = (void *) dummyfunc;
 	priv->_untie = (void *) dummyfunc;
 	priv->_clad  = (void *) dummyfunc;
-	priv->tie    = (void *) dummyfunc;
+	priv->_tie    = (void *) dummyfunc;
 
 	priv->getapi = (void *) dummyfunc;
 }	/* clearfuncs */
@@ -153,9 +151,7 @@ int ggiBufInit(void)
 	}	/* if */
 
 
-#ifdef USE_LIBGALLOC
 	ggiGAInit();
-#endif
 
 	return 0;
 }	/* ggiBufInit */
@@ -180,9 +176,7 @@ int ggiBufExit(void)
 
 	_BufLibIsUp = 0;
 
-#ifdef USE_LIBGALLOC
 	ggiGAExit();
-#endif
 
 	return rc;
 }	/* ggiBufExit */
@@ -190,11 +184,7 @@ int ggiBufExit(void)
 
 /* Attach the extension to a visual
  */
-#ifdef USE_LIBGALLOC
 int ggiBufAttach(ggi_visual_t vis, ggiGA_resource_list *reqlist)
-#else
-int ggiBufAttach(ggi_visual_t vis)
-#endif
 {
 	int rc;
 
@@ -206,45 +196,37 @@ int ggiBufAttach(ggi_visual_t vis)
 		goto err0;
 	}	/* if */
 
-	if (rc == 0) {
-#ifdef USE_LIBGALLOC
-		rc = ggiGAAttach(vis);
-		if (rc < 0) {
-			goto err1;
-		}	/* if */
-#endif
-		rc = 0;
+	if (rc != 0) return rc;
 
-
-		/* We are actually creating the primary instance. */
-		memset(LIBGGI_BUFEXT(vis), 0, sizeof(bufpriv));
-		LIBGGI_BUFEXT(vis)->priv = NULL;
-
-		/*-* Apply initial values */
-		LIBGGI_BUFEXT(vis)->is_clad = 0;
-		LIBGGI_BUFEXT(vis)->old_opdraw = NULL;
-		LIBGGI_BUFEXT(vis)->abuf = NULL;
-		LIBGGI_BUFEXT(vis)->zbuf = NULL;
-		LIBGGI_BUFEXT(vis)->getapi = vis->opdisplay->getapi;
-
-
-#ifdef USE_LIBGALLOC
-		if (reqlist == NULL) {
-			LIBGGI_BUFEXT(vis)->reqlist = &reqdummy;
-		} else {
-			LIBGGI_BUFEXT(vis)->reqlist = reqlist;
-		}	/* if */
-#endif
-		/* Now fake an "API change" so the right libs get loaded */
-		changed(vis, GGI_CHG_APILIST);
+	rc = ggiGAAttach(vis);
+	if (rc < 0) {
+		goto err1;
 	}	/* if */
+	rc = 0;
+	
+	/* We are actually creating the primary instance. */
+	memset(LIBGGI_BUFEXT(vis), 0, sizeof(bufpriv));
+	LIBGGI_BUFEXT(vis)->priv = NULL;
+	
+	/*-* Apply initial values */
+	LIBGGI_BUFEXT(vis)->is_clad = 0;
+	LIBGGI_BUFEXT(vis)->old_opdraw = NULL;
+	LIBGGI_BUFEXT(vis)->abuf = NULL;
+	LIBGGI_BUFEXT(vis)->zbuf = NULL;
+	LIBGGI_BUFEXT(vis)->getapi = vis->opdisplay->getapi;
+	
+	if (reqlist == NULL) {
+		LIBGGI_BUFEXT(vis)->reqlist = &reqdummy;
+	} else {
+		LIBGGI_BUFEXT(vis)->reqlist = reqlist;
+	}	/* if */
+	/* Now fake an "API change" so the right libs get loaded */
+	changed(vis, GGI_CHG_APILIST);
 
 	return rc;
 
-#ifdef USE_LIBGALLOC
 err1:
 	ggiExtensionDetach(vis, _BufID);
-#endif
 err0:
 	return rc;
 }	/* ggiBufAttach */
@@ -255,39 +237,33 @@ err0:
 int ggiBufDetach(ggi_visual_t vis)
 {
 	int rc;
+	ggiGA_resource_list list = NULL;
 
 #ifdef USE_LIBGALLOC
-	ggiGA_resource_list list = NULL;
 	ggiGA_resource_handle current = NULL;
 	ggiGA_resource_handle next = NULL;
-
 	int type;
 #endif
 
 	bufpriv *priv = NULL;
 
-
-
 	priv = LIBGGI_BUFEXT(vis)->priv;
-
 
 	BUFDPRINT_CORE("ggiBufDetach(%p) called\n", vis);
 
 	rc = ggiExtensionDetach(vis, _BufID);
 	if (rc != 0) return rc;
 
-
-#ifdef USE_LIBGALLOC
 	rc = ggiGAGet(vis, &list);
 	LIB_ASSERT(rc == GALLOC_OK);
 
+#ifdef USE_LIBGALLOC
 	current = list;
 	while (current != NULL) {
 		if (ggiGAGetVisual(current) != vis) {
 			current = ggiGAGetNext(current);
 			continue;
 		}	/* if */
-
 
 		next = ggiGAGetNext(current);
 
@@ -320,9 +296,7 @@ int ggiBufDetach(ggi_visual_t vis)
 		free(priv);
 	}	/* if */
 
-#ifdef USE_LIBGALLOC
 	ggiGADetach(vis);
-#endif
 
 	return rc;
 }	/* ggiBufDetach */

@@ -30,27 +30,17 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 #include <ggi/ggi.h>
 #endif
 
-__BEGIN_DECLS
-
-
-#ifdef USE_LIBGALLOC
 #include <ggi/galloc.h>
-#endif
 
+__BEGIN_DECLS
 
 /* Extension management
  */
 int ggiBufInit(void);
 int ggiBufExit(void);
 
-#ifdef USE_LIBGALLOC
 int ggiBufAttach(ggi_visual_t vis, ggiGA_resource_list *reqlist);
-#else
-int ggiBufAttach(ggi_visual_t vis);
-#endif
 int ggiBufDetach(ggi_visual_t vis);
-
-
 
 /* Structure
  */
@@ -92,70 +82,41 @@ enum ggiBuf_flags {
 /* API functions
  */
 
-#ifdef USE_LIBGALLOC
-
 int ggiBufAddBuffer(ggi_visual_t vis, 
-		ggiGA_resource_list *reqlist,
-		ggiGA_resource_handle tothis,
-		struct ggiGA_resource_props *prop_motor,
-		struct ggiGA_resource_props *prop_tank,
-		struct ggiGA_resource_props *prop_tank_cap,
-		struct ggiGA_resource_props *prop_carb,
-		enum ggiGA_resource_type type,
-		ggiGA_resource_handle *handle_motor,
-		ggiGA_resource_handle *handle_tank,
-		ggiGA_resource_handle *handle_tank_cap,
-		ggiGA_resource_handle *handle_carb);
+		    ggiGA_resource_list *reqlist,
+		    ggiGA_resource_handle tothis,
+		    struct ggiGA_resource_props *prop_motor,
+		    struct ggiGA_resource_props *prop_tank,
+		    struct ggiGA_resource_props *prop_tank_cap,
+		    struct ggiGA_resource_props *prop_carb,
+		    enum ggiGA_resource_type type,
+		    ggiGA_resource_handle *handle_motor,
+		    ggiGA_resource_handle *handle_tank,
+		    ggiGA_resource_handle *handle_tank_cap,
+		    ggiGA_resource_handle *handle_carb);
 
 
 int ggiBufAddBuf2Group(ggiGA_resource_list *reqlist,
-		struct ggiGA_resource_props *prop_tank,
-		struct ggiGA_resource_props *prop_tank_cap,
-		enum ggiGA_resource_type type,
-		ggiGA_resource_handle handle_carb,
-		ggiGA_resource_handle *handle_tank,
-		ggiGA_resource_handle *handle_tank_cap)
+		       struct ggiGA_resource_props *prop_tank,
+		       struct ggiGA_resource_props *prop_tank_cap,
+		       enum ggiGA_resource_type type,
+		       ggiGA_resource_handle handle_carb,
+		       ggiGA_resource_handle *handle_tank,
+		       ggiGA_resource_handle *handle_tank_cap);
 
-#endif	/* USE_LIBGALLOC */
-
-
-#ifdef USE_LIBGALLOC
-ggiBuf_t ggiBufTie(ggiGA_resource_list reslist,
-		   ggiGA_resource_handle handle_motor,
-		   ggiGA_resource_handle handle_tank,
-		   ggiGA_resource_handle handle_carb);
-#else
-
-ggiBuf_t ggiBufTie(ggi_visual_t vis, ggiGA_resource_handle handle_tank);
-
-#endif
+ggiBuf_t ggiBufTie(ggi_visual_t vis, ggiGA_resource_handle handle_tank,
+		   int narg, void *args);
 
 int ggiBufUntie(ggiBuf_t *buf);
-
-#ifdef USE_LIBGALLOC
 
 ggiGA_resource_handle ggiBufGetMotorHandle(ggiBuf_t buf);
 ggiGA_resource_handle ggiBufGetTankHandle(ggiBuf_t buf);
 ggiGA_resource_handle ggiBufGetCarbHandle(ggiBuf_t buf);
 
-#else
-
-ggiGA_resource_handle ggiBufGetMotorHandle(ggiBuf_t buf);
-
-#endif
-
-
-
-#ifdef USE_LIBGALLOC
-
 /* Fills properties with useful default values */
 int ggiBufClearMotorProperties(struct ggiGA_resource_props *prop);
 int ggiBufClearCarbProperties(struct ggiGA_resource_props *prop);
 int ggiBufClearTankProperties(struct ggiGA_resource_props *prop);
-
-#endif
-
-
 
 /* Group buffers together, e.g. add an alpha channel to a sprite.
  */
