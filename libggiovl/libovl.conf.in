@@ -6,5 +6,4 @@
 # Displays
 
 display-x-ovl			display/X_ovl.@DLLEXT@
-#display-xlib-ovl		display/Xlib_ovl.@DLLEXT@
 #display-my-ovl			display/my_ovl.@DLLEXT@
