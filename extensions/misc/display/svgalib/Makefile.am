@@ -11,3 +11,5 @@ sublib_LTLIBRARIES = svgalib-misc.la
 svgalib_misc_la_SOURCES = mode.c visual.c
 
 sublibdir = ${libdir}/ggi/display
+
+EXTRA_DIST = EXPSYMS svgamisc.h

@@ -10,3 +10,5 @@ ggiincludedir = ${includedir}/ggi
 ggiinclude_HEADERS = misc.h
 internincludedir = ${includedir}/ggi/internal
 interninclude_HEADERS = misc_int.h
+
+EXTRA_DIST = EXPSYMS

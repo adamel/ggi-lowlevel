@@ -12,3 +12,5 @@ sublib_LTLIBRARIES = X-misc.la
 X_misc_la_SOURCES = init.c crt.c
 
 sublibdir = ${libdir}/ggi/display
+
+EXTRA_DIST = EXPSYMS
