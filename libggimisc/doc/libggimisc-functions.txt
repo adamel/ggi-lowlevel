@@ -83,7 +83,7 @@ Return value
 
 `0` for OK, otherwise an :man:`ggi-error(3)` code.  In the event that
 there is an error, it is most likely that the implementation on the
-given target is limited.  In this case, the parameters :p:`x`,:p:`y`
+given target is limited.  In this case, the parameters :p:`x`, :p:`y`
 will be assigned values equal to one of the above macros, which should
 work on the target, supposing using those values actually accomplishes
 what you want to do.
