@@ -78,7 +78,7 @@ int ggiBufAdd(ggi_visual_t vis,
 	ggiGA_resource_handle motor_h;
 	struct ggiGA_resource_props carb_p;
 
-	BUFDPRINT_CORE("ggiBufCreateBuffer(%p,%p,%x,%p,%x,%p,%p) called\n",
+	BUFDPRINT_CORE("ggiBufAdd(%p,%p,%x,%p,%x,%p,%p) called\n",
 		       vis, reqlist, fulltype, props, flags, tothis, handle);
 
 	if (reqlist == NULL) return GGI_EARGINVAL;
