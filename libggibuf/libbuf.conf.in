@@ -12,3 +12,4 @@ generic-stubs-buf		display/stubs_buf.@DLLEXT@
 generic-linear-16-z8		default/linear_16_z8.@DLLEXT@
 generic-stubs-z8		default/stubs_z8.@DLLEXT@
 generic-stubs-a8		default/stubs_a8.@DLLEXT@
+generic-stubs-a8-z8		default/stubs_a8_z8.@DLLEXT@

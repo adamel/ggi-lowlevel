@@ -69,26 +69,45 @@ int main(void)
 	c.r = c.g = c.b = 65535;
 	ggiSetGCForeground(vis, ggiMapColor(vis, &c));
 
-	z = ggiBufCreateAlpha(vis, 0 /* LibGAlloc related */,
+	a = ggiBufCreateAlpha(vis, 0 /* LibGAlloc related */,
+			      8, 1);
+
+	z = ggiBufCreateZ(vis, 0 /* LibGAlloc related */,
 			      8, 1);
 
 	bufbunch[0] = z;
-	ggiBufCladVis(vis, 1, bufbunch);
+	bufbunch[1] = a;
+	ggiBufCladVis(vis, 2, bufbunch);
 
-	ggiDrawBox(vis, 10, 10, 50, 50);
+	ggiDrawBox(vis, 40, 10, 50, 50);
 	ggiFlush(vis);
 
 	sleep(3);
 
-
 	c.b = 0;
 	ggiSetGCForeground(vis, ggiMapColor(vis, &c));
-
 	ggiBufSetGCForeground(z, 20);
-	ggiDrawBox(vis, 20, 20, 50, 50);
+	ggiBufSetGCForeground(a, 75);
+	ggiDrawBox(vis, 10, 20, 50, 50);
 	ggiFlush(vis);
 
-	sleep(5);	
+	sleep(3);	
+
+	ggiSetGCForeground(vis, ggiMapColor(vis, &c));
+	ggiBufSetGCForeground(z, 200);
+	ggiDrawBox(vis, 60, 20, 50, 50);
+	ggiFlush(vis);
+
+	sleep(3);	
+
+	c.r = c.g = 0;
+	ggiSetGCForeground(vis, ggiMapColor(vis, &c));
+	ggiBufSetGCForeground(z, 199);
+	ggiBufSetGCForeground(a, 10);
+	ggiDrawBox(vis, 40, 40, 50, 50);
+	ggiFlush(vis);
+
+	sleep(3);	
 
 	/* Detach the LibBuf extension from visual */
 	ggiBufDetach(vis);
