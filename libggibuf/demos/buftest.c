@@ -36,7 +36,7 @@ void drawsquares(ggi_visual_t vis, ggiBuf_t z, ggiBuf_t a,
   ggi_color c;
 
   ggiBufSetGCForeground(a, 128);
-  ggiBufSetGCBackground(a, 128);
+  ggiBufSetGCBackground(a, 64);
   ggiBufSetGCForeground(z, 0);
   ggiBufSetGCBackground(z, 255);
 
@@ -142,34 +142,43 @@ int main(void)
 	
 	i = 1; j = 0;
 	
-	drawblendsquares(BUF_BLEND_OVER, "Over");		i++;
-	drawblendsquares(BUF_BLEND_UNDER, "Under");		i++;
-	drawblendsquares(BUF_BLEND_SRC_IN, "Source In");	i++;
-	drawblendsquares(BUF_BLEND_DST_IN, "Dest In");		i++;
-	drawblendsquares(BUF_BLEND_SRC_OUT, "Source Out");	i++;
-	drawblendsquares(BUF_BLEND_DST_OUT, "Dest Out");	i++;
-	drawblendsquares(BUF_BLEND_TOP, "Top");			i++;
-	drawblendsquares(BUF_BLEND_BOTTOM, "Bottom");		i++;
-	drawblendsquares(BUF_BLEND_XOR, "XOR");			i++;
-	drawblendsquares(BUF_BLEND_PLUS, "Plus");		i++;
+	drawblendsquares(BUF_BLEND_OVER,    " OVER  ");		i++;
+	drawblendsquares(BUF_BLEND_UNDER,   " UNDER ");		i++;
+	drawblendsquares(BUF_BLEND_XOR,     "  XOR  ");	        i++;
+	drawblendsquares(BUF_BLEND_PLUS,    " PLUS  ");		i++;
+	drawblendsquares(BUF_BLEND_SRC_IN,  "SRC_IN ");	        i++;
+	drawblendsquares(BUF_BLEND_DST_IN,  "DST_IN ");		i++;
+	drawblendsquares(BUF_BLEND_SRC_OUT, "SRC_OUT");	        i++;
+	drawblendsquares(BUF_BLEND_DST_OUT, "DST_OUT");	        i++;
+	drawblendsquares(BUF_BLEND_TOP,     "  TOP  ");		i++;
+	drawblendsquares(BUF_BLEND_BOTTOM,  "BOTTOM ");		i++;
 
 	i = 0; j = 1;
 
-	drawblendsquares(BUF_BLEND_OVER, "Over");		j++;
-	drawblendsquares(BUF_BLEND_UNDER, "Under");		j++;
-	drawblendsquares(BUF_BLEND_SRC_IN, "Source In");	j++;
-	drawblendsquares(BUF_BLEND_DST_IN, "Dest In");		j++;
-	drawblendsquares(BUF_BLEND_SRC_OUT, "Source Out");	j++;
-	drawblendsquares(BUF_BLEND_DST_OUT, "Dest Out");	j++;
-	drawblendsquares(BUF_BLEND_TOP, "Top");			j++;
-	drawblendsquares(BUF_BLEND_BOTTOM, "Bottom");		j++;
-	drawblendsquares(BUF_BLEND_XOR, "XOR");			j++;
-	drawblendsquares(BUF_BLEND_PLUS, "Plus");		j++;
+#undef drawblendsquares
+#define drawblendsquares(blend, title) 				\
+	  ggiBufSetGCFlags(a, ((blend | BUF_BLEND_POSTDIV)	\
+		      << BUF_ALTBLEND_SHIFT) | BUF_BLEND_ALT);	\
+	  drawsquares(vis, z, a, (i * mode.visible.x)/11, 	\
+		      (j * mode.visible.y)/11, 			\
+		      mode.visible.x/12, mode.visible.y/13, title);
+
+	drawblendsquares(BUF_BLEND_OVER,    " OVER  ");		j++;
+	drawblendsquares(BUF_BLEND_UNDER,   " UNDER ");		j++;
+	drawblendsquares(BUF_BLEND_XOR,     "  XOR  ");	        j++;
+	drawblendsquares(BUF_BLEND_PLUS,    " PLUS  ");		j++;
+	drawblendsquares(BUF_BLEND_SRC_IN,  "SRC_IN ");	        j++;
+	drawblendsquares(BUF_BLEND_DST_IN,  "DST_IN ");		j++;
+	drawblendsquares(BUF_BLEND_SRC_OUT, "SRC_OUT");	        j++;
+	drawblendsquares(BUF_BLEND_DST_OUT, "DST_OUT");	        j++;
+	drawblendsquares(BUF_BLEND_TOP,     "  TOP  ");		j++;
+	drawblendsquares(BUF_BLEND_BOTTOM,  "BOTTOM ");		j++;
 
 #undef drawblendsquares
 #define drawblendsquares(blend1, blend2) 				     \
-	  ggiBufSetGCFlags(a, (blend2 << BUF_ALTBLEND_SHIFT)                 \
-			       | blend1 | BUF_BLEND_ALT | BUF_BLEND_POSTDIV);\
+	  ggiBufSetGCFlags(a, ((blend2 | BUF_BLEND_POSTDIV)                  \
+                                      << BUF_ALTBLEND_SHIFT)                 \
+			       | blend1 | BUF_BLEND_POSTDIV | BUF_BLEND_ALT);\
 	  drawsquares(vis, z, a, (i * mode.visible.x)/11, 		     \
 		      (j * mode.visible.y)/11, 			             \
 		      mode.visible.x/12, mode.visible.y/12, "");
@@ -178,26 +187,26 @@ int main(void)
 	j = 1;			\
 	drawblendsquares(blend1, BUF_BLEND_OVER);		j++;\
 	drawblendsquares(blend1, BUF_BLEND_UNDER);		j++;\
+	drawblendsquares(blend1, BUF_BLEND_XOR);		j++;\
+	drawblendsquares(blend1, BUF_BLEND_PLUS);		j++;\
 	drawblendsquares(blend1, BUF_BLEND_SRC_IN);		j++;\
 	drawblendsquares(blend1, BUF_BLEND_DST_IN);		j++;\
 	drawblendsquares(blend1, BUF_BLEND_SRC_OUT);		j++;\
 	drawblendsquares(blend1, BUF_BLEND_DST_OUT);		j++;\
 	drawblendsquares(blend1, BUF_BLEND_TOP);		j++;\
-	drawblendsquares(blend1, BUF_BLEND_BOTTOM);		j++;\
-	drawblendsquares(blend1, BUF_BLEND_XOR);		j++;\
-	drawblendsquares(blend1, BUF_BLEND_PLUS);		j++;
+	drawblendsquares(blend1, BUF_BLEND_BOTTOM);		j++;
 
 	i = 1;
 	drawcolumn(BUF_BLEND_OVER);		i++;
 	drawcolumn(BUF_BLEND_UNDER);		i++;
+	drawcolumn(BUF_BLEND_XOR);		i++;
+	drawcolumn(BUF_BLEND_PLUS);		i++;
 	drawcolumn(BUF_BLEND_SRC_IN);		i++;
 	drawcolumn(BUF_BLEND_DST_IN);		i++;
 	drawcolumn(BUF_BLEND_SRC_OUT);		i++;
 	drawcolumn(BUF_BLEND_DST_OUT);		i++;
 	drawcolumn(BUF_BLEND_TOP);		i++;
 	drawcolumn(BUF_BLEND_BOTTOM);		i++;
-	drawcolumn(BUF_BLEND_XOR);		i++;
-	drawcolumn(BUF_BLEND_PLUS);		i++;
 
 	sleep(60);
 
