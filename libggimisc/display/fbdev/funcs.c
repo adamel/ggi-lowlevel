@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
+/* $Id: funcs.c,v 1.4 2004/09/18 11:55:35 cegger Exp $
 ******************************************************************************
 
    LibGgiMisc implementation for "fbdev" target -- API functions.
@@ -42,6 +42,7 @@
 #include <ggi/display/fbdev.h>
 #include "fbdevggimisc.h"
 
+#include <string.h>
 
 /* _All_ non-local (ie not declared 'static') functions and variables _must_
    be prefixed with the extension name, and for sublibs also with a unique
