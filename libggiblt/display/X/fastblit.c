@@ -146,7 +146,7 @@ int fast_crossblit2vis(ggiBlt_t blt, ggi_visual_t vis,
 	struct GA_x_bob *bob = NULL;
 	ggi_pixel *bob_buf = NULL;
 	ggi_pixel *vis_buf = NULL;
-
+	unsigned char *alpha = NULL;
 
 	int i, y, ystart;
 
@@ -160,6 +160,7 @@ int fast_crossblit2vis(ggiBlt_t blt, ggi_visual_t vis,
 
 	bob = GETBOB(blt);
 	bob_buf = bob->bobimage;
+	alpha = blt->alpha;
 
 #warning Convert dx, dy, blt->w and blt->h into pixels, if they are given in DOTS
 
@@ -173,7 +174,46 @@ int fast_crossblit2vis(ggiBlt_t blt, ggi_visual_t vis,
 		ggi_color col;
 
 		ggiUnmapPixel(blt->vis, bob_buf[0], &col);
-		vis_buf[i - ystart] = ggiMapColor(vis, &col);
+		if (alpha != NULL) {
+			int x;
+
+			switch(alpha[0]) {
+			case 0:		/* Opaque */
+				x = i - ystart;
+				ggiPutPixel(blt->vis,
+					dx + x,dy + y, vis_buf[x]);
+				break;
+			case 0xff:	/* Transparent */
+				ggiGetPixel(blt->vis, dx + x, dy + y,
+					&vis_buf[x]);
+				break;
+			default:	/* Partially Transparent*/
+			{
+				ggi_color sprcol,bgcol;
+				ggi_pixel bgpix;
+
+				x = i - ystart;
+				ggiGetPixel(blt->vis, dx + x, dy + y,
+					    &bgpix);
+				ggiUnmapPixel(blt->vis, bob_buf[0], &sprcol);
+				ggiUnmapPixel(blt->vis, bgpix, &bgcol);
+
+				sprcol.r = (sprcol.r * (255 - alpha[0])
+					+ bgcol.r * alpha[0]) / 255;
+				sprcol.g = (sprcol.g * (255 - alpha[0])
+					+ bgcol.g * alpha[0]) / 255;
+				sprcol.b = (sprcol.b * (255 - alpha[0])
+					+ bgcol.b * alpha[0]) / 255;
+
+				vis_buf[x] = ggiMapColor(blt->vis, &sprcol);
+			}
+			}	/* switch */
+
+			alpha++;
+		} else {
+			vis_buf[i - ystart] = ggiMapColor(vis, &col);
+		}	/* if */
+
 
 		i++;
 		if ((i - ystart) == blt->w) {
@@ -188,8 +228,7 @@ int fast_crossblit2vis(ggiBlt_t blt, ggi_visual_t vis,
 
 	free(vis_buf);
 
-	/* not implemented yet */
-	return -1;
+	return GALLOC_OK;
 }	/* fast_crossblit2vis */
 
 
@@ -214,8 +253,6 @@ int fast_blit2vis(ggiBlt_t blt, int dx, int dy)
 		ggi_pixel *vis_buf;
 		unsigned char *alpha;
 
-
-		printf("%s:%s:%i: Check-POINT D1\n", DEBUG_INFO);
 
 		bob_buf = bob->bobimage;
 		alpha = blt->alpha;
