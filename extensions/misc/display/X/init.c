@@ -30,7 +30,7 @@
 #include <ggi/internal/ggi-dl.h>
 #include "../../misc_int.h"
 
-int GGIdlinit(ggi_visual *vis,const char *args)
+int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 {
 	miscext *me=LIBGGI_MISCEXT(vis);
 

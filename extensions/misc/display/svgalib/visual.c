@@ -35,7 +35,7 @@
 #include <asm/io.h>
 #endif
 
-int GGIdlinit(ggi_visual *vis,const char *args)
+int GGIdlinit(ggi_visual *vis,const char *args,void *ptr)
 {
 	LIBGGI_MISCEXT(vis)->private
 		= _ggi_malloc(sizeof(struct svgamisc_priv));

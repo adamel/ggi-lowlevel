@@ -43,7 +43,7 @@ static int changed(ggi_visual_t vis,int whatchanged)
 				for(temp=0;0==ggiGetAPI(vis,temp,api,args);temp++) {
 					strcat(api,"-misc");
                 	                DPRINT("Trying #%d: %s(%s)\n",temp,api,args);
-					err=_ggiAddDL(vis,api,args,GGI_DLTYPE_EXTENSION);
+					err=_ggiAddDL(vis, api, args, NULL, GGI_DLTYPE_EXTENSION);
                 	                DPRINT("Loaded #%d: %s(%s) : %p\n",temp,api,args,err);
 				}
 			}
