@@ -105,7 +105,7 @@ static int changed(ggi_visual_t vis, int whatchanged)
 		clearfuncs(LIBGGI_GGIMISCEXT(vis));
 
 		for(i=0; ggiGetAPI(vis, i, api, args) == 0; i++) {
-			strcat(api,"-ggimisc");
+			ggstrlcat(api,"-ggimisc", sizeof(api));
 			fname = ggMatchConfig(_ggiMiscConfigHandle, api, NULL);
 			if (fname == NULL) {
 				/* No special implementation for this sublib */
