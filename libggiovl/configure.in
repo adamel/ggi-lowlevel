@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.14 2003/05/09 22:10:32 cegger Exp $
+dnl $Id: configure.in,v 1.15 2003/11/27 20:04:33 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -81,8 +81,7 @@ dnl Checks for header files.
 
 dnl Check for standard C headers
 AC_HEADER_STDC
-dnl Check for ggi/ggi.h
-AC_CHECK_HEADERS([ggi/ggi.h ggi/galloc.h math.h fcntl.h stdint.h])
+AC_CHECK_HEADERS([ggi/galloc.h math.h fcntl.h stdint.h])
 
 
 dnl ========================================================================
@@ -98,6 +97,8 @@ dnl Check for the extension of shared libraries (excluding the dot) and
 dnl put it in the @DLLEXT@ Makefile variable.
 GGI_DLLEXT
 
+dnl Thread autodetection. Sets $THREADLIBS
+GGI_THREADLIBS
 
 dnl ========================================================================
 dnl Checks for library functions.
@@ -107,17 +108,13 @@ AC_FUNC_VPRINTF
 dnl ========================================================================
 dnl LibGGI must be built
 
-ggi_missing_part=no
 galloc_missing_part=no
 math_missing_part=no
 
-AC_CHECK_LIB(ggi,ggiInit,foo=bar,ggi_missing_part=yes)
+GGI_CHECKLIB([libggiovl])
+
 AC_CHECK_LIB(ggigalloc,ggiGAInit,foo=bar,galloc_missing_part=yes)
 AC_CHECK_LIB(m,rint,foo=bar,math_missing_part=yes)
-
-if test "$ac_cv_header_ggi_ggi_h" != "yes"; then
-  ggi_missing_part=yes
-fi
 
 if test "$ac_cv_header_ggi_galloc_h" != "yes"; then
   galloc_missing_part=yes
@@ -253,13 +250,6 @@ doc/Makefile
 m4/Makefile
 libggiovl.conf
 )
-
-if test "$ggi_missing_part" = "yes"; then 
-  AC_MSG_WARN([
-LibGGI is not properly installed on the system. You need LibGGI for
-building the OVL extension. Please compile LibGGI first.
-])
-fi
 
 if test "$galloc_missing_part" = "yes"; then 
   AC_MSG_WARN([
