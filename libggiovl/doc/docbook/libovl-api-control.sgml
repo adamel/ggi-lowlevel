@@ -189,7 +189,7 @@ ggiGA_resource_list reslist;
 
 reslist = NULL;
 ggiOvlInit();
-ggiOvlAttach(vis, &reslist);
+ggiOvlAttach(vis, &amp;reslist);
 
 <replaceable>/* Do some libovl stuff */</replaceable>
 

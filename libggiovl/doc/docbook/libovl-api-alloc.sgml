@@ -289,16 +289,16 @@ ggiGA_resource_list reqlist = NULL;
 struct ggiGA_resource_properties pm, pc, pt;
 ggiGA_resource_handle m, c, t1, t2;
 
-ggiGAOvlClearProperties(&pm);
-ggiGAOvlClearProperties(&pc);
-ggiGAOvlClearProperties(&pt);
+ggiGAOvlClearProperties(&amp;pm);
+ggiGAOvlClearProperties(&amp;pc);
+ggiGAOvlClearProperties(&amp;pt);
 
 pt.size.area.x = pt.size.area.y = 64;
 
 ggiOvlAdd(vis, reqlist, 
-          &pm, &pc, &pt, NULL, GA_RT_SPRITE_SPRITE, 
-          &m,  &c,  &t1, NULL);
-ggiOvlAdd2Group(vis, reqlist, &pt, NULL, c, &t2, NULL);
+          &amp;pm, &amp;pc, &amp;pt, NULL, GA_RT_SPRITE_SPRITE, 
+          &amp;m,  &amp;c,  &amp;t1, NULL);
+ggiOvlAdd2Group(vis, reqlist, &amp;pt, NULL, c, &amp;t2, NULL);
 
 </programlisting>
 </example>
@@ -373,7 +373,7 @@ on failure.
 <example>
 <title>Tie a resource using the return values of ggiOvlAdd.</title>
 <programlisting>
-ggiGASet(vis, reqlist, &reslist);  /* get resources from LibGAlloc */
+ggiGASet(vis, reqlist, &amp;reslist);  /* get resources from LibGAlloc */
 m  = ggiGAHandle(vis, reslist, reqlist, m);
 c  = ggiGAHandle(vis, reslist, reqlist, c);
 t1 = ggiGAHandle(vis, reslist, reqlist, t1);
