@@ -193,6 +193,13 @@ ggiBuf_t ggiBufCreateStencil(ggi_visual_t vis, ggiBuf_t *forthis,
 			enum ggiBuf_flags flags);
 
 
+/* Same for RAW buffers */
+ggiBuf_t ggiBufCreateRaw(ggi_visual_t vis, ggiBuf_t *forthis,
+			long width, long height,
+			enum ggiGA_storage_type stype,
+			enum ggiBuf_flags flags);
+
+
 
 
 ggiBuf_t ggiBufCreateBufFromVis(ggi_visual_t vis, ggi_visual_t bufvis,
