@@ -169,7 +169,7 @@ static int do_demo(ggi_visual_t vis)
 		struct timeval timeout={0,1000};
 
 		ggiEventPoll(vis, emAll, &timeout);
-		usleep(timeout.tv_usec);
+		ggUleep(timeout.tv_usec);
 
 		while (ggiEventsQueued(vis, emAll)) {
 			ggiEventRead(vis, &ev, emAll);
