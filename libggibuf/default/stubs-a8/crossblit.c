@@ -1,4 +1,4 @@
-/* $Id: crossblit.c,v 1.4 2003/12/12 18:52:26 agraef Exp $
+/* $Id: crossblit.c,v 1.5 2003/12/12 20:25:20 cegger Exp $
 ******************************************************************************
 
    Graphics library for GGI.
@@ -31,9 +31,9 @@
 #include "stubs-a8-lib.h"
 #include <ggi/internal/buf.h>
 
-static int pack_size(ggi_visual * vis, int n)
+static size_t pack_size(ggi_visual * vis, int n)
 {
-	int bpp, r;
+	unsigned int bpp, r;
 	bpp = GT_SIZE(LIBGGI_MODE(vis)->graphtype);
 	r = ((bpp * n) % 8 > 0) ? 1 : 0;
 	return (bpp * n) / 8 + r;
@@ -45,6 +45,7 @@ int GGI_stubs_a8_crossblit(ggi_visual * src, int sx, int sy, int w, int h,
 	void *spix, *dpix;
 	ggi_color *scol, *dcol;
 	int x, y;
+
 	/* check whether src visual has an alpha buffer attached to it */
 	bufpriv *spriv = LIBGGI_EXT_CHECK(src, _BufID);
 	int have_src_alpha = spriv ? (spriv->abuf != NULL) : 0;
@@ -55,10 +56,10 @@ int GGI_stubs_a8_crossblit(ggi_visual * src, int sx, int sy, int w, int h,
 		return 0;
 
 	/* allocate line buffers */
-	if (!(spix = calloc(w, pack_size(src, w))) ||
-	    !(dpix = calloc(w, pack_size(dst, w))) ||
-	    !(scol = calloc(w, sizeof(ggi_color))) ||
-	    !(dcol = calloc(w, sizeof(ggi_color)))) {
+	if (!(spix = calloc((size_t)(w), pack_size(src, w))) ||
+	    !(dpix = calloc((size_t)(w), pack_size(dst, w))) ||
+	    !(scol = calloc((size_t)(w), sizeof(ggi_color))) ||
+	    !(dcol = calloc((size_t)(w), sizeof(ggi_color)))) {
 		if (spix)
 			free(spix);
 		if (dpix)
