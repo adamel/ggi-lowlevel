@@ -137,7 +137,7 @@ struct ggiBlt_source { /* Yes, this is a public, non-opaque structure. */
 /* LibGAlloc lazy interface */
 
 ggiBlt_t ggiBltCreate(ggi_visual_t vis, enum ggiGA_storage_type stype,
-		      int numrows, enum ggiGA_rop rop, 
+		      int numrows, enum ggi_ll_rop rop, 
 		      enum ggiBlt_flags flags);
 int ggiBltDestroy(ggiBlt_t *blt);
 
@@ -162,8 +162,8 @@ ggiBlt_t ggiBltTieBob(ggiGA_resource_handle *carb,
 int ggiBltUntieBob(ggiBlt_source_t *bob);
 
 /* Functions for BOB based ggiBlt_source objects */
-int ggiBltSetBobRop(ggiBlt_source_t bob, enum ggiGA_rop rop);
-int ggiBltGetBobRop(ggiBlt_source_t bob, enum ggiGA_rop *rop);
+int ggiBltSetBobRop(ggiBlt_source_t bob, enum ggi_ll_rop rop);
+int ggiBltGetBobRop(ggiBlt_source_t bob, enum ggi_ll_rop *rop);
 int ggiBltSetBobKeyValue(ggiBlt_source_t bob, ggi_pixel keyval);
 int ggiBltGetBobKeyValue(ggiBlt_source_t bob, ggi_pixel *keyval);
 int ggiBltSetBobKeyMask(ggiBlt_source_t bob, ggi_pixel keymask);
@@ -213,7 +213,7 @@ int ggiBltAlterA(ggiBlt_t blt, int *atl, int *abr, int numrows);
 
 /* Set the default base for the coordinates: Either pixels or dots
  */
-int ggiBltSetCoordBase(ggiBlt_t blt, enum ggiGA_coordbase cb);
+int ggiBltSetCoordBase(ggiBlt_t blt, enum ggi_ll_coordbase cb);
 enum ggiGA_coordbase ggiBltGetCoordBase(ggiBlt_t blt);
 
 __END_DECLS

@@ -88,7 +88,7 @@ int ggiBltAdd(ggiGA_resource_list *reqlist,
 }
 
 ggiBlt_t ggiBltCreate(ggi_visual_t vis, enum ggiGA_storage_type stype,
-		      int numrows, enum ggiGA_rop rop, enum ggiBlt_flags flags)
+		      int numrows, enum ggi_ll_rop rop, enum ggiBlt_flags flags)
 {
 	struct ggiGA_resource_props props_m, props_c, *props_p[2];
 	enum ggiGA_resource_type rt[2];
@@ -265,12 +265,12 @@ int ggiBltDestroyBob(ggiBlt_source_t *bob) {
 }
 
 /* Functions for BOB based ggiBlt_source objects */
-int ggiBltSetBobRop(ggiBlt_source_t bob, enum ggiGA_rop rop) {
+int ggiBltSetBobRop(ggiBlt_source_t bob, enum ggi_ll_rop rop) {
 #warning TODO error checking
 	((ggiBlt_bob_t)(bob->src1))->rop = rop;
 	return 0;
 }
-int ggiBltGetBobRop(ggiBlt_source_t bob, enum ggiGA_rop *rop) {
+int ggiBltGetBobRop(ggiBlt_source_t bob, enum ggi_ll_rop *rop) {
 #warning TODO error checking
 	*rop = ((ggiBlt_bob_t)(bob->src1))->rop;
 	return 0;
@@ -476,11 +476,11 @@ int ggiBltAlterA(ggiBlt_t blt, int *atl, int *abr, int numrows) {
 
 /* Set the default base for the coordinates: Either pixels or dots
  */
-int ggiBltSetCoordBase(ggiBlt_t blt, enum ggiGA_coordbase cb) {
+int ggiBltSetCoordBase(ggiBlt_t blt, enum ggi_ll_coordbase cb) {
 #warning TODO
 	return 0;
 }
-enum ggiGA_coordbase ggiBltGetCoordBase(ggiBlt_t blt) {
+enum ggi_ll_coordbase ggiBltGetCoordBase(ggiBlt_t blt) {
 #warning TODO
 	return 0;
 }

@@ -61,8 +61,8 @@ struct ggiBlt {
 
 struct ggiBlt_bob {
 	ggi_pixel keyval, keymask;
-	enum ggiGA_rop rop;
-	enum ggiGA_math math;
+	enum ggi_ll_rop rop;
+	enum ggi_ll_math math;
 	enum ggiBlt_bob_flags flags;
 	ggiGA_resource_handle tank_h, carb_h;
 	void *read, *write;
