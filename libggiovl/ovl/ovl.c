@@ -247,6 +247,81 @@ ggiOvl_t ggiOvlCreateOvl(ggi_visual_t vis,
 }	/* ggiOvlCreateOvl */
 
 
+
+ggiOvl_t ggiOvlCreateSprite(ggi_visual_t vis,
+			long width, long height,
+			enum ggiGA_resource_type type,
+			enum ggiOvl_flags flags)
+{
+	struct ggiGA_resource_props props_motor;
+	struct ggiGA_resource_props props_tank;
+	struct ggiGA_resource_props props_carb;
+
+
+	ggiGAClearMotorProperties(&props_motor);
+	ggiGAClearTankProperties(&props_tank);
+	ggiGAClearCarbProperties(&props_carb);
+
+
+	props_tank.flags = flags;
+	props_tank.size.area.x = width;
+	props_tank.size.area.y = height;
+
+	return ggiOvlCreateOvl(vis, &props_motor, &props_tank,
+				&props_carb, type);
+}	/* ggiOvlCreateSprite */
+
+
+ggiOvl_t ggiOvlCreateWindow(ggi_visual_t vis,
+			long width, long height,
+			enum ggiGA_resource_type type,
+			enum ggiOvl_flags flags)
+{
+	struct ggiGA_resource_props props_motor;
+	struct ggiGA_resource_props props_tank;
+	struct ggiGA_resource_props props_carb;
+
+
+	ggiGAClearMotorProperties(&props_motor);
+	ggiGAClearTankProperties(&props_tank);
+	ggiGAClearCarbProperties(&props_carb);
+
+
+	props_tank.flags = flags;
+	props_tank.size.area.x = width;
+	props_tank.size.area.y = height;
+
+	return ggiOvlCreateOvl(vis, &props_motor, &props_tank,
+				&props_carb, type);
+}	/* ggiOvlCreateWindow */
+
+
+ggiOvl_t ggiOvlCreateVideo(ggi_visual_t vis,
+			long width, long height,
+			enum ggiGA_resource_type type,
+			enum ggiOvl_flags flags)
+{
+	struct ggiGA_resource_props props_motor;
+	struct ggiGA_resource_props props_tank;
+	struct ggiGA_resource_props props_carb;
+
+
+	ggiGAClearMotorProperties(&props_motor);
+	ggiGAClearTankProperties(&props_tank);
+	ggiGAClearCarbProperties(&props_carb);
+
+
+	props_tank.flags = flags;
+	props_tank.size.area.x = width;
+	props_tank.size.area.y = height;
+
+	return ggiOvlCreateOvl(vis, &props_motor, &props_tank,
+				&props_carb, type);
+}	/* ggiOvlCreateVideo */
+
+
+
+
 int ggiOvlDestroyOvl(ggiOvl_t *ovl)
 {
 	ggiGA_resource_handle handle_tank = NULL;

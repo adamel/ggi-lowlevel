@@ -58,6 +58,17 @@ typedef struct ggiOvl *ggiOvl_t;
 #endif
 
 
+/* Flags
+ */
+
+enum ggiOvl_flags {
+
+	/* autotrack-feature */
+	OVL_FLAGS_AUTOTRACK	= 0x0001,
+};
+
+
+
 /* API functions
  */
 
@@ -109,6 +120,26 @@ ggiOvl_t ggiOvlCreateOvl(ggi_visual_t vis,
 ggiOvl_t ggiOvlCreateOvl2Group(ggi_visual_t vis, ggiOvl_t group_leader,
 			    struct ggiGA_resource_props *prop_tank,
 			    enum ggiGA_resource_type type);
+
+
+ggiOvl_t ggiOvlCreateSprite(ggi_visual_t vis,
+			long width, long height,
+			enum ggiGA_resource_type type,
+			enum ggiOvl_flags flags);
+
+
+ggiOvl_t ggiOvlCreateWindow(ggi_visual_t vis,
+			long width, long height,
+			enum ggiGA_resource_type type,
+			enum ggiOvl_flags flags);
+
+
+ggiOvl_t ggiOvlCreateVideo(ggi_visual_t vis,
+			long width, long height,
+			enum ggiGA_resource_type type,
+			enum ggiOvl_flags flags);
+
+
 
 int ggiOvlDestroyOvl(ggiOvl_t *ovl);
 
