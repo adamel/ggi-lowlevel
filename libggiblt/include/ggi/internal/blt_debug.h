@@ -1,4 +1,4 @@
-/* $Id: blt_debug.h,v 1.6 2004/11/27 01:19:20 soyt Exp $
+/* $Id: blt_debug.h,v 1.7 2004/11/27 19:38:50 soyt Exp $
 ******************************************************************************
 
    BLT debugging macros
@@ -26,8 +26,8 @@
 ******************************************************************************
 */
 
-#ifndef _BLT_INTERNAL_DEBUG_H
-#define _BLT_INTERNAL_DEBUG_H
+#ifndef _GGI_INTERNAL_BLT_DEBUG_H
+#define _GGI_INTERNAL_BLT_DEBUG_H
 
 #include <ggi/blt-defs.h>
 #include <ggi/internal/debug_macros.h>
@@ -57,4 +57,4 @@ static inline void DPRINT_EVENTS(const char *form,...) { DPRINTIF(_bltDebug,DEBU
 
 __END_DECLS
 
-#endif /* _BLT_INTERNAL_DEBUG_H */
+#endif /* _GGI_INTERNAL_BLT_DEBUG_H */

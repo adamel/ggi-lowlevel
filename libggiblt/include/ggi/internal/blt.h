@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
+/* $Id: blt.h,v 1.10 2004/09/18 12:18:39 cegger Exp $
 ******************************************************************************
 
    LibBLT: extension internals
@@ -25,8 +25,8 @@
 ******************************************************************************
 */
 
-#ifndef _GGI_BLT_INT_H
-#define _GGI_BLT_INT_H
+#ifndef _GGI_INTERNAL_BLT_H
+#define _GGI_INTERNAL_BLT_H
 
 #include <ggi/internal/internal.h>
 #include <ggi/galloc.h>
@@ -85,4 +85,4 @@ typedef struct bltpriv {
 /* Used to access the bltpriv structure for a particular visual. */
 #define LIBGGI_BLTEXT(vis) ((bltpriv *)LIBGGI_EXT((vis),_bltID))
 
-#endif /* _GGI_BLT_INT_H */
+#endif /* _GGI_INTERNAL_BLT_H */
