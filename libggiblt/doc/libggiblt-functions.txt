@@ -29,11 +29,11 @@ Synopsis
 Description
 -----------
 
-`ggiBltInit` initalizes the library. This function must be called
+`ggiBltInit` initializes the library. This function must be called
 before using other LibGGIBlt functions; otherwise the results will be
 undefined.
 
-`ggiBltExit` uninitializes the library (after being initalized by
+`ggiBltExit` uninitializes the library (after being initialized by
 `ggiBltInit`) and automatically cleanup if necessary.  This should be
 called after an application is finished with the library.  If any
 LibGGIBlt functions are called after the library has been
