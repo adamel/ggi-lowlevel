@@ -168,9 +168,9 @@ int ggiBufUntie(ggiBuf_t *buf)
 
 #else
 
-int ggiBufUntie(ggi_visual_t vis, ggiBuf_t *buf)
+int ggiBufUntie(ggiBuf_t *buf)
 {
-	return LIBGGI_BUFEXT(vis)->_untie(vis, buf);
+	return LIBGGI_BUFEXT(buf[0]->vis)->_untie(buf[0]->vis, buf);
 }	/* ggiBufUntie */
 
 #endif

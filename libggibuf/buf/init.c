@@ -68,17 +68,13 @@ static int dummyfunc(void)
 
 
 /*-* Reset all function pointers to dummyfunc */
-static void clearfuncs(Bufpriv *priv)
+static void clearfuncs(bufpriv *priv)
 {
 	priv->strip  = (void *) dummyfunc;
 	priv->_untie = (void *) dummyfunc;
 	priv->_clad  = (void *) dummyfunc;
 	priv->tie    = (void *) dummyfunc;
 
-	priv->buf2mem = (void *)dummyfunc;
-	priv->mem2buf = (void *)dummyfunc;
-	priv->buf2buf = (void *)dummyfunc;
-	priv->const2buf = (void *)dummyfunc;
 }	/* clearfuncs */
 
 
@@ -145,7 +141,7 @@ int ggiBufInit(void)
 		return err;
 	}	/* if */
 
-	_BufID = ggiExtensionRegister("BUF", sizeof(Bufpriv), changed);
+	_BufID = ggiExtensionRegister("BUF", sizeof(bufpriv), changed);
 
 	if (_BufID < 0) {
 		fprintf(stderr,

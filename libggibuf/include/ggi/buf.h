@@ -207,7 +207,7 @@ int ggiBufDestroyBuffer(ggiBuf_t *buf);
  * of ggiPutc/ggiPuts character cells.
  *
  * foreground is used as a constant value for a missing channel,
- * when a mundane primitive is drawing on a clad visual. */
+ * when a mundane primitive is drawing on a clad visual.
  *
  * These values will be automatically initialized to sensible defaults
  * when the buffer is allocated.  (BTW, for in-pixel channels, this

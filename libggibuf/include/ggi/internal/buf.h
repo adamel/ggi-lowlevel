@@ -157,7 +157,7 @@ typedef int (BufPutValue)(ggiBuf_t buf, size_t xoffset, size_t yoffset,
 
 
 
-typedef struct Bufpriv {
+typedef struct bufpriv {
 	/*-* API function pointers */
 	Buffunc_ggiBufStrip	*strip;
 	Buffunc_ggiBuf_untie	*_untie;
@@ -192,11 +192,11 @@ typedef struct Bufpriv {
 			 * that needs private data, just add more pointers or
 			 * add the data fields directly in this structure.
 			 */
-} Bufpriv;
+} bufpriv;
 
 
 /* Used to access the bufpriv structure for a particular visual. */
-#define LIBGGI_BUFEXT(vis) ((Bufpriv *)LIBGGI_EXT((vis),_BufID))
+#define LIBGGI_BUFEXT(vis) ((bufpriv *)LIBGGI_EXT((vis),_BufID))
 
 
 
