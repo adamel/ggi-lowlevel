@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $
+/* $Id: init.c,v 1.7 2004/09/18 12:28:37 cegger Exp $
 ******************************************************************************
 
    OVL implementation for X target - initialization.
@@ -34,15 +34,17 @@
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		   const char *args, void *argptr, uint32 *dlret)
 {
+	struct xovl_priv *priv;
+
 	OVLDPRINT_LIBS("GGIopen(%p, %p, %s, %p, %p) called for X_ovl sublib\n",
 		vis, dlh, args ? args : "(NULL)", argptr, dlret);
 
 
-	XOVL_PRIV(vis) = NULL;
 #if 0
-	XOVL_PRIV(vis) = malloc(sizeof(struct xovl_priv));
-	if (XOVL_PRIV(vis) == NULL) return GGI_ENOMEM;
+	priv = malloc(sizeof(struct xovl_priv));
+	if (priv == NULL) return GGI_ENOMEM;
 #endif
+	LIBGGI_OVLEXT(vis)->priv = priv;
 	LIBGGI_OVLEXT(vis)->tie = OVL_X_tie;
 
 #if 0
@@ -80,6 +82,8 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 	return 0;
 }	/* GGIclose */
 
+
+int OVLdl_X_ovl(int func, void **funcptr);
 
 int OVLdl_X_ovl(int func, void **funcptr)
 {
