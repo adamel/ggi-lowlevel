@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.4 2001/10/06 04:26:39 skids Exp $
+/* $Id: pixel.c,v 1.5 2001/10/07 23:14:13 skids Exp $
 ******************************************************************************
 
    Graphics library for GGI.  Pixels with 8-bit Z.
@@ -44,14 +44,12 @@ int GGI_stubs_z8_drawpixel(ggi_visual *vis,int x,int y)
 
 	Z_COMMON_INIT;
 
-	zbuf->storage_ops->storage2mem(priv->zbuf->storage, x, y, 0, 
-                                       &z, 1, 1, 1);
+	stops->storage2mem(ststate, x, y, 0, &z, 1, 1, 1);
 
 	Z_SWITCH_SINGLE(z,
 			priv->old_opdraw->drawpixel_nc(vis, x, y),
-			zbuf->storage_ops->mem2storage(priv->zbuf->storage, 
-						       x, y, 0, 
-						       &defz, 1, 1, 1)
+			stops->mem2storage(ststate, x, y, 0, 
+					   &defz, 1, 1, 1)
 			);
 	return 0;
 }
@@ -62,14 +60,12 @@ int GGI_stubs_z8_drawpixel_nc(ggi_visual *vis,int x,int y)
 	u_int8_t z;
 	Z_COMMON_INIT;
 
-	zbuf->storage_ops->storage2mem(priv->zbuf->storage, x, y, 0, 
-                                       &z, 1, 1, 1);
+	stops->storage2mem(ststate, x, y, 0, &z, 1, 1, 1);
 
 	Z_SWITCH_SINGLE(z,
 			priv->old_opdraw->drawpixel_nc(vis, x, y),
-			zbuf->storage_ops->mem2storage(priv->zbuf->storage, 
-						       x, y, 0, 
-						       &defz, 1, 1, 1)
+			stops->mem2storage(ststate, x, y, 0, 
+					   &defz, 1, 1, 1)
 			);
 	return 0;
 }
@@ -83,14 +79,12 @@ int GGI_stubs_z8_putpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
 
 	Z_COMMON_INIT;
 
-	zbuf->storage_ops->storage2mem(priv->zbuf->storage, x, y, 0, 
-                                       &z, 1, 1, 1);
+	stops->storage2mem(ststate, x, y, 0, &z, 1, 1, 1);
 
 	Z_SWITCH_SINGLE(z,
 			priv->old_opdraw->putpixel_nc(vis, x, y, col),
-			zbuf->storage_ops->mem2storage(priv->zbuf->storage, 
-						       x, y, 0, 
-						       &defz, 1, 1, 1)
+			stops->mem2storage(ststate, x, y, 0, 
+					   &defz, 1, 1, 1)
 			);
 
 	return 0;
@@ -104,14 +98,12 @@ int GGI_stubs_z8_putpixel_nc(ggi_visual *vis,int x,int y,ggi_pixel col)
 
 	Z_COMMON_INIT;
 
-	zbuf->storage_ops->storage2mem(priv->zbuf->storage, x, y, 0, 
-                                       &z, 1, 1, 1);
+	stops->storage2mem(ststate, x, y, 0, &z, 1, 1, 1);
 
 	Z_SWITCH_SINGLE(z,
 			priv->old_opdraw->putpixel_nc(vis, x, y, col),
-			zbuf->storage_ops->mem2storage(priv->zbuf->storage, 
-						       x, y, 0, 
-						       &defz, 1, 1, 1)
+			stops->mem2storage(ststate, x, y, 0, 
+					   &defz, 1, 1, 1)
 			);
 	return 0;
 }

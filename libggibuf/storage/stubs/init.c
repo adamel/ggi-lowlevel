@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.2 2001/09/02 22:07:20 skids Exp $
+/* $Id: init.c,v 1.3 2001/10/06 04:26:39 skids Exp $
 ******************************************************************************
 
    Default storage area access (direct memory access) routines 
@@ -26,12 +26,14 @@
 ******************************************************************************
 */
 
+#include <ggi/internal/ggi-dl.h>
 #include "storage-stubs-lib.h"
+
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		   const char *args, void *argptr, uint32 *dlret)
 {
-	ggi_ll_storage_ops_t ops;
+	ggi_ll_stops_t ops;
 	ops = argptr;
 
 	ops->storage2mem	= storage_stubs_storage2mem;

@@ -1,4 +1,4 @@
-/* $Id: stubs-a8-z8-lib.h,v 1.7 2001/09/22 01:09:14 skids Exp $
+/* $Id: stubs-a8-z8-lib.h,v 1.8 2001/10/06 04:26:39 skids Exp $
 ******************************************************************************
 
    Inlines and typedefs for stubs version of emulated alpha/z support.
@@ -556,16 +556,22 @@ static inline ggi_pixel calc_pixel(ggi_visual *vis, int x, int y,
 	uint8 z, defz, sa, da, dstz;
 	enum ggiBuf_flags aflags, zflags;
 	ggiBuf_t zbuf, abuf;
+	ggi_ll_stops_t	 zstops, astops;
+	ggi_ll_ststate_t zststate, aststate;
 
 	priv = LIBGGI_BUFEXT(vis);
 	abuf = priv->abuf;
 	zbuf = priv->zbuf;
 
-	zflags = zbuf->gc.flags;
+	zstops = GGI_LL_STOPS(zbuf);
+	zststate = GGI_LL_STSTATE(zbuf);
+	zflags = (GGI_LL_MATHGC(zbuf))->math;
 
-        zbuf->storage_ops->storage2mem(priv->zbuf->storage, x, y, 0, 
-				       &z, 1, 1, 1);
-        defz = priv->zbuf->gc.fg_val;
+	astops = GGI_LL_STOPS(abuf);
+	aststate = GGI_LL_STSTATE(abuf);
+
+        zstops->storage2mem(zststate, x, y, 0, &z, 1, 1, 1);
+	defz = (GGI_LL_GC(zbuf))->fgsrc;
 
 	dstz = z;
 	switch (zflags & BUF_CMP_MASK) {
@@ -589,7 +595,7 @@ static inline ggi_pixel calc_pixel(ggi_visual *vis, int x, int y,
 	  break;
 	}
 
-	aflags = abuf->gc.flags;
+	aflags = (GGI_LL_MATHGC(abuf))->math;
 	if (!z) { 
 	  if (!(aflags & BUF_BLEND_ALT)) {
 	    return d;
@@ -600,9 +606,8 @@ static inline ggi_pixel calc_pixel(ggi_visual *vis, int x, int y,
 	}
 	if (!(aflags & BUF_BLEND_POSTDIV)) goto switch2;
 
-        abuf->storage_ops->storage2mem(priv->abuf->storage, x, y, 0, 
-				       &da, 1, 1, 1);
-	sa = abuf->gc.fg_val;
+        astops->storage2mem(aststate, x, y, 0, &da, 1, 1, 1);
+	sa = (GGI_LL_GC(abuf))->fgsrc;
 
 	switch(aflags & BUF_BLENDTYPE_MASK) {
 	case BUF_BLEND_OVER:
@@ -645,9 +650,8 @@ static inline ggi_pixel calc_pixel(ggi_visual *vis, int x, int y,
 
  switch2:
 
-        abuf->storage_ops->storage2mem(priv->abuf->storage, x, y, 0, 
-				       &da, 1, 1, 1);
-	sa = abuf->gc.fg_val;
+        astops->storage2mem(aststate, x, y, 0, &da, 1, 1, 1);
+	sa = (GGI_LL_GC(abuf))->fgsrc;
 
 	switch(aflags & BUF_BLENDTYPE_MASK) {
 	case BUF_BLEND_OVER:
@@ -688,12 +692,10 @@ static inline ggi_pixel calc_pixel(ggi_visual *vis, int x, int y,
 
  finish:
 	if (!(aflags & BUF_DISPOSE)) {
-	  abuf->storage_ops->mem2storage(priv->abuf->storage, x, y, 0, 
-					 &da, 1, 1, 1);
+	  astops->mem2storage(aststate, x, y, 0, &da, 1, 1, 1);
 	}
 	if (!(zflags & BUF_DISPOSE)) {
-	  zbuf->storage_ops->mem2storage(priv->zbuf->storage, x, y, 0, 
-					 &dstz, 1, 1, 1);
+	  zstops->mem2storage(zststate, x, y, 0, &dstz, 1, 1, 1);
 	}
 	return d;
 }

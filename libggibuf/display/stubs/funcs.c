@@ -27,7 +27,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 #include <stdio.h>
 #include "stubsbuf.h"
 #include <ggi/gg.h>
-
+#include <string.h>
 
 /* _All_ non-local (ie not declared 'static') functions and variables _must_
    be prefixed with the extension name, and for sublibs also with a unique
@@ -38,106 +38,109 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 /*-* API Implementation */
 
 ggiBuf_t BUF_Stubs_ggiBuf_tie(ggi_visual_t vis, 
-			      ggiGA_resource_handle handle_tank,
-			      ggiGA_resource_handle handle_motor,
-			      ggiGA_resource_handle handle_carb, 
+			      ggiGA_resource_handle motor_h,
+			      ggiGA_resource_handle carb_h, 
+			      ggiGA_resource_handle tank_h,
 			      int narg, void *args)
 {
-	char *fname;
-	ggiBuf_t newbuf;
-	ggi_ll_storage_t newstorage;
-	struct ggiGA_resource_props *props;
-	bufpriv *priv;
+	const char			*fname;
+	ggiBuf_t			buf;
+	struct ggiGA_resource_props	*props;
+	bufpriv 			*priv;
+	ggiGA_resource_handle		*ga;
+	ggi_ll_ststate_t		ststate;
 
 	priv = LIBGGI_BUFEXT(vis);
 
 	/* Check is we actually own the resource we are being asked to tie */
-	LIB_ASSERT(ggiGAGetVisual(handle_tank) == vis);
-	if (ggiGAGetVisual(handle_tank) != vis) goto err0;
+	LIB_ASSERT(ggiGAGetVisual(tank_h) == vis);
+	if (ggiGAGetVisual(tank_h) != vis) goto err0;
 
-	/* TODO: Check some other stuff about the resource */
+	/* TODO: Check some other stuff about the resources.  Note some
+	 * checks have already been done in stubs.c and should be done by
+	 * any other function calling us directly.
+	 */
 
-	props = ggiGAGetProperties(handle_tank);
+	props = ggiGAGetProperties(tank_h);
+
 	/* TODO: Check that we have code to deal with this type/subtype */
 
-	newbuf = calloc(1, sizeof(struct ggiBuf));
-	if (newbuf == NULL) goto err0;
+	buf = _buf_alloc_def_llobj();
+	if (buf == NULL) goto err0;
 
-	newstorage = calloc(1, sizeof(struct ggi_ll_storage));
-	if (newstorage == NULL) goto err1;
+	ga = GA_LL(buf);
+	ga[2] = motor_h;	/* Ordered thus because tank most accessed. */
+	ga[1] = carb_h;
+	ga[0] = tank_h;
+	ga[3] = NULL;		/* ...already, but just to be clear. */
 
-	/* This all needs to be cleaned up nicely */
-	if (!priv->def_ops.usage) {
-		/* TODO: gcc: warning: assignment discards qualifiers from 
-                 * pointer target type */
-		fname = ggMatchConfig(priv->cfghand, "storage-stubs", NULL);
-		if (fname == NULL) goto err2;
-		ggiExtensionLoadDL(vis, fname, NULL,
-				   &(priv->def_ops), "STORAGEdl_");
-		free(fname);
-	}	/* if */
-	priv->def_ops.usage++;
-
-	newbuf->storage_ops = &(priv->def_ops);
-	newbuf->tank_p = ggiGAGetProperties(handle_tank);
-	newbuf->carb_p = ggiGAGetProperties(handle_carb);
-	newbuf->parts.res.tank = handle_tank;
-	newbuf->parts.res.motor = handle_motor;
-	newbuf->parts.res.carb = handle_carb;
-
-	newbuf->type = ggiGAGetType(handle_tank);
+	ststate = GGI_LL_STSTATE(buf);
 
 	/* TODO: handle narg/qty or (size_t)*args/tank.buf_snap as per docs */
-	newstorage->read =  newbuf->tank_p->sub.tank.read;
-	newstorage->write = newbuf->tank_p->sub.tank.write;
 
+#warning TODO: Check if props->sub.tank.db is valid, and do something if not.
 #warning TODO: handle narg/qty or (size_t)*args/tank.buf_snap as per docs
 
-	newbuf->w = newbuf->tank_p->size.area.x;
-	newbuf->h = newbuf->tank_p->size.area.y;
-	newstorage->stride = newbuf->w;
+	ststate->read.addr = ststate->display.addr = props->sub.tank.read;
+	ststate->write.addr = props->sub.tank.write;
+	ststate->bitdepth = GT_SIZE(props->sub.tank.gt);
+	ststate->w = ststate->stride = props->size.area.x;
+	ststate->h = props->size.area.y;
 
-#warning TODO: use props->sub.tank.db
-
-	newstorage->bitdepth = GT_SIZE(props->sub.tank.gt);
-	newbuf->storage = newstorage;
-
-	switch (newbuf->type) {
+	switch (ggiGAGetType(tank_h)) {
 	case GA_RT_BUFFER_ZBUFFER:
-
-		ggiBufSetGCFlags(newbuf, BUF_CMP_LTE);
-		ggiBufSetGCForeground(newbuf, (1 << newstorage->bitdepth) - 1);
-		ggiBufSetGCBackground(newbuf, 0);
+		ggiBufSetGCFlags(buf, BUF_CMP_LTE);
+		ggiBufSetGCForeground(buf, (1 << ststate->bitdepth) - 1);
+		ggiBufSetGCBackground(buf, 0);
 		break;
 
 	case GA_RT_BUFFER_ABUFFER:
-
-		ggiBufSetGCFlags(newbuf, BUF_BLEND_OVER);
-		ggiBufSetGCForeground(newbuf, (1 << newstorage->bitdepth) - 1);
-		ggiBufSetGCBackground(newbuf, 0);
+		ggiBufSetGCFlags(buf, BUF_BLEND_OVER);
+		ggiBufSetGCForeground(buf, (1 << ststate->bitdepth) - 1);
+		ggiBufSetGCBackground(buf, 0);
 		break;
 
 	default:
-		goto err2;
+		goto err1;
 	}	/* switch */
 
-	return(newbuf);
+	if (!priv->def_ops.usage) {
+		fname = ggMatchConfig(priv->cfghand, "storage-stubs", NULL);
+		if (fname == NULL) goto err1;
+#warning error checking here.
+		ggiExtensionLoadDL(vis, fname, NULL,
+				   &(priv->def_ops), "STORAGEdl_");
+	}	/* if */
+	priv->def_ops.usage++;
+	memcpy(GGI_LL_STOPS(buf), &(priv->def_ops), sizeof(priv->def_ops));
+	return(buf);
 
- err2:
-	free(newstorage);
  err1:
-	free(newbuf);
+	_buf_free_def_llobj(buf);
  err0:
-	BUFDPRINT("_tie returning NULL\n");
+	BUFDPRINT("_tie failed.\n");
 	return NULL;
 }	/* BUF_Stubs_ggiBuf_tie */
 
 
-int BUF_Stubs_ggiBuf_untie(ggi_visual *vis, ggiBuf_t *buf)
+int BUF_Stubs_ggiBuf_untie(ggi_visual *vis, ggiBuf_t *buf,
+			   ggiGA_resource_handle carb_h, 
+			   ggiGA_resource_handle tank_h)
 {
-	BUFDPRINT("Function BUF_Stubs_ggiBuf_untie(ggi_visual *vis,
-			ggiBuf_t *buf) called.\n");
-	return(0);
+	bufpriv 			*priv;
+
+	priv = LIBGGI_BUFEXT(vis);
+
+	/* TODO: Sync here?  Or just doc that user has to? */
+
+	LIB_ASSERT(priv->def_ops.usage);
+	if (!--(priv->def_ops.usage)) {
+	  priv->def_ops.usage = 0; /* Keep gcc happy */
+	  /* TODO: unload the default storage ops library. */
+	}
+	_buf_free_def_llobj(*buf);
+
+	return GGI_OK;
 }	/* BUF_Stubs_ggiBuf_untie */
 
 
@@ -167,10 +170,11 @@ int BUF_Stubs_getapi(ggi_visual_t vis,int num, char *apiname ,char *arguments)
 			flags |= BUF_GETAPI_GIVE_PIXFMT;
 		}	/* if */
 		if (priv->abuf == NULL) flags |= BUF_GETAPI_ALPHA_USED;
-		else sprintf(astr, "-a%d", priv->abuf->storage->bitdepth);
+		else sprintf(astr, "-a%d", 
+			     (GGI_LL_STSTATE(priv->abuf))->bitdepth);
 	}	/* if */
 	if (priv->zbuf != NULL) {
-		sprintf(zstr, "-z%d", priv->zbuf->storage->bitdepth);
+		sprintf(zstr, "-z%d", (GGI_LL_STSTATE(priv->zbuf))->bitdepth);
 	}	/* if */
 	if (strstr(apiname, "-stubs") == NULL) {
 		BUF_getapi_fstr(vis, fstr, flags);
@@ -218,16 +222,29 @@ int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags,
 	memcpy(priv->old_opdraw, vis->opdraw, sizeof(*vis->opdraw));
 
 	for (idx = 0; idx < numbufs; idx++) {
+		ggiGA_resource_handle *ga;
+		enum ggiGA_resource_type gat;
+
 		if (bufs[idx] == NULL) {
 			/* This happens, when buffer allocation failed! */
 			continue;
 		}	/* if */
 
-		if (bufs[idx]->type == GA_RT_BUFFER_ZBUFFER) {
+		ga = GA_LL(bufs[idx]);
+		LIB_ASSERT(ga);
+		gat = 0;
+		while (*ga) {
+		  gat = ggiGAGetType(*ga);
+		  if ((gat & GA_RT_TYPE_MASK) == GA_RT_BUFFER) break;
+		  gat = 0;
+		  ga++;
+		}
+
+		if (gat == GA_RT_BUFFER_ZBUFFER) {
 			priv->zbuf = bufs[idx];
 		}	/* if */
 
-		if (bufs[idx]->type == GA_RT_BUFFER_ABUFFER) {
+		if (gat == GA_RT_BUFFER_ABUFFER) {
 			if (0 /* TODO:test for alpha in pixel */) {
 			} else {
 				priv->abuf = bufs[idx];

@@ -1,4 +1,4 @@
-/* $Id: z-lib.h,v 1.4 2001/10/06 04:26:39 skids Exp $
+/* $Id: z8-lib.h,v 1.1 2001/10/07 23:14:13 skids Exp $
 ******************************************************************************
 
    Graphics library for GGI.  Handy macros and inlines for 8-bit Z buffer.
@@ -28,9 +28,11 @@
 #include "ggi/internal/buf.h"
 
 #define Z8_COMMON_DECLS \
-bufpriv *priv;			\
-uint8 defz;			\
-enum ggiBuf_flags zflags;	\
+bufpriv			*priv;	 \
+ggi_ll_stops_t		stops;	 \
+ggi_ll_ststate_t	ststate; \
+uint8			defz;	 \
+enum ggiBuf_flags	zflags;	 \
 ggiBuf_t zbuf
 
 

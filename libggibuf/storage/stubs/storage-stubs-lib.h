@@ -1,4 +1,4 @@
-/* $Id: storage-stubs-lib.h,v 1.1 2001/09/01 23:14:41 skids Exp $
+/* $Id: storage-stubs-lib.h,v 1.2 2001/10/06 04:26:39 skids Exp $
 ******************************************************************************
 
    Raw buffer storage access default implementation.
@@ -26,7 +26,8 @@
 ******************************************************************************
 */
 
-#include <ggi/internal/lowlevel.h>
+#include <ggi/ggi.h>
+#include <ggi/ll.h>
 
 storage2mem_func	storage_stubs_storage2mem;
 mem2storage_func	storage_stubs_mem2storage;

@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.5 2001/10/07 23:14:13 skids Exp $
+/* $Id: funcs.c,v 1.6 2001/10/17 14:34:15 cegger Exp $
 ******************************************************************************
 
    Raw storage area access default (direct memory access) implementation.
@@ -27,7 +27,7 @@
 
 #include "storage-stubs-lib.h"
 
-int storage_stubs_storage2mem(ggi_ll_storage_t src, size_t xoffset,
+int storage_stubs_storage2mem(ggi_ll_ststate_t src, size_t xoffset,
 			      size_t yoffset, size_t stride,
 			      void *membuf, size_t memstride,
 			      size_t linewidth, size_t numlines)
@@ -46,7 +46,7 @@ int storage_stubs_storage2mem(ggi_ll_storage_t src, size_t xoffset,
 	linewidth  *= src->bitdepth >> 3;
 
 	while (numlines--) {
-		memcpy(membuf, (char *)src->read + xoffset, linewidth);
+		memcpy(membuf, (char *)src->read.addr + xoffset, linewidth);
 		xoffset += stride;
 		membuf  += memstride;
 	}	/* while */
@@ -55,7 +55,7 @@ int storage_stubs_storage2mem(ggi_ll_storage_t src, size_t xoffset,
 }	/* storage_stubs_storage2mem */
 
 
-int storage_stubs_mem2storage(ggi_ll_storage_t dest, size_t xoffset,
+int storage_stubs_mem2storage(ggi_ll_ststate_t dest, size_t xoffset,
 			      size_t yoffset, size_t stride,
 			      void *membuf, size_t memstride,
 			      size_t linewidth, size_t numlines)
@@ -73,7 +73,7 @@ int storage_stubs_mem2storage(ggi_ll_storage_t dest, size_t xoffset,
 	linewidth  *= dest->bitdepth >> 3;
 
 	while (numlines--) {
-		memcpy((char *)dest->write + xoffset, membuf, linewidth);
+		memcpy((char *)dest->write.addr + xoffset, membuf, linewidth);
 		xoffset += stride;
 		membuf  += memstride;
 	}	/* while */
@@ -82,10 +82,10 @@ int storage_stubs_mem2storage(ggi_ll_storage_t dest, size_t xoffset,
 }	/* storage_stubs_mem2storage */
 
 
-int storage_stubs_storage2storage(ggi_ll_storage_t dest, size_t xoffset,
+int storage_stubs_storage2storage(ggi_ll_ststate_t dest, size_t xoffset,
 				  size_t yoffset, size_t stride,
-				  ggi_ll_storage_t src, 
-				  ggi_ll_storage_ops_t srcops,
+				  ggi_ll_ststate_t src, 
+				  ggi_ll_stops_t srcops,
 				  size_t srcxoffset,
 				  size_t srcyoffset, size_t srcstride,
 				  size_t linewidth, size_t numlines)
@@ -115,8 +115,8 @@ int storage_stubs_storage2storage(ggi_ll_storage_t dest, size_t xoffset,
 		srcstride  *= src->bitdepth >> 3;
 
 		while (numlines--) {
-			memcpy((char *)dest->write + xoffset,
-				(char *)src->read + srcxoffset, linewidth);
+			memcpy((char *)dest->write.addr + xoffset,
+			       (char *)src->read.addr + srcxoffset, linewidth);
 			xoffset += stride;
 			srcxoffset  += srcstride;
 		}	/* while */
@@ -126,7 +126,7 @@ int storage_stubs_storage2storage(ggi_ll_storage_t dest, size_t xoffset,
 		stride  *= dest->bitdepth >> 3;
 
 		rc = srcops->storage2mem(src, srcxoffset, srcyoffset, stride,
-					 (char *)dest->write + xoffset, 
+					 (char *)dest->write.addr + xoffset, 
 					 stride, linewidth, numlines);
 		if (rc <= 0) return rc;
 	}	/* if */
@@ -135,7 +135,7 @@ int storage_stubs_storage2storage(ggi_ll_storage_t dest, size_t xoffset,
 }	/* storage_stubs_storage2storage */
 
 
-int storage_stubs_const2storage(ggi_ll_storage_t dest, size_t xoffset,
+int storage_stubs_const2storage(ggi_ll_ststate_t dest, size_t xoffset,
 				size_t yoffset, size_t stride,
 				ggi_storageval val, size_t linewidth, 
 				size_t numlines)
@@ -159,7 +159,7 @@ int storage_stubs_const2storage(ggi_ll_storage_t dest, size_t xoffset,
 
 	case 8:
 		while (numlines--) {
-			memset(dest->write + xoffset, val, linewidth);
+			memset(dest->write.addr + xoffset, val, linewidth);
 			xoffset += stride;
 		}	/* while */
 		break;
@@ -168,7 +168,7 @@ int storage_stubs_const2storage(ggi_ll_storage_t dest, size_t xoffset,
 		while (numlines--) {
 			yoffset = linewidth;
 			while (yoffset--) {
-				*(((u_int16_t *)dest->write + 
+				*(((u_int16_t *)dest->write.addr + 
 				   (yoffset * stride)) + xoffset) = val;
 			}	/* while */
 			xoffset += stride;
@@ -179,7 +179,7 @@ int storage_stubs_const2storage(ggi_ll_storage_t dest, size_t xoffset,
 		while (numlines--) {
 			yoffset = linewidth;
 			while (yoffset--) {
-				*(((u_int32_t *)dest->write + 
+				*(((u_int32_t *)dest->write.addr + 
 				   (yoffset * stride)) + xoffset) = val;
 			}	/* while */
 			xoffset += stride;

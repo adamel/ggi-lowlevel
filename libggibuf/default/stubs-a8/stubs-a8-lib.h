@@ -1,4 +1,4 @@
-/* $Id: stubs-a8-z8-lib.h,v 1.8 2001/10/06 04:26:39 skids Exp $
+/* $Id: stubs-a8-lib.h,v 1.2 2001/10/13 05:43:29 thayne Exp $
 ******************************************************************************
 
    Inlines and typedefs for stubs version of emulated alpha/z support.
@@ -548,25 +548,33 @@ static inline void do_alpha_plus(ggi_visual *vis,
 
 /* For pixel.c and pixela.c */
 
+#define A8_COMMON_DECLS \
+bufpriv			*priv;	 \
+ggi_ll_stops_t		stops;	 \
+ggi_ll_ststate_t	ststate; \
+enum ggiBuf_flags	aflags;	 \
+ggiBuf_t abuf
+
+#define A_COMMON_INIT \
+priv = LIBGGI_BUFEXT(vis);		\
+abuf = priv->abuf;			\
+aflags = (GGI_LL_MATHGC(abuf))->math;	\
+stops = GGI_LL_STOPS(abuf);		\
+ststate = GGI_LL_STSTATE(abuf);
+
+
 static inline ggi_pixel calc_pixel(ggi_visual *vis, int x, int y, 
 				   ggi_pixel s, ggi_pixel d)
 {
-	bufpriv *priv;
+	A8_COMMON_DECLS;
 	uint8 sa, da;
-	enum ggiBuf_flags aflags;
-	ggiBuf_t abuf;
 
-	priv = LIBGGI_BUFEXT(vis);
-	abuf = priv->abuf;
+	A_COMMON_INIT;
 
-	aflags = abuf->gc.flags;
-
+	stops->storage2mem(ststate, x, y, 0, &da, 1, 1, 1);
+	sa = (GGI_LL_GC(abuf))->fgsrc;
+	
 	if (!(aflags & BUF_BLEND_POSTDIV)) goto switch2;
-
-	abuf->storage_ops->storage2mem(priv->abuf->storage, x, y, 0, 
-																 &da, 1, 1, 1);
-
-	sa = abuf->gc.fg_val;
 
 	switch(aflags & BUF_BLENDTYPE_MASK) {
 	case BUF_BLEND_OVER:
@@ -609,10 +617,6 @@ static inline ggi_pixel calc_pixel(ggi_visual *vis, int x, int y,
 
  switch2:
 
-        abuf->storage_ops->storage2mem(priv->abuf->storage, x, y, 0, 
-				       &da, 1, 1, 1);
-	sa = abuf->gc.fg_val;
-
 	switch(aflags & BUF_BLENDTYPE_MASK) {
 	case BUF_BLEND_OVER:
 	  do_alpha_over(vis, s, sa, &d, &da);
@@ -652,8 +656,7 @@ static inline ggi_pixel calc_pixel(ggi_visual *vis, int x, int y,
 
  finish:
 	if (!(aflags & BUF_DISPOSE)) {
-	  abuf->storage_ops->mem2storage(priv->abuf->storage, x, y, 0, 
-					 &da, 1, 1, 1);
+	  stops->mem2storage(ststate, x, y, 0, &da, 1, 1, 1);
 	}
 	return d;
 }

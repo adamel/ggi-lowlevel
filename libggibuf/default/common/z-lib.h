@@ -1,4 +1,4 @@
-/* $Id: z-lib.h,v 1.4 2001/10/06 04:26:39 skids Exp $
+/* $Id: z-lib.h,v 1.1 2001/10/07 23:14:13 skids Exp $
 ******************************************************************************
 
    Graphics library for GGI.  Handy macros and inlines for Z buffer.
@@ -28,10 +28,12 @@
 #include "ggi/internal/buf.h"
 
 #define Z_COMMON_INIT \
-priv = LIBGGI_BUFEXT(vis);	\
-zbuf = priv->zbuf;		\
-zflags = zbuf->gc.flags;	\
-defz = priv->zbuf->gc.fg_val;
+priv = LIBGGI_BUFEXT(vis);		\
+zbuf = priv->zbuf;			\
+zflags = (GGI_LL_MATHGC(zbuf))->math;	\
+defz = (GGI_LL_GC(zbuf))->fgsrc;	\
+stops = GGI_LL_STOPS(zbuf);		\
+ststate = GGI_LL_STSTATE(zbuf);
 
 
 #define Z_SWITCH_SINGLE(z, do_op, updatez) \

@@ -1,4 +1,4 @@
-/* $Id: vline.c,v 1.1.1.1 2001/05/12 23:01:39 cegger Exp $
+/* $Id: vline.c,v 1.1 2001/10/07 23:14:13 skids Exp $
 ******************************************************************************
 
    Graphics library for GGI. Horizontal lines with 8-bit Z.
@@ -31,14 +31,12 @@
 #define MAX_STACK 2048
 
 #define GETZ \
-zbuf->storage_ops->storage2mem(priv->zbuf->storage, y, x + skipping, 0, \
-			       &z, 1, 1, bufw)
+stops->storage2mem(ststate, y, x + skipping, 0, &z, 1, 1, bufw)
 #define DO_OP \
 priv->old_opdraw->drawvline_nc(vis, y, x, skipping + bufidx - idx)
 
 #define UPDATEZ \
-zbuf->storage_ops->const2storage(priv->zbuf->storage, y, x, 0, defz, \
-				 1, skipping + bufidx - idx)
+stops->const2storage(ststate, y, x, 0, defz, 1, skipping + bufidx - idx)
 
 
 int GGI_stubs_z8_drawvline(ggi_visual *vis, int x, int y, int h)
@@ -70,8 +68,7 @@ int GGI_stubs_z8_drawvline(ggi_visual *vis, int x, int y, int h)
 
 	/* If we get here no Z rule has been selected */
 	priv->old_opdraw->drawvline_nc(vis, y, x, w + bufw);
-	zbuf->storage_ops->const2storage(priv->zbuf->storage, y, x, 0, defz,
-					 1, w);
+	stops->const2storage(ststate, y, x, 0, defz, 1, w);
 	return 0;
 	
 	Z_COMMON_RUN_SPANS(GETZ, DO_OP, UPDATEZ, 
@@ -128,8 +125,7 @@ int GGI_stubs_z8_drawvline_nc(ggi_visual *vis, int x, int y, int h)
 
 	/* If we get here no Z rule has been selected */
 	priv->old_opdraw->drawvline_nc(vis, y, x, w + bufw);
-	zbuf->storage_ops->const2storage(priv->zbuf->storage, y, x, 0, defz,
-					 1, w);
+	stops->const2storage(ststate, y, x, 0, defz, 1, w);
 	return 0;
 	
 	Z_COMMON_RUN_SPANS(GETZ, DO_OP, UPDATEZ, 

@@ -26,7 +26,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 #ifndef _GGI_BUF_INT_H
 #define _GGI_BUF_INT_H
 
-#include <ggi/internal/lowlevel.h>
+#include <ggi/internal/internal.h>
 
 #define HAVE_STRUCT_BUF
 #include <ggi/buf.h>
@@ -46,43 +46,26 @@ __END_DECLS
 #define BUF_GETAPI_ALPHA_USED  2
 void BUF_getapi_fstr (ggi_visual *vis, char* str, int flags);
 
+struct _buf_def_llobj {
+  GGI_LL_OBJ(6)
+  struct ggi_ll_stops	stops;
+  struct ggi_ll_ststate	ststate;
+  struct ggi_ll_fgbg_gc	gc, gc2;
+  struct ggi_ll_math_gc	mathgc;
+  ggiGA_resource_handle ga[4];
+};
 
-/* One of these is to be kept in the clad visual's private area for each
- * attached buffer, and compared to the values in the object itself before 
- * drawops so the hardware state can be adjusted if needed. That part 
- * isn't implemented in this tree.
+/* Internal functions provided in alloc.c */
+ggiBuf_t _buf_alloc_def_llobj(void);
+void _buf_free_def_llobj(ggiBuf_t buf);
+
+/* This struct should never be alloced or sizeof() taken.   It is 
+ * defined for the sake of bounds checkers.  Well, OK, to deceive bounds
+ * checkers really.  :-) 
  */
-
-struct ggi_bufgc {
-	ggi_bufval fg_val, bg_val;
-	enum ggiBuf_flags flags;
-};
-
 struct ggiBuf {
-
-	/* These can be shared with other ggiBuf_t's */
-        ggi_ll_storage_t     storage;
-	ggi_ll_storage_ops_t storage_ops;  
-	ggi_directbuffer *db;      
-
-	/* The rest are all per-buffer */
-	int w, h; 
-	struct ggi_bufgc gc;
-
-	/* GA_TYPE of the resource, or 0 if a clad buffer. */
-	enum ggiGA_resource_type type; 
-	union {
-		struct { ggiGA_resource_handle tank, motor, carb; } res;
-		struct { ggiBuf_t *bufs; int numbufs; } clad;
-	} parts;
-
-	/* Convenience, to keep from having to dig into parts.res */
-	struct ggiGA_resource_props *tank_p, *carb_p;
-
-	ggi_visual_t vis; /* Visual we were created for */
-
+        GGI_LL_OBJ(16)
 };
-
 
 /* These are per-visual overloads but not visible in public API */
 int ggiBuf_untie(ggi_visual *vis, ggiBuf_t *buf);
@@ -104,14 +87,17 @@ __END_DECLS
 /*-* Data types for the API functions */
 typedef int (Buffunc_ggiBufStrip)(ggi_visual *vis);
 typedef int (Buffunc_ggiBuf_untie)(ggi_visual *vis,
-				ggiBuf_t *buf);
+				   ggiBuf_t *buf, 
+				   ggiGA_resource_handle carb_h,
+				   ggiGA_resource_handle tank_h
+				   );
 typedef int (Buffunc_ggiBuf_clad)(ggi_visual *vis,
-				int flags, int numbufs,
-				ggiBuf_t *bufs, ggiBuf_t *res);
+				  int flags, int numbufs,
+				  ggiBuf_t *bufs, ggiBuf_t *res);
 typedef ggiBuf_t (Buffunc_ggiBuf_tie)(ggi_visual_t vis, 
-				      ggiGA_resource_handle handle_tank,
-				      ggiGA_resource_handle handle_motor,
-				      ggiGA_resource_handle handle_carb, 
+				      ggiGA_resource_handle motor_h,
+				      ggiGA_resource_handle carb_h, 
+				      ggiGA_resource_handle tank_h,
 				      int narg, void *args);
 
 typedef struct bufpriv {
@@ -126,7 +112,7 @@ typedef struct bufpriv {
 	ggifunc_getapi		*getapi;
 	void 			*cfghand; /* Hack for storage sublibs */
 
-	struct ggi_ll_storage_ops def_ops;
+	struct ggi_ll_stops def_ops;
 
 	/*-* Other structure members */
 	int is_clad;
@@ -134,13 +120,16 @@ typedef struct bufpriv {
 
 	/* We are clad with this Alpha buffer */
 	ggiBuf_t abuf;	
-	int achannel;
-	struct ggi_bufgc abuf_gc; /* hw state shadowed here. */
+	int achannel;			/* In-channel Alpha if true  */
+	struct ggi_ll_fgbg_gc agc;      /* hw state shadowed here.   */
+	struct ggi_ll_fgbg_gc agc2;     /* hw state shadowed here.   */
+	struct ggi_ll_math_gc amathgc;  /* hw state shadowed here.   */
 
 	/* We are clad with this Z buffer */
 	ggiBuf_t zbuf;
-	struct ggi_bufgc zbuf_gc; /* hw state shadowed here */
-
+	struct ggi_ll_fgbg_gc zgc;      /* hw state shadowed here. */
+	struct ggi_ll_fgbg_gc zgc2;     /* hw state shadowed here. */
+	struct ggi_ll_math_gc zmathgc;  /* hw state shadowed here. */
 
 	ggiGA_resource_list *reqlist;  /* Pointer to application provided
                                           "global" request list for lazy API
@@ -156,7 +145,5 @@ typedef struct bufpriv {
 
 /* Used to access the bufpriv structure for a particular visual. */
 #define LIBGGI_BUFEXT(vis) ((bufpriv *)LIBGGI_EXT((vis),_BufID))
-
-
 
 #endif /* _GGI_BUF_INT_H */

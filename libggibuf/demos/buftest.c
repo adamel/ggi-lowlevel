@@ -194,7 +194,10 @@ int main(void)
 	z = ggiBufCreateZ(vis, NULL, GA_STORAGE_SWAP,
 			      GT_CONSTRUCT(8, GT_GREYSCALE, 8), BUF_CMP_LTE);
 	a = ggiBufCreateAlpha(vis, NULL, GA_STORAGE_SWAP, 
-			      GT_CONSTRUCT(8, GT_GREYSCALE, 8), 0);
+			      GT_CONSTRUCT(8, GT_GREYSCALE, 8), 
+			      BUF_BLENDTYPE_MASK | BUF_BLEND_POSTDIV | 
+			      (BUF_BLENDTYPE_MASK << BUF_ALTBLEND_SHIFT) |
+			      (BUF_BLEND_POSTDIV << BUF_ALTBLEND_SHIFT));
 	if (z == NULL) {
 		fprintf(stderr, "Could not create Z buffer,"
 			"skipping Z tests.\n");

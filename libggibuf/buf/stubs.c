@@ -46,43 +46,44 @@ ggiBuf_t ggiBufTie(ggi_visual_t vis, ggiGA_resource_handle handle_tank,
 		return NULL;
 	}	/* if */
 
-	return LIBGGI_BUFEXT(vis)->_tie(vis, handle_tank, 
-					NULL, NULL, narg, args);
+	return LIBGGI_BUFEXT(vis)->_tie(vis, NULL, NULL, handle_tank, 
+					narg, args);
 
 }	/* ggiBufTie */
 
 
-
-#ifdef USE_LIBGALLOC
-
 int ggiBufUntie(ggiBuf_t *buf)
 {
 	int rc = GALLOC_OK;
+	ggiGA_resource_handle *buf_ga, carb, tank;
+	ggi_visual *vis;
 
 	if (buf == NULL) return GGI_EARGINVAL;
-	if (buf[0] == NULL) return GGI_EARGINVAL;
+	if (*buf == NULL) return GGI_EARGINVAL;
 
-	/* release the resource */
-#warn First check to see if we are the last Buf_t using this resource.
-	buf[0]->props = NULL;
-	ggiGAEmptyList(&(buf[0]->res_handle));
+	buf_ga = GA_LL(*buf);
+	if (buf_ga == NULL) return GGI_EARGINVAL;
 
-	free(buf[0]);
+	carb = NULL;
+	tank = NULL;
+
+	while (*buf_ga) {
+	  if (ggiGAIsCarb(*buf_ga)) carb = *buf_ga;
+	  if ((ggiGAGetType(*buf_ga) & GA_RT_TYPE_MASK) == GA_RT_BUFFER) 
+	    if (ggiGAIsTank(*buf_ga)) tank = *buf_ga;
+	  buf_ga++;
+	}
+
+	vis = ggiGAGetVisual(tank);
+	if (vis == NULL) return GGI_EARGINVAL;
+
+	rc = LIBGGI_BUFEXT(vis)->_untie(vis, buf, carb, tank);
+
 	buf = NULL;
 
 	LIB_ASSERT(rc == GALLOC_OK);
 	return rc;
 }	/* ggiBufUntie */
-
-
-#else
-
-int ggiBufUntie(ggiBuf_t *buf)
-{
-	return LIBGGI_BUFEXT(buf[0]->vis)->_untie(buf[0]->vis, buf);
-}	/* ggiBufUntie */
-
-#endif
 
 
 /*-* Stub function code. */
@@ -92,7 +93,8 @@ int ggiBufStrip(ggi_visual_t vis)
 }	/* ggiBufStrip */
 
 
-int ggiBuf_clad(ggi_visual_t vis, int flags, int numbufs, ggiBuf_t *bufs, ggiBuf_t *res)
+int ggiBuf_clad(ggi_visual_t vis, int flags, 
+		int numbufs, ggiBuf_t *bufs, ggiBuf_t *res)
 {
 	return LIBGGI_BUFEXT(vis)->_clad(vis, flags, numbufs, bufs, res);
 }	/* ggiBuf_clad */
@@ -105,18 +107,28 @@ int ggiBuf_clad(ggi_visual_t vis, int flags, int numbufs, ggiBuf_t *bufs, ggiBuf
 
 int ggiBufBuf2Mem(ggiBuf_t src, size_t xoffset,
 		  size_t yoffset, size_t stride,
-		  void *dest, size_t deststride,
+		  void *membuf, size_t deststride,
 		  size_t linewidth, size_t numlines)
 {
-	if (src == NULL) return GGI_EARGINVAL;
-	if (src->storage_ops == NULL) return GGI_EARGINVAL;
-	if (src->storage_ops->storage2mem == NULL) return GGI_EARGINVAL;
-	if (dest == NULL) return GGI_EARGINVAL;
+	ggi_ll_stops_t stops;
+	ggi_ll_ststate_t ststate;
 
-	/* Do we want bounds checking here? */
-	return src->storage_ops->storage2mem(src->storage, xoffset, yoffset,
-					     stride, dest, deststride,
-					     linewidth, numlines);
+	if (src == NULL) return GGI_EARGINVAL;
+
+	stops = GGI_LL_STOPS(src);
+	if (stops == NULL) return GGI_EARGINVAL;
+	if (stops->storage2mem == NULL) return GGI_EARGINVAL;
+
+	ststate = GGI_LL_STSTATE(src);
+	if (ststate == NULL) return GGI_EARGINVAL;
+
+	if (membuf == NULL) return GGI_EARGINVAL;
+
+	/* TODO: Decide if we want bounds checking here, or in stops. */
+
+	return stops->storage2mem(ststate, xoffset, yoffset,
+				  stride, membuf, deststride,
+				  linewidth, numlines);
 }       /* ggiBufBuf2Mem */
 
 
@@ -125,17 +137,25 @@ int ggiBufMem2Buf(ggiBuf_t dest, size_t xoffset,
 		  void *membuf, size_t srcstride,
 		  size_t linewidth, size_t numlines)
 {
+	ggi_ll_stops_t stops;
+	ggi_ll_ststate_t ststate;
+
 	if (dest == NULL) return GGI_EARGINVAL;
-	if (dest->storage_ops == NULL) return GGI_EARGINVAL;
-	if (dest->storage_ops->mem2storage == NULL) return GGI_EARGINVAL;
-	if (dest->storage == NULL) return GGI_EARGINVAL;
+
+	stops = GGI_LL_STOPS(dest);
+	if (stops == NULL) return GGI_EARGINVAL;
+	if (stops->mem2storage == NULL) return GGI_EARGINVAL;
+
+	ststate = GGI_LL_STSTATE(dest);
+	if (ststate == NULL) return GGI_EARGINVAL;
+
 	if (membuf == NULL) return GGI_EARGINVAL;
 
-	/* Do we want bounds checking here? */
-	return dest->storage_ops->mem2storage(dest->storage, xoffset,
-					      yoffset, stride,
-					      membuf, srcstride,
-					      linewidth, numlines);
+	/* TODO: Decide if we want bounds checking here, or in stops. */
+
+	return stops->mem2storage(ststate, xoffset, yoffset,
+				  stride, membuf, srcstride,
+				  linewidth, numlines);
 }       /* ggiBufMem2Buf */
 
 
@@ -145,20 +165,32 @@ int ggiBufBuf2Buf(ggiBuf_t dest, size_t xoffset,
 		  size_t srcyoffset, size_t srcstride,
 		  size_t linewidth, size_t numlines)
 {
-	if (dest == NULL) return GGI_EARGINVAL;
-	if (dest->storage_ops == NULL) return GGI_EARGINVAL;
-	if (dest->storage_ops->storage2storage == NULL) return GGI_EARGINVAL;
-	if (dest->storage == NULL) return GGI_EARGINVAL;
+	ggi_ll_stops_t stops, dstops;
+	ggi_ll_ststate_t ststate, dststate;
+
 	if (src == NULL) return GGI_EARGINVAL;
 
-	/* Do we want bounds checking here? */
-	return dest->storage_ops->storage2storage(dest->storage, xoffset,
-						  yoffset, stride,
-						  src->storage, 
-						  src->storage_ops,
-						  srcxoffset,
-						  srcyoffset, srcstride,
-						  linewidth, numlines);
+	stops = GGI_LL_STOPS(src);
+	if (stops == NULL) return GGI_EARGINVAL;
+
+	ststate = GGI_LL_STSTATE(src);
+	if (ststate == NULL) return GGI_EARGINVAL;
+
+	if (dest == NULL) return GGI_EARGINVAL;
+
+	dstops = GGI_LL_STOPS(dest);
+	if (dstops == NULL) return GGI_EARGINVAL;
+	if (dstops->storage2storage == NULL) return GGI_EARGINVAL;
+
+	dststate = GGI_LL_STSTATE(dest);
+	if (dststate == NULL) return GGI_EARGINVAL;
+
+	/* TODO: Decide if we want bounds checking here, or in stops. */
+
+	return dstops->storage2storage(dststate, xoffset, yoffset, stride,
+				       ststate, stops,
+				       srcxoffset, srcyoffset, srcstride,
+				       linewidth, numlines);
 }       /* ggiBufBuf2Buf */
 
 
@@ -166,14 +198,21 @@ int ggiBufConst2Buf(ggiBuf_t dest, size_t xoffset,
 		    size_t yoffset, size_t stride,
 		    ggi_bufval val, size_t linewidth, size_t numlines)
 {
+	ggi_ll_stops_t stops;
+	ggi_ll_ststate_t ststate;
+
 	if (dest == NULL) return GGI_EARGINVAL;
-	if (dest->storage_ops == NULL) return GGI_EARGINVAL;
-	if (dest->storage_ops->const2storage == NULL) return GGI_EARGINVAL;
-	if (dest->storage == NULL) return GGI_EARGINVAL;
+
+	stops = GGI_LL_STOPS(dest);
+	if (stops == NULL) return GGI_EARGINVAL;
+	if (stops->const2storage == NULL) return GGI_EARGINVAL;
+
+	ststate = GGI_LL_STSTATE(dest);
+	if (ststate == NULL) return GGI_EARGINVAL;
 
 	/* Do we want bounds checking here? */
-	return dest->storage_ops->const2storage(dest->storage, xoffset, 
-						yoffset, stride, val,
-						linewidth, numlines);
+	return stops->const2storage(ststate, xoffset, 
+				    yoffset, stride, val,
+				    linewidth, numlines);
 }       /* ggiBufConst2Buf */
 

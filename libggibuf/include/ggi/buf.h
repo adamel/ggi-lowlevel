@@ -204,7 +204,7 @@ int ggiBufGetGCFlags(ggiBuf_t buf, enum ggiBuf_flags *flags);
 int ggiBufClearBuffer(ggiBuf_t buf);
 
 int ggiBufBuf2Mem(ggiBuf_t src, size_t xoffset, size_t yoffset, size_t stride,
-                  void *dest, size_t deststride,
+                  void *membuf, size_t deststride,
                   size_t linewidth, size_t numlines);
 
 int ggiBufMem2Buf(ggiBuf_t dest, size_t xoffset, size_t yoffset, size_t stride,
