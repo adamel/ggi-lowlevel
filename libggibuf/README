@@ -1,0 +1,28 @@
+
+	        LibBuf EXTENSION README FILE
+
+LAST UPDATED: 290801
+
+Introduction
+============
+
+LibBuf is one of the lowlevel extensions of the GGI Project's core 
+system for portable graphics.  As a lowlevel extension it concentrates
+on abstracting and managing features in graphics libraries or hardware.
+In the case of LibBuf, ancilary buffers are managed, these being Z
+buffers, Alpha buffers, etc.  For more information, poke your head
+into the doc/ subdirectory or look for preformatted docs in your
+distribution or on the GGI website.
+
+GGI resources
+=============
+
+Web site: http://www.ggi-project.org/
+FTP site: ftp://ftp.ggi-project.org/pub/ggi
+
+
+Author(s)
+=============
+
+	Brian S. Julin		bri@tull.umassp.edu
+	Christoph Egger		Christoph_Egger@t-online.de

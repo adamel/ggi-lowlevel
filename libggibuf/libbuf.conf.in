@@ -1,0 +1,12 @@
+# Mapping file for suggest-strings to libraries
+.root: @static_libdir@/@ggi_subdir@/buf
+#
+# suggest_name			library_name			versions
+# ------------			------------------------	--------
+# Displays
+
+#-# target strings
+generic-stubs-buf		display/stubs_buf.@DLLEXT@
+
+.root: @static_libdir@/@ggi_subdir@
+linear-16-z8			default/linear_16_z8.@DLLEXT@

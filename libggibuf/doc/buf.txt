@@ -1,0 +1,7 @@
+
+See the headers for docs for the moment
+
+Right now you need this line atthe bottom of libggi.conf to run:
+
+# LibBuf drawop overloads
+.include /usr/local/etc/ggi/libbuf.conf

@@ -1,0 +1,218 @@
+dnl $Id: configure.in,v 1.7 2001/08/29 00:03:31 skids Exp $
+dnl Process this file with autoconf to produce a configure script.
+
+AC_PREREQ(2.13)
+
+AC_INIT(include/ggi/buf.h)
+
+dnl Put the name and version of the package here
+AM_INIT_AUTOMAKE(libbuf,0.0.0,-)
+
+AM_MAINTAINER_MODE
+AM_DISABLE_STATIC
+
+
+dnl ========================================================================
+dnl Set some defaults
+
+PATHTAG="pAtHTAg"
+TAGLEN="7"
+buf_conffile="libbuf.conf"
+ggi_subdir="ggi"
+
+use_debug="yes"
+
+dnl - Targets
+build_stubs_target="auto"
+
+dnl ========================================================================
+dnl Checks for programs.
+
+dnl Check for C compiler
+AC_PROG_CC
+dnl Tell the build system that this is a well-written extension from which
+dnl it is possible to build Win32 DLLs
+AC_LIBTOOL_WIN32_DLL
+dnl Configure libtool
+AM_PROG_LIBTOOL
+dnl Check for the 'install' program
+AC_PROG_INSTALL
+
+
+dnl ========================================================================
+dnl User selectable options
+
+AC_ARG_WITH(ggi,
+[  --with-ggi=DIR          use the LibGGI installed with prefix DIR
+                           (can be used to specify location of LibGII too)],
+CFLAGS="$CFLAGS -I$withval/include"
+CPPFLAGS="$CPPFLAGS -I$withval/include"
+LDFLAGS="$LDFLAGS -L$withval/lib")
+
+AC_ARG_WITH(uninst-ggi,
+[  --with-uninst-ggi=DIR   use uninstalled copy of LibGGI found in DIR],
+absval=`(cd "$withval"; pwd)`
+CFLAGS="$CFLAGS -I$absval/include"
+CPPFLAGS="$CPPFLAGS -I$absval/include"
+LDFLAGS="$LDFLAGS -L$absval/ggi")
+
+AC_ARG_WITH(uninst-gii,
+[  --with-uninst-gii=DIR   use uninstalled copy of LibGII found in DIR],
+absval=`(cd "$withval"; pwd)`
+CFLAGS="$CFLAGS -I$absval/include"
+CPPFLAGS="$CPPFLAGS -I$absval/include"
+LDFLAGS="$LDFLAGS -L$absval/gg -L$absval/gii")
+
+AC_ARG_ENABLE(debug,
+[  --disable-debug         don't build with run-time debugging (speed freaks)],
+use_debug=$enableval)
+
+dnl - TARGETS:
+AC_ARG_ENABLE(stubs,
+[  --disable-stubs             don't build the stubs target],
+build_stubs_target=$enableval)
+
+
+
+dnl Support the --with-extra-libs and --with-extra-includes command line
+dnl options to 'configure'.
+GGI_EXTRA_PATHS
+
+
+dnl ========================================================================
+dnl Checks for header files.
+
+dnl Check for standard C headers
+AC_HEADER_STDC
+dnl - Check for other headers
+AC_CHECK_HEADERS(ggi/ggi.h)
+
+dnl - Must have these extra headers to build.
+
+dnl ========================================================================
+dnl Checks for typedefs, structures, and compiler characteristics.
+
+dnl Check if the compiler supports the 'const' keyword, otherwise define
+dnl 'const' to empty.
+AC_C_CONST
+dnl Check if the compiler supports inlining. If it does define 'inline' to
+dnl the apropriate keyword, otherwise define it to empty.
+AC_C_INLINE
+
+dnl Check for the extension of shared libraries (excluding the dot) and
+dnl put it in the @DLLEXT@ Makefile variable.
+GGI_DLLEXT
+
+dnl ========================================================================
+dnl - Checks for library functions.
+
+AC_CHECK_LIB(galloc,ggiGAInit,foo=bar,extension_missing_part=yes)
+
+
+dnl ========================================================================
+dnl LibGGI must be built
+
+ggi_missing_part=no
+
+AC_CHECK_LIB(ggi,ggiInit,foo=bar,ggi_missing_part=yes)
+
+if test "$ac_cv_header_ggi_ggi_h" != "yes"; then
+  ggi_missing_part=yes
+fi
+
+
+dnl ========================================================================
+dnl - Checks for target-specific libraries and headers
+
+DISPLAYSUBDIRS=""
+
+dnl ========================================================================
+dnl - Check for targets
+
+AC_MSG_CHECKING(if we should build stubs        target)
+if test "x$build_stubs_target" = "xno"; then
+  AC_MSG_RESULT(no)
+else
+  DISPLAYSUBDIRS="$DISPLAYSUBDIRS stubs"
+  build_stubs_target="yes"
+  AC_MSG_RESULT(yes)
+fi
+
+
+
+
+dnl ========================================================================
+dnl Finally add some flags
+
+dnl _THREAD_SAFE is used instead of _REENTRANT on some systems
+CFLAGS="$CFLAGS -D_REENTRANT -D_THREAD_SAFE"
+
+if test "x$use_debug" = "xyes"; then
+  AC_DEFINE(DEBUG)
+  if test "$ac_cv_prog_gcc" = "yes"; then
+    CFLAGS="$CFLAGS -g -Wall -Wstrict-prototypes"
+  fi
+fi
+
+
+dnl ========================================================================
+dnl Write output
+
+AC_SUBST(DISPLAYSUBDIRS)
+
+dnl Bah! autoconf hasn't set prefix to it's default value yet!
+test "x$prefix" = xNONE && prefix=$ac_default_prefix
+test "x$exec_prefix" = xNONE && exec_prefix='${prefix}'
+
+dnl Use static_* to substitute into files where values shouldn't
+dnl dynamicly change.  Makefiles need to be able to dynamicly change
+dnl paths between build and install and shouldn't use these static_*.
+dnl Files that will be installed must always show the final location where
+dnl they will reside and should use these static_* values.
+dnl Ensure that all static_* are fully expanded.
+
+eval static_libdir="$libdir"
+old_val=""
+until test "$static_libdir" = "$old_val"; do
+	old_val="$static_libdir"
+	eval static_libdir="$static_libdir"
+done
+
+eval static_sysconfdir="$sysconfdir"
+old_val=""
+until test "$static_sysconfdir" = "$old_val"; do
+      old_val="$static_sysconfdir"
+      eval static_sysconfdir="$static_sysconfdir"
+done
+
+AC_SUBST(ggi_subdir)
+AC_SUBST(static_libdir)
+AC_SUBST(static_sysconfdir)
+AC_DEFINE_UNQUOTED(BUFTAGLEN,$TAGLEN)
+AC_DEFINE_UNQUOTED(BUFPATHTAG,"$PATHTAG")
+AC_DEFINE_UNQUOTED(BUFCONFFILE,"$PATHTAG$static_sysconfdir/$ggi_subdir/$buf_conffile")
+
+AM_CONFIG_HEADER(config.h)
+
+AC_OUTPUT(
+Makefile
+include/Makefile
+include/ggi/Makefile
+include/ggi/internal/Makefile
+buf/Makefile
+display/Makefile
+default/Makefile
+default/linear-16-z8/Makefile
+demos/Makefile
+doc/Makefile
+m4/Makefile
+libbuf.conf
+display/stubs/Makefile
+)
+
+if test "$ggi_missing_part" = "yes"; then 
+  AC_MSG_WARN([
+LibGGI is not properly installed on the system. You need LibGGI for
+building the LibBuf extension. Please compile LibGGI first.
+])
+fi
