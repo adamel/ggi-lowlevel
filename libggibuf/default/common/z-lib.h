@@ -1,4 +1,4 @@
-/* $Id: z-lib.h,v 1.1 2001/10/07 23:14:13 skids Exp $
+/* $Id: z-lib.h,v 1.2 2002/09/08 03:05:45 skids Exp $
 ******************************************************************************
 
    Graphics library for GGI.  Handy macros and inlines for Z buffer.
@@ -72,7 +72,7 @@ do {								\
 	  do_op;						\
 	  if (!(zflags & BUF_DISPOSE)) { updatez; }		\
 	  break;						\
-	};							\
+	}							\
 } while (0)
 
 

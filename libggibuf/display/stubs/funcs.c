@@ -162,11 +162,11 @@ int BUF_Stubs_getapi(ggi_visual_t vis,int num, char *apiname ,char *arguments)
 	if (rc != 0) return rc;
 	if (num == 0) return rc;
 
-	apiname[255] = '\0'; /* color me me paranoid */	
+	apiname[255] = '\0'; /* color me me paranoid */
 	ptr = apiname + strlen(apiname);
 
 	if (priv->achannel || (priv->abuf != NULL)) {
-	  	if ((*(ptr - 2) == '-') || (*(ptr - 3) == '-')) {
+		if ((*(ptr - 2) == '-') || (*(ptr - 3) == '-')) {
 			flags |= BUF_GETAPI_GIVE_PIXFMT;
 		}	/* if */
 		if (priv->abuf == NULL) flags |= BUF_GETAPI_ALPHA_USED;

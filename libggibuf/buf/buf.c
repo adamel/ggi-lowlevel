@@ -34,15 +34,18 @@
 /* Checks to see if a GA_RT_RENDERER_DRAWOPS motor is already
  * in the list, and returns it if found. 
  */
-static ggiGA_resource_handle _ggiBufFindRendererMotor(ggiGA_resource_list reslist) {
+static ggiGA_resource_handle _ggiBufFindRendererMotor(ggiGA_resource_list reslist)
+{
 	ggiGA_resource_handle res;
 
 	res = reslist;
 	while (res != NULL) {
 		if (ggiGAIsMotor(res) && !ggiGAIsCap(res) &&
 		    (ggiGAGetType(res) == GA_RT_RENDERER_DRAWOPS))
+		{
 			break;
-		res = ggiGAGetNext(res);		
+		}
+		res = ggiGAGetNext(res);
 	};
 	return res;
 }
@@ -50,7 +53,8 @@ static ggiGA_resource_handle _ggiBufFindRendererMotor(ggiGA_resource_list reslis
 /* Checks to see if a GA_RT_RENDERER_DRAWOPS carb is already
  * in the compound, and returns it if found. 
  */
-static ggiGA_resource_handle _ggiBufFindRendererCarb(ggiGA_resource_handle head) {
+static ggiGA_resource_handle _ggiBufFindRendererCarb(ggiGA_resource_handle head)
+{
 	ggiGA_resource_handle res, last;
 
 	last = ggiGAFindLastSeeabove(NULL, head);
@@ -58,7 +62,9 @@ static ggiGA_resource_handle _ggiBufFindRendererCarb(ggiGA_resource_handle head)
 	while (res != NULL) {
 		if (ggiGAIsCarb(res) && !ggiGAIsCap(res) &&
 		    (ggiGAGetType(res) == GA_RT_RENDERER_DRAWOPS))
+		{
 			break;
+		}
 		if (res == last) return NULL;
 		res = ggiGAGetNext(res);		
 	};
@@ -91,14 +97,13 @@ int ggiBufAdd(ggi_visual_t vis,
 		if (tothis == NULL) return GGI_EARGINVAL;
 		/* TODO: support for "floaters" */
 		if (ggiGAGetType(tothis) != GA_RT_FRAME) goto notvis;
-	}	/* if */
-	else {
+	} else {
 		/* TODO: Find the last mode even if it is not in service. */
 		tothis = ggiGAFindLastMode(*reqlist, NULL);
 	}
 	if (tothis == NULL) {
-	  fprintf(stderr, "Nothing to attach to (floaters unimplemented.)\n");
-	  return GALLOC_EFAILED;
+		fprintf(stderr, "Nothing to attach to (floaters unimplemented.)\n");
+		return GALLOC_EFAILED;
 	}
 
 	motor_h = _ggiBufFindRendererMotor(*reqlist);
@@ -127,7 +132,7 @@ int ggiBufAdd(ggi_visual_t vis,
 		carb_p.sub.carb.must.math = 0;
 		carb_p.sub.carb.can.math  = flags;
 		carb_p.sub.carb.can.math  &= BUF2GA_ALPHA_BLEND_MASK |
-		  (BUF2GA_ALPHA_BLEND_MASK << BUF_ALTBLEND_SHIFT);
+				(BUF2GA_ALPHA_BLEND_MASK << BUF_ALTBLEND_SHIFT);
 		break;
 	case GA_RT_BUFFER_ZBUFFER:
 		if (flags & BUF2GA_FLAGS_INVALID4Z) {
@@ -139,11 +144,11 @@ int ggiBufAdd(ggi_visual_t vis,
 		carb_p.sub.carb.must.math = 0;
 		carb_p.sub.carb.can.math = flags & BUF2GA_Z_MASK;
 		if (flags & BUF_DISPOSE) 
-		  carb_p.sub.carb.can.math |= LL_MATH_Z_DISPOSE;
+			carb_p.sub.carb.can.math |= LL_MATH_Z_DISPOSE;
 		if (flags & (BUF_DISPOSE << BUF_ALTBLEND_SHIFT))
-		  carb_p.sub.carb.can.math |= 
-		    LL_MATH_Z_DISPOSE << LL_MATH_ALTSHIFT;
-	  break;
+			carb_p.sub.carb.can.math |= 
+				LL_MATH_Z_DISPOSE << LL_MATH_ALTSHIFT;
+		break;
 	default:
 		BUFDPRINT("Don't know how to handle type %x yet\n", fulltype);
 		return GALLOC_ESPECIFY;
@@ -159,8 +164,8 @@ int ggiBufAdd(ggi_visual_t vis,
 	 */
 	tmp2 = _ggiBufFindRendererCarb(tothis);
 	if ((ggiGAGetNext(tmp) != NULL) || 
-	    ((tmp2 != NULL) && (ggiGAGetState(tmp2) & GA_STATE_NORESET))) {
-
+	    ((tmp2 != NULL) && (ggiGAGetState(tmp2) & GA_STATE_NORESET)))
+	{
 		/* Make sure all tanks have a tag group, else the append
 		 * operation will not go as planned.
 		 */
@@ -181,9 +186,9 @@ int ggiBufAdd(ggi_visual_t vis,
 	tmp = _ggiBufFindRendererCarb(tothis);
 	if (tmp != NULL) {
 		ggiGAGetProperties(tmp)->sub.carb.can.math |= 
-		  carb_p.sub.carb.can.math;
+			carb_p.sub.carb.can.math;
 		ggiGAGetProperties(tmp)->sub.carb.can.rop  |= 
-		  carb_p.sub.carb.can.rop;
+			carb_p.sub.carb.can.rop;
 	} else {
 		rc = ggiGAAddSeeabove(reqlist, &carb_p, GA_RT_CARB | 
 				      GA_RT_RENDERER_DRAWOPS, &tmp);
@@ -317,7 +322,6 @@ ggiBuf_t ggiBufCreateZ(ggi_visual_t vis, ggiBuf_t forthis,
 
 	return ggiBufCreateBuffer(vis, GA_RT_BUFFER_ZBUFFER,
 				  &props, flags, forthis);
-
 }	/* ggiBufCreateZ */
 
 
@@ -338,7 +342,6 @@ ggiBuf_t ggiBufCreateAlpha(ggi_visual_t vis, ggiBuf_t forthis,
 
 	return ggiBufCreateBuffer(vis, GA_RT_BUFFER_ABUFFER,
 				  &props, flags, forthis);
-
 }	/* ggiBufCreateAlpha */
 
 
@@ -374,7 +377,6 @@ int ggiBufDestroyBuffer(ggiBuf_t *buf)
 	return rc;
 #endif
 	return 0;
-
 }	/* ggiBufDestroyBuffer */
 
 
@@ -414,7 +416,6 @@ ggiGA_resource_handle ggiBufGetCarbHandle(ggiBuf_t buf)
         }
 
 	return NULL;
-
 }	/* ggiBufGetCarbHandle */
 
 ggiGA_resource_handle ggiBufGetTankHandle(ggiBuf_t buf)
@@ -472,4 +473,3 @@ int ggiBufClearTankProperties(struct ggiGA_resource_props *prop)
 
 	return rc;
 }	/* ggiBufTankProperties */
-

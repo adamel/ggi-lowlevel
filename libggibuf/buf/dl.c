@@ -45,19 +45,19 @@ void BUF_getapi_fstr (ggi_visual *vis, char* str, int flags)
 
 		while (1) {
 			switch(pixfmt->bitmeaning[idx] & 0x00ffff00) {
-			      case GGI_BM_TYPE_COLOR | GGI_BM_SUB_RED:
+			case GGI_BM_TYPE_COLOR | GGI_BM_SUB_RED:
 				*(ptr++) = 'r';
 				break;
-			      case GGI_BM_TYPE_COLOR | GGI_BM_SUB_GREEN:
+			case GGI_BM_TYPE_COLOR | GGI_BM_SUB_GREEN:
 				*(ptr++) = 'g';
 				break;
-			      case GGI_BM_TYPE_COLOR | GGI_BM_SUB_BLUE:
+			case GGI_BM_TYPE_COLOR | GGI_BM_SUB_BLUE:
 				*(ptr++) = 'b';
 				break;
-			      case GGI_BM_TYPE_ATTRIB | GGI_BM_SUB_ALPHA:
+			case GGI_BM_TYPE_ATTRIB | GGI_BM_SUB_ALPHA:
 				*(ptr++) = alpha_or_pad;
 				break;
-			      default:
+			default:
 				*(ptr++) = 'p';
 				break;
 			}
@@ -74,7 +74,8 @@ void BUF_getapi_fstr (ggi_visual *vis, char* str, int flags)
 
 		}	/* while */
 		*ptr = '\0';
+	} else {
+		sprintf(str, "-%d", GT_SIZE(LIBGGI_GT(vis)));
 	}	/* if */
-	else sprintf(str, "-%d", GT_SIZE(LIBGGI_GT(vis)));
 }	/* BUF_getapi_fstr */
 
