@@ -3,8 +3,8 @@ ggiMiscExit
 ggiMiscAttach
 ggiMiscDetach
 
-ggiMiscID
+_ggiMiscID
 
-ggiMiscSetSplitline
-ggiMiscGetRayPos
-ggiMiscWaitRayPos
+ggiSetSplitline
+ggiGetRayPos
+ggiWaitRayPos
