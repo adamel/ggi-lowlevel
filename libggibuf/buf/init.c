@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.22 2004/10/27 10:10:15 pekberg Exp $
+/* $Id: init.c,v 1.23 2004/11/27 01:30:57 soyt Exp $
 ******************************************************************************
 
    LibBuf extension API header file.
@@ -74,7 +74,7 @@ const char *ggiBufGetConfDir(void)
    We use this to reset the function pointers */
 static int dummyfunc(void)
 {
-	BUFDPRINT_CORE("dummyfunc() of LibBUF called\n");
+	DPRINT_CORE("dummyfunc() of LibBUF called\n");
 	return -1;
 }	/* dummyfunc */
 
@@ -92,7 +92,7 @@ static void clearfuncs(bufpriv *priv)
 /* This function is called by LibGGI when the API-list changes */
 static int changed(ggi_visual_t vis, int whatchanged)
 {
-	BUFDPRINT_LIBS("changed(%p, 0x%x) of LibBUF called\n",
+	DPRINT_LIBS("changed(%p, 0x%x) of LibBUF called\n",
 		       vis, whatchanged);
 
 	switch (whatchanged) {
@@ -145,7 +145,7 @@ int ggiBufInit(void)
 	str = getenv("BUF_DEBUG");
 	if (str != NULL) {
 		_bufDebug |= atoi(str) & BUFDEBUG_ALL;
-		BUFDPRINT_CORE("%s Debugging=%d\n",
+		DPRINT_CORE("%s Debugging=%d\n",
 			       BUFDEBUG_ISSYNC ? "sync" : "async",
 			       _bufDebug);
 	}
@@ -178,10 +178,10 @@ int ggiBufInit(void)
 		return _BufID;
 	}	/* if */
 
-	BUFDPRINT_CORE("LibBUF Initialized.  Now Initializing LibGAlloc\n");
+	DPRINT_CORE("LibBUF Initialized.  Now Initializing LibGAlloc\n");
 
 	if (ggiGAInit() != GGI_OK) {
-		BUFDPRINT_CORE("Failure when initializing LibGAlloc\n");
+		DPRINT_CORE("Failure when initializing LibGAlloc\n");
 		ggiBufExit();
 		return GGI_EFATAL;
 	}
@@ -199,13 +199,13 @@ int ggiBufExit(void)
 	if (!_BufLibIsUp) return -1;
 
 	if (_BufLibIsUp > 1) {
-		BUFDPRINT_CORE("LibBUF exiting this instance.\n");
+		DPRINT_CORE("LibBUF exiting this instance.\n");
 		/* Exit only at last call */
 		_BufLibIsUp--;
 		return 0;
 	}	/* if */
 
-	BUFDPRINT_CORE("LibBUF exiting last instance.\n");
+	DPRINT_CORE("LibBUF exiting last instance.\n");
 	rc = ggiExtensionUnregister(_BufID);
 	ggFreeConfig(_BufConfigHandle);
 
@@ -223,18 +223,18 @@ int ggiBufAttach(ggi_visual_t vis, ggiGA_resource_list *reqlist)
 {
 	int rc;
 
-	BUFDPRINT_CORE("ggiBufAttach(%p) called\n", vis);
+	DPRINT_CORE("ggiBufAttach(%p) called\n", vis);
 
 	rc = ggiExtensionAttach(vis, _BufID);
 	if (rc < 0) {
-		BUFDPRINT_CORE("Failed to attach myself to this visual.\n");
+		DPRINT_CORE("Failed to attach myself to this visual.\n");
 		goto err0;
 	}	/* if */
 
 	if (rc == 0) {
 		rc = ggiGAAttach(vis);
 		if (rc < 0) {
-			BUFDPRINT_CORE("LibGAlloc Failed to attach to this visual.\n");
+			DPRINT_CORE("LibGAlloc Failed to attach to this visual.\n");
 			goto err1;
 		}	/* if */
 		rc = 0;
@@ -285,13 +285,13 @@ int ggiBufDetach(ggi_visual_t vis)
 
 	priv = LIBGGI_BUFEXT(vis)->priv;
 
-	BUFDPRINT_CORE("ggiBufDetach(%p) called\n", vis);
+	DPRINT_CORE("ggiBufDetach(%p) called\n", vis);
 
 	rc = ggiExtensionDetach(vis, _BufID);
 	if (rc != 0) return rc;
 
 	rc = ggiGAGet(vis, &list);
-	BUF_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK);
 
 	current = list;
 	while (current != NULL) {
@@ -306,7 +306,7 @@ int ggiBufDetach(ggi_visual_t vis)
 		type = (ggiGAGetType(current) & GA_RT_TYPE_MASK);
 		if (type == GA_RT_BUFFER) {
 			rc = ggiGARelease(vis, &list, &current);
-			BUF_ASSERT(rc == GALLOC_OK);
+			LIB_ASSERT(rc == GALLOC_OK);
 		}	/* if */
 
 		current = next;

@@ -1,4 +1,5 @@
-INCLUDES = -DBUILDING_LIBBUF  -I$(top_srcdir)/include $(extra_includes)
+AM_CFLAGS = -DBUILDING_LIBBUF -DDEBUG_NAMESPACE='"libggibuf"'
+INCLUDES  = -I$(top_srcdir)/include $(extra_includes)
 libggibuf_la_LIBADD = -lggi -lgg  -lggigalloc
 
 lib_LTLIBRARIES = libggibuf.la

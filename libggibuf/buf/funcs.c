@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.14 2004/09/18 12:25:03 cegger Exp $
+/* $Id: funcs.c,v 1.15 2004/11/27 01:30:57 soyt Exp $
 ******************************************************************************
 
    LibBUF: plain functions
@@ -114,7 +114,7 @@ int ggiBufSetGCFlags(ggiBuf_t buf, enum ggiBuf_flags flags)
 	if (tank_h == NULL) goto inval;
 	if (carb_h == NULL) goto inval;
 	carb_p = ggiGAGetProperties(carb_h);
-	BUF_ASSERT(carb_p != NULL);
+	LIB_ASSERT(carb_p != NULL);
 	tank_p = ggiGAGetProperties(tank_h);
 
 	mathgc = GGI_LL_MATHGC(buf);
@@ -160,16 +160,16 @@ int ggiBufSetGCFlags(ggiBuf_t buf, enum ggiBuf_flags flags)
 	  mathgc->math |= (flags & BUF_PUTGET);
 	  break;
 	default:
-	  BUFDPRINT("Buffer not Alpha or Z, setflags not implemented yet.\n");
+	  DPRINT("Buffer not Alpha or Z, setflags not implemented yet.\n");
 	  return GGI_EARGINVAL;
 	  break;
 	}
 	return 0;
  badflag:
-	BUFDPRINT("Requested flag not supported by requested object\n");
+	DPRINT("Requested flag not supported by requested object\n");
 	return GGI_EARGINVAL;
  inval:
-	BUFDPRINT("Fishy buf_t in ggiBufSetGCFlags\n");
+	DPRINT("Fishy buf_t in ggiBufSetGCFlags\n");
 	return GGI_EARGINVAL;
 }	/* ggiBufSetGCFlags */
 
@@ -255,13 +255,13 @@ int ggiBufGetGCFlags(ggiBuf_t buf, enum ggiBuf_flags *flags)
 	  *flags = mathgc->math & mathmask;
 	  break;
 	default:
-	  BUFDPRINT("Buffer not Alpha or Z, getflags not implemented yet.\n");
+	  DPRINT("Buffer not Alpha or Z, getflags not implemented yet.\n");
 	  return GGI_EARGINVAL;
 	  break;
 	}
 	return 0;
  inval:
-	BUFDPRINT("Fishy buf_t in ggiBufGetGCFlags\n");
+	DPRINT("Fishy buf_t in ggiBufGetGCFlags\n");
 	return GGI_EARGINVAL;
 }	/* ggiBufGetGCFlags */
 
