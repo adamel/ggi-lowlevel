@@ -1,0 +1,22 @@
+
+LibGGIMisc is a LibGGI extension implementing
+support for a range of hard to categorize features.
+
+LibGGIMisc consists of a main library (<filename/libggimisc.so/) and a few
+(there should be more) dynamic drivers. At runtime, the library loads
+the necessary drivers taking hints from the graphics device if necessary.
+
+Building requires autoconf,automake,libtool,etc.  These are
+the commands:
+
+./autogen.sh
+./configure
+make
+make install
+
+SGML docbook docs are in the docbook/ directory.  libggimisc-book.sgml
+is a few chapters and will kick out 3 manpages using 
+docbook2man if you can tough out figuring out how to use it.
+Prebuilt manpages are provided in man/
+
+

@@ -1,0 +1,14 @@
+Sun May 20 18:19:13 EDT 2001  Brian S. Julin
+	            -- Added GetRayPos test into demo.
+                    -- fixed fbdev GetRayPos vcount
+                    -- applied the bovine one's patch
+	            -- moved ggi/ggimisc.h back to ggi/misc.h
+	            -- put version back to major 2 for now (now 2.0.1)
+
+Fri Mar  2 17:32:04 UTC 2001  Brian S. Julin
+	            -- moved from libggi/extensions to own directory
+	            -- updated to match libedemo
+		    -- added docs
+		    -- added fbdev target
+	
+	

@@ -1,10 +1,13 @@
-/* $Id: stubs.c,v 1.7 1998/11/19 01:06:30 marcus Exp $
+/*
 ******************************************************************************
 
-   Misc extension stubs.
+   LibGGIMisc extension stubs.
 
-   Copyright (C) 1998 Andreas Beck - becka@ggi-project.org
+   Copyright (c) Fri Mar  2 2001 by: 
+	Brian S. Julin		bri@calyx.com
+
   
+   
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
    to deal in the Software without restriction, including without limitation
@@ -15,6 +18,10 @@
    The above copyright notice and this permission notice shall be included in
    all copies or substantial portions of the Software.
 
+   The above copyright notice applies to all files in this package, unless 
+   explicitly stated otherwise in the file itself or in a file named COPYING 
+   in the same directory as the file.
+
    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
@@ -22,18 +29,21 @@
    IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
    CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
+
+
 ******************************************************************************
 */
 
-#include <stdio.h>
+#include "ggimisc_int.h"
 
-#include "misc_int.h"
+/*-* Stub function code. */
+int ggiWaitRayPos(ggi_visual_t vis, sint32 *x, sint32 *y)
+{       return LIBGGI_GGIMISCEXT(vis)->waitraypos(vis, x, y); }
 
-int ggiSetSplitline(ggi_visual_t vis,int y)
-{	return LIBGGI_MISCEXT(vis)->setsplitline(vis,y); }
+int ggiGetRayPos(ggi_visual_t vis, sint32 *x, sint32 *y)
+{       return LIBGGI_GGIMISCEXT(vis)->getraypos(vis, x, y); }
 
-int ggiGetRayPos (ggi_visual_t vis,sint32 *x,sint32 *y)
-{	return LIBGGI_MISCEXT(vis)->getraypos(vis,x,y); }
+int ggiSetSplitline(ggi_visual_t vis, int y)
+{       return LIBGGI_GGIMISCEXT(vis)->setsplitline(vis, y); }
 
-int ggiWaitRayPos(ggi_visual_t vis,sint32 *x,sint32 *y)
-{	return LIBGGI_MISCEXT(vis)->waitraypos(vis,x,y); }
+/*-*/

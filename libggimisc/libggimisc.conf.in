@@ -1,9 +1,13 @@
 # Mapping file for suggest-strings to libraries
+.root: @ggi_libdir@/ggi/ggimisc
 #
 # suggest_name			library_name			versions
-# ------------			-----------------------------	--------
+# ------------			------------------------	--------
 # Displays
-display-kgi-misc		display/kgi_misc.@DLLEXT@
-display-suidkgi-misc		display/suidkgi_misc.@DLLEXT@
-display-x-misc			display/X_misc.@DLLEXT@
-display-svga-misc		display/svgalib_misc.@DLLEXT@
+
+#-# target strings
+display-fbdev-ggimisc		display/fbdev_ggimisc.@DLLEXT@
+display-svga-ggimisc		display/svgalib_ggimisc.@DLLEXT@
+display-svgalib-ggimisc		display/svgalib_ggimisc.@DLLEXT@
+display-x-ggimisc		display/x_ggimisc.@DLLEXT@
+

@@ -1,11 +1,12 @@
-/* $Id: init.c,v 1.4 1999/06/21 22:56:01 marcus Exp $
+/*
 ******************************************************************************
 
-   Misc extension initialization.
+   LibGGIMisc extension API header file.
 
-   Copyright (C) 1997 Uwe Maurer - uwe_maurer@t-online.de
-   Copyright (C) 1998 Andreas Beck - becka@ggi-project.org
-  
+   Copyright (c) 2001 Brian S. Julin		bri@calyx.com
+   Copyright (c) 1998 Andreas Beck              becka@ggi-project.org
+   Copyright (c) 1997 Uwe Maurer                uwe_maurer@t-online.de
+   
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
    to deal in the Software without restriction, including without limitation
@@ -16,6 +17,10 @@
    The above copyright notice and this permission notice shall be included in
    all copies or substantial portions of the Software.
 
+   The above copyright notice applies to all files in this package, unless 
+   explicitly stated otherwise in the file itself or in a file named COPYING 
+   in the same directory as the file.
+
    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
@@ -23,102 +28,168 @@
    IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
    CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
+
 ******************************************************************************
 */
 
 #include <stdio.h>
 #include <string.h>
 
-#include "misc_int.h"
+#include "ggimisc_int.h"
 
-/* Extension ID. Defaulting to -1 should make segfault on abuse more likely ... */
-EXPORTVAR ggi_extid ggiMiscID = -1;
+#include <ggi/gg.h> /* We use LibGG to manage config files */
 
 
-static int dummyfunc(void) { return -1; }
+/* Static variables 
+ */
+static int 	 _ggiMiscLibIsUp       = 0;
+static void	*_ggiMiscConfigHandle  = NULL;
+static char      _ggiMiscconfstub[512] = GGIMISCCONFFILE;
+static char     *_ggiMiscconffile      = _ggiMiscconfstub+GGIMISCTAGLEN;
 
-static void clearfuncs(miscext *ext)
+/* Extension ID. Defaulting to -1 should make segfault on abuse more likely...
+   This is exported so that sublibs can use it.
+ */
+EXPORTVAR ggi_extid _ggiMiscID = -1;
+
+
+/* Dummy function which returns -1
+   We use this to reset the function pointers */
+static int dummyfunc(void)
 {
-	ext->setsplitline = (void*) dummyfunc;
-	ext->getraypos    = (void*) dummyfunc;
-	ext->waitraypos   = (void*) dummyfunc;
+	GGIDPRINT("LibGGIMisc: dummyfunc() of LibGGIMisc called\n");
+	return -1;
 }
 
-static int changed(ggi_visual_t vis,int whatchanged)
+/*-* Reset all function pointers to dummyfunc */
+static void clearfuncs(ggiMiscpriv *priv)
 {
-	GGIDPRINT("changed(%p, %i) called for misc extension\n",
-		  vis, whatchanged);
+	priv->waitraypos = (void *) dummyfunc;
+	priv->getraypos = (void *) dummyfunc;
+	priv->setsplitline = (void *) dummyfunc;
+}
+
+
+/* This function is called by LibGGI when the API-list changes */
+static int changed(ggi_visual_t vis, int whatchanged)
+{
+	GGIDPRINT("LibGGIMisc: changed(%p, 0x%x) of LibGGIMisc called\n",
+	       vis, whatchanged);
 
 	switch (whatchanged) {
-		case GGI_CHG_APILIST: {
-			int temp;
-			char api[256],args[256];
-			int err;
-			GGIDPRINT("changed() APILIST \n");
+	case GGI_CHG_APILIST: {
+		int i;
+		const char *fname;
+		ggi_dlhandle *lib;
+		char api[GGI_MAX_APILEN], args[GGI_MAX_APILEN];
 
-			clearfuncs(LIBGGI_MISCEXT(vis));
-			for(temp=0; ggiGetAPI(vis,temp,api,args)==0; temp++) {
-				strcat(api, "-misc");
-				GGIDPRINT("Trying #%d: %s(%s)\n",
-					  temp, api, args);
-				err = _ggiAddDL(vis, api, args, NULL,
-						GGI_DLTYPE_EXTENSION);
-				GGIDPRINT("Loaded #%d: %s(%s) : %d\n",
-					  temp, api, args, err);
+		clearfuncs(LIBGGI_GGIMISCEXT(vis));
+
+		for(i=0; ggiGetAPI(vis, i, api, args) == 0; i++) {
+			strcat(api,"-ggimisc");
+			fname = ggMatchConfig(_ggiMiscConfigHandle, api, NULL);
+			if (fname == NULL) {
+				/* No special implementation for this sublib */
+				continue;
 			}
+			lib = ggiExtensionLoadDL(vis, fname, args, NULL, 
+						 "GGIMISCdl_");
 		}
-		break;
+	}
+	break;
 	}
                                 
 	return 0;
 }
 
 
+/* Initialize the extension
+ */
 int ggiMiscInit(void)
 {
-	ggiMiscID = ggiExtensionRegister("GGIMisc", sizeof(miscext), changed);
-	GGIDPRINT("Initialized Misc extension. ID: %i\n",ggiMiscID);
+	int err;
 
-	return ggiMiscID >= 0 ? 0 : -1;
+	_ggiMiscLibIsUp++;
+	if (_ggiMiscLibIsUp > 1) return 0; /* Initialize only at first call. */
+
+	err = ggLoadConfig(_ggiMiscconffile, &_ggiMiscConfigHandle);
+	if (err != GGI_OK) {
+		fprintf(stderr,"LibGGIMisc: couldn't open %s\n",
+			_ggiMiscconffile);
+		_ggiMiscLibIsUp--;
+		return err;
+	}
+
+	_ggiMiscID = ggiExtensionRegister("GGIMISC", sizeof(ggiMiscpriv), changed);
+
+	if (_ggiMiscID < 0) {
+		fprintf(stderr,
+			"LibGGIMisc: failed to register as extension.\n");
+		_ggiMiscLibIsUp--;
+		ggFreeConfig(_ggiMiscConfigHandle);
+		return _ggiMiscID;
+	}
+
+	return 0;
 }
 
 
+/* Deinitialize the extension
+ */
 int ggiMiscExit(void)
 {
 	int rc;
+    
+	if (!_ggiMiscLibIsUp) return -1;
 
-	rc = ggiExtensionUnregister(ggiMiscID);
-	GGIDPRINT("DeInitailized Misc extension. rc=%i\n", rc);
+	if (_ggiMiscLibIsUp > 1) {
+		/* Exit only at last call */
+		_ggiMiscLibIsUp--;
+		return 0;
+	}
+	
+	rc = ggiExtensionUnregister(_ggiMiscID);
+	ggFreeConfig(_ggiMiscConfigHandle);
+
+	_ggiMiscLibIsUp = 0;
 
 	return rc;
 }
 
 
+/* Attach the extension to a visual
+ */
 int ggiMiscAttach(ggi_visual_t vis)
 {
 	int rc;
 
-	rc = ggiExtensionAttach(vis, ggiMiscID);
-	GGIDPRINT("Attached Misc extension to %p. rc=%i\n", vis, rc);
+	GGIDPRINT("LibGGIMisc: ggiMiscAttach(%p) called\n", vis);
 
+	rc = ggiExtensionAttach(vis, _ggiMiscID);
 	if (rc == 0) {
 		/* We are actually creating the primary instance. */
-		memset(LIBGGI_MISCEXT(vis), 0, sizeof(miscext));
-		LIBGGI_MISCEXT(vis)->priv = NULL;
+		memset(LIBGGI_GGIMISCEXT(vis), 0, sizeof(ggiMiscpriv));
+
+		/*-* Apply initial values */
+		LIBGGI_GGIMISCEXT(vis)->priv = NULL;
 
 		/* Now fake an "API change" so the right libs get loaded */
-		changed(vis,GGI_CHG_APILIST);
+		changed(vis, GGI_CHG_APILIST);
 	}
 
 	return rc;
 }
 
+
+/* Detach the extension from a visual
+ */
 int ggiMiscDetach(ggi_visual_t vis)
 {
-	int rc;
+	GGIDPRINT("LibGGIMisc: ggiMiscDetach(%p) called\n", vis);
 
-	rc = ggiExtensionDetach(vis,ggiMiscID);
-	GGIDPRINT("Detached Misc extension from %p. rc=%i\n", vis, rc);
-
-	return rc;
+	return ggiExtensionDetach(vis, _ggiMiscID);
 }
+
+/* This should be included by exactly _one_ file in each extension library. */
+#include <ggi/internal/ggilibinit.h>
+

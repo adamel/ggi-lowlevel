@@ -1,6 +1,4 @@
-INCLUDES = -I${top_srcdir}/extensions/misc/ggimisc \
-	-I${top_srcdir}/include ${extra_includes}
-LDADD = ${top_builddir}/ggi/libggi.la \
-	${top_builddir}/extensions/misc/ggimisc/libggimisc.la
+INCLUDES = -I$(top_srcdir)/ggimisc $(extra_includes)
+LDADD = $(top_builddir)/ggimisc/libggimisc.la -lggi
 
-noinst_PROGRAMS = misctest
+noinst_PROGRAMS = ggimisctest
