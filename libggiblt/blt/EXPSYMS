@@ -10,3 +10,5 @@ ggiBltGetConfDir
 ggiBltInit
 ggiBltPutBlit
 ggiBltSetIdx
+ggiBltDestroyBob
+ggiBltDestroy
