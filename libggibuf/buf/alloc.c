@@ -65,8 +65,8 @@ void _buf_free_def_llobj(ggiBuf_t buf) {
 	LIB_ASSERT(foo->map == _buf_def_llobj_map);
 
 #define BUF_DEF_LLOBJ_ASSERT(loc, field) \
-LIB_ASSERT((void *)(foo->ptrs[loc])-(void *)foo == \
-(void *)&(foo->field)-(void *)foo);
+LIB_ASSERT((char *)(foo->ptrs[loc]) - (char *)foo == \
+(char *)&(foo->field) - (char *)foo);
 
 	BUF_DEF_LLOBJ_ASSERT(3, stops);
 	BUF_DEF_LLOBJ_ASSERT(4, ststate);
