@@ -3,7 +3,7 @@
   PUBLIC "-//OASIS//DTD DocBook XML V4.1.2//EN"
   "http://www.oasis-open.org/docbook/xml/4.1.2/docbookx.dtd">
 <reference id="libggimisc-api-functions">
-<title>LibGGIMisc API Functions</title>
+<title>LibGGIMisc Functions</title>
 
 <refentry id="api-ggigetraypos">
 
@@ -14,8 +14,8 @@
 </refmeta>
 
 <refnamediv>
-<refname>ggiGetRayPos</refname>
-<refpurpose>Find out where the raster beam is.</refpurpose>
+<refname id="ggiGetRayPos">ggiGetRayPos</refname>
+<refpurpose>Find out where the raster beam is</refpurpose>
 </refnamediv>
 
 <refsynopsisdiv>
@@ -64,7 +64,7 @@
 <title>See Also</title>
 
 <simplelist type="inline">
-<member><xref linkend="api-ggiwaitraypos"/></member>
+<member><xref linkend="ggiWaitRayPos"/></member>
 </simplelist>
 </refsect1>
 
@@ -80,7 +80,7 @@
 </refmeta>
 
 <refnamediv>
-<refname>ggiWaitRayPos</refname>
+<refname id="ggiWaitRayPos">ggiWaitRayPos</refname>
 <refpurpose>Wait for the raster to reach a point</refpurpose>
 </refnamediv>
 
@@ -133,7 +133,7 @@
 <refsect1>
 <title>See Also</title>
 <simplelist type="inline">
-<member><xref linkend="api-ggigetraypos"/></member>
+<member><xref linkend="ggiGetRayPos"/></member>
 </simplelist>
 </refsect1>
 
@@ -149,7 +149,7 @@
 </refmeta>
 
 <refnamediv>
-<refname>ggiSetSplitline</refname>
+<refname id="ggiSetSplitline">ggiSetSplitline</refname>
 <refpurpose>Set the hardware split line feature</refpurpose>
 </refnamediv>
 
