@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.6 2001/10/17 14:34:15 cegger Exp $
+/* $Id: funcs.c,v 1.7 2002/09/08 03:05:47 skids Exp $
 ******************************************************************************
 
    Raw storage area access default (direct memory access) implementation.
@@ -26,6 +26,7 @@
 */
 
 #include "storage-stubs-lib.h"
+#include <string.h>
 
 int storage_stubs_storage2mem(ggi_ll_ststate_t src, size_t xoffset,
 			      size_t yoffset, size_t stride,
