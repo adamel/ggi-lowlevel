@@ -110,7 +110,7 @@ int main(void)
 
 	/* Now test the splitline feature */
         for (temp = 0; temp < height; temp++) { 
-	  ggiSetSplitline(vis, temp);
+	  if(ggiSetSplitline(vis, temp) < 0) break;
 	  ggiFlush(vis);
 	  if (ggiKbhit(vis)) {
 	    int c = ggiGetc(vis);
