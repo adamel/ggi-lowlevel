@@ -46,11 +46,6 @@ IMPORTVAR ggi_extid _BufID;
 
 __END_DECLS
 
-/* Our lovely getapi suggest string munger */
-#define BUF_GETAPI_GIVE_PIXFMT 1
-#define BUF_GETAPI_ALPHA_USED  2
-void BUF_getapi_fstr (ggi_visual *vis, char* str, int flags);
-
 struct _buf_def_llobj {
   GGI_LL_OBJ(6)
   struct ggi_ll_stops	stops;

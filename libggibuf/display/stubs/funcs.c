@@ -162,14 +162,14 @@ int BUF_Stubs_getapi(ggi_visual_t vis,int num, char *apiname ,char *arguments)
 	if (rc != 0) return rc;
 	if (num == 0) return rc;
 
-	apiname[255] = '\0'; /* color me me paranoid */
+	apiname[GGI_MAX_APILEN-1] = '\0'; /* color me paranoid */
 	ptr = apiname + strlen(apiname);
 
 	if (priv->achannel || (priv->abuf != NULL)) {
 		if ((*(ptr - 2) == '-') || (*(ptr - 3) == '-')) {
-			flags |= BUF_GETAPI_GIVE_PIXFMT;
+			flags |= GGI_PIXFMT_CHANNEL;
 		}	/* if */
-		if (priv->abuf == NULL) flags |= BUF_GETAPI_ALPHA_USED;
+		if (priv->abuf == NULL) flags |= GGI_PIXFMT_ALPHA_USED;
 		else sprintf(astr, "-a%d", 
 			     (GGI_LL_STSTATE(priv->abuf))->bitdepth);
 	}	/* if */
@@ -177,7 +177,8 @@ int BUF_Stubs_getapi(ggi_visual_t vis,int num, char *apiname ,char *arguments)
 		sprintf(zstr, "-z%d", (GGI_LL_STSTATE(priv->zbuf))->bitdepth);
 	}	/* if */
 	if (strstr(apiname, "-stubs") == NULL) {
-		BUF_getapi_fstr(vis, fstr, flags);
+		fstr[0] = '-';
+		_ggi_build_pixfmtstr(vis, &(fstr[1]), sizeof(fstr)-1, flags);
 	}	/* if */
 
 	if (*(ptr - 2) == '-') ptr -= 2;
@@ -286,7 +287,7 @@ int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags,
 		}	/* if */
 	}	/* for */
 	ggiIndicateChange(vis, GGI_CHG_APILIST);
-	
+
 	return (0);
 }	/* BUF_Stubs_ggiBuf_clad */
 
