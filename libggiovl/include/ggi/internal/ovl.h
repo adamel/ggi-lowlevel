@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $
+/* $Id: ovl.h,v 1.12 2004/09/18 12:28:38 cegger Exp $
 ******************************************************************************
 
    LibOVL: extension internals
@@ -66,8 +66,11 @@ struct ggiOvl_llpriv {
 	sint32		slot;   /* Hidden flag/priority vs others in group */
 };
 typedef struct ggiOvl_llpriv * ggiOvl_llpriv_t;
-#define OVL_LL(obj) \
-(ggiOvl_llpriv_t)obj->ptrs[(obj->map>>GGI_LL_EXTPRIV_SHIFT)&GGI_LL_ATTRIB_MASK]
+
+#define OVL_LL_SET(obj) \
+(obj)->ptrs[((obj)->map>>GGI_LL_EXTPRIV_SHIFT)&GGI_LL_ATTRIB_MASK]
+#define OVL_LL(obj)	(ggiOvl_llpriv_t)OVL_LL_SET(obj)
+
 
 /* Internal functions provided in alloc.c */
 ggiOvl_t _ovl_newovl(ggi_visual *vis);
