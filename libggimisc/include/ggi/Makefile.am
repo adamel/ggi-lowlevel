@@ -1,4 +1,4 @@
 SUBDIRS = internal
 
 ggiincludedir = $(includedir)/ggi
-ggiinclude_HEADERS = misc.h
+ggiinclude_HEADERS = misc.h misc-defs.h
