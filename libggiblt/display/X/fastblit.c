@@ -144,9 +144,9 @@ int fast_crossblit2vis(ggiBlt_t blt, ggi_visual_t vis,
 		       int dx, int dy, enum ggiGA_coord_mode cm)
 {
 	struct GA_x_bob *bob = NULL;
-	ggi_pixel *bob_buf = NULL;
+	const ggi_pixel *bob_buf = NULL;
 	ggi_pixel *vis_buf = NULL;
-	unsigned char *alpha = NULL;
+	const unsigned char *alpha = NULL;
 	ggi_mode mode;
 
 	int i, y, ystart;
@@ -187,8 +187,7 @@ int fast_crossblit2vis(ggiBlt_t blt, ggi_visual_t vis,
 
 			switch(alpha[0]) {
 			case 0:		/* Opaque */
-				ggiPutPixel(blt->vis,
-					dx + x,dy + y, vis_buf[x]);
+				vis_buf[x] = ggiMapColor(blt->vis, &col);
 				break;
 
 			case 0xff:	/* Transparent */
@@ -225,6 +224,8 @@ cont:
 
 
 		i++;
+		bob_buf++;
+
 		if ((i - ystart) == blt->w) {
 			/* newline */
 			ggiPutHLine(vis, dx, dy + y, blt->w, vis_buf);
@@ -258,9 +259,9 @@ int fast_blit2vis(ggiBlt_t blt, int dx, int dy)
 	if (blt->alpha != NULL) {
 		int x,y, i;
 		int ystart;
-		ggi_pixel *bob_buf;
+		const ggi_pixel *bob_buf;
 		ggi_pixel *vis_buf;
-		unsigned char *alpha;
+		const unsigned char *alpha;
 		ggi_mode mode;
 
 
@@ -268,8 +269,7 @@ int fast_blit2vis(ggiBlt_t blt, int dx, int dy)
 		alpha = blt->alpha;
 		ggiGetMode(blt->vis, &mode);
 
-		y = 0;
-		ystart = y * blt->w;
+		y = ystart = 0;
 
 		vis_buf = malloc(blt->w * sizeof(ggi_pixel));
 		if (!vis_buf) return GGI_ENOMEM;
@@ -282,16 +282,16 @@ int fast_blit2vis(ggiBlt_t blt, int dx, int dy)
 
 			switch(alpha[0]) {
 			case 0:		/* Opaque */
-				ggiPutPixel(blt->vis,
-					dx + x,dy + y, vis_buf[x]);
+				vis_buf[x] = bob_buf[0];
 				break;
+
 			case 0xff:	/* Transparent */
 				ggiGetPixel(blt->vis, dx + x, dy + y,
 					&vis_buf[x]);
 				break;
 
-			default:	/* Partially Transparent*/
-			{
+			default:	/* Partially Transparent */
+				{
 				ggi_color sprcol,bgcol;
 				ggi_pixel bgpix;
 
@@ -309,7 +309,7 @@ int fast_blit2vis(ggiBlt_t blt, int dx, int dy)
 
 				vis_buf[x] = ggiMapColor(blt->vis, &sprcol);
 				break;
-			}
+				}
 			}	/* switch */
 cont:
 
