@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.5 2001/10/07 23:14:13 skids Exp $
+/* $Id: pixel.c,v 1.6 2002/09/08 03:05:46 skids Exp $
 ******************************************************************************
 
    Graphics library for GGI.  Pixels with 8-bit Z.
@@ -38,7 +38,7 @@
 int GGI_stubs_z8_drawpixel(ggi_visual *vis,int x,int y)
 {
 	Z8_COMMON_DECLS;
-	u_int8_t z;
+	uint8_t z;
 	
 	CHECKXY(vis,x,y);
 
@@ -57,7 +57,7 @@ int GGI_stubs_z8_drawpixel(ggi_visual *vis,int x,int y)
 int GGI_stubs_z8_drawpixel_nc(ggi_visual *vis,int x,int y)
 {
 	Z8_COMMON_DECLS;
-	u_int8_t z;
+	uint8_t z;
 	Z_COMMON_INIT;
 
 	stops->storage2mem(ststate, x, y, 0, &z, 1, 1, 1);
@@ -73,7 +73,7 @@ int GGI_stubs_z8_drawpixel_nc(ggi_visual *vis,int x,int y)
 int GGI_stubs_z8_putpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
 { 
 	Z8_COMMON_DECLS;
-	u_int8_t z;
+	uint8_t z;
 
 	CHECKXY(vis,x,y);
 
@@ -94,7 +94,7 @@ int GGI_stubs_z8_putpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
 int GGI_stubs_z8_putpixel_nc(ggi_visual *vis,int x,int y,ggi_pixel col)
 { 
 	Z8_COMMON_DECLS;
-	u_int8_t z;
+	uint8_t z;
 
 	Z_COMMON_INIT;
 

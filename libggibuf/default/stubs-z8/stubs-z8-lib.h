@@ -1,4 +1,5 @@
 
+#include "config.h"
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/internal/buf.h>
 #include "../common/z-lib.h"
