@@ -1,4 +1,4 @@
-/* $Id: sprite.c,v 1.5 2004/11/27 01:37:32 soyt Exp $
+/* $Id: sprite.c,v 1.6 2004/11/27 19:38:53 soyt Exp $
 ******************************************************************************
 
    OVL implementation for X target - sprite helper functions
@@ -83,7 +83,7 @@ int sprite_show(ggiOvl_t ovl, ggiOvl_llpriv_t priv)
 	ggiGA_resource_handle motor;
 
 	motor = ggiOvlGetMotorHandle(ovl);
-	LIB_ASSERT(motor);
+	LIB_ASSERT(motor != NULL, "ggiOvlGetMotorHandle() failed");
 	
 	switch (ggiGAGetType(motor) & GA_RT_SUBTYPE_MASK) {
 	case (GA_RT_SPRITE_POINTER & GA_RT_SUBTYPE_MASK):
@@ -109,7 +109,7 @@ int sprite_hide(ggiOvl_t ovl)
 	ggiGA_resource_handle motor;
 
 	motor = ggiOvlGetMotorHandle(ovl);
-	LIB_ASSERT(motor);
+	LIB_ASSERT(motor != NULL, "ggiOvlGetMotorHandle() failed");
 	
 	switch (ggiGAGetType(motor) & GA_RT_SUBTYPE_MASK) {
 	case (GA_RT_SPRITE_POINTER & GA_RT_SUBTYPE_MASK):

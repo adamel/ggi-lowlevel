@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.18 2004/11/27 19:38:54 soyt Exp $
+/* $Id: init.c,v 1.19 2004/12/14 15:48:41 pekberg Exp $
 ******************************************************************************
 
    LibOVL: extension initialization.
@@ -293,7 +293,7 @@ int ggiOvlDetach(ggi_visual_t vis)
 	if (rc != 0) return rc;
 
 	rc = ggiGAGet(vis, &list);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGAGet() failed");
 
 	current = list;
 	while (current != NULL) {
@@ -311,14 +311,14 @@ int ggiOvlDetach(ggi_visual_t vis)
 			type == GA_RT_VIDEO)
 		{
 			rc = ggiGARelease(vis, &list, &current);
-			LIB_ASSERT(rc == GALLOC_OK);
+			LIB_ASSERT(rc == GALLOC_OK, "ggiGARelease() failed");
 		}	/* if */
 
 		current = next;
 	}	/* while */
 
 	rc = ggiGAEmptyList(&list);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGAEmptyList() failed");
 
 	if (priv != NULL) {
 		free(priv);

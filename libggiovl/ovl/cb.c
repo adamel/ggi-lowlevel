@@ -1,4 +1,4 @@
-/* $Id: cb.c,v 1.8 2004/11/27 01:41:43 soyt Exp $
+/* $Id: cb.c,v 1.9 2004/11/27 19:38:54 soyt Exp $
 ******************************************************************************
 
    LibOVL: Coordinate Base functions
@@ -65,7 +65,7 @@ ggi_ll_cb_t _ovl_match_cb(ggiGA_resource_handle motor, ggi_ll_cb_t cb) {
 ggi_ll_cb_t _ovl_new_cb(ggiOvl_t ovl, ggi_ll_cb_t cb) {
 	ggi_ll_cb_t result;
 
-	LIB_ASSERT(ovl != NULL);
+	LIB_ASSERT(ovl != NULL, "ovl == NULL");
 
 	/* Create the new structure. */
 	result = malloc(sizeof(struct ggi_ll_cb));
@@ -196,7 +196,7 @@ int ggiOvlSetCoordBase(ggiOvl_t ovl, enum ggi_ll_coordbase units,
 	int mul4, div4;
 	ggi_mode *mode;
 
-	APP_ASSERT(ovl != NULL);
+	APP_ASSERT(ovl != NULL, "ovl == NULL");
 
 	/* LibOvl's API doesn't honor a LL_COORDBASE_COW flag sent from the 
 	 * user.  GGI_LL_CB_COW is used only internally by LibOvl.
@@ -223,7 +223,7 @@ int ggiOvlSetCoordBase(ggiOvl_t ovl, enum ggi_ll_coordbase units,
 		struct ggiGA_resource_props *motorp;
 
 		motor = ggiOvlGetMotorHandle(ovl);
-		LIB_ASSERT(motor);
+		LIB_ASSERT(motor, "ggiOvlGetMotorHandle() failed");
 		motorp = ggiGAGetProperties(motor);
 
 		if (units & LL_COORDBASE_SUBUNITS) {
@@ -242,7 +242,7 @@ int ggiOvlSetCoordBase(ggiOvl_t ovl, enum ggi_ll_coordbase units,
         if ((cb->cb & LL_COORDBASE_MASK) == (units & LL_COORDBASE_MASK))
 		goto finish;
 
-	APP_ASSERT(OVL_LL(ovl));
+	APP_ASSERT(OVL_LL(ovl) != NULL, "OVL_LL(ovl) == NULL");
 	mode = (OVL_LL(ovl))->vis->mode;
 
 	if ((cb->cb & LL_COORDBASE_MASK) == LL_COORDBASE_PIXELS ||

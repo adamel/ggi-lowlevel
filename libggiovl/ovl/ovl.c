@@ -1,4 +1,4 @@
-/* $Id: ovl.c,v 1.29 2004/11/27 01:41:43 soyt Exp $
+/* $Id: ovl.c,v 1.30 2004/11/27 19:38:54 soyt Exp $
 ******************************************************************************
 
    LibOVL: misc API functions
@@ -36,7 +36,7 @@ ggiGA_resource_handle ggiOvlGetMotorHandle(ggiOvl_t ovl)
 {
 	ggiGA_resource_handle *hand;
 
-	APP_ASSERT(ovl != NULL);
+	APP_ASSERT(ovl != NULL, "ovl == NULL");
 
 	hand = GA_LL(ovl);
 	if (hand == NULL) return NULL;
@@ -54,7 +54,7 @@ ggiGA_resource_handle ggiOvlGetTankHandle(ggiOvl_t ovl, int which)
 {
 	ggiGA_resource_handle *hand;
 
-	APP_ASSERT(ovl != NULL);
+	APP_ASSERT(ovl != NULL, "ovl == NULL");
 
 	hand = GA_LL(ovl);
 	if (hand == NULL) return NULL;
@@ -72,7 +72,7 @@ ggiGA_resource_handle ggiOvlGetCarbHandle(ggiOvl_t ovl)
 {
 	ggiGA_resource_handle *hand;
 
-	APP_ASSERT(ovl != NULL);
+	APP_ASSERT(ovl != NULL, "ovl == NULL");
 
 	hand = GA_LL(ovl);
 	if (hand == NULL) return NULL;
@@ -90,10 +90,10 @@ ggiGA_resource_handle ggiOvlGetCarbHandle(ggiOvl_t ovl)
 int ggiOvlClearMotorProperties(struct ggiGA_resource_props *prop)
 {
 	int rc = GALLOC_OK;
-	APP_ASSERT(prop != NULL);
+	APP_ASSERT(prop != NULL, "prop == NULL");
 
 	rc = ggiGAClearMotorProperties(prop);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGAClearMotorProperties() failed");
 
 	/* Add Ovl-specific massaging here */
 
@@ -104,10 +104,10 @@ int ggiOvlClearMotorProperties(struct ggiGA_resource_props *prop)
 int ggiOvlClearCarbProperties(struct ggiGA_resource_props *prop)
 {
 	int rc = GALLOC_OK;
-	APP_ASSERT(prop != NULL);
+	APP_ASSERT(prop != NULL, "prop == NULL");
 
 	rc = ggiGAClearCarbProperties(prop);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGAClearCarbProperties() failed");
 
 	/* Add Ovl-specific massaging here */
 
@@ -118,10 +118,10 @@ int ggiOvlClearCarbProperties(struct ggiGA_resource_props *prop)
 int ggiOvlClearTankProperties(struct ggiGA_resource_props *prop)
 {
 	int rc = GALLOC_OK;
-	APP_ASSERT(prop != NULL);
+	APP_ASSERT(prop != NULL, "prop == NULL");
 
 	rc = ggiGAClearTankProperties(prop);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGAClearTankProperties() failed");
 
 	/* Add Ovl-specific massaging here */
 
@@ -134,7 +134,7 @@ int ggiOvlGetPos(ggiOvl_t ovl, long *x, long *y)
 	ggi_ll_pos_t	pos;
 	ggi_ll_cb_t	cb;
 
-	APP_ASSERT(ovl != NULL);
+	APP_ASSERT(ovl != NULL, "ovl == NULL");
 	
 	pos = GGI_LL_POS(ovl);
 	cb  = GGI_LL_CB(ovl);
@@ -161,7 +161,9 @@ int ggiOvlGetSize(ggiOvl_t ovl, long *w, long *h)
 	ggi_ll_pos_t	pos;
 	ggi_ll_cb_t	cb;
 
-	APP_ASSERT(ovl != NULL);
+	APP_ASSERT(ovl != NULL, "ovl == NULL");
+	APP_ASSERT(w != NULL, "w == NULL");
+	APP_ASSERT(h != NULL, "h == NULL");
 	
 	pos = GGI_LL_POS(ovl);
 	cb  = GGI_LL_CB(ovl);
@@ -187,7 +189,11 @@ int ggiOvlGetLense(ggiOvl_t ovl, long *x, long *y, long *w, long *h)
 	ggi_ll_lense_t	lense;
 	ggi_ll_cb_t	cb;
 
-	APP_ASSERT(ovl != NULL);
+	APP_ASSERT(ovl != NULL, "ovl == NULL");
+	APP_ASSERT(x != NULL, "x == NULL");
+	APP_ASSERT(y != NULL, "y == NULL");
+	APP_ASSERT(w != NULL, "w == NULL");
+	APP_ASSERT(h != NULL, "h == NULL");
 	
 	lense = GGI_LL_LENSE(ovl);
 	cb  = GGI_LL_CB(ovl);
@@ -214,11 +220,11 @@ int ggiOvlGetPriority(ggiOvl_t ovl, uint32 *slot)
 {
 	ggiOvl_llpriv_t	ovlext;
 
-	APP_ASSERT(ovl != NULL);
+	APP_ASSERT(ovl != NULL, "ovl == NULL");
 
 	ovlext = OVL_LL(ovl);
 
-	LIB_ASSERT(ovlext);
+	LIB_ASSERT(ovlext, "ovlext == NULL");
 
 	*slot = ovlext->slot;
 
@@ -228,7 +234,7 @@ int ggiOvlGetPriority(ggiOvl_t ovl, uint32 *slot)
 
 enum ggiOvl_flags ggiOvlGetFlags(ggiOvl_t ovl)
 {
-	LIB_ASSERT(ovl != NULL);
+	APP_ASSERT(ovl != NULL, "ovl == NULL");
 
 #warning TODO
 
@@ -238,7 +244,7 @@ enum ggiOvl_flags ggiOvlGetFlags(ggiOvl_t ovl)
 
 int _ggiOvlSync(ggiOvl_t ovl)
 {
-	LIB_ASSERT(ovl != NULL);
+	APP_ASSERT(ovl != NULL, "ovl == NULL");
 
 #warning TODO
 

@@ -1,4 +1,4 @@
-/* $Id: alloc.c,v 1.12 2004/11/27 01:37:33 soyt Exp $
+/* $Id: alloc.c,v 1.13 2004/11/27 19:38:54 soyt Exp $
 ******************************************************************************
 
    LibOVL: (de)alloction functions
@@ -136,15 +136,15 @@ int ggiOvlAdd(ggiGA_resource_list *reqlist,
 	}	/* if */
 
 	rc = ggiGAAdd(reqlist, prop_motor, (GA_RT_MOTOR | type), handle_motor);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "Could not add a motor resource to the requestlist");
 
 	rc = ggiGAAdd(reqlist, prop_tank, type, handle_tank);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "Could not add a tank resource to the requestlist");
 
 	if (prop_tank_cap != NULL) {
 		rc = ggiGAAdd(reqlist, prop_tank_cap, type,
 				handle_tank_cap);
-		LIB_ASSERT(rc == GALLOC_OK);
+		LIB_ASSERT(rc == GALLOC_OK, "Could not add a tank cap resource to the requestlist");
 
 		ggiGAAddStateFlag(handle_tank_cap[0], GA_STATE_CAP);
 	} else {
@@ -155,10 +155,10 @@ int ggiOvlAdd(ggiGA_resource_list *reqlist,
 
 	rc = ggiGAAdd(reqlist, prop_tank, (GA_RT_CARB | type), handle_carb);
 	ggiGAAddStateFlag(handle_carb[0], GA_STATE_SEEABOVE);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "Could not add a tank carb resource to the requestlist");
 
 	rc = ggiGATagOnto(reqlist[0], handle_motor[0], handle_carb[0]);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "Could not tag a tank carb onto a motor in the requestlist");
 
 	return rc;
 }	/* ggiOvlAdd */
@@ -192,12 +192,12 @@ int ggiOvlAdd2Group(ggiGA_resource_list *reqlist,
 	}	/* switch */
 
 	rc = ggiGAAdd(reqlist, prop_tank, type, handle_tank);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "Could not add a tank resource to the requestlist");
 
 	if (prop_tank_cap != NULL) {
 		rc = ggiGAAdd(reqlist, prop_tank_cap, type,
 				handle_tank_cap);
-		LIB_ASSERT(rc == GALLOC_OK);
+		LIB_ASSERT(rc == GALLOC_OK, "Could not add a tank cap to the request list");
 
 		ggiGAAddStateFlag(handle_tank_cap[0], GA_STATE_CAP);
 	} else {
@@ -207,7 +207,7 @@ int ggiOvlAdd2Group(ggiGA_resource_list *reqlist,
 	}	/* if */
 
 	rc = ggiGAAppend(handle_carb, reqlist);	
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "Could not append the requestlist onto a carb resource");
 
 	return rc;
 }	/* ggiOvlAdd2Group */
@@ -248,14 +248,14 @@ ggiOvl_t ggiOvlCreate(ggi_visual_t vis,
 	 * and add our sprite to it, save the handle.
 	 */
 	rc = ggiGAGet(vis, &reslist);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGAGet() failed");
 	if (rc != GALLOC_OK) return NULL;
 
 	rc = ggiOvlAdd(&reslist, prop_motor, prop_carb,
 		       prop_tank, NULL, type,
 		       &reshandle_motor, &reshandle_carb,
 		       &reshandle_tank, NULL);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "Could not add a overlay resource to the result list");
 	if (rc != GALLOC_OK) goto err0;
 
 
@@ -269,15 +269,15 @@ ggiOvl_t ggiOvlCreate(ggi_visual_t vis,
 
 	/* Get the handle of the filled-out resource. */
 	reshandle2_motor = ggiGAHandle(reslist2, reslist, reshandle_motor);
-	LIB_ASSERT(reshandle2_tank != NULL);
+	LIB_ASSERT(reshandle2_tank != NULL, "Could not get out the motor handle");
 	if (reshandle2_tank == NULL) goto err1;
 
 	reshandle2_tank = ggiGAHandle(reslist2, reslist, reshandle_tank);
-	LIB_ASSERT(reshandle2_tank != NULL);
+	LIB_ASSERT(reshandle2_tank != NULL, "Could not get out the tank handle");
 	if (reshandle2_tank == NULL) goto err2;
 
 	reshandle2_carb = ggiGAHandle(reslist2, reslist, reshandle_carb);
-	LIB_ASSERT(reshandle2_tank != NULL);
+	LIB_ASSERT(reshandle2_tank != NULL, "Could not get out the carb handle");
 	if (reshandle2_tank == NULL) goto err3;
 
 
@@ -290,32 +290,32 @@ ggiOvl_t ggiOvlCreate(ggi_visual_t vis,
 		       prop_motor, prop_carb, prop_tank, NULL, type,
 		       &reqhandle_motor, &reqhandle_carb,
 		       &reqhandle_tank, NULL);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "Could not add a overlay resource to the request list");
 	if (rc != GALLOC_OK) goto err5;
 
 	rc = ggiGAEmptyList(&reslist2);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGAEmptyList() failed");
 
 	return ovl;
 
  err5:
 	rc = ggiOvlUntie(&ovl);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiOvlUntie() failed");
  err4:
 	rc = ggiGARelease(vis, &reslist2, &reshandle2_carb);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGARelease(carb) failed");
  err3:
 	rc = ggiGARelease(vis, &reslist2, &reshandle2_tank);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGARelease(tank) failed");
  err2:
 	rc = ggiGARelease(vis, &reslist2, &reshandle2_motor);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGARelease(motor) failed");
  err1:
 	rc = ggiGAEmptyList(&reslist2);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGAEmptyList() failed");
  err0:
 	rc = ggiGAEmptyList(&reslist);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGAEmptyList() failed");
 
 	return NULL;
 }	/* ggiOvlCreate */
