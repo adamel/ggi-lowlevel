@@ -33,34 +33,34 @@
  */
 struct batchparm BLT_stubs_bp[BLT_STUBS_NUMPARMS] = {
 #define BLT_STUBS_ROW_GET1	0
-  { parmtype: GGI_PT_IS_OPCODE,		/* row.get1 */
+  { .parmtype = GGI_PT_IS_OPCODE,	/* row.get1 */
   },
 #define BLT_STUBS_ROW_GET2	1
-  { parmtype: GGI_PT_IS_OPCODE,		/* row.get2 */
+  { .parmtype = GGI_PT_IS_OPCODE,	/* row.get2 */
   },
 #define BLT_STUBS_ROW_GET1X	2
-  { parmtype: BLT_PT_SRCX,		/* row.get1x */
+  { .parmtype = BLT_PT_SRCX,		/* row.get1x */
   },
 #define BLT_STUBS_ROW_GET1Y	3
-  { parmtype: BLT_PT_SRCY,		/* row.get1y */
+  { .parmtype = BLT_PT_SRCY,		/* row.get1y */
   },
 #define BLT_STUBS_ROW_GET1BUF	4
-  { parmtype: BLT_PT_SRCADDR,		/* row.get1buf */
+  { .parmtype = BLT_PT_SRCADDR,		/* row.get1buf */
   },
 #define BLT_STUBS_ROW_PUT1	5
-  { parmtype: GGI_PT_IS_OPCODE,		/* row.put1 */
+  { .parmtype = GGI_PT_IS_OPCODE,	/* row.put1 */
   },
 #define BLT_STUBS_ROW_PUT2	6
-  { parmtype: GGI_PT_IS_OPCODE,		/* row.put2 */
+  { .parmtype = GGI_PT_IS_OPCODE,	/* row.put2 */
   },
 #define BLT_STUBS_ROW_PUT1X	7
-  { parmtype: BLT_PT_DSTX,		/* row.put1x */
+  { .parmtype = BLT_PT_DSTX,		/* row.put1x */
   },
 #define BLT_STUBS_ROW_PUT1Y	8
-  { parmtype: BLT_PT_DSTY,		/* row.put1y */
+  { .parmtype = BLT_PT_DSTY,		/* row.put1y */
   },
 #define BLT_STUBS_ROW_PUT1BUF	9
-  { parmtype: BLT_PT_DSTADDR,		/* row.put1buf */
+  { .parmtype = BLT_PT_DSTADDR,		/* row.put1buf */
   },
 };
 
@@ -101,9 +101,11 @@ static inline int BLT_stubs_match_parm(batchop_t s, batchparm_t p,
 int BLT_stubs_bo_match (batchop_t source, batchop_t dest, bo_pt_callback *cmp) 
 {
 	int idx;
-	for (idx = 0; idx < dest->numparms; idx++)
-		if (BLT_stubs_match_parm(source, &(dest->parms[idx]), cmp)) 
+	for (idx = 0; idx < dest->numparms; idx++) {
+		if (BLT_stubs_match_parm(source, &(dest->parms[idx]), cmp)) {
 			return -1;
+		}	/* if */
+	}	/* for */
 
 	dest->lastmatch = source;
 
