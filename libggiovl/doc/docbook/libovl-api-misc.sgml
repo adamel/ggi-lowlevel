@@ -1,4 +1,11 @@
+<refentry id="ggiOvl2Buf">
 
+<refmeta>
+<refentrytitle><function/ggiOvl2Buf/</refentrytitle>
+<manvolnum/3ggi/
+<refmiscinfo/GGI/
+</refmeta>
+<refnamediv>
 <refname/ggiOvl2Buf/
 <refpurpose/Represent the data inside an overlay with a LibBuf object/
 </refnamediv>
@@ -43,7 +50,16 @@ ggiBuf_t, or NULL in the event of an error.
 </para>
 
 </refsect1>
+</refentry>
 
+<refentry id="ggiOvl2Vis">
+
+<refmeta>
+<refentrytitle><function/ggiOvl2Vis/</refentrytitle>
+<manvolnum/3ggi/
+<refmiscinfo/GGI/
+</refmeta>
+<refnamediv>
 <refname/ggiOvl2Vis/
 <refname/ggiOvlLoadVis/
 <refpurpose/Access an overlay as a LibGGI visual; load data into an overlay/
