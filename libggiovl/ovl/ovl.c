@@ -64,7 +64,7 @@ int ggiOvlClearMotorProperties(struct ggiGA_resource_props *prop)
 	LIB_ASSERT(prop != NULL);
 
 	rc = ggiGAClearMotorProperties(prop);
-	LIB_ASSERT(rc != GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK);
 
 	return rc;
 }	/* ggiOvlClearMotorProperties */
@@ -76,7 +76,7 @@ int ggiOvlClearCarbProperties(struct ggiGA_resource_props *prop)
 	LIB_ASSERT(prop != NULL);
 
 	rc = ggiGAClearCarbProperties(prop);
-	LIB_ASSERT(rc != GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK);
 
 	return rc;
 }	/* ggiOvlClearCarbProperties */
@@ -88,7 +88,7 @@ int ggiOvlClearTankProperties(struct ggiGA_resource_props *prop)
 	LIB_ASSERT(prop != NULL);
 
 	rc = ggiGAClearTankProperties(prop);
-	LIB_ASSERT(rc != GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK);
 
 	return rc;
 }	/* ggiOvlClearTankProperties */
