@@ -1,4 +1,4 @@
-/* $Id: box.c,v 1.1 2001/10/13 11:01:44 thayne Exp $
+/* $Id: box.c,v 1.2 2002/11/27 01:54:11 cegger Exp $
 ******************************************************************************
 
    Graphics library for GGI. Boxes.
@@ -64,7 +64,7 @@ int
 GGI_linear_16_a8_z8_putbox(ggi_visual *vis,
                            int x, int y,
                            int w, int h,
-                           void *buffer)
+                           const void *buffer)
 {
 	uint16 *src = buffer;
 	int srcwidth = w;

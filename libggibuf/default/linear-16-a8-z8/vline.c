@@ -1,4 +1,4 @@
-/* $Id: vline.c,v 1.1 2001/10/13 11:01:44 thayne Exp $
+/* $Id: vline.c,v 1.2 2002/11/27 01:54:11 cegger Exp $
 ******************************************************************************
 
    Graphics library for GGI.
@@ -70,7 +70,7 @@ GGI_linear_16_a8_z8_drawvline_nc(ggi_visual *vis, int x, int y, int h)
 
 #warning GGI_linear_16_a8_z8_putvline() not fixed
 int
-GGI_linear_16_a8_z8_putvline(ggi_visual *vis, int x, int y, int h, void *buffer)
+GGI_linear_16_a8_z8_putvline(ggi_visual *vis, int x, int y, int h, const void *buffer)
 {
 	uint16 *ptr, *buf16 = buffer;
 	int stride = LIBGGI_FB_W_STRIDE(vis)/2;
