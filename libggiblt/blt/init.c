@@ -225,9 +225,11 @@ int ggiBltDetach(ggi_visual_t vis)
 
 	printf("LibBlt: ggiBltDetach(%p) called\n", vis);
 
-	rc = ggiExtensionDetach(vis, _bltID);
-	if (rc != 0) return rc;
-
+	if (LIBGGI_EXTAC(vis, _bltID) > 1) {
+		rc = ggiExtensionDetach(vis, _bltID);
+                LIB_ASSERT(rc != 0);
+                return rc;
+        }       /* if */
 
 	rc = ggiGAGet(vis, &list);
 	LIB_ASSERT(rc == GALLOC_OK);
@@ -240,27 +242,45 @@ int ggiBltDetach(ggi_visual_t vis)
 		}	/* if */
 
 
+		printf("libBlt: Check-Point A\n");
+
 		next = ggiGAGetNext(current);
 
 		/* Release all BOB's here */
 		type = (ggiGAGetType(current) & GA_RT_TYPE_MASK);
 		if (type == GA_RT_BOB) {
+			printf("libBlt: Check-Point Release\n");
 			rc = ggiGARelease(vis, &list, &current);
 			LIB_ASSERT(rc == GALLOC_OK);
 		}	/* if */
 
+		printf("libBlt: Check-Point B\n");
+
 		current = next;
 	}	/* while */
+
+	printf("libBlt: Check-Point C\n");
 
 	rc = ggiGAEmptyList(&list);
 	LIB_ASSERT(rc == GALLOC_OK);
 
-	if (LIBGGI_BLTEXT(vis)->priv != NULL) free (LIBGGI_BLTEXT(vis)->priv);
-	free (LIBGGI_BLTEXT(vis));
 
-	rc = ggiGADetach(vis);
+#warning TODO Fix segfault here due to missing query to libggi for times of attaches...
+
+	if (LIBGGI_BLTEXT(vis)->priv != NULL) {
+		free (LIBGGI_BLTEXT(vis)->priv);
+	}	/* if */
+
+	free (LIBGGI_BLTEXT(vis));
+	printf("libBlt: Check-Point D\n");
+
+	ggiGADetach(vis);
+
+
+	rc = ggiExtensionDetach(vis, _bltID);
 	LIB_ASSERT(rc == 0);
 
+	printf("libBlt: Check-Point E\n");
 	return rc;
 }	/* ggiBltDetach */
 
