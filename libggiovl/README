@@ -1,11 +1,11 @@
 				==================		Updated:
-				LibOVL extension		20010317
+				LibGGIOVL extension		20021217
 				==================
 
 Introduction
 ============
 
-LibOVL is a LibGGI extension meant to act access to overlay resources like
+LibGGIOVL is a LibGGI extension meant to act access to overlay resources like
 hardware-sprites, YUV-windows and others. It uses libGAlloc in order to
 get the best out of the used target.
 
