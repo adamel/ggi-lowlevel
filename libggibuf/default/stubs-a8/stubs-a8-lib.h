@@ -664,6 +664,133 @@ static inline ggi_pixel calc_pixel(ggi_visual *vis, int x, int y,
 	return d;
 }
 
+/* For copybox.c and crossblit.c */
+
+#define A8_COMMON_DECLS2 \
+bufpriv			*spriv, *dpriv;	 \
+ggi_ll_stops_t		sstops, dstops;	 \
+ggi_ll_ststate_t	sststate, dststate; \
+enum ggiBuf_flags	saflags, daflags;	 \
+ggiBuf_t sabuf, dabuf
+
+#define A_COMMON_INIT2 \
+spriv = LIBGGI_BUFEXT(src);		\
+sabuf = spriv->abuf;			\
+saflags = (GGI_LL_MATHGC(sabuf))->math;	\
+sstops = GGI_LL_STOPS(sabuf);		\
+sststate = GGI_LL_STSTATE(sabuf);		\
+dpriv = LIBGGI_BUFEXT(dst);		\
+dabuf = dpriv->abuf;			\
+daflags = (GGI_LL_MATHGC(dabuf))->math;	\
+dstops = GGI_LL_STOPS(dabuf);		\
+dststate = GGI_LL_STSTATE(dabuf);
+
+
+static inline ggi_pixel calc_pixel2(ggi_visual *src, int sx, int sy, 
+				    ggi_visual *dst, int dx, int dy, 
+				    ggi_pixel s, ggi_pixel d)
+{
+	A8_COMMON_DECLS2;
+	uint8 sa, da;
+
+	A_COMMON_INIT2;
+
+	dstops->storage2mem(dststate, (size_t)(dx), (size_t)(dy),
+			0, &da, 1, 1, 1);
+	if (saflags & BUF_PUTGET)
+	  sstops->storage2mem(sststate, (size_t)(sx), (size_t)(sy),
+			0, &sa, 1, 1, 1);
+	else
+	  sa = (GGI_LL_GC(dabuf))->fgsrc;
+	
+	if (!(daflags & BUF_BLEND_POSTDIV)) goto switch2;
+
+	switch(daflags & BUF_BLENDTYPE_MASK) {
+	case BUF_BLEND_OVER:
+	  do_alpha_over_div(dst, s, sa, &d, &da);
+	  break;
+	case BUF_BLEND_UNDER:
+	  do_alpha_under_div(dst, s, sa, &d, &da);
+	  break;
+	case BUF_BLEND_SRC_IN:
+	  do_alpha_in_div(dst, s, sa, &d, &da);
+	  break;
+	case BUF_BLEND_DST_IN:
+	  do_alpha_dst_in_div(dst, s, sa, &d, &da);
+	  break;
+	case BUF_BLEND_SRC_OUT:
+	  do_alpha_out_div(dst, s, sa, &d, &da);
+	  break;
+	case BUF_BLEND_DST_OUT:
+	  do_alpha_dst_out_div(dst, s, sa, &d, &da);
+	  break;
+	case BUF_BLEND_TOP:
+	  do_alpha_top_div(dst, s, sa, &d, &da);
+	  break;
+	case BUF_BLEND_BOTTOM:
+	  do_alpha_bottom_div(dst, s, sa, &d, &da);
+	  break;
+	case BUF_BLEND_XOR:
+	  do_alpha_xor_div(dst, s, sa, &d, &da);
+	  break;
+	case BUF_BLEND_PLUS:
+	  do_alpha_plus_div(dst, s, sa, &d, &da);
+	  break;
+	default:
+	  d = s;
+	  da = sa;
+	  break;
+	}
+
+	goto finish;
+
+ switch2:
+
+	switch(daflags & BUF_BLENDTYPE_MASK) {
+	case BUF_BLEND_OVER:
+	  do_alpha_over(dst, s, sa, &d, &da);
+	  break;
+	case BUF_BLEND_UNDER:
+	  do_alpha_under(dst, s, sa, &d, &da);
+	  break;
+	case BUF_BLEND_SRC_IN:
+	  do_alpha_in(dst, s, sa, &d, &da);
+	  break;
+	case BUF_BLEND_DST_IN:
+	  do_alpha_dst_in(dst, s, sa, &d, &da);
+	  break;
+	case BUF_BLEND_SRC_OUT:
+	  do_alpha_out(dst, s, sa, &d, &da);
+	  break;
+	case BUF_BLEND_DST_OUT:
+	  do_alpha_dst_out(dst, s, sa, &d, &da);
+	  break;
+	case BUF_BLEND_TOP:
+	  do_alpha_top(dst, s, sa, &d, &da);
+	  break;
+	case BUF_BLEND_BOTTOM:
+	  do_alpha_bottom(dst, s, sa, &d, &da);
+	  break;
+	case BUF_BLEND_XOR:
+	  do_alpha_xor(dst, s, sa, &d, &da);
+	  break;
+	case BUF_BLEND_PLUS:
+	  do_alpha_plus(dst, s, sa, &d, &da);
+	  break;
+	default:
+	  d = s;
+	  da = sa;
+	  break;
+	}
+
+ finish:
+	if (!(daflags & BUF_DISPOSE)) {
+		dstops->mem2storage(dststate, (size_t)(dx), (size_t)(dy),
+				0, &da, 1, 1, 1);
+	}
+	return d;
+}
+
 
 ggifunc_drawpixel_nc    GGI_stubs_a8_drawpixel_nc;
 ggifunc_drawpixel       GGI_stubs_a8_drawpixel;
@@ -675,3 +802,4 @@ ggifunc_drawpixel       GGI_stubs_a8_drawpixela;
 ggifunc_putpixel_nc     GGI_stubs_a8_putpixel_nca;
 ggifunc_putpixel        GGI_stubs_a8_putpixela;
 
+ggifunc_crossblit       GGI_stubs_a8_crossblit;
