@@ -149,6 +149,12 @@ ggiGA_resource_handle ggiOvlGetTankHandle(ggiOvl_t ovl);
 ggiGA_resource_handle ggiOvlGetCarbHandle(ggiOvl_t ovl);
 
 
+/* Fills properties with useful default values */
+int ggiOvlClearMotorProperties(struct ggiGA_resource_props *prop);
+int ggiOvlClearCarbProperties(struct ggiGA_resource_props *prop);
+int ggiOvlClearTankProperties(struct ggiGA_resource_props *prop);
+
+
 
 /* Note, this don't change the internal coordbase. It merely tells
  * the overlay resource, which coordbase the params of the following

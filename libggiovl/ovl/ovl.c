@@ -258,9 +258,9 @@ ggiOvl_t ggiOvlCreateSprite(ggi_visual_t vis,
 	struct ggiGA_resource_props props_carb;
 
 
-	ggiGAClearMotorProperties(&props_motor);
-	ggiGAClearTankProperties(&props_tank);
-	ggiGAClearCarbProperties(&props_carb);
+	ggiOvlClearMotorProperties(&props_motor);
+	ggiOvlClearTankProperties(&props_tank);
+	ggiOvlClearCarbProperties(&props_carb);
 
 
 	props_tank.flags = flags;
@@ -282,9 +282,9 @@ ggiOvl_t ggiOvlCreateWindow(ggi_visual_t vis,
 	struct ggiGA_resource_props props_carb;
 
 
-	ggiGAClearMotorProperties(&props_motor);
-	ggiGAClearTankProperties(&props_tank);
-	ggiGAClearCarbProperties(&props_carb);
+	ggiOvlClearMotorProperties(&props_motor);
+	ggiOvlClearTankProperties(&props_tank);
+	ggiOvlClearCarbProperties(&props_carb);
 
 
 	props_tank.flags = flags;
@@ -306,9 +306,9 @@ ggiOvl_t ggiOvlCreateVideo(ggi_visual_t vis,
 	struct ggiGA_resource_props props_carb;
 
 
-	ggiGAClearMotorProperties(&props_motor);
-	ggiGAClearTankProperties(&props_tank);
-	ggiGAClearCarbProperties(&props_carb);
+	ggiOvlClearMotorProperties(&props_motor);
+	ggiOvlClearTankProperties(&props_tank);
+	ggiOvlClearCarbProperties(&props_carb);
 
 
 	props_tank.flags = flags;
@@ -386,6 +386,45 @@ ggiGA_resource_handle ggiOvlGetCarbHandle(ggiOvl_t ovl)
 
 	return ovl->res_handle_carb;
 }	/* ggiOvlGetCarbHandle */
+
+
+
+/* Fills properties with useful default values */
+int ggiOvlClearMotorProperties(struct ggiGA_resource_props *prop)
+{
+	int rc = GALLOC_OK;
+	LIB_ASSERT(prop != NULL);
+
+	rc = ggiGAClearMotorProperties(prop);
+	LIB_ASSERT(rc != GALLOC_OK);
+
+	return rc;
+}	/* ggiOvlClearMotorProperties */
+
+
+int ggiOvlClearCarbProperties(struct ggiGA_resource_props *prop)
+{
+	int rc = GALLOC_OK;
+	LIB_ASSERT(prop != NULL);
+
+	rc = ggiGAClearCarbProperties(prop);
+	LIB_ASSERT(rc != GALLOC_OK);
+
+	return rc;
+}	/* ggiOvlClearCarbProperties */
+
+
+int ggiOvlClearTankProperties(struct ggiGA_resource_props *prop)
+{
+	int rc = GALLOC_OK;
+	LIB_ASSERT(prop != NULL);
+
+	rc = ggiGAClearTankProperties(prop);
+	LIB_ASSERT(rc != GALLOC_OK);
+
+	return rc;
+}	/* ggiOvlClearTankProperties */
+
 
 
 int ggiOvlSetCoordBase(ggiOvl_t ovl, unsigned int val)
