@@ -68,6 +68,7 @@ int BLT_X_setimage(ggiBlt_t blt, ggi_visual_t vis,
 		int x, int y, unsigned char *alpha)
 {
 	int rc = GALLOC_OK;
+	ggiGA_resource_handle handle;
 	ggi_xwin_common *priv;
 	void *backgr = NULL;
 
@@ -78,6 +79,19 @@ int BLT_X_setimage(ggiBlt_t blt, ggi_visual_t vis,
 
 	if (blt == NULL) return GGI_EARGINVAL;
 	if (vis == NULL) return GGI_EARGINVAL;
+
+
+	handle = blt->res_handle;
+
+	/* This function is the special case, wher we must ignore
+	 * GA_STORAGE_READONLY. Otherwise, we don't get, what we want.
+	 */
+	if (ggiGAIsShared(handle) && ggiGAHasCopyOnWrite(handle)) {
+		rc = ggiGACopy2Write(handle);
+		if (rc != GALLOC_OK) goto err0;
+	}	/* if */
+
+
 
 	backgr = malloc(blt->w * blt->h * sizeof(ggi_pixel));
 	if (!backgr) goto err0;
@@ -136,11 +150,23 @@ int BLT_X_crossblit(ggiBlt_t src, ggiBlt_t dst,
 		    enum ggiGA_rop rop)
 {
 	int rc = GALLOC_OK;
+	ggiGA_resource_handle handle;
 	int stretch;
 
 
 	if (src == NULL) return GGI_EARGINVAL;
 	if (dst == NULL) return GGI_EARGINVAL;
+
+	handle = dst->res_handle;
+	if (ggiGAIsReadOnly(handle)) {
+		rc = GALLOC_EFAILED;
+		goto exit;
+	}	/* if */
+
+	if (ggiGAIsShared(handle) && ggiGAHasCopyOnWrite(handle)) {
+		rc = ggiGACopy2Write(handle);
+		if (rc != GALLOC_OK) goto exit;
+	}	/* if */
 
 	/* Check if we perform stretching */
 	if ((width == 0 && height == 0)
@@ -176,11 +202,24 @@ int BLT_X_multicrossblit(ggiBlt_source_list src, size_t nmemb,
 			 ggiBlt_t blt, int width, int height)
 {
 	int rc = GALLOC_OK;
+	ggiGA_resource_handle handle;
 	int stretch;
 
 
 	if (src == NULL) return GGI_EARGINVAL;
 	if (blt == NULL) return GGI_EARGINVAL;
+
+
+	handle = blt->res_handle;
+	if (ggiGAIsReadOnly(handle)) {
+		rc = GALLOC_EFAILED;
+		goto exit;
+	}	/* if */
+
+	if (ggiGAIsShared(handle) && ggiGAHasCopyOnWrite(handle)) {
+		rc = ggiGACopy2Write(handle);
+		if (rc != GALLOC_OK) goto exit;
+	}	/* if */
 
 
 	/* Check if we perform stretching */
@@ -211,11 +250,24 @@ int BLT_X_polycrossblit(ggiBlt_source_list src, size_t nmemb,
 			ggiBlt_t blt, int width, int height)
 {
 	int rc = GALLOC_OK;
+	ggiGA_resource_handle handle;
 	int stretch;
 
 
 	if (src == NULL) return GGI_EARGINVAL;
 	if (blt == NULL) return GGI_EARGINVAL;
+
+
+	handle = blt->res_handle;
+	if (ggiGAIsReadOnly(handle)) {
+		rc = GALLOC_EFAILED;
+		goto exit;
+	}	/* if */
+
+	if (ggiGAIsShared(handle) && ggiGAHasCopyOnWrite(handle)) {
+		rc = ggiGACopy2Write(handle);
+		if (rc != GALLOC_OK) goto exit;
+	}	/* if */
 
 
 	/* Check if we perform stretching */
