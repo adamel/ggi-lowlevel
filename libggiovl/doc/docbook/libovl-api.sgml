@@ -1,4 +1,4 @@
-<reference id="libbuf-api"><title>LibBuf API</title>
-&libbuf-api-control;
-&libbuf-api-alloc;
+<reference id="libovl-api"><title>LibOvl API</title>
+&libovl-api-control;
+&libovl-api-alloc;
 </reference>

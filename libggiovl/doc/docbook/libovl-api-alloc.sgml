@@ -18,7 +18,7 @@
 
 <refsynopsisdiv>
 <funcsynopsis>
-<funcsynopsisinfo>#include &lt;ggi/buf.h&gt;</funcsynopsisinfo>
+<funcsynopsisinfo>#include &lt;ggi/ovl.h&gt;</funcsynopsisinfo>
 
 <funcprototype>
 <funcdef>ggiOvl_t <function/ggiOvlCreateSprite/</funcdef>
@@ -332,7 +332,7 @@ ggiOvlAdd2Group(vis, reqlist, &pt, NULL, c, &t2, NULL);
 
 <refsynopsisdiv>
 <funcsynopsis>
-<funcsynopsisinfo>#include &lt;ggi/buf.h&gt;</funcsynopsisinfo>
+<funcsynopsisinfo>#include &lt;ggi/ovl.h&gt;</funcsynopsisinfo>
 
 <funcprototype>
 <funcdef>ggiOvl_t <function/ggiOvlTie/</funcdef>

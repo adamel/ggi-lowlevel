@@ -9,7 +9,7 @@
 <refnamediv>
 <refname/ggiOvlInit/
 <refname/ggiOvlExit/
-<refpurpose/Initialize and uninitialize LibBuf/
+<refpurpose/Initialize and uninitialize LibOvl/
 </refnamediv>
 
 <refsynopsisdiv><funcsynopsis>
@@ -127,7 +127,7 @@ ggiOvlExit();
 </refnamediv>
 
 <refsynopsisdiv><funcsynopsis>
-<funcsynopsisinfo>#include &lt;ggi/buf.h&gt;</funcsynopsisinfo>
+<funcsynopsisinfo>#include &lt;ggi/ovl.h&gt;</funcsynopsisinfo>
 
 <funcprototype>
 <funcdef>int <function/ggiOvlAttach/</funcdef>
