@@ -341,3 +341,150 @@ ggiBufAddZ(vis, GA_STORAGE_SWAP, 8, 0, mode_h, reqlist, &z_h);
 </refsect1>
 
 </refentry>
+
+<refentry id="ggiBufTie">
+
+<refmeta>
+<refentrytitle><function/ggiBufTie/</refentrytitle>
+<manvolnum/3ggi/
+<refmiscinfo/GGI/
+</refmeta>
+
+<refnamediv>
+<refname/ggiBufTie/
+<refname/ggiBufClad/
+<refname/ggiBufCladVis/
+<refpurpose>Allocate and activate an ancillary buffer resource on the fly.
+</refpurpose>
+</refnamediv>
+
+<refsynopsisdiv>
+<funcsynopsis>
+<funcsynopsisinfo>#include &lt;ggi/buf.h&gt;</funcsynopsisinfo>
+
+<funcprototype>
+<funcdef>ggiBuf_t <function/ggiBufTie/</funcdef>
+<paramdef>
+ggiGA_resource_handle <parameter/resource/
+int <parameter/narg/
+void *<parameter/args/
+</paramdef>
+</funcprototype>
+
+<funcprototype>
+<funcdef>int <function/ggiBufClad/</funcdef>
+<paramdef>
+ggi_visual_t <parameter/vis/
+int <parameter/nbufs/
+ggiBuf_t *<parameter/bufs/
+ggiBuf_t *<parameter/res/
+</paramdef>
+</funcprototype>
+
+<funcprototype>
+<funcdef>int <function/ggiBufCladVis/</funcdef>
+<paramdef>
+ggi_visual_t <parameter/vis/
+int <parameter/nbufs/
+ggiBuf_t *<parameter/bufs/
+</paramdef>
+</funcprototype>
+
+</funcsynopsis>
+</refsynopsisdiv>
+
+<refsect1>
+<title>Description</title>
+
+<para>
+<function/ggiBufTie/ creates a ggiBuf_t object from an approved
+resource handle.  For normal use, narg will be 0 and args will be NULL.
+If the narg parameter is not 0 and the args parameter is not NULL, 
+the args parameter should be passed a char ** pointer to a list 
+of strings which are used as arguments to set up additional 
+resources not managed by LibBuf/LibGAlloc/LibGGI.  These arguments
+may be specific to the visual, or to the type of resource, or both.
+</para>
+The following pertains only to users performing their own memory
+management: If the narg parameter is not zero but the args parameter 
+is NULL, the ggiBuf_t created will refer to the narg'th instance
+in a resource where the qty feild > 1.  If the opposite (the narg
+parameter is zero but the args parameter contains a non-NULL value,
+then *args is assumed to point to a size_t containing an offset
+at which the ggiBuf_t object should manage data.  In this case,
+on return that size_t will contain the offset that was actually used,
+if different from that which was requested.
+</para>
+
+<para>
+<function/ggiBufClad/ will combine the nbuf buffers who's handles are
+stored in the array pointed to by the parameter bufs into a single "clad
+buffer", returned in the parameter <parameter/res/.  A clad buffer is 
+one which consists of a stack of layered buffers containing different 
+aspects of data with a common geometry, e.g. pixel data in one layer, 
+Z coordinates in another, and Alpha weights in a third.  Clad buffers 
+may not be accessed via the methods documented in the ggiBufGetValue 
+manpage, nor may they be used as arguments to the 
+ggiBufSetGCForeground/ggiBufGetGCForeground functions.
+Clad buffers are mainly for internal use by other libraries, but as they
+may have potential use to experienced LibGGI programmers, they are
+provided as part of the formal API.
+</para>
+
+<para>
+<function/ggiBufCladVis/ causes nbuf ancillary buffers who's handles are
+stored in the array pointed to by the parameter bufs to be used by the
+named visual to provide additional channels, e.g. alpha or Z.  In addition,
+it also activates any special purpose channels which aready exist in the
+visual's pixel format.  After a visual has been clad, any drawing operations
+performed on the visual are subject to the effects of these ancilary buffers.
+The behavior of calling ggiBufCladVis on a visual which has already been
+clad is currently undefined.
+</para>
+
+</refsect1>
+
+<refsect1>
+<title/Return value/
+
+<para>
+<function/ggiBufTie/ returns a newly allocated ggiBuf_t object, or NULL
+on failure.  <function/ggiBufClad/ and <function/ggiBufCladVis/ return
+zero on success or a negative value on failure.
+</para>
+
+</refsect1>
+
+<refsect1>
+<title>Examples</title>
+
+<example>
+<title>Create a clad visual and draw one box under another.</title>
+<programlisting>
+ggiGASet(vis, reqlist, &reslist);  /* get resources from LibGAlloc */
+res_z = ggiGAHandle(vis, reslist, reqlist, res_z); /* Get approved handle */
+zbuf = ggiBufTie(res_z, 0, NULL);
+ggiCladVis(vis, 1, &zbuf);
+ggiGCSetForeground(vis, white);
+ggiBufSetGCForeground(zbuf, 200);
+ggiDrawBox(vis, 40, 10, 50, 50);
+ggiGCSetForeground(vis, green);
+ggiBufSetGCForeground(zbuf, 20);
+ggiDrawBox(vis, 50, 20, 50, 50);
+</programlisting>
+</example>
+
+</refsect1>
+
+<refsect1>
+<title>See Also</title>
+
+<simplelist TYPE=inline>
+<member><xref linkend="ggiBufCreate"></member>
+<member><xref linkend="ggiBufAdd"></member>
+<member><xref linkend="ggiBufSetGCForeground"></member>
+</simplelist>
+
+</refsect1>
+
+</refentry>
