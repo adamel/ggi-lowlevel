@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.4 2002/09/08 03:05:47 skids Exp $
+/* $Id: init.c,v 1.5 2004/01/25 15:21:27 cegger Exp $
 ******************************************************************************
 
    Default storage area access (direct memory access) routines 
@@ -46,6 +46,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 }
 
 
+EXPORTFUNC
 int STORAGEdl_storage_stubs(int func, void **funcptr);
 
 int STORAGEdl_storage_stubs(int func, void **funcptr)

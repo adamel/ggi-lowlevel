@@ -37,8 +37,8 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 static int 	 _BufLibIsUp       = 0;
 static void	*_BufConfigHandle  = NULL;
-static char      _Bufconfstub[512] = BUFCONFFILE;
-static char     *_Bufconffile      = _Bufconfstub+BUFTAGLEN;
+static char      _Bufconfstub[512] = BUFCONFDIR;
+static char     *_Bufconfdir       = _Bufconfstub+BUFTAGLEN;
 
 static ggiGA_resource_list reqdummy = NULL;
 
@@ -54,6 +54,21 @@ ggi_extid _BufID = -1;
 
 
 #define SUBLIB_PREFIX   "BUFdl_"
+
+
+/* 
+ * Returns the directory where global config files are kept
+ */
+
+const char *ggiBufGetConfDir(void)
+{
+#ifdef __WIN32__
+	/* On Win32 we allow overriding of the compiled in path. */
+	const char *envdir = getenv("GGI_CONFDIR");
+	if (envdir) return envdir;
+#endif
+	return _Bufconfdir;
+}
 
 
 /* Dummy function which returns -1
@@ -118,6 +133,7 @@ int ggiBufInit(void)
 {
 	int err;
 	char *str;
+	char *conffile;
 
 	_BufLibIsUp++;
 	if (_BufLibIsUp > 1) return 0; /* Initialize only at first call. */
@@ -133,13 +149,23 @@ int ggiBufInit(void)
 		_bufDebugSync = 1;
 	}	/* if */
 
-	err = ggLoadConfig(_Bufconffile, &_BufConfigHandle);
+	conffile = malloc(strlen(ggiBufGetConfDir()) + 1
+			  + strlen(BUFCONFFILE) +1);
+	if (conffile == NULL) {
+		fprintf(stderr,"LibBuf: unable to allocate memory for config filename.\n");
+		return GGI_ENOMEM;
+	}
+	sprintf(conffile, "%s/%s",
+		ggiBufGetConfDir(), BUFCONFFILE);
+	err = ggLoadConfig(conffile, &_BufConfigHandle);
 	if (err != GGI_OK) {
 		fprintf(stderr,"LibBuf: couldn't open %s\n",
-			_Bufconffile);
+			conffile);
+		free(conffile);
 		_BufLibIsUp--;
 		return err;
 	}	/* if */
+	free(conffile);
 
 	_BufID = ggiExtensionRegister("BUF", sizeof(bufpriv), changed);
 

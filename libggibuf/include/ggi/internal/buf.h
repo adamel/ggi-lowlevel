@@ -37,12 +37,9 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 __BEGIN_DECLS
+
 /* Exported variables */
-#ifdef BUILDING_LIBBUF
-extern ggi_extid    _BufID;
-#else
-IMPORTVAR ggi_extid _BufID;
-#endif
+GGIBUFAPIVAR ggi_extid    _BufID;
 
 __END_DECLS
 
@@ -56,8 +53,8 @@ struct _buf_def_llobj {
 };
 
 /* Internal functions provided in alloc.c */
-ggiBuf_t _buf_alloc_def_llobj(void);
-void _buf_free_def_llobj(ggiBuf_t buf);
+GGIBUFAPIFUNC ggiBuf_t _buf_alloc_def_llobj(void);
+GGIBUFAPIFUNC void _buf_free_def_llobj(ggiBuf_t buf);
 
 /* This struct should never be alloced or sizeof() taken.   It is 
  * defined for the sake of bounds checkers.  Well, OK, to deceive bounds

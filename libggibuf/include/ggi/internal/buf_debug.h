@@ -41,13 +41,9 @@
 __BEGIN_DECLS
 
 /* Exported variables */
-#ifdef BUILDING_BUF
-extern uint32     _bufDebugState;
-extern int        _bufDebugSync;
-#else
-IMPORTVAR uint32  _bufDebugState;
-IMPORTVAR int     _bufDebugSync;
-#endif
+GGIBUFAPIVAR uint32     _bufDebugState;
+GGIBUFAPIVAR int        _bufDebugSync;
+
 __END_DECLS
 
 

@@ -15,6 +15,7 @@ ggiBufCreateAlpha
 ggiBufCreateZ
 ggiBufDetach
 ggiBufExit
+ggiBufGetConfDir
 ggiBufGetGCFlags
 ggiBufInit
 ggiBufSetGCBackground

@@ -1,4 +1,4 @@
-/* $Id: visual.c,v 1.4 2001/10/07 23:14:13 skids Exp $
+/* $Id: visual.c,v 1.5 2003/11/27 19:24:15 cegger Exp $
 ******************************************************************************
 
    Graphics library for GGI.
@@ -78,6 +78,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 }
 
 
+EXPORTFUNC
 int GGIdl_stubs_a8_z8(int func, void **funcptr);
 
 int GGIdl_stubs_a8_z8(int func, void **funcptr)

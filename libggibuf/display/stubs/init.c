@@ -58,6 +58,8 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 	return 0;
 }
 
+
+EXPORTFUNC
 int BUFdl_stubs_buf(int func, void **funcptr);
 
 int BUFdl_stubs_buf(int func, void **funcptr)
