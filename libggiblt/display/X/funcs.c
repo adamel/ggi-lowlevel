@@ -87,7 +87,7 @@ int BLT_X_setimage(ggiBlt_t blt, ggi_visual_t vis,
 	 * GA_STORAGE_READONLY. Otherwise, we don't get, what we want.
 	 */
 	if (ggiGAIsShared(handle) && ggiGAHasCopyOnWrite(handle)) {
-		rc = ggiGACopy2Write(handle);
+		rc = ggiGACopy2Write(&blt->res_handle);
 		if (rc != GALLOC_OK) goto err0;
 	}	/* if */
 
@@ -164,7 +164,7 @@ int BLT_X_crossblit(ggiBlt_t src, ggiBlt_t dst,
 	}	/* if */
 
 	if (ggiGAIsShared(handle) && ggiGAHasCopyOnWrite(handle)) {
-		rc = ggiGACopy2Write(handle);
+		rc = ggiGACopy2Write(&dst->res_handle);
 		if (rc != GALLOC_OK) goto exit;
 	}	/* if */
 
@@ -217,7 +217,7 @@ int BLT_X_multicrossblit(ggiBlt_source_list src, size_t nmemb,
 	}	/* if */
 
 	if (ggiGAIsShared(handle) && ggiGAHasCopyOnWrite(handle)) {
-		rc = ggiGACopy2Write(handle);
+		rc = ggiGACopy2Write(&blt->res_handle);
 		if (rc != GALLOC_OK) goto exit;
 	}	/* if */
 
@@ -265,7 +265,7 @@ int BLT_X_polycrossblit(ggiBlt_source_list src, size_t nmemb,
 	}	/* if */
 
 	if (ggiGAIsShared(handle) && ggiGAHasCopyOnWrite(handle)) {
-		rc = ggiGACopy2Write(handle);
+		rc = ggiGACopy2Write(&blt->res_handle);
 		if (rc != GALLOC_OK) goto exit;
 	}	/* if */
 
