@@ -109,7 +109,7 @@ int ggiBufAdd(ggi_visual_t vis,
 
 		ggiBufClearMotorProperties(&renderer);
 		rc = ggiGAAdd(reqlist, &renderer, 
-			      GA_RT_MOTOR | GA_RT_RENDERER_DONTCARE, &motor_h);
+			      GA_RT_MOTOR | GA_RT_RENDERER_DRAWOPS, &motor_h);
 		if (rc != GALLOC_OK) return GALLOC_EFAILED;
 		BUF_ASSERT(motor_h != NULL, "Failure in basic GAlloc call");
 	}	/* if */
@@ -156,6 +156,8 @@ int ggiBufAdd(ggi_visual_t vis,
 
 	if (tothis != NULL) {
 		ggiGA_resource_handle tmp;
+
+		BUFDPRINT("Appending to an existing compound.\n");
 		tmp = ggiGAFindLastSeeabove(*reqlist, tothis);
 		if (ggiGAIsCap(ggiGAGetNext(tmp))) tmp = ggiGAGetNext(tmp);
 #warning also need to AddMutual if compound is in-service
@@ -166,15 +168,16 @@ int ggiBufAdd(ggi_visual_t vis,
 		if (tmp != NULL) {
 		  /* TODO: merge our carb_p with that carb. */
 		} else {
-			rc = ggiGAAddSeeabove(reqlist, &carb_p, 
+			rc = ggiGAAddSeeabove(reqlist, &carb_p, GA_RT_CARB | 
 					      GA_RT_RENDERER_DRAWOPS, &tmp);
 			rc = ggiGAAttach2MotorGroup(*reqlist, motor_h, tmp);
 		}	/* if */
 		rc = ggiGAAddSeeabove(reqlist, props, fulltype, handle);
 	} else {
+		BUFDPRINT("Adding as a floater.\n");
 		rc = ggiGAAdd(reqlist, props, fulltype, handle);
 		LIB_ASSERT(rc == GALLOC_OK);
-		rc = ggiGAAddSeeabove(reqlist, &carb_p, 
+		rc = ggiGAAddSeeabove(reqlist, &carb_p, GA_RT_CARB | 
 				      GA_RT_RENDERER_DRAWOPS, NULL);
 		LIB_ASSERT(rc == GALLOC_OK);
 	}	/* if */
@@ -216,6 +219,7 @@ ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis,
 	LIB_ASSERT(rc == GALLOC_OK);
 	if (rc != GALLOC_OK) return NULL;
 
+	BUFDPRINT_CORE("Adding resource to global reqlist\n");
 	if (forthis == NULL) {
 		rc = ggiBufAdd(vis, &reqlist, fulltype, props, flags, 
 			       NULL, &req_h);
@@ -228,6 +232,7 @@ ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis,
 	LIB_ASSERT(rc == GALLOC_OK);
 	if (rc != GALLOC_OK) goto err0;
 
+	BUFDPRINT_CORE("Checking global reqlist\n");
 	rc = ggiGACheck(vis, reqlist, NULL);
 	BUFDPRINT("%s:%s:%i: return code of ggiGACheck(): %i\n", DEBUG_INFO, rc);
 	if (rc != GALLOC_OK) goto err0;
