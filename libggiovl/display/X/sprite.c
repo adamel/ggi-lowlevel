@@ -44,7 +44,12 @@ int sprite_show(ggiOvl_t ovl)
 
 	switch (ovl->res_type & GA_RT_SUBTYPE_MASK) {
 	case (GA_RT_SPRITE_DONTCARE & GA_RT_SUBTYPE_MASK):
-#warning Handle dontcare
+
+		/* Oops! We know, X can handle kind of sprites:
+		 * X-mouse-cursor-sprite and X-text-cursor-sprite.
+		 * But nothing is specified to allocate, so we
+		 * fail here.
+		 */
 		rc = GALLOC_EUNAVAILABLE;
 		break;
 
@@ -83,7 +88,12 @@ int sprite_hide(ggiOvl_t ovl)
 
 	switch (ovl->res_type & GA_RT_SUBTYPE_MASK) {
 	case (GA_RT_SPRITE_DONTCARE & GA_RT_SUBTYPE_MASK):
-#warning Handle dontcare
+
+		/* Oops! We know, X can handle kind of sprites:
+		 * X-mouse-cursor-sprite and X-text-cursor-sprite.
+		 * But nothing is specified to allocate, so we
+		 * fail here.
+		 */
 		rc = GALLOC_EUNAVAILABLE;
 		break;
 
