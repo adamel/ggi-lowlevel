@@ -1,4 +1,4 @@
-/* $Id: misc_debug.h,v 1.6 2004/11/27 01:19:20 soyt Exp $
+/* $Id: misc_debug.h,v 1.1 2004/11/27 19:38:53 soyt Exp $
 ******************************************************************************
 
    MISC debugging macros
@@ -26,8 +26,8 @@
 ******************************************************************************
 */
 
-#ifndef _MISC_INTERNAL_DEBUG_H
-#define _MISC_INTERNAL_DEBUG_H
+#ifndef _GGI_INTERNAL_MISC_DEBUG_H
+#define _GGI_INTERNAL_MISC_DEBUG_H
 
 #include <ggi/misc-defs.h>
 #include <ggi/internal/debug_macros.h>
@@ -57,4 +57,4 @@ static inline void DPRINT_EVENTS(const char *form,...) { DPRINTIF(_miscDebug,DEB
 
 __END_DECLS
 
-#endif /* _MISC_INTERNAL_DEBUG_H */
+#endif /* _GGI_INTERNAL_MISC_DEBUG_H */

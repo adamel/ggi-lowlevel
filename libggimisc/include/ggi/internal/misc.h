@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
+/* $Id: misc.h,v 1.3 2004/09/18 11:50:56 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc extension internals.
@@ -34,8 +34,8 @@
 ******************************************************************************
 */
 
-#ifndef _GGI_GGIMISC_INT_H
-#define _GGI_GGIMISC_INT_H
+#ifndef _GGI_INTERNAL_MISC_H
+#define _GGI_INTERNAL_MISC_H
 
 #include <ggi/internal/internal.h>
 #include <ggi/misc.h>
@@ -68,4 +68,4 @@ typedef struct ggiMiscpriv {
 /* Used to access the ggimiscpriv structure for a particular visual. */
 #define LIBGGI_GGIMISCEXT(vis) ((ggiMiscpriv *)LIBGGI_EXT((vis),_ggiMiscID))
 
-#endif /* _GGI_GGIMISC_INT_H */
+#endif /* _GGI_INTERNAL_MISC_H */

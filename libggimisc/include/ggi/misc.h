@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
+/* $Id: misc.h,v 1.5 2004/09/18 11:50:56 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc extension API header file.
@@ -33,8 +33,8 @@
 ******************************************************************************
 */
 
-#ifndef _GGI_GGIMISC_H
-#define _GGI_GGIMISC_H
+#ifndef _GGI_MISC_H
+#define _GGI_MISC_H
 
 #include <ggi/ggi.h>
 #include <ggi/misc-defs.h>
@@ -69,4 +69,4 @@ GGIMISCAPIFUNC int ggiSetSplitline(ggi_visual_t vis, int y);
 
 __END_DECLS
 
-#endif /* _GGI_GGIMISC_H */
+#endif /* _GGI_MISC_H */

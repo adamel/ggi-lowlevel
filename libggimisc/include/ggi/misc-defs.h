@@ -1,4 +1,4 @@
-/* $Id: wmh-defs.h,v 1.1 2004/03/25 09:51:23 pekberg Exp $
+/* $Id: misc-defs.h,v 1.1 2004/04/25 20:19:47 pekberg Exp $
 ******************************************************************************
 
    LibGGI API header file
@@ -25,8 +25,8 @@
 ******************************************************************************
 */
 
-#ifndef _GGI_GGIMISC_DEFS_H
-#define _GGI_GGIMISC_DEFS_H
+#ifndef _GGI_MISC_DEFS_H
+#define _GGI_MISC_DEFS_H
 
 #include <ggi/system.h>
 
@@ -39,4 +39,4 @@
 # define GGIMISCAPIVAR  IMPORTVAR
 #endif
 
-#endif /* _GGI_GGIMISC_DEFS_H */
+#endif /* _GGI_MISC_DEFS_H */
