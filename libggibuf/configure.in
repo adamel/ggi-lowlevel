@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.18 2003/11/27 19:47:24 cegger Exp $
+dnl $Id: configure.in,v 1.19 2004/02/05 09:37:15 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -91,6 +91,9 @@ dnl Check for the extension of shared libraries (excluding the dot) and
 dnl put it in the @DLLEXT@ Makefile variable.
 GGI_DLLEXT
 
+dnl Thread autodetection. Sets $THREADLIBS
+GGI_THREADLIBS
+
 dnl ========================================================================
 dnl - Checks for library functions.
 
@@ -107,14 +110,7 @@ AC_CHECK_LIB(ggigalloc,ggiGAInit,foo=bar,extension_missing_part=yes)
 dnl ========================================================================
 dnl LibGGI must be built
 
-ggi_missing_part=no
-
-AC_CHECK_LIB(ggi,ggiInit,foo=bar,ggi_missing_part=yes)
-
-if test "$ac_cv_header_ggi_ggi_h" != "yes"; then
-  ggi_missing_part=yes
-fi
-
+GGI_CHECKLIB([libggibuf])
 
 dnl ========================================================================
 dnl - Checks for target-specific libraries and headers
@@ -221,10 +217,3 @@ m4/Makefile
 libggibuf.conf
 display/stubs/Makefile
 )
-
-if test "$ggi_missing_part" = "yes"; then 
-  AC_MSG_WARN([
-LibGGI is not properly installed on the system. You need LibGGI for
-building the LibBuf extension. Please compile LibGGI first.
-])
-fi
