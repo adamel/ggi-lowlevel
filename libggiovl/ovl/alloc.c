@@ -1,4 +1,4 @@
-/* $Id: alloc.c,v 1.9 2004/11/03 21:42:21 cegger Exp $
+/* $Id: alloc.c,v 1.10 2004/11/03 21:46:10 cegger Exp $
 ******************************************************************************
 
    LibOVL: (de)alloction functions
@@ -100,7 +100,7 @@ ggiOvl_t _ovl_newovl(ggi_visual *vis) {
 	GGI_LL_STSTATE_SET(result) = &(result->ststate);
 	GGI_LL_MATHGC_SET(result) = &(result->math_gc);
 	GA_LL_SET(result) = &(result->motor);
-	priv = OVL_LL(result) = &(result->priv);
+	priv = OVL_LL_SET(result) = &(result->priv);
 
 	priv->vis = vis;
 	return (ggiOvl_t)result;
