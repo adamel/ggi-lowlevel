@@ -7,9 +7,7 @@ ggiOvlAdd2Group
 ggiOvlTie
 ggiOvlUntie
 ggiOvlCreate
-ggiOvlCreateInGroup
 ggiOvlCreateSprite
 ggiOvlCreateVideo
 ggiOvlCreateWindow
-ggiOvlDestroy
 _ovlID
