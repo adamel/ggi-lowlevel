@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.2 2004/09/18 11:55:36 cegger Exp $
+/* $Id: funcs.c,v 1.3 2004/11/14 23:10:55 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "svgalib" target -- API functions.
@@ -74,8 +74,8 @@ int GGIMISC_Svgalib_SetSplitline(ggi_visual *vis, int y) {
         register uint8 foo;
 	unsigned short CRTI,CRTD;
 	
-	if (y<0 || y>LIBGGI_MODE(vis)->visible.y) return GGI_ENOSPACE;
-	if (LIBGGI_MODE(vis)->visible.y<0x100) y <<= 1;
+	if (y<0 || y>LIBGGI_Y(vis)) return GGI_ENOSPACE;
+	if (LIBGGI_Y(vis) < 0x100) y <<= 1;
 	
 	CRTI=SVGAMISC_PRIV(vis)->CRTI;
 	CRTD=SVGAMISC_PRIV(vis)->CRTD;

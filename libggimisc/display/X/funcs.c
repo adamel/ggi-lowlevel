@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.3 2004/10/31 18:20:31 cegger Exp $
+/* $Id: funcs.c,v 1.4 2004/11/14 23:10:32 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "X" target -- API functions.
@@ -67,12 +67,12 @@ int GGIMISC_X_SetSplitline(ggi_visual *vis, int y)
 #if 0
 	GGIDPRINT("X setting splitline %d !\n", y);
 #endif
-	if (y < 0 || y > LIBGGI_MODE(vis)->visible.y) return GGI_ENOSPACE;
+	if (y < 0 || y > LIBGGI_Y(vis)) return GGI_ENOSPACE;
 
 	priv = LIBGGI_PRIVATE(vis);
 
-	if (priv->yoff > LIBGGI_MODE(vis)->virt.y - y) {
-		priv->yoff = LIBGGI_MODE(vis)->virt.y - y;
+	if (priv->yoff > LIBGGI_VIRTY(vis) - y) {
+		priv->yoff = LIBGGI_VIRTY(vis) - y;
 	}	/* if */
 
 	priv->ysplit = y;
