@@ -1,0 +1,418 @@
+LibGGIBuf Functions
+===================
+
+
+The following functions still need to be documented: `ggiBufAdd`, `ggiBufAdd2Group`,  `ggiBufTie`, `ggiBufUntie`, `ggiBufClad`, `ggiBufCladVis`, `ggiBufStrip`, `ggiBufDestroyBuffer`
+
+
+
+Initialize LibGGIBuf extension
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 ggiBufInit ggiBufExit
+
+Synopsis
+--------
+
+::
+
+  #include <ggi/buf.h>
+
+  int ggiBufInit(void);
+
+  int ggiBufExit(void);
+
+
+Description
+-----------
+
+`ggiBufInit` initalizes the library. This function must be called
+before using other LibGGIBuf functions; otherwise the results will be
+undefined.
+
+`ggiBufExit` uninitializes the library (after being initalized by
+`ggiBufInit`) and automatically cleans up if necessary.  This should
+be called after an application is finished with the library.  If any
+LibBuf functions are called after the library has been uninitialized,
+the results will be undefined.
+
+`ggiBufInit` allows multiple invocations.  A reference count is
+maintained, and to completely uninitialize the library, `ggiBufExit`
+must be called as many times as `ggiBufInit` has been called
+beforehand.
+
+
+Return Value
+------------
+
+`ggiBufInit` returns `0` for OK, otherwise an error code.
+
+`ggiBufExit` returns:
+
+`0`
+	after successfully cleaning up,
+
+`>0`
+	the number of *open* `ggiBufInit` calls, if there has been
+	more than one call to `ggiBufInit`.  As `ggiBufInit` and
+	`ggiBufExit` must be used in properly nested pairs, e.g. the
+	first `ggiBufExit` after two `ggiBufInit`\ s will return 1.
+
+`<0`
+	error, especially if more `ggiBufExit` calls have been done
+	than `ggiBufInit` calls.
+
+
+See Also
+--------
+
+
+:man:`ggiBufAttach(3)`
+
+
+
+Enable the LibGGIBuf API on a LibGGI visual
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 ggiBufAttach ggiBufDetach
+
+Synopsis
+--------
+
+::
+
+  #include <ggi/buf.h>
+
+  int ggiBufAttach(ggi_visual_t vis, ggiGA_resource_list *reqlist);
+
+  int ggiBufDetach(ggi_visual_t vis);
+
+
+Description
+-----------
+
+
+`ggiBufAttach` extends the visual :p:`vis` such that the LibGGIBuf API
+may be used on the visual handle.  This function must be called before
+using other LibGGIBuf functions on the visual handle.  The parameter
+:p:`reslist` is a pointer to a LibGAlloc resource list kept by the
+application, and such an object must exist and be passed to
+`ggiBltAttach` in order to use the simple-form `ggiBufCreate*`
+functions.
+
+
+`ggiBufDetach` cleans up all state associated with using the LibGGIBuf
+API on the visual :p:`vis`.  The visual is stripped of any active
+buffers.  Note, however, that the buffers are not themselves currently
+guaranteed to be destroyed and may still exist as objects, consuming
+resources.  Behavior of these objects is at this point undefined.
+They should be destroyed before calling `ggiBufDetach`.
+
+
+
+Return Value
+------------
+
+
+
+Both functions return `0` for OK, otherwise an error code.
+
+
+Examples
+--------
+
+Activate LibBuf such that the `ggiBufCreate*` functions work::
+
+  ggiGA_resource_list reslist;
+  reslist = NULL;
+  ggiBufInit();
+  ggiBufAttach(vis, &reslist);
+
+  /* Do some libbuf stuff */
+
+  ggiBufDetach(vis);
+  ggiBufExit();
+
+
+
+Allocate and activate an auxillary buffer resource on the fly
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 ggiBufCreateBuffer ggiBufCreateZ ggiBufCreateAlpha
+
+
+Synopsis
+--------
+
+::
+
+  #include <ggi/buf.h>
+
+  ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis, 
+			      enum ggiGA_resource_type fulltype,
+			      struct ggiGA_resource_props *props,
+			      enum ggiBuf_flags flags, ggiBuf_t forthis);
+
+  ggiBuf_t ggiBufCreateZ(ggi_visual_t vis, ggiBuf_t forthis,
+		         enum ggiGA_storage_type stype,
+		         ggi_graphtype gt, enum ggiBuf_flags flags);
+
+  ggiBuf_t ggiBufCreateAlpha(ggi_visual_t vis, ggiBuf_t forthis,
+			     enum ggiGA_storage_type stype,
+		             ggi_graphtype gt, enum ggiBuf_flags flags);
+
+
+Description
+-----------
+
+
+`ggiBufCreateZ` allocates and creates a Z buffer suitable for use with
+the buffer referenced by :p:`forthis`.  If :p:`forthis` is ``NULL``, a Z
+buffer for the main framebuffer of :p:`vis` is created.  The parameter
+:p:`stype` designates the type of storage which the Z buffer is to
+use, for example, `GA_STORAGE_SWAP` will get normal system memory, and
+`GA_STORAGE_VRAM` will get video board memory.  `GA_STORAGE_DONTCARE` will
+pick the preferred storage type for the visual automatically.  See the
+storage type definitions in the LibGAlloc documentation for full a
+list of values and their meanings for this field.
+
+
+The parameter :p:`gt` chooses the bit depth of the buffer and
+specifies whether the buffer contains greyscale or RGB data, as per a
+normal LibGGI graphtype.  The parameter :p:`flags` can contain
+contains any combination of the following flags: `BUF_DISPOSE`,
+`BUF_PUTGET`, `BUF_BLEND_ALT`, `BUF_CMP_GT`, `BUF_CMP_LT` (or
+alternatively `BUF_CMP_GTE`, `BUF_CMP_LTE`), `BUF_CMP_SIGNED`.  The
+meaning of these flags is described in the documentation for
+:man:`ggiBufSetGCFlags(3)`.  The value ``BUF_DISPOSE <<
+BUF_TOGGLE_SHIFT`` may also be used to ensure that these flags may be
+turned on or off with `ggiBufSetGCFlags`.  Otherwise, you may be
+restricted to only operating in the modes represented by their
+presence`nonpresence.
+
+
+
+`ggiBufCreateAlpha` allocates and creates a Alpha side-buffer suitable
+for use with the buffer referenced by :p:`forthis`.  If :p:`forthis`
+is ``NULL``, an Alpha buffer for the main framebuffer of :p:`vis` is
+created.  The parameter :p:`stype` designates the type of storage
+which the Alpha buffer is to use, for example, `GA_STORAGE_SWAP` will
+get normal system memory, and `GA_STORAGE_VRAM` will get video board
+memory.  `GA_STORAGE_DONTCARE` will pick the preferred storage type
+for the visual automatically.  See the storage type definitions in the
+LibGAlloc documentation for full a list of values and their meanings
+for this field.
+
+
+The parameter :p:`gt` chooses the bit depth of the buffer and
+specifies whether the buffer contains greyscale or RGB data, as per a
+normal LibGGI graphtype.  The parameter :p:`flags` can contain any
+combination of the following flag values: `BUF_DISPOSE`, `BUF_PUTGET`,
+`BUF_BLEND_ALT`, `BUF_BLEND_SRC_PREMULT`, `BUF_BLEND_DST_PREMULT`,
+`BUF_BLEND_OVER` (`BUF_BLEND_SRC_OVER`), `BUF_BLEND_UNDER`
+(`BUF_BLEND_DST_OVER`), `BUF_BLEND_SRC_IN`, `BUF_BLEND_DST_IN`,
+`BUF_BLEND_SRC_OUT`, `BUF_BLEND_DST_OUT`, `BUF_BLEND_TOP`
+(`BUF_BLEND_SRC_TOP`), `BUF_BLEND_BOTTOM` (`BUF_BLEND_DST_TOP`),
+`BUF_BLEND_XOR`, `BUF_BLEND_PLUS`, `BUF_BLEND_POSTDIV`.  The meaning
+of these flags is described in the documentation for
+:man:`ggiBufSetGCFlags(3)`.
+
+
+These flags, except for `BUF_BLEND_ALT`, `BUF_PUTGET`,
+`BUF_BLEND_SRC_PREMULT` and `BUF_BLEND_DST_PREMULT`, may also be
+shifted left by `BUF_TOGGLE_SHIFT` bits to ensure that they may be
+turned on or off with `ggiBufSetGCFlags`, though certain combinations
+of flags do ensure this implicitly where it makes sense.
+
+
+Note that hardware acceleration for alpha side-buffers is rare, and
+unless you want to use blends that are not usually found implemented
+in hardware, what you probably really want is to negotiate an alpha
+channel-buffer along with the video mode.  :man:`ggiBufCladVis(3)`
+will activate such channel-buffers implicitly.
+
+
+.. note::
+
+  This doesn't seem to exist anymore, but `ggiBufCreateBuffer` needs
+  description
+
+  `ggiBufCreateSwatch` allocates and creates a swatch buffer 
+  suitable for use with the buffer referenced by :p:`forthis`.  
+  A swatch is a dimensionless area full of pixels in the same pixel 
+  format as the buffer it was created for.  If the parameter 
+  :p:`forthis` is NULL, a Swatch buffer for the main framebuffer 
+  of :p:`vis` is created.  The parameter :p:`stype` 
+  designates the type of storage which the swatch buffer is to use, for 
+  example, GA_STORAGE_SWAP will get normal system memory, and GA_STORAGE_VRAM 
+  will get video board memory.    GA_STORAGE_DONTCARE will pick the preferred 
+  storage type for the visual automatically.    See the storage type 
+  definitions in the LibGAlloc documentation for full a list of values and 
+  their meanings for this field.
+
+
+
+Return Value
+------------
+
+For all three functions a `ggiBuf_t` object handle will be returned if
+the buffer was successfully allocated and activated.  On error, ``NULL``
+will be returned.
+
+
+Examples
+--------
+
+Activate an emulated 8-bit Z buffer for the main framebuffer::
+
+  zbuf = ggiBufCreateZ(vis, NULL, GA_STORAGE_SWAP, 
+		       GT_CONSTRUCT(8, GT_GRAYSCALE, 8), GT_CMP_LTE);
+  if(zbuf == NULL) {
+        /* We cannot get a Z */
+  }
+  else {
+        ggiCladVis(vis, 1, &amp;zbuf); /* Turn it on */
+  }
+
+
+See Also
+--------
+
+:man:`ggiBufClad(3)`, :man:`ggiBufCladVis(3)`
+
+
+
+LibGAlloc interface
+~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 ggiBufGetMotorHandle ggiBufGetTankHandle ggiBufGetCarbHandle ggiBufClearMotorProperties ggiBufClearCarbProperties ggiBufClearTankProperties
+
+Synopsis
+--------
+
+::
+
+  ggiGA_resource_handle ggiBufGetMotorHandle(ggiBuf_t buf);
+
+  ggiGA_resource_handle ggiBufGetTankHandle(ggiBuf_t buf);
+
+  ggiGA_resource_handle ggiBufGetCarbHandle(ggiBuf_t buf);
+
+
+  int ggiBufClearMotorProperties(struct ggiGA_resource_props *prop);
+  
+  int ggiBufClearCarbProperties(struct ggiGA_resource_props *prop);
+  
+  int ggiBufClearTankProperties(struct ggiGA_resource_props *prop);
+
+Description
+-----------
+
+TODO
+
+
+Access to buffer GC
+~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 ggiBufSetGCForeground ggiBufSetGCBackground ggiBufSetGCFlags ggiBufGetGCForeground ggiBufGetGCBackground ggiBufGetGCFlags
+
+Synopsis
+--------
+
+::
+
+  int ggiBufSetGCForeground(ggiBuf_t buf, ggi_bufval val);
+
+  int ggiBufSetGCBackground(ggiBuf_t buf, ggi_bufval val);
+
+  int ggiBufSetGCFlags(ggiBuf_t buf, enum ggiBuf_flags flags);
+
+  int ggiBufGetGCForeground(ggiBuf_t buf, ggi_bufval *val);
+
+  int ggiBufGetGCBackground(ggiBuf_t buf, ggi_bufval *val);
+
+  int ggiBufGetGCFlags(ggiBuf_t buf, enum ggiBuf_flags *flags);
+
+Description
+-----------
+
+TODO
+
+
+
+Access to buffer data
+~~~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 ggiBufClearBuffer ggiBufBuf2Mem ggiBufMem2Buf ggiBufBuf2Buf ggiBufConst2Buf
+
+Synopsis
+--------
+
+::
+
+  int ggiBufClearBuffer(ggiBuf_t buf);
+
+  int ggiBufBuf2Mem(ggiBuf_t src, size_t xoffset, size_t yoffset, size_t stride,
+                    void *membuf, size_t deststride,
+                    size_t linewidth, size_t numlines);
+
+  int ggiBufMem2Buf(ggiBuf_t dest, size_t xoffset, size_t yoffset, size_t stride,
+                    void *membuf, size_t srcstride,
+                    size_t linewidth, size_t numlines);
+
+  int ggiBufBuf2Buf(ggiBuf_t dest, size_t xoffset, size_t yoffset, size_t stride,
+                    ggiBuf_t src, size_t srcxoffset, size_t srcyoffset, 
+		    size_t srcstride,
+                    size_t linewidth, size_t numlines);
+
+  int ggiBufConst2Buf(ggiBuf_t dest, size_t xoffset, size_t yoffset, 
+		      size_t stride,
+                      ggi_bufval val, size_t linewidth, size_t numlines);
+
+  #define ggiBufBuf2Mem1D(src, offset, dest, linewidth)           \
+           ggiBufBuf2Mem(src, offset, 0, 0, dest, 0, linewidth, 0);
+
+  #define ggiBufMem2Buf1D(dest, offset, membuf, linewidth)        \
+          ggiBufMem2Buf(dest, offset, 0, 0, membuf, 0, linewidth, 0);
+
+  #define ggiBufBuf2Buf1D(dest, offset, src, srcoffset, srcstride, linewidth)  \
+	  ggiBufBuf2Buf(dest, offset, 0, 0, src, srcoffset, 0,    \
+			0, srcstride, linewidth, 0);
+
+  #define ggiBufConst2Buf1D(dest, offset, val, linewidth)         \
+          ggiBufConst2Buf(dest, offset, 0, 0, val, linewidth, 0);
+
+Description
+-----------
+
+TODO
+
+
+User convenient helper functions
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 ggiBufGetValue ggiBufPutValue
+
+Synopsis
+--------
+
+::
+
+  int ggiBufGetValue(ggiBuf_t buf, size_t xoffset, size_t yoffset,
+                     size_t stride, ggi_bufval *val);
+
+  int ggiBufPutValue(ggiBuf_t buf, size_t xoffset, size_t yoffset,
+                     size_t stride, ggi_bufval val);
+
+  #define ggiBufGetValue1D(buf, offset, val)      \
+          ggiBufGetValue(buf, offset, 0, 0, val);
+
+  #define ggiBufPutValue1D(buf, offset, val)      \
+          ggiBufPutValue(buf, offset, 0, 0, val);
+
+
+Description
+-----------
+
+TODO
+
