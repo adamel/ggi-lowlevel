@@ -1,0 +1,111 @@
+.TH "ggiOvlSetPos" 3 GGI
+.SH NAME
+\fBggiOvlSetPos\fR, \fBggiOvlMove\fR, \fBggiOvlGetPos\fR, \fBggiOvlSetSize\fR, \fBggiOvlGetSize\fR, \fBggiOvlSetLense\fR, \fBggiOvlGetLense\fR, \fBggiOvlSetVals\fR : Position, resize and zoom a graphics overlay
+.SH SYNOPSIS
+.nb
+#include <ggi/ovl.h>
+
+int ggiOvlSetPos(ggiOvl_t ovl, long x, long y);
+
+int ggiOvlMove(ggiOvl_t ovl, long x, long y);
+
+int ggiOvlGetPos(ggiOvl_t ovl, long *x, long *y);
+
+int ggiOvlSetSize(ggiOvl_t ovl, long w, long h);
+
+int ggiOvlGetSize(ggiOvl_t ovl, long *x, long *y);
+
+int ggiOvlSetLense(ggiOvl_t ovl, long x, long y, long w, long h);
+
+int ggiOvlGetLense(ggiOvl_t ovl, long *x, long *y, long *w, long *h);
+
+int ggiOvlSetVals(ggiOvl_t ovl, long x, long y, long w, long h,
+                  long lx, long ly, long lw, long lh);
+.fi
+.SH DESCRIPTION
+.RS
+\fBImprotant:\fR
+all the coordinates and sizes are given in the units which were
+last set with the function ggiOvlSetCoordBase.  In addition, where
+noted below, coordinates are offset by the values last passed to
+\fBggiOvlSetCoordBase\fR.  New resources, opon which
+\fBggiOvlSetCoordbase\fR has never been used, start with their point of
+origin at the top left corner of the visual, and use the same units
+that were used to negotiate them via the \fBggiOvlAdd*\fR or
+\fBggiOvlCreate*\fR functions.  If you didn't specifically ask for
+certain units, then you should call \fBggiOvlSetCoordBase\fR to set the
+desired units before attempting to use these functions.
+.RE
+\fBggiOvlSetPos\fR positions the graphics overlay with the top left corner
+at the given coordinates \fBx\fR and \fBy\fR.  The actual coordinates
+used may be altered by the target subsystem if their are restrictions
+on the placement of the resource.  \fBggiOvlGetPos\fR will read the actual
+position of the resource into the offered parameters \fBx\fR and
+\fBy\fR.  \fBggiOvlMove\fR is just another name for \fBggiOvlSetPos\fR.  The
+\fIlense\fR origin (see below) is interpolated to match the new position.
+
+\fBggiOvlSetSize\fR alters the visible size of a graphics overlay.  The
+actual sizes used may be altered by the target subsystem if their are
+restrictions on the pplacement of the resource.  \fBggiOvlGetSize\fR will
+read the actual position of the resource into the offered parameters
+\fBx\fR and \fBy\fR.  The \fIlense\fR parameters (see below) are \fInot\fR
+interpolated to the new size of the resource, and as such more of the
+contents of the resource may be displayed.
+
+\fBggiOvlSetLense\fR alters the contents displayed inside the overlay on
+resources which support zooming, tesslation, and panning.  The
+parameters are given in the same units as those of the above five
+functions, and if the contents are not to be panned or zoomed, \fBx\fR,
+\fBy\fR will have the same values as last supplied to \fBggiOvlSetPos\fR
+and \fBw\fR, \fBh\fR will have the same values as last supplied to
+\fBggiOvlSetLense\fR.  Their usage is best described by example, see
+below.
+
+\fBggiOvlSetVals\fR is used to set all the positioning and lense
+parameters at the same time.  It is recommended to use this function,
+rather than the above, when you need to perform a combination of
+positioning, sizing, or zooming, operations on the overlay, for two
+reasons: Firstly, if you are setting these parameters on an overlay
+which is not hidden, this will likely induce less user-visible
+artifacts; Secondly, some resources may not support the intermediate
+states you traverse by using combinations of the other functions
+above, and you may find they fail to actually implement the requested
+changes.
+.SH RETURN VALUE
+All functions return 0 on success, or a negative value if an error
+occurred.
+.SH EXAMPLES
+Move, zoom, and pan a video overlay:
+
+.nb
+long sizex, sizey, posx, posy;
+ggi_mode mode;
+
+ggiGetMode(vis, &mode);
+
+/* Set the units to millimeters */
+ggiOvlSetCoordBase(ovl, GA_COORBASE_MILLIMETERS, 0, 0, 0, 0);
+
+/* Get the current size of the overlay */
+ggiOvlGetSize(ovl, &sizex, &sizey);
+
+err = ggiOvlMove(video,(mode.size.x - sizex)/2,(mode.size.y - sizey)/2));
+if (err) {
+      fprintf(stderr, "Could not center the video display\n");
+}
+
+/* Get the current position of the overlay, 
+ which may be slightly off from the above. */
+ggiOvlGetPos(ovl, &posx, &posy);
+
+/* Zoom the contents of the overlay to twice their normal size. */
+ggiOvlSetLense(ovl, posx, posy, sizex * 2, sizey * 2);
+
+/* Slowly pan over from the top left quadrant of the video image, 
+ where we are now, to the lower right quadrant */
+for (i = 100; i > 0; i++) {
+      ggiOvlSetLense(ovl, posx + sizex * i/ 100, posy + sizey * i/100, 
+                  sizex * 2, sizey * 2);
+      usleep(10000);
+}
+.fi

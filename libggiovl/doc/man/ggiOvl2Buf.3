@@ -1,0 +1,24 @@
+.TH "ggiOvl2Buf" 3 GGI
+.SH NAME
+\fBggiOvl2Buf\fR : Represent the data inside an overlay with a LibBuf object
+.SH SYNOPSIS
+.nb
+#include <ggi/ovl.h>
+#include <ggi/buf.h>
+
+void *ggiOvl2Buf(ggiOvl_t ovl);
+.fi
+.SH DESCRIPTION
+\fBggiOvl2Buf\fR creates a LibBuf object corresponding to the LibGGIOvl
+object \fBovl\fR.  In order to keep the libraries separate on the API
+level, you must cast the returned void* pointer to a LibGGIBuf
+\fBggiBuf_t\fR yourself.  For resources with data buffers, such as sprite
+bitmaps, the LibBuf_t object can be used as a lightweight mechanism
+(vs. opening a new visual with \fBggiOvl2Vis\fR) to load data to/from the
+data buffer, or to create ancillary buffers for the overlay.  For
+certain other resources, a LibGGIBuf object may be useful for use-time
+(vs resource creation-time) configuration of Alpha blending rules, and
+other such features not accessible through \fBggiOvlSetFlags\fR.
+.SH RETURN VALUE
+\fBggiOvl2Buf\fR returns a \fBvoid*\fR pointer which must be cast to type
+\fBggiBuf_t\fR, or \fBNULL\fR if an error occured.

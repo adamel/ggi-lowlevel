@@ -1,0 +1,62 @@
+.TH "ggiOvlSetCoordBase" 3 GGI
+.SH NAME
+\fBggiOvlSetCoordBase\fR : Set the units and point of origin used when positioning an overlay
+.SH SYNOPSIS
+.nb
+#include <ggi/ggi.h>
+
+int ggiOvlSetCoordBase(ggiOvl_t ovl, enum ggi_ll_coordbase units,
+                       long x, long y, long w, long h);
+.fi
+.SH DESCRIPTION
+\fBggiOvlSetCoordBase\fR sets the units used by future calls to \fBggiOvl*\fR
+functions on the provided object ovl, not including the \fBx\fR,
+\fBy\fR, \fBw\fR, \fBh\fR parameters passed in the current call, which
+are subject to translation from any coordinate base which was set with
+a previous call to this function.
+
+The parameter units decides the units that will be passed from this
+point forward to LibOvl functions such as ggiOvlSetPos and
+ggiOvlSetSize.  It may contain any of the following self-descriptive
+values: \fBLL_COORDBASE_PIXEL\fR, \fBLL_COORDBASE_DOT\fR,
+\fBLL_COORDBASE_MILLIMETER\fR, \fBLL_COORDBASE_MICROMETER\fR,
+\fBLL_COORDBASE_1_64_INCH\fR.
+
+These values may be combined with a few bit flags:
+.TP
+\fBLL_COORDBASE_RESET\fR
+causes the parameters in the current call to be interperated as
+though the resource was newly initialized, e.g.  no offsets are
+applied, and the units are in pixels.
+
+.TP
+\fBLL_COORDBASE_SUBUNIT\fR
+alters the scale to match any underlying natural unit which the
+resource has as defined in the LibGAlloc resource properties of
+ovl's motor resource.  This is only useful to deal with some very
+platform-specific applications.
+
+.PP
+The parameters \fBx\fR, :p`y` set the origin offset for the object
+\fBovl\fR. Coordinates passed to any future calls on ovl will be
+subject to translation from this point of reference.  The parameters
+\fBw\fR, \fBh\fR are analogous to that for sizing operations; generally
+you should leave them alone by setting them to 0; most people will
+never need them.
+.SH RETURN VALUE
+\fBggiOvlSetCoordBase\fR returns 0 on success or a negative error
+value on failure.
+.SH EXAMPLES
+Center a sprite at 50mm, 50mm and spiral it out from there:
+
+.nb
+ggiOvlSetCoordBase(GA_COORDBASE_MILLIMETERS, 0, 0, 0, 0);
+ggiOvlGetSize(sprite, &sx, &sy);
+ggiOvlSetCoordBase(ovl, GA_COORDBASE_RESET, 50 - sx/2, 50 - sy/2, 0, 0);
+for (i = 0; i < 500; i++) {
+      /* Note lack of "+ offset" in below.  Handy, eh? */
+      ggiOvlSetPos(ovl, sin(i/100) * i / 10, cos(i/100) * i / 10);
+}
+.fi
+.SH SEE ALSO
+\fBggiOvlSetFlags(3)\fR

@@ -1,0 +1,47 @@
+.TH "ggiOvl2Vis" 3 GGI
+.SH NAME
+\fBggiOvl2Vis\fR, \fBggiOvlLoadVis\fR : Access an overlay as a LibGGI visual; load data into an overlay
+.SH SYNOPSIS
+.nb
+#include <ggi/ovl.h>
+
+ggi_visual_t ggiOvl2Vis(ggiOvl_t ovl);
+
+int ggiOvlLoadVis(ggiOvl_t ovl, int x, int y, int w, int h);
+.fi
+.SH DESCRIPTION
+\fBggiOvl2Vis\fR creates a LibGGI visual handle which may be used to draw
+in the object using basic LibGGI primitives, to manipulate the
+overlay's color pallette if it has one, gain directbuffer access to
+the overlay's data if such access is allowed, and many other fun
+and/or abusive things.
+
+The created visual is not automatically attached to any of the
+extension libraries of the parent visual.  There may be restrictions
+on which extensions it may be attached to.  These restrictions will be
+fully enumerated in the \fBggiClone\fR function which will be added to
+LibGGI during it's 3.0 release cycle.
+
+Caveat: not all overlays were meant to be used as visuals.  Depending
+on the nature of the overlay, and how useful/practical converting it
+to a visual is, you may find that the resulting visual performs
+slowly, or that certain LibGGI primitives fail with an error code, or
+even that \fBggiOvl2Vis\fR fails entirely in the first place.  Consider
+using the more lightweight function \fBggiOvl2Buf\fR.
+
+In a similar manner to \fBggiOpen\fR, arguments to the back-end target may
+be passed via additional parameters.
+
+The function \fBggiOvlLoadVis\fR is a rudimentary function for loading an
+image into an overlay from an area of the visual to which the overlay
+belongs.  Only normal color data (not alpha/Z data) may be loaded in
+this fashion, and no interpolation or scaling is done.  This function
+is not guaranteed to be particularly fast, but will process color
+space conversion as appropriate, and will be more universally
+available than \fBggiOvl2Vis\fR or \fBggiOvl2Buf\fR.  The parameters
+\fBx\fR,:p:\fBy\fR and \fBw\fR, \fBh\fR represent coordinates in pixels of a
+rectangle in the visual from which to load the data.
+.SH RETURN VALUE
+\fBggiOvl2Vis\fR returns a \fBggi_visual_t\fR handle, or \fBNULL\fR if an error
+occured. \fBggiOvlLoadVis\fR returns \fB0\fR (GGI_OK) on success or a negative
+error code on failure.

@@ -1,0 +1,52 @@
+.TH "ggiOvlHide" 3 GGI
+.SH NAME
+\fBggiOvlHide\fR, \fBggiOvlIsHidden\fR, \fBggiOvlShow\fR, \fBggiOvlSetPriority\fR, \fBggiOvlGetPriority\fR : Set the display priority of an overlay within its group
+.SH SYNOPSIS
+.nb
+#include <ggi/ovl.h>
+
+int ggiOvlHide(ggiOvl_t ovl);
+
+int ggiOvlIsHidden(ggiOvl_t ovl);
+
+int ggiOvlShow(ggiOvl_t ovl);
+
+int ggiOvlSetPriority(ggiOvl_t ovl, uint32 slot, int swap);
+
+int ggiOvlGetPriority(ggiOvl_t ovl, uint32 *slot);
+.fi
+.SH DESCRIPTION
+\fBggiOvlHide\fR turns off display of a graphics overlay so it cannot be
+seen.  \fBggiOvlShow\fR will cause the overlay to be turned on such that,
+as long as it is not obscured by another overlay or positioned, sized,
+colored, or filtered in such a way that makes it effectively
+invisible, it will be visible to the user.  \fBggiOvlIsHidden\fR returns a
+positive value if an overlay has the potential to be seen, or a value
+of zero if the overlay has been turned off with \fBggiOvlHide\fR.  That is
+to say, \fBggiOvlIsHidden\fR will \fInot\fR return a positive value if the
+overlay has been activated with \fBggiOvlShow\fR but is obscured by
+another overlay, or is for some other reason not visible to the user.
+
+\fBggiOvlSetPriority\fR and \fBggiOvlGetPriority\fR sets or gets the priority
+slot of an overlay which is a member of a group, e.g. a sprite engine.
+An overlay in a higher priority slot will appear to be in front of
+overlays in lower priority slots.  Overlays with negative priorities
+are hidden from view.  The parameter \fBswap\fR, if set to 1, will
+cause the overlay which currently occupies that priority slot to
+exchange priorities with the overlay ovl, or if \fBswap\fR is set to 0,
+if there is an overlay currently residing in the requested slot, it
+will be moved to a slot with a negative number thus causing it to be
+hidden.  Values other than one or zero for the parameter \fBswap\fR are
+reserved for future use.
+
+For \fBggiOvlSetPriority\fR, the special slot value of \fBOVL_SLOT_FIND\fR
+will look for an unoccupied slot in the priority group, starting at
+the highest priority, and if found, will put ovl in that slot.
+Otherwise, the ovl will be left in its current slot and
+\fBggiOvlSetPriority\fR fails.
+.SH RETURN VALUE
+Except for \fBggiOvlIsHidden\fR, the return value for which is described
+above, all functions return zero on success or a negative value on
+failure.
+.SH SEE ALSO
+\fBggiOvlMove(3)\fR
