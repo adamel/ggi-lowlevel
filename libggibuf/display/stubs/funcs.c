@@ -274,9 +274,13 @@ int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags,
 	for (id = 1; BUF_Stubs_getapi(vis,id,sugname,args) == 0; id++) {
 		err = _ggiOpenDL(vis, sugname, args, NULL);
 		if (err) {
-			fprintf(stderr,"stubs-buf: Can't open the "
-				"%s (%s) library.\n", sugname,args);
-			if (id == 1) return GGI_EFATAL;	/* Must have stubs */
+			if (id == 1) {
+			  fprintf(stderr,"stubs-buf: Can't open the "
+				  "%s (%s) library.\n", sugname,args);
+			  return GGI_EFATAL;	/* Must have stubs */
+			} else
+			  BUFDPRINT("stubs-buf: Can't open the "
+				    "%s (%s) library.\n", sugname,args);
 		} else {
 			BUFDPRINT("Success in loading %s (%s)\n",sugname,args);
 		}	/* if */
