@@ -234,24 +234,6 @@ int ggiBufClearBuffer(ggiBuf_t buf);
 
 
 
-/* These functions are called to access the buffer's raw data.  They
- * are overloaded per-object.  That part isn't in this tree and is 
- * related to this ggiGA_storage_type you see above, different types 
- * of storage possibly having different access methods.
- *
- * If the function returns BUF_DOESNOTHING, then you have the option
- * of accessing the data yourself without the function call overhead
- * through normal access methods -- you just have to take care of 
- * all the stride issues/etc yourself.  If it does not return 
- * BUF_DOESNOTHING, then the buffer is either in a nontrivial layout, 
- * or cannot be accessed save through special IO operations. (it
- * is possible for const2buf to return BUF_DOESNOTHING and mem2buf not,
- * if the buffer is in a weird format but can be filled trivially).
- */
-
-
-
-
 int ggiBufBuf2Mem(ggiBuf_t src, size_t xoffset, size_t yoffset, size_t stride,
                   void *dest, size_t deststride,
                   size_t linewidth, size_t numlines);
@@ -269,6 +251,9 @@ int ggiBufConst2Buf(ggiBuf_t dest, size_t xoffset, size_t yoffset,
 		    size_t stride,
                     ggi_bufval val, size_t linewidth, size_t numlines);
 
+/* Return values for above */
+#define BUF_ACCESSFUNC_UNNEEDED 0x1
+#define BUF_ACCESSFUNC_NOSYNC   0x3
 
 /* User convenience macros for 1D buffers
  */
