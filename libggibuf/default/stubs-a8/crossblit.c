@@ -1,4 +1,4 @@
-/* $Id: crossblit.c,v 1.1 2003/12/11 08:03:07 agraef Exp $
+/* $Id: crossblit.c,v 1.2 2003/12/11 22:51:54 agraef Exp $
 ******************************************************************************
 
    Graphics library for GGI.
@@ -37,16 +37,11 @@ int GGI_stubs_a8_crossblit(ggi_visual *src, int sx, int sy, int w, int h,
   ggi_pixel spix, dpix;
   ggi_color col;
   int x, y;
-  int have_src_alpha;
+  /* check whether src visual has an alpha buffer attached to it */
+  bufpriv *spriv = LIBGGI_EXT_CHECK(src, _BufID);
+  int have_src_alpha = spriv?(spriv->abuf != NULL):0;
 
   LIBGGICLIP_COPYBOX(dst,sx,sy,w,h,dx,dy);
-
-  /* check whether src visual has an alpha buffer attached to it */
-  if (ggiExtensionIsAttached2VisByID(src, _BufID) >= 0) {
-    bufpriv *priv = LIBGGI_BUFEXT(src);
-    have_src_alpha = (priv->abuf != NULL);
-  } else
-    have_src_alpha = 0;
 
   /* check to see whether src and dst have the same graph type, so we can
      skip the colorspace conversion -- is this the right way to do this? */
