@@ -1,0 +1,68 @@
+<refentry id="ggiBufSetGCForeground">
+
+<refmeta>
+<refentrytitle><function/ggiBufSetGCForeground/</refentrytitle>
+<manvolnum/3ggi/
+<refmiscinfo/GGI/
+</refmeta>
+
+<refnamediv>
+<refname/ggiBufSetGCForeground/
+<refname/ggiBufGetGCForeground/
+<refname/ggiBufSetGCBackground/
+<refname/ggiBufGetGCBackground/
+<refpurpose>Set or get the foreground and background default values used 
+in when mixing mundane operations with clad buffers.
+</refpurpose>
+</refnamediv>
+
+<refsynopsisdiv>
+<funcsynopsis>
+<funcsynopsisInfo>#include &lt;ggi/buf.h&gt;</funcsynopsisInfo>
+<funcprototype>
+<funcdef>int <function/ggiBufSetGCForeground/</funcdef>
+<paramdef>ggiBuf_t <parameter/buf/, ggi_bufval <parameter/val/</paramdef>
+</funcprototype>
+<funcprototype>
+<funcdef>int <function/ggiBufGetGCForeground/</funcdef>
+<paramdef>ggiBuf_t <parameter/buf/, ggi_bufval *<parameter/val/</paramdef>
+</funcprototype>
+<funcprototype>
+<funcdef>int <function/ggiBufSetGCBackground/</funcdef>
+<paramdef>ggiBuf_t <parameter/buf/, ggi_bufval <parameter/val/</paramdef>
+</funcprototype>
+<funcprototype>
+<funcdef>int <function/ggiBufGetGCBackground/</funcdef>
+<paramdef>ggiBuf_t <parameter/buf/, ggi_bufval *<parameter/val/</paramdef>
+</funcprototype>
+</funcsynopsis>
+</refsynopsisdiv>
+
+<refsect1>
+<title>Description</title>
+
+<para>
+<function/ggiBufSetGCForeground/ and <function/ggiBufGetGCForeground/ set 
+and read, respectively, the current value used as a default for the channel
+represented by the buffer buf when a drawing primitive is invoked containing
+data that has no corresponding channel.  This value applies to all pixels
+drawn in the foreground color in two-color operations, or otherwise to all
+pixels.
+</para>
+<para>
+<function/ggiBufSetGCBackground/ and <function/ggiBufGetGCBAckground/ set 
+and read, respectively, the current value used as a default when the buffer
+is cleared with ggiBufClear.  This value is also used in the same way
+that the foreground value is used when a two-color operation like text
+drawing is performed, but applies only to pixels drawn in the background 
+color.
+</para>
+</refsect1>
+
+<refsect1>
+<title>Return value</title>
+
+<para>All four functions <ReturnValue/0/ for OK.  </para>
+
+</refsect1>
+</refentry>

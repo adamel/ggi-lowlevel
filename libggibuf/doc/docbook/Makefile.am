@@ -1,2 +1,2 @@
-EXTRA_DIST = libbuf-book.sgml libbuf-faq.sgml libbuf-ref-inputs.sgml \
-	libbuf-api.sgml
+EXTRA_DIST = libbuf-api.sgml libbuf-api-control.sgml libbuf-api-alloc.sgml \
+	libbuf-api-gc.sgml
