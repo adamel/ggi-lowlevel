@@ -252,7 +252,7 @@ returned in the parameter <parameter/handle/.
 
 <para>
 <function/ggiBufAdd/ attaches a request for an ancilarry buffer defined
-by the properties in <paramater/props/.  The parameter <parameter/subtype/
+by the properties in <parameter/props/.  The parameter <parameter/subtype/
 designates the type of ancillary buffer desired.  See the LibGAlloc 
 documentation for a list of buffer types and the meanings of the properties 
 structure.  The parameter <parameter/flags/ is placed in the .flags

@@ -112,7 +112,7 @@ size_t <parameter/numlines/
 <para>
 <function/ggiBufPutValue/ and <function/ggiBufGetValue/ set or retrieve
 a single value from the data inside a buffer.  The value is taken from
-or stored in the parameter named <paramter/val/, respectively.
+or stored in the parameter named <parameter/val/, respectively.
 </para>
 <para>
 <function/ggiBufConst2Buf/ fills data locations inside the buffer 
