@@ -37,9 +37,9 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 __BEGIN_DECLS
 /* Exported variables */
 #ifdef BUILDING_LIBBUF
-extern ggi_extid    _bufID;
+extern ggi_extid    _BufID;
 #else
-IMPORTVAR ggi_extid _bufID;
+IMPORTVAR ggi_extid _BufID;
 #endif
 
 __END_DECLS

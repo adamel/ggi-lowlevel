@@ -69,8 +69,7 @@ int main(void)
 	c.r = c.g = c.b = 65535;
 	ggiSetGCForeground(vis, ggiMapColor(vis, &c));
 
-	z = ggiBufCreateZ(vis, NULL /* means for this vis */, 
-			  0 /* LibGAlloc related */,
+	z = ggiBufCreateZ(vis, 0 /* LibGAlloc related */,
 			  8, 1);
 
 	bufbunch[0] = z;

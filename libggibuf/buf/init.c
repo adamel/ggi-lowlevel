@@ -241,7 +241,7 @@ int ggiBufAttach(ggi_visual_t vis)
 
 #ifdef BUILD_WIDTH_LIBGALLOC
 err1:
-	ggiExtensionDetach(vis, _bufID);
+	ggiExtensionDetach(vis, _BufID);
 #endif
 err0:
 	return rc;
@@ -271,7 +271,7 @@ int ggiBufDetach(ggi_visual_t vis)
 
 	BUFDPRINT_CORE("ggiBufDetach(%p) called\n", vis);
 
-	rc = ggiExtensionDetach(vis, _bufID);
+	rc = ggiExtensionDetach(vis, _BufID);
 	if (rc != 0) return rc;
 
 

@@ -2,7 +2,7 @@ BufInit
 BufExit
 BufAttach
 BufDetach
-BufID
+_BufID
 ggiBufTie
 ggiBuf_clad
 ggiBuf_untie
