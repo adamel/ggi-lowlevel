@@ -100,8 +100,8 @@ int ggiOvlSetCoordBase(ggiOvl_t ovl, unsigned int val)
 {
 	uint16 tmp;
 
-	tmp = (val & GA_FLAG_COORDBASE_MASK);
-	if (tmp == GA_COORDBASE_PIXELS || tmp == GA_COORDBASE_DOTS) {
+	tmp = (val & LL_COORDBASE_MASK);
+	if (tmp == LL_COORDBASE_PIXELS || tmp == LL_COORDBASE_DOTS) {
 		tmp |= (val & GA_FLAG_UNIT_MASK);
 	}	/* if */
 
