@@ -255,23 +255,3 @@ int ggiBufConst2Buf(ggiBuf_t dest, size_t xoffset,
 				stride, val,
 				linewidth, numlines);
 }       /* ggiBufConst2Buf */
-
-
-
-/* get/put exact one value. This is needed for the
- * test-functions.
- */
-int ggiBufGetValue(ggiBuf_t buf, size_t xoffset, size_t yoffset,
-                   size_t stride, ggi_bufval *val)
-{
-        return LIBGGI_BUFEXT(buf->vis)->getpixel(buf, xoffset, yoffset,
-                                                 stride, val);
-}       /* ggiBufGetValue */
-
-int ggiBufPutValue(ggiBuf_t buf, size_t xoffset, size_t yoffset,
-                   size_t stride, ggi_bufval val)
-{
-        return LIBGGI_BUFEXT(buf->vis)->putpixel(buf, xoffset, yoffset,
-                                                 stride, val);
-}       /* ggiBufPutValue */
-

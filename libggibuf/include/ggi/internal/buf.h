@@ -149,13 +149,6 @@ typedef int (Buffunc_ggiBufTie)(ggi_visual *vis,
 				ggiGA_resource_handle, ggiBuf_t *res);
 
 
-typedef int (BufGetValue)(ggiBuf_t buf, size_t xoffset, size_t yoffset,
-			size_t stride, ggi_bufval *val);
-
-typedef int (BufPutValue)(ggiBuf_t buf, size_t xoffset, size_t yoffset,
-			size_t stride, ggi_bufval val);
-
-
 
 typedef struct bufpriv {
 	/*-* API function pointers */
@@ -163,9 +156,6 @@ typedef struct bufpriv {
 	Buffunc_ggiBuf_untie	*_untie;
 	Buffunc_ggiBuf_clad	*_clad;
 	Buffunc_ggiBufTie	*tie;
-
-	BufGetValue		*getpixel;
-	BufPutValue		*putpixel;
 
 
 	/*-* Other structure members */

@@ -96,6 +96,25 @@ int ggiBufClearBuffer(ggiBuf_t buf)
 
 
 
+/* get/put exact one value. This is needed for the
+ * test-functions below.
+ */
+int ggiBufGetValue(ggiBuf_t buf, size_t xoffset, size_t yoffset,
+		   size_t stride, ggi_bufval *val)
+{
+	return ggiBufBuf2Mem(buf, xoffset, yoffset, stride,
+			val, sizeof(*val), sizeof(*val), 1);
+}	/* ggiBufGetValue */
+
+
+int ggiBufPutValue(ggiBuf_t buf, size_t xoffset, size_t yoffset,
+		   size_t stride, ggi_bufval val)
+{
+	return ggiBufMem2Buf(buf, xoffset, yoffset, stride,
+			&val, sizeof(val), sizeof(val), 1);
+}	/* ggiBufPutValue */
+
+
 int ggiBufTest(ggiBuf_t buf, size_t xoffset, size_t yoffset,
 		size_t stride, enum ggiBuf_test test, ggi_bufval val)
 {
