@@ -1,4 +1,4 @@
-/* $Id: misc_int.h,v 1.2 1999/05/31 21:16:27 marcus Exp $
+/* $Id: misc_int.h,v 1.3 1999/06/01 19:45:57 marcus Exp $
 ******************************************************************************
 
    LibGGI Misc extension internals
@@ -51,9 +51,9 @@ typedef struct misc_ext {
 	ggimiscfunc_setsplitline  *setsplitline;
 	ggimiscfunc_getraypos     *getraypos;
 	ggimiscfunc_waitraypos    *waitraypos;
-	void *private;
+	void *priv;
 } miscext;
 
-#define LIBGGI_MISCEXT(vis) ((miscext *)LIBGGI_EXT(vis,ggiMiscID))
+#define LIBGGI_MISCEXT(vis) ((miscext *)LIBGGI_EXT(vis, ggiMiscID))
 
 #endif /* _GGI_MISC_INT_H */

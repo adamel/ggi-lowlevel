@@ -1,4 +1,4 @@
-/* $Id: visual.c,v 1.9 1998/12/18 21:36:24 marcus Exp $
+/* $Id: visual.c,v 1.10 1999/05/31 21:16:27 marcus Exp $
 ******************************************************************************
 
    Misc extension for LibGGI SVGAlib-target
@@ -36,8 +36,8 @@
 
 int GGIdlinit(ggi_visual *vis,const char *args,void *ptr)
 {
-	LIBGGI_MISCEXT(vis)->private = malloc(sizeof(struct svgamisc_priv));
-	if (LIBGGI_MISCEXT(vis)->private == NULL) return GGI_DL_ERROR;
+	LIBGGI_MISCEXT(vis)->priv = malloc(sizeof(struct svgamisc_priv));
+	if (LIBGGI_MISCEXT(vis)->priv == NULL) return GGI_DL_ERROR;
 
 #if defined(__linux__) && defined (WANT_DANGEROUS_SPLITLINE)
 	{
@@ -67,7 +67,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *ptr)
 
 int GGIdlcleanup(ggi_visual *vis)
 {
-	free(LIBGGI_MISCEXT(vis)->private);
+	free(LIBGGI_MISCEXT(vis)->priv);
 
 	return 0;
 }

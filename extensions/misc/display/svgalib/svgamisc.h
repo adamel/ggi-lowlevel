@@ -1,4 +1,4 @@
-/* $Id: svgamisc.h,v 1.4 1998/12/18 21:36:24 marcus Exp $
+/* $Id: svgamisc.h,v 1.5 1999/05/31 21:16:27 marcus Exp $
 ******************************************************************************
 
    Misc extension for LibGGI SVGAlib-target
@@ -70,6 +70,6 @@ struct svgamisc_priv
 	unsigned short CRTI,CRTD;
 };
 #define SVGAMISC_PRIV(vis) ((struct svgamisc_priv*) \
-	(LIBGGI_MISCEXT(vis)->private))
+	(LIBGGI_MISCEXT(vis)->priv))
 
 #endif /* _GGI_SVGAMISC_H */

@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.2 1999/01/29 22:29:25 marcus Exp $
+/* $Id: init.c,v 1.3 1999/05/31 21:16:27 marcus Exp $
 ******************************************************************************
 
    Misc extension initialization.
@@ -35,9 +35,18 @@
 EXPORTVAR ggi_extid ggiMiscID = -1;
 
 
+static int dummyfunc(void) { return -1; }
+
+static void clearfuncs(miscext *ext)
+{
+	ext->setsplitline = (void*) dummyfunc;
+	ext->getraypos    = (void*) dummyfunc;
+	ext->waitraypos   = (void*) dummyfunc;
+}
+
 static int changed(ggi_visual_t vis,int whatchanged)
 {
-	GGIDPRINT("changed() called for misc extension - vis=%p, %i \n",
+	GGIDPRINT("changed(%p, %i) called for misc extension\n",
 		  vis, whatchanged);
 
 	switch (whatchanged) {
@@ -46,11 +55,16 @@ static int changed(ggi_visual_t vis,int whatchanged)
 			char api[256],args[256];
 			void *err;
 			GGIDPRINT("changed() APILIST \n");
-			for(temp=0;0==ggiGetAPI(vis,temp,api,args);temp++) {
-				strcat(api,"-misc");
-				GGIDPRINT("Trying #%d: %s(%s)\n",temp,api,args);
-				err=_ggiAddDL(vis, api, args, NULL, GGI_DLTYPE_EXTENSION);
-				GGIDPRINT("Loaded #%d: %s(%s) : %p\n",temp,api,args,err);
+
+			clearfuncs(LIBGGI_MISCEXT(vis));
+			for(temp=0; ggiGetAPI(vis,temp,api,args)==0; temp++) {
+				strcat(api, "-misc");
+				GGIDPRINT("Trying #%d: %s(%s)\n",
+					  temp, api, args);
+				err = _ggiAddDL(vis, api, args, NULL,
+						GGI_DLTYPE_EXTENSION);
+				GGIDPRINT("Loaded #%d: %s(%s) : %p\n",
+					  temp, api, args, err);
 			}
 		}
 		break;
@@ -59,7 +73,6 @@ static int changed(ggi_visual_t vis,int whatchanged)
 	return 0;
 }
 
-static int _ggi_error(void) { return -1; }
 
 int ggiMiscInit(void)
 {
@@ -68,6 +81,7 @@ int ggiMiscInit(void)
 
 	return ggiMiscID >= 0 ? 0 : -1;
 }
+
 
 int ggiMiscExit(void)
 {
@@ -79,6 +93,7 @@ int ggiMiscExit(void)
 	return rc;
 }
 
+
 int ggiMiscAttach(ggi_visual_t vis)
 {
 	int rc;
@@ -86,15 +101,11 @@ int ggiMiscAttach(ggi_visual_t vis)
 	rc = ggiExtensionAttach(vis, ggiMiscID);
 	GGIDPRINT("Attached Misc extension to %p. rc=%i\n", vis, rc);
 
-	if (rc == 0) {	/* We are actually creating the primary instance. */
-		memset(LIBGGI_MISCEXT(vis),0,sizeof(miscext));
-		LIBGGI_MISCEXT(vis)->setsplitline
-			=(int (*)(ggi_visual *vis,int y)) _ggi_error;
-                LIBGGI_MISCEXT(vis)->getraypos=
-		LIBGGI_MISCEXT(vis)->waitraypos
-			=(int (*)(ggi_visual* vis,sint32 *x,sint32 *y))
-			_ggi_error;
-                        
+	if (rc == 0) {
+		/* We are actually creating the primary instance. */
+		memset(LIBGGI_MISCEXT(vis), 0, sizeof(miscext));
+		LIBGGI_MISCEXT(vis)->priv = NULL;
+
 		/* Now fake an "API change" so the right libs get loaded */
 		changed(vis,GGI_CHG_APILIST);
 	}
