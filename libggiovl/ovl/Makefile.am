@@ -3,7 +3,7 @@ libggiovl_la_LIBADD = -lggigalloc -lggi -lgg
 
 lib_LTLIBRARIES = libggiovl.la
 
-libggiovl_la_SOURCES = init.c stubs.c alloc.c ovl.c
+libggiovl_la_SOURCES = init.c stubs.c alloc.c ovl.c cb.c
 libggiovl_la_LDFLAGS = $(extra_libraries) -version-info 1:0:0 -no-undefined \
 	-export-symbols $(srcdir)/EXPSYMS
 

@@ -4,6 +4,7 @@
    OVL implementation for X target - sprite helper functions
 
    Copyright (C) 2001	Christoph Egger	[Christoph_Egger@t-online.de]
+   Copyright (C) 2002	Brian S. Julin	[bri@tull.umassp.edu]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -32,90 +33,94 @@
 
 #include <ggi/display/xcommon.h>
 #include <ggi/display/x.h>
-
 #include <X11/X.h>
 
+/* Since LibOvl is likely the only library that will ever successfully 
+ * allocate an XCursor, we do not bother to implement a separate 
+ * storage dl for it.  Instead we implement the storage functions 
+ * here in the LibOvl target.  If we needed to we could split this code 
+ * into a storage lib and have LibGAlloc load the lib.  That would be 
+ * overkill right now.
+ */
 
 
-int sprite_show(ggiOvl_t ovl)
+
+int _xovl_cursor_storage2mem(ggi_ll_ststate_t src, size_t xoffset,
+			     size_t yoffset, size_t stride,
+			     void *dest, size_t deststride,
+			     size_t linewidth, size_t numlines)
 {
-	int rc = GALLOC_OK;
+	return 0; /* needs flush */
+}
+
+int _xovl_cursor_mem2storage(ggi_ll_ststate_t dest, size_t xoffset,
+			     size_t yoffset, size_t stride,
+			     void *membuf, size_t srcstride,
+			     size_t linewidth, size_t numlines) {
+	return 0; /* needs flush */
+}
+
+int _xovl_cursor_storage2storage(ggi_ll_ststate_t dest, size_t xoffset,
+			   size_t yoffset, size_t stride,
+			   ggi_ll_ststate_t src,
+			   ggi_ll_stops_t srcops,
+			   size_t srcxoffset,
+			   size_t srcyoffset, size_t srcstride,
+			   size_t linewidth, size_t numlines) {
+	return 0; /* needs flush */
+}
+
+int _xovl_cursor_const2storage(ggi_ll_ststate_t dest, size_t xoffset,
+			       size_t yoffset, size_t stride,
+			       ggi_storageval val, size_t linewidth,
+			       size_t numlines) {
+	return 0; /* needs flush */
+}
 
 
-	switch (ovl->res_type & GA_RT_SUBTYPE_MASK) {
-	case (GA_RT_SPRITE_DONTCARE & GA_RT_SUBTYPE_MASK):
+int sprite_show(ggiOvl_t ovl, ggiOvl_llpriv_t priv)
+{
+	ggiGA_resource_handle motor;
 
-		/* Oops! We know, X can handle kind of sprites:
-		 * X-mouse-cursor-sprite and X-text-cursor-sprite.
-		 * But nothing is specified to allocate, so we
-		 * fail here.
-		 */
-		rc = GALLOC_EUNAVAILABLE;
-		break;
-
+	motor = ggiOvlGetMotorHandle(ovl);
+	LIB_ASSERT(motor);
+	
+	switch (ggiGAGetType(motor) & GA_RT_SUBTYPE_MASK) {
 	case (GA_RT_SPRITE_POINTER & GA_RT_SUBTYPE_MASK):
-		{
-		ggi_xwin_common *priv = NULL;
-		struct xovl_Sprite *sprite = NULL;
-
-		priv = LIBGGI_PRIVATE(ovl->vis);
-		sprite = (struct xovl_Sprite *)ovl->Ovltype.sprite.target;
-
-		XDefineCursor(priv->x.display,
-			priv->window, sprite->sprite->cursor);
-		}
+		/* Fake a write; the storage ops will put the 
+		 * original contents back into the X Cursor. 
+		 */
+		(GGI_LL_STOPS(ovl))->const2storage(GGI_LL_STSTATE(ovl),
+						   0, 0, 0, 0, 0, 0);
 		break;
-
+	case (GA_RT_SPRITE_DONTCARE & GA_RT_SUBTYPE_MASK):
 	case (GA_RT_SPRITE_CURSOR & GA_RT_SUBTYPE_MASK):
-		break;
-
 	case (GA_RT_SPRITE_SPRITE & GA_RT_SUBTYPE_MASK):
-		rc = GALLOC_EUNAVAILABLE;
-		break;
+		OVLDPRINT("Where in tarnation did you get one of those?\n");
+	default:
+		return -1;
 	}	/* switch */
 
-	return rc;
+	return GGI_OK;
 }	/* sprite_show */
-
-
-
-
-
 
 int sprite_hide(ggiOvl_t ovl)
 {
-	int rc = GALLOC_OK;
+	ggiGA_resource_handle motor;
 
-	switch (ovl->res_type & GA_RT_SUBTYPE_MASK) {
-	case (GA_RT_SPRITE_DONTCARE & GA_RT_SUBTYPE_MASK):
-
-		/* Oops! We know, X can handle kind of sprites:
-		 * X-mouse-cursor-sprite and X-text-cursor-sprite.
-		 * But nothing is specified to allocate, so we
-		 * fail here.
-		 */
-		rc = GALLOC_EUNAVAILABLE;
-		break;
-
+	motor = ggiOvlGetMotorHandle(ovl);
+	LIB_ASSERT(motor);
+	
+	switch (ggiGAGetType(motor) & GA_RT_SUBTYPE_MASK) {
 	case (GA_RT_SPRITE_POINTER & GA_RT_SUBTYPE_MASK):
-		{
-		ggi_xwin_common *priv = NULL;
-		struct xovl_Sprite *sprite = NULL;
-
-		priv = LIBGGI_PRIVATE(ovl->vis);
-		sprite = (struct xovl_Sprite *)ovl->Ovltype.sprite.target;
-
-		XUndefineCursor(priv->x.display, priv->window);
-		}
+		/* Fill the alpha so the sprite is invisible. */
 		break;
-
+	case (GA_RT_SPRITE_DONTCARE & GA_RT_SUBTYPE_MASK):
 	case (GA_RT_SPRITE_CURSOR & GA_RT_SUBTYPE_MASK):
-		break;
-
 	case (GA_RT_SPRITE_SPRITE & GA_RT_SUBTYPE_MASK):
-		rc = GALLOC_EUNAVAILABLE;
-		break;
+		OVLDPRINT("Where in tarnation did you get one of those?\n");
+	default:
+		return -1;
 	}	/* switch */
-
-	return rc;
+	return GGI_OK;
 }	/* sprite_hide */

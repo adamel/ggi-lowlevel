@@ -4,6 +4,7 @@
    LibOVL: extension API header file
 
    Copyright (C) 2001 Christoph Egger   [Christoph_Egger@t-online.de]
+   Copyright (C) 2002 Brian S. Julin    [bri@tull.umassp.edu]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -36,6 +37,7 @@
 __BEGIN_DECLS
 
 #include <ggi/galloc.h>
+#include <ggi/ll.h>
 
 /* Extension management
  */
@@ -104,17 +106,17 @@ enum ggiOvl_flags {
 /* On-the-fly beginners interface */
 
 ggiOvl_t ggiOvlCreateSprite(ggi_visual_t vis,
-			    long width, long height,
+			    int width, int height,
 			    enum ggiGA_resource_type subtype,
 			    enum ggiOvl_flags flags);
 
 ggiOvl_t ggiOvlCreateWindow(ggi_visual_t vis,
-			    long width, long height,
+			    int width, int height,
 			    enum ggiGA_resource_type subtype,
 			    enum ggiOvl_flags flags);
 
 ggiOvl_t ggiOvlCreateVideo(ggi_visual_t vis,
-			   long width, long height,
+			   int width, int height,
 			   enum ggiGA_resource_type subtype,
 			   enum ggiOvl_flags flags);
 
@@ -162,12 +164,13 @@ ggiOvl_t ggiOvlTie(ggi_visual_t vis,
 int ggiOvlUntie(ggiOvl_t *ovl);
 
 ggiGA_resource_handle ggiOvlGetMotorHandle	(ggiOvl_t ovl);
+ggiGA_resource_handle ggiOvlGetTankHandle	(ggiOvl_t ovl, int which);
 ggiGA_resource_handle ggiOvlGetCarbHandle	(ggiOvl_t ovl);
-ggiGA_resource_handle ggiOvlGetTankHandle	(ggiOvl_t ovl);
 
 int ggiOvlHide(ggiOvl_t ovl);
 int ggiOvlIsHidden(ggiOvl_t ovl);
 int ggiOvlShow(ggiOvl_t ovl);
+
 int ggiOvlSetPriority(ggiOvl_t ovl, uint32 slot, int swap);
 int ggiOvlGetPriority(ggiOvl_t ovl, uint32 *slot);
 
@@ -181,12 +184,13 @@ int ggiOvlIsEnabled(ggiOvl_t ovl);
 int ggiOvlGetPos(ggiOvl_t ovl, long *x, long *y);
 int ggiOvlSetSize(ggiOvl_t ovl, long w, long h);
 int ggiOvlGetSize(ggiOvl_t ovl, long *x, long *y);
-int ggiOvlSetZoom(ggiOvl_t ovl, long x, long y, long w, long h, int keep_ratio);
-int ggiOvlGetZoom(ggiOvl_t ovl, long *x, long *y, long *w, long *h);
+int ggiOvlSetLense(ggiOvl_t ovl, long x, long y, long w, long h);
+int ggiOvlGetLense(ggiOvl_t ovl, long *x, long *y, long *w, long *h);
 int ggiOvlSetVals(ggiOvl_t ovl, long x, long y, long w, long h,
-		  long zx, long zy, long zw, long zh);
+		  long lx, long ly, long lw, long lh);
 
-int ggiOvlSetCoordBase(ggiOvl_t ovl, unsigned int flags);
+int ggiOvlSetCoordBase(ggiOvl_t ovl, enum ggi_ll_coordbase units,
+		       long x, long y, long w, long h);
 
 int ggiOvlSetFlags(ggiOvl_t, unsigned int flags);
 
@@ -195,6 +199,11 @@ int ggiOvlSetFlags(ggiOvl_t, unsigned int flags);
  */
 int ggiOvlSetImage(ggiOvl_t ovl, ggi_visual_t vis,
 		   long x, long y, unsigned char *alpha);
+
+void *ggiOvl2Buf(ggiOvl_t ovl);
+ggi_visual_t ggiOvl2Vis(ggiOvl_t ovl);
+int ggiOvlLoadVis(ggiOvl_t ovl, int x, int y, int w, int h);
+
 
 __END_DECLS
 

@@ -1,9 +1,10 @@
 /*
 ******************************************************************************
 
-   OVL implementation for X target - header.
+   LibOvl implementation for X target - header.
 
    Copyright (C) 2001	Christoph Egger	[Christoph_Egger@t-online.de]
+   Copyright (C) 2002	Brian S. Julin	[bri@tull.umassp.edu]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -29,37 +30,18 @@
 #include <ggi/internal/ovl_debug.h>
 #include <ggi/display/x_galloc.h>
 
-
-/*
- *	 internal stuff
- */
-int setdb(ggiOvl_t ovl, void *buf);
-int getdb(ggiOvl_t ovl, void *buf);
-
-int setmem(ggiOvl_t ovl, void *buf);
-int getmem(ggiOvl_t ovl, void *buf);
-
-
-/* sprite */
-int sprite_show(ggiOvl_t ovl);
-int sprite_hide(ggiOvl_t ovl);
-
-
-
 /*
  *	"exported" Function prototypes
  */
 OvlTie		OVL_X_tie;
 
-OvlSetImage	OVL_X_setimage;
 OvlSetPos	OVL_X_setpos;
-OvlMove		OVL_X_move;
-
 OvlSetSize	OVL_X_setsize;
+OvlSetLense	OVL_X_setlense;
+OvlSetVals	OVL_X_setvals;
+
 OvlSetPriority	OVL_X_setpriority;
 OvlSetFlags	OVL_X_setflags;
-
-OvlSetZoom	OVL_X_setzoom;
 
 OvlShow		OVL_X_show;
 OvlHide		OVL_X_hide;
@@ -67,33 +49,10 @@ OvlHide		OVL_X_hide;
 OvlEnable	OVL_X_enable;
 OvlDisable	OVL_X_disable;
 
-
-
 /* Structure holding private data.
  */
 struct xovl_priv {
-	void *dummy;
+  void *dummy;
 };
 
 #define XOVL_PRIV(vis) ((struct xovl_priv *)(LIBGGI_OVLEXT(vis)->priv))
-
-
-
-
-struct xovl_Sprite {
-	struct GA_x_sprite *sprite;
-};
-
-struct xovl_Window {
-	struct GA_x_window *window;
-};
-
-struct xovl_Video {
-	struct GA_x_video *video;
-};
-
-
-#define GETSPRITE(ovl)	((struct xovl_Sprite *)(ovl->Ovltype.sprite.target))->sprite
-#define GETWINDOW(ovl)	((struct xovl_Window *)(ovl->Ovltype.window.target))->window
-#define GETVIDEO(ovl)	((struct xovl_Video *)(ovl->Ovltype.video.target))->video
-

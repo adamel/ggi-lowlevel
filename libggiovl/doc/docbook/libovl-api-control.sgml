@@ -159,6 +159,11 @@ functions.
 </para>
 
 <para>
+Note that not all LibGGI visuals support LibOvl, so checking the return
+code of ggiOvlAttach is important.
+</para>
+
+<para>
 <function/ggiOvlDetach/ cleans up all state associated with using the
 LibOvl API on this visual.  The visual is stripped of any active LibOvl
 objects.  Note, however, that the objects themselves are not currently 

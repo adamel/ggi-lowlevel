@@ -4,6 +4,7 @@
    LibOVL: (de)alloction functions
 
    Copyright (C) 2001 Christoph Egger   [Christoph_Egger@t-online.de]
+   Copyright (C) 2002 Brian S. Julin    [bri@tull.umassp.edu]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -29,6 +30,78 @@
 #include <ggi/internal/ovl_debug.h>
 #include <ggi/internal/galloc_ops.h>
 
+/* This is a template used to create a new ggiOvl llobj. */
+static struct newovl {
+	GGI_LL_OBJ(11);
+	/* Objects created by LibOvl always have these: */
+	struct ggi_ll_pos pos;
+	struct ggi_ll_lense lense;
+	/* cb is optional, defaults used until it is autocreated when set */
+	struct ggi_ll_ststate ststate;
+	/* stops will be shared between objects. */
+	/* LibOvl doesn't handle fill values, but it does support math/rop */
+	struct ggi_ll_math_gc math_gc;
+	struct ggiOvl_llpriv priv;
+	ggiGA_resource_handle motor, carb, tank, tank2, eol;
+	
+} newovl = {
+	/* Map above into llobj
+
+	   0  NULL
+           1  NULL (gc1 not used)
+           2  NULL (gc2 not used)
+	   3  math_gc
+           4  cb (initially NULL)
+           5  lense
+	   6  pos
+	   7  ststate
+	   8  stops
+	   9  galloc handles
+	   10 ovl_priv
+	   11 empty
+	   12 empty
+	   13 empty
+
+	*/
+	(1 << GGI_LL_GC_SHIFT)  | 
+	(4 << GGI_LL_POS_SHIFT) | 
+	(7 << GGI_LL_ST_SHIFT)  |
+	(9 << GGI_LL_GA_SHIFT)  |
+	(10 << GGI_LL_EXTPRIV_SHIFT),
+	/* llobj pointers will vary with instance. */
+	{ NULL, NULL, NULL, NULL, NULL, NULL, NULL,  
+	  NULL, NULL, NULL, NULL, NULL, NULL, NULL },
+	/* Sensible default values */
+	{ 0, 0, 0, 0 },    /* position */
+	{ 0, 0, 0, 0 },    /* lense */
+	{ 0, 0, {0}, {0}, {0} }, /* ststate.  frame 0 if no db. */
+	{ LL_ROP_SOURCE, 0, LL_ADJ_USE_OWN_CLUT}, /* nontransparent, own lut */
+	{ NULL, /* pointer to visual */
+	  
+	},
+	/* resources */
+	NULL, NULL, NULL, NULL, NULL
+};
+
+ggiOvl_t _ovl_newovl(ggi_visual *vis) {
+	struct newovl *result;
+	ggiOvl_llpriv_t priv;
+
+	result = malloc(sizeof(newovl));
+	if (result == NULL) return NULL;
+
+	memcpy(result, &newovl, sizeof(newovl));
+
+	GGI_LL_POS(result) = &(result->pos);
+	GGI_LL_LENSE(result) = &(result->lense);
+	GGI_LL_STSTATE(result) = &(result->ststate);
+	GGI_LL_MATHGC(result) = &(result->math_gc);
+	GA_LL(result) = &(result->motor);
+	priv = OVL_LL(result) = &(result->priv);
+
+	priv->vis = vis;
+	return (ggiOvl_t)result;
+}
 
 int ggiOvlAdd(ggiGA_resource_list *reqlist,
 	      struct ggiGA_resource_props *prop_motor,
@@ -81,8 +154,7 @@ int ggiOvlAdd(ggiGA_resource_list *reqlist,
 	ggiGAAddStateFlag(handle_carb[0], GA_STATE_SEEABOVE);
 	LIB_ASSERT(rc == GALLOC_OK);
 
-	rc = ggiGAAttach2MotorGroup(reqlist[0], handle_motor[0], 
-				    handle_carb[0]);
+	rc = ggiGATagOnto(reqlist[0], handle_motor[0], handle_carb[0]);
 	LIB_ASSERT(rc == GALLOC_OK);
 
 	return rc;
@@ -218,12 +290,8 @@ ggiOvl_t ggiOvlCreate(ggi_visual_t vis,
 	LIB_ASSERT(rc == GALLOC_OK);
 	if (rc != GALLOC_OK) goto err5;
 
-	ovl->req_handle_motor = reqhandle_motor;
-	ovl->req_handle_tank = reqhandle_tank;
-	ovl->req_handle_carb = reqhandle_carb;
 	rc = ggiGAEmptyList(&reslist2);
 	LIB_ASSERT(rc == GALLOC_OK);
-
 
 	return ovl;
 
@@ -252,7 +320,7 @@ ggiOvl_t ggiOvlCreate(ggi_visual_t vis,
 
 
 ggiOvl_t ggiOvlCreateSprite(ggi_visual_t vis,
-			    long width, long height,
+			    int width, int height,
 			    enum ggiGA_resource_type subtype,
 			    enum ggiOvl_flags flags)
 {
@@ -276,7 +344,7 @@ ggiOvl_t ggiOvlCreateSprite(ggi_visual_t vis,
 
 
 ggiOvl_t ggiOvlCreateWindow(ggi_visual_t vis,
-			    long width, long height,
+			    int width, int height,
 			    enum ggiGA_resource_type subtype,
 			    enum ggiOvl_flags flags)
 {
@@ -299,7 +367,7 @@ ggiOvl_t ggiOvlCreateWindow(ggi_visual_t vis,
 
 
 ggiOvl_t ggiOvlCreateVideo(ggi_visual_t vis,
-			   long width, long height,
+			   int width, int height,
 			   enum ggiGA_resource_type subtype,
 			   enum ggiOvl_flags flags)
 {
@@ -329,34 +397,7 @@ int ggiOvlDestroyOvl(ggiOvl_t *ovl)
 	ggi_visual_t vis;
 	int rc;
 
-
-	if (ovl == NULL) return GGI_EARGINVAL;
-	if (ovl[0] == NULL) return GGI_EARGINVAL;
-
-
-	LIB_ASSERT(ovl[0]->vis == ggiGAGetVisual(ovl[0]->res_handle_tank));
-	vis = ovl[0]->vis;
-
-	handle_tank = ovl[0]->req_handle_tank;
-	LIB_ASSERT(handle_tank != NULL);
-	handle_carb = ovl[0]->req_handle_carb;
-	LIB_ASSERT(handle_carb != NULL);
-	handle_motor = ovl[0]->req_handle_motor;
-	LIB_ASSERT(handle_motor != NULL);
-
-	rc = ggiOvlUntie(ovl);
-	LIB_ASSERT(rc == GALLOC_OK);
-
-	rc = ggiGARelease(vis, LIBGGI_OVLEXT(vis)->reqlist, &handle_tank);
-	LIB_ASSERT(rc == GALLOC_OK);
-	rc = ggiGARelease(vis, LIBGGI_OVLEXT(vis)->reqlist, &handle_carb);
-	LIB_ASSERT(rc == GALLOC_OK);
-
-	if (ggiGAMotorGetTank(LIBGGI_OVLEXT(vis)->reqlist[0], handle_motor, NULL) == NULL) {
-		rc = ggiGARelease(vis, LIBGGI_OVLEXT(vis)->reqlist,
-				  &handle_motor);
-		LIB_ASSERT(rc == GALLOC_OK);
-	}	/* if */
+#warning TODO
 
 	return rc;
 }	/* ggiOvlDestroyOvl */

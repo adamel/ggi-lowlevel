@@ -36,7 +36,7 @@
 #include <X11/X.h>
 
 
-
+# if 0
 /* Transfer the contents in buf from/to the sprite.
  * The direct access is emulated by using a system RAM buffer.
  */
@@ -116,3 +116,5 @@ int getdb(ggiOvl_t ovl, void *buf)
 	return rc;
 }	/* getdb */
 
+
+#endif

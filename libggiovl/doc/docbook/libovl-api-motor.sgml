@@ -133,8 +133,8 @@ all functions return zero on success or a negative value on failure.
 <refname/ggiOvlGetPos/
 <refname/ggiOvlSetSize/
 <refname/ggiOvlGetSize/
-<refname/ggiOvlSetZoom/
-<refname/ggiOvlGetZoom/
+<refname/ggiOvlSetLense/
+<refname/ggiOvlGetLense/
 <refname/ggiOvlSetVals/
 <refpurpose>Position, resize and zoom a graphics overlay.
 </refpurpose>
@@ -190,7 +190,7 @@ int *<parameter/h/
 </funcprototype>
 
 <funcprototype>
-<funcdef>int <function/ggiOvlSetZoom/</funcdef>
+<funcdef>int <function/ggiOvlSetLense/</funcdef>
 <paramdef>
 ggiOvl_t <parameter/ovl/
 int <parameter/x/
@@ -201,7 +201,7 @@ int <parameter/h/
 </funcprototype>
 
 <funcprototype>
-<funcdef>int <function/ggiOvlGetZoom/</funcdef>
+<funcdef>int <function/ggiOvlGetLense/</funcdef>
 <paramdef>
 ggiOvl_t <parameter/ovl/
 int *<parameter/x/
@@ -236,7 +236,7 @@ int <parameter/zh/
 Important Note: all the coordinates and sizes are given in the units 
 which were last set with the function ggiOvlSetCoordBase.  In addition,
 where noted below, coordinates are offset by the values last passed
-to ggiOvlSetCoordBase.  New resources, opon which ggiOvlSetCoorbase has
+to ggiOvlSetCoordBase.  New resources, opon which ggiOvlSetCoordbase has
 never been used, start with their point of origin at the top left corner 
 of the visual, and use the same units that were used to negotiate them 
 via the ggiOvlAdd* or ggiOvlCreate* functions.  If you didn't specifically 
@@ -249,27 +249,28 @@ corner at the given coordinates x and y.  The actual coordinates used may be
 altered by the target subsystem if their are restrictions on the 
 placement of the resource.  ggiOvlGetPos will read the actual position
 of the resource into the offered parameters x and y.  ggiOvlMove is just
-another name for ggiOvlSetPos.
+another name for ggiOvlSetPos.  The "lense" origin (see below) is interpolated 
+to match the new position.
 </para>
 <para>
 <function/ggiOvlSetSize/ alters the visible size of a graphics overlay.
 The actual sizes used may be altered by the target subsystem if their 
 are restrictions on the pplacement of the resource.  ggiOvlGetSize will 
 read the actual position of the resource into the offered parameters x and y.
-The zoom parameters (see below) are interpolated to the new size of the 
-resource.
+The lense parameters (see below) are *not* interpolated to the new size of the 
+resource, and as such more of the contents of the resource may be displayed.
 </para>
 <para>
-<function/ggiOvlSetZoom/ alters the contents displayed inside the 
-overlay on resources which support zooming and panning.  The parameters
-are given in the same units as those of the above five functions, and 
-if the contents are not panned or zoomed, x, y will have the same values
-as last supplied to ggiOvlSetPos and w, h will have the same values as last
-supplied to ggiOvlSetZoom.  Their usage is best described by example,
-see below.
+<function/ggiOvlSetLense/ alters the contents displayed inside the 
+overlay on resources which support zooming, tesslation, and panning.  
+The parameters are given in the same units as those of the above 
+five functions, and if the contents are not to be panned or zoomed, 
+x, y will have the same values as last supplied to ggiOvlSetPos and 
+w, h will have the same values as last supplied to ggiOvlSetLense.  
+Their usage is best described by example, see below.
 </para>
 <para>
-<function/ggiOvlSetVals/ is used to set all the positioning and zooming
+<function/ggiOvlSetVals/ is used to set all the positioning and lense
 parameters at the same time.  It is recommended to use this function,
 rather than the above, when you need to perform a combination of
 positioning, sizing, or zooming, operations on the overlay, for two 
@@ -297,15 +298,18 @@ All functions return 0 on success, or a negative value if an error occurred.
 <title>Move, zoom, and pan a video overlay.</title>
 <programlisting>
 
+long sizex, sizey, posx, posy;
 ggi_mode mode;
 
-/* Set the units to pixels */
-ggiGASetCoordBase(GA_COORBASE_PIXELS,0,0,0,0);
+ggiGetMode(vis, &mode);
+
+/* Set the units to millimeters */
+ggiOvlSetCoordBase(ovl, GA_COORBASE_MILLIMETERS, 0, 0, 0, 0);
 
 /* Get the current size of the overlay */
 ggiOvlGetSize(ovl, &amp;sizex, &amp;sizey);
 
-err = ggiOvlMove(video,(mode.visible.x - sizex/2),(mode.visible.y - sizey/2));
+err = ggiOvlMove(video,(mode.size.x - sizex)/2,(mode.size.y - sizey)/2));
 if (err) {
 	fprintf(stderr, "Could not center the video display\n");
 }
@@ -315,18 +319,21 @@ if (err) {
 ggiOvlGetPos(ovl, &amp;posx, &amp;posy);
 
 /* Zoom the contents of the overlay to twice their normal size. */
-ggiOvlZoom(ovl, sizex * 2, sizey * 2, posx, posy);
+ggiOvlLense(ovl, posx, posy, sizex * 2, sizey * 2);
 
 /* Slowly pan over from the top left quadrant of the video image, 
    where we are now, to the lower right quadrant */
 for (i = 100; i > 0; i++) {
-	ggiOvlZoom(ovl, sizex * 2, sizey * 2, 
-	           posx + sizex / i, posy + sizey / i);
+	ggiOvlLense(ovl, posx + sizex * i/ 100, posy + sizey * i/100, 
+		    sizex * 2, sizey * 2);
 	usleep(10000);
 }
 
 </programlisting>
 </example>
+
+<!-- TODO: Show tesslation in above example -->
+
 
 </refsect1>
 
@@ -380,13 +387,31 @@ long <parameter/h/
 <para>
 <function/ggiOvlSetCoordBase/ sets the units used by future calls to
 ggiOvl* functions on the provided object ovl, not including the
-x,y,w,h parameters passed in the current call.
-(TODO: current unit #defines)
+x,y,w,h parameters passed in the current call, which are subject to
+translation from any coordinate base which was set with a previous
+call to this function.
+</para>
+<para>
+The parameter units decides the units that will be passed from this
+point forward to LibOvl functions such as ggiOvlSetPos and ggiOvlSetSize.
+It may contain any of the following self-descriptive values:
+LL_COORDBASE_PIXEL, LL_COORDBASE_DOT, LL_COORDBASE_MILLIMETER,
+LL_COORDBASE_MICROMETER, LL_COORDBASE_1_64_INCH.  
+</para>
+<para>
+These values may be combined with a few bit flags: 
+LL_COORDBASE_RESET causes the parameters in the current call to be 
+interperated as though the resource was newly initialized, e.g.
+no offsets are applied, and the units are in pixels.
+LL_COORDBASE_SUBUNIT alters the scale to match any underlying natural 
+unit which the resource has as defined in the LibGAlloc resource properties
+of ovl's motor resource.  This is only useful to deal with some very 
+platform-specific applications.
 </para>
 <para>
 The parameters x,y set the origin offset for the object ovl. Coordinates
 passed to any future calls on ovl will be subject to translation from
-this point of reference.  The parameters w,h are anologous to that for
+this point of reference.  The parameters w,h are analogous to that for
 sizing operations; generally you should leave them alone by setting 
 them to 0; most people will never need them.
 </para>

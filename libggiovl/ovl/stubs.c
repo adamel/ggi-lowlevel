@@ -4,6 +4,7 @@
    LibOVL: extension stubs
 
    Copyright (C) 2000 Christoph Egger   [Christoph_Egger@t-online.de]
+   Copyright (C) 2002 Brian S. Julin    [bri@tull.umassp.edu]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -29,96 +30,96 @@
 #include <ggi/internal/ovl_debug.h>
 #include <ggi/internal/galloc_ops.h>
 
-
 ggiOvl_t ggiOvlTie(ggi_visual_t vis,
-		   ggiGA_resource_handle handle_motor,
-                   ggiGA_resource_handle handle_carb,
-                   ggiGA_resource_handle handle_tank)
+		   ggiGA_resource_handle motor,
+                   ggiGA_resource_handle carb,
+                   ggiGA_resource_handle tank)
 
 {
 	int rc = GALLOC_OK;
+	struct ggiGA_resource_props *motorp;
+	ggiGA_resource_handle *res;
+	ggi_ll_cb_t cb;
+	ggi_ll_pos_t pos;
+	ggi_ll_lense_t lense;
 	ggiOvl_t ovl;
 	
-	if (handle_motor == NULL
-	    || handle_tank == NULL
-	    || handle_carb == NULL)
+	if (motor == NULL
+	    || tank == NULL
+	    || carb == NULL)
 	{
 		/* invalid argument */
 		goto err0;
 	}	/* if */
 
-	if (ggiGAIsFailed(handle_motor)
-	   || ggiGAIsFailed(handle_tank)
-	   || ggiGAIsFailed(handle_carb))
+	if (ggiGAIsFailed(motor)
+	   || ggiGAIsFailed(tank)
+	   || ggiGAIsFailed(carb))
 	{
-		/* libGAlloc failed! */
+		/* These are not approved/active resources. */
 		goto err0;
 	}	/* if */
 
 
-	ovl = calloc(1, sizeof(*ovl));
+	ovl = _ovl_newovl(ggiGAGetVisual(motor));
 	if (!ovl) {
 		/* not enough memory */
 		goto err0;
 	}	/* if */
 
-	/* Copy resource at handle to ovl->res_handle_tank.
+	res = GA_LL(ovl);
+	LIB_ASSERT(res != NULL);
+
+	/* Copy resources into the new object.
 	 * Note: ggiGAAppend() is black-ops.  We should perhaps
 	 * have something in grey-ops if not the external API 
 	 * to copy a single resource, minus the ->next.
 	 */
-	ovl->res_handle_motor = NULL;
-	ggiGAAppend(handle_motor, &(ovl->res_handle_motor));
-	if (ovl->res_handle_motor == NULL) goto err1;
 
-	ovl->res_handle_tank = NULL;
-	ggiGAAppend(handle_tank, &(ovl->res_handle_tank));
-	if (ovl->res_handle_tank == NULL) goto err2;
-
-	ovl->res_handle_carb = NULL;
-	ggiGAAppend(handle_carb, &(ovl->res_handle_carb));
-	if (ovl->res_handle_carb == NULL) goto err3;
-
-	ovl->vis = ggiGAGetVisual(ovl->res_handle_tank);
-	LIB_ASSERT(ovl->vis != NULL);
-	ovl->res_type = ggiGAGetType(ovl->res_handle_tank);
-	ovl->props = ggiGAGetProperties(ovl->res_handle_tank);
-
-
-	/* We position the ovl at (0,0), which is the top-left-corner
-	 * of the screen.
+	/* Note we know the destination handles have NULL in them
+	 * so it's OK to call ggiGAAppend on them.
 	 */
-	ovl->x = ovl->cur_x = 0;
-	ovl->y = ovl->cur_y = 0;
+	ggiGAAppend(motor, res);
+	if (*res == NULL) goto err1;
+	ggiGAAppend(carb, res+1);
+	if (*(res+1) == NULL) goto err2;
+	ggiGAAppend(tank, res+2);
+	if (*(res+2) == NULL) goto err3;
 
-	LIB_ASSERT(ovl->x != GGI_AUTO);
-	LIB_ASSERT(ovl->y != GGI_AUTO);
+	motorp = ggiGAGetProperties(motor);
 
-	ovl->w = ovl->cur_w = ovl->props->size.area.x;
-	ovl->h = ovl->cur_h = ovl->props->size.area.y;
+	switch ((motorp->flags & (GA_FLAG_UNIT_MASK | GA_FLAG_COORDBASE_MASK))
+		>> GA_FLAGSHIFT_COORDBASE) {
+	case LL_COORDBASE_PIXEL | LL_COORDBASE_UNIT:
+		cb = &_ovl_defcb_pixels;
+		/* TODO: other defcb's */
+	default:
+		cb = NULL;
+	}
+	GGI_LL_CB(ovl) = cb;
 
-	ovl->hidecount = 1;	/* Come up hidden! */
-	ovl->disablecount = 0;	/* Come up enabled (active) */
-	ovl->zoomed = 0;	/* not zoomed */
-	ovl->slot = 0;		/* default value */
+	pos = GGI_LL_POS(ovl);
+	LIB_ASSERT(pos != NULL);
+	lense = GGI_LL_LENSE(ovl);
+	LIB_ASSERT(lense != NULL);
+	
+	pos->x = lense->x = motorp->sub.motor.grid_start.x;
+	pos->y = lense->y = motorp->sub.motor.grid_start.y;
 
-	ovl->cb = ggiGAGetCoordBase(ovl->res_handle_tank);
-
-	rc = LIBGGI_OVLEXT(ovl->vis)->tie(vis, ovl);
+	rc = LIBGGI_OVLEXT((OVL_LL(ovl))->vis)->tie(vis, ovl);
 
 	LIB_ASSERT(rc == GALLOC_OK);
-	if (rc != GALLOC_OK) {
-		/* something went wrong */
-		goto err2;
-	}	/* if */
+	if (rc != GALLOC_OK) goto err4;
 
 	LIB_ASSERT(rc == GALLOC_OK);
 	return ovl;
 
+err4:
+	ggiGAEmptyList(res + 2);
 err3:
-	ggiGAEmptyList(&(ovl->res_handle_tank));
+	ggiGAEmptyList(res + 1);
 err2:
-	ggiGAEmptyList(&(ovl->res_handle_motor));
+	ggiGAEmptyList(res);
 err1:
 	free(ovl);
 err0:
@@ -131,32 +132,20 @@ int ggiOvlUntie(ggiOvl_t *ovl)
 	int rc = GALLOC_OK;
 
 	if (ovl == NULL) return GGI_EARGINVAL;
-	if (ovl[0] == NULL) return GGI_EARGINVAL;
+	if (*ovl == NULL) return GGI_EARGINVAL;
 
-	while (!ggiOvlIsHidden(ovl[0])) {
-		rc = ggiOvlHide(ovl[0]);
-		LIB_ASSERT(rc == GALLOC_OK);
-		if (rc != GALLOC_OK) {
+	while (!ggiOvlIsHidden(*ovl)) {
+		rc = ggiOvlHide(*ovl);
+		LIB_ASSERT(rc == GGI_OK);
+		if (rc != GGI_OK) {
 			/* something went wrong here */
 			return rc;
 		}	/* if */
 	}	/* while */
-	
-
-	if (ovl[0]->alpha != NULL) {
-		free(ovl[0]->alpha);
-		ovl[0]->alpha = NULL;
-		ovl[0]->alpha_size = 0;
-	}	/* if */
 
 
-	/* release the resource */
-	ovl[0]->props = NULL;
-	ggiGAEmptyList(&(ovl[0]->res_handle_motor));
-	ggiGAEmptyList(&(ovl[0]->res_handle_tank));
-	ggiGAEmptyList(&(ovl[0]->res_handle_carb));
+#warning TODO
 
-	free(ovl[0]);
 	ovl = NULL;
 
 	LIB_ASSERT(rc == GALLOC_OK);
@@ -164,83 +153,216 @@ int ggiOvlUntie(ggiOvl_t *ovl)
 }	/* ggiOvlUntie */
 
 
-int ggiOvlSetImage(ggiOvl_t ovl, ggi_visual_t vis,
-		   long x, long y, unsigned char *alpha)
-
-{
-	return LIBGGI_OVLEXT(ovl->vis)->setimage(ovl, vis, x, y, alpha);
-}	/* ggiOvlSetImage */
-
-
-
+/* The following is more than a stub should usually do, and may be
+ * moved to helper functions with a more direct call to the target.
+ * for now though this keeps target code complexity down.
+ */
 int ggiOvlSetPos(ggiOvl_t ovl, long x, long y)
 {
-	return LIBGGI_OVLEXT(ovl->vis)->setpos(ovl, x, y);
+	ggi_ll_cb_t cb;
+	ggi_ll_pos_t pos;
+	ggi_ll_lense_t lense;
+	ggiOvl_llpriv_t priv;
+	struct ggiGA_resource_props *mp;
+	ggiGA_resource_handle m;
+	APP_ASSERT(ovl);
+
+	cb = GGI_LL_CB(ovl);
+	if (cb != NULL) _ovl_cb2xy(cb, x, y, &x, &y);
+
+	m = ggiOvlGetMotorHandle(ovl);
+	LIB_ASSERT(m);
+
+	mp = ggiGAGetProperties(m);
+
+	pos = GGI_LL_POS(ovl);
+	if (pos == NULL) return -1;
+
+	/* Lower bounds to snap grid. */
+	if (x < mp->sub.motor.grid_start.x) 
+		return -1;
+	if (y < mp->sub.motor.grid_start.y) 
+		return -1;
+
+	/* Fit to snap point */
+	if ((x - mp->sub.motor.grid_start.x) % 
+	    mp->sub.motor.pos_snap.x)
+		x -= (x - mp->sub.motor.grid_start.x) % 
+			mp->sub.motor.pos_snap.x;
+	if ((y - mp->sub.motor.grid_start.y) % 
+	    mp->sub.motor.pos_snap.y)
+		y -= (y - mp->sub.motor.grid_start.y) % 
+			mp->sub.motor.pos_snap.y;
+
+	/* Upper bounds check to snap grid */
+	if (mp->flags & GA_FLAG_STAY_IN_GRID) {
+		if (x + pos->w > mp->sub.motor.grid_size.x)
+			return -1;
+		if (y + pos->h > mp->sub.motor.grid_size.y)
+			return -1;
+	} else {
+		if (x > mp->sub.motor.grid_size.x)
+			return -1;
+		if (y > mp->sub.motor.grid_size.y)
+			return -1;
+	}
+
+	/* Look these up, since hook will need them (must be updated). */
+	lense = GGI_LL_LENSE(ovl);
+	priv = OVL_LL(ovl);
+	LIB_ASSERT(lense != NULL && priv != NULL);
+
+	return LIBGGI_OVLEXT(priv->vis)->setpos(ovl, x, y, 
+						cb, pos, lense, priv, m, mp);
 }	/* ggiOvlSetPos */
-
-
-int ggiOvlMove(ggiOvl_t ovl, long x, long y)
-{
-	return LIBGGI_OVLEXT(ovl->vis)->move(ovl, x, y);
-}	/* ggiOvlMove */
-
-
-
 
 int ggiOvlSetSize(ggiOvl_t ovl, long w, long h)
 {
-	return LIBGGI_OVLEXT(ovl->vis)->setsize(ovl, w, h);
+	ggi_ll_cb_t cb;
+	ggi_ll_pos_t pos;
+	ggiOvl_llpriv_t priv;
+	struct ggiGA_resource_props *mp;
+	ggiGA_resource_handle m;
+	APP_ASSERT(ovl);
+
+	cb = GGI_LL_CB(ovl);
+	if (cb != NULL) _ovl_cb2wh(cb, w, h, &w, &h);
+
+	m = ggiOvlGetMotorHandle(ovl);
+	LIB_ASSERT(m);
+
+	mp = ggiGAGetProperties(m);
+
+	pos = GGI_LL_POS(ovl);
+	if (pos == NULL) return -1;
+
+	/* Lower bounds check. */
+	if (w < 0 || h < 0) return -1;
+
+	/* Fit to snap point */
+	if (w % mp->sub.motor.size_snap.x)
+		w -= w % mp->sub.motor.size_snap.x;
+	if (h % mp->sub.motor.size_snap.y)
+		h -= h % mp->sub.motor.size_snap.y;
+
+	/* Upper bounds check to snap grid */
+	if (mp->flags & GA_FLAG_STAY_IN_GRID) {
+		if (pos->x + w > mp->sub.motor.grid_size.x)
+			return -1;
+		if (pos->y + h > mp->sub.motor.grid_size.y)
+			return -1;
+	} 
+
+	priv = OVL_LL(ovl);
+	LIB_ASSERT(priv != NULL);
+
+	/* Hook is reponsible for updating pos->w, pos->h */
+	return LIBGGI_OVLEXT(priv->vis)->setsize(ovl, w, h, 
+						 cb, pos, priv, m, mp);
 }	/* ggiOvlSetSize */
 
 
 int ggiOvlSetPriority(ggiOvl_t ovl, uint32 slot, int swap)
 {
-	return LIBGGI_OVLEXT(ovl->vis)->setpriority(ovl, slot, swap);
+	ggiOvl_llpriv_t priv;
+
+	priv = OVL_LL(ovl);
+	LIB_ASSERT(priv != NULL);
+
+	return LIBGGI_OVLEXT(priv->vis)->setpriority(ovl, slot, swap, priv);
 }	/* ggiOvlSetPriority */
 
 
 
 int ggiOvlShow(ggiOvl_t ovl)
 {
-	return LIBGGI_OVLEXT(ovl->vis)->show(ovl);
+	ggiOvl_llpriv_t priv;
+
+	priv = OVL_LL(ovl);
+	LIB_ASSERT(priv != NULL);
+
+	return LIBGGI_OVLEXT(priv->vis)->show(ovl, priv);
 }	/* ggiOvlShow */
 
 
 int ggiOvlHide(ggiOvl_t ovl)
 {
-	return LIBGGI_OVLEXT(ovl->vis)->hide(ovl);
+	ggiOvl_llpriv_t priv;
+
+	priv = OVL_LL(ovl);
+	LIB_ASSERT(priv != NULL);
+
+	return LIBGGI_OVLEXT(priv->vis)->hide(ovl, priv);
 }	/* ggiOvlHide */
 
 
 int ggiOvlIsHidden(ggiOvl_t ovl)
 {
-	return (ovl->hidecount > 0) ? 1 : 0;
+  /* TODO */
+
+  return 0;
 }	/* ggiOvlIsHidden */
 
 
-
-
-int ggiOvlEnable(ggiOvl_t ovl)
+int ggiOvlSetLense(ggiOvl_t ovl, long x, long y, long w, long h)
 {
-	return LIBGGI_OVLEXT(ovl->vis)->enable(ovl);
-}	/* ggiOvlEnable */
+	ggi_ll_cb_t cb;
+	ggi_ll_pos_t pos;
+	ggi_ll_lense_t lense;
+	ggiOvl_llpriv_t priv;
+	struct ggiGA_resource_props *mp;
+	ggiGA_resource_handle m;
+	APP_ASSERT(ovl);
+
+	cb = GGI_LL_CB(ovl);
+	if (cb != NULL) _ovl_cb2xy(cb, x, y, &x, &y);
+
+	pos = GGI_LL_POS(ovl);
+	lense = GGI_LL_LENSE(ovl);
+	priv = OVL_LL(ovl);
+	m = ggiOvlGetMotorHandle(ovl);
+	LIB_ASSERT(pos != NULL && lense != NULL && priv != NULL && m != NULL);
+	if (m == NULL || pos == NULL || lense == NULL || priv == NULL) 
+		return -1;
+
+	mp = ggiGAGetProperties(m);
+
+	/* TODO: validate to motor props (mul_min/mul_man/div_min/div_max) */
+
+	return LIBGGI_OVLEXT(priv->vis)->setlense(ovl,x,y,w,h,
+						  cb, pos, lense, priv, m, mp);
+}	/* ggiOvlSetLense */
 
 
-int ggiOvlDisable(ggiOvl_t ovl)
+int ggiOvlSetVals(ggiOvl_t ovl, long x, long y, long w, long h,
+		  long lx, long ly, long lw, long lh)
 {
-	return LIBGGI_OVLEXT(ovl->vis)->disable(ovl);
-}	/* ggiOvlDisable */
+	ggi_ll_cb_t cb;
+	ggi_ll_pos_t pos;
+	ggi_ll_lense_t lense;
+	ggiOvl_llpriv_t priv;
+	struct ggiGA_resource_props *mp;
+	ggiGA_resource_handle m;
+	APP_ASSERT(ovl);
 
+	cb = GGI_LL_CB(ovl);
+	if (cb != NULL) _ovl_cb2xy(cb, x, y, &x, &y);
 
-int ggiOvlIsEnabled(ggiOvl_t ovl)
-{
-	return (ovl->disablecount > 0) ? 0 : 1;
-}	/* ggiOvlIsEnabled */
+	pos = GGI_LL_POS(ovl);
+	lense = GGI_LL_LENSE(ovl);
+	priv = OVL_LL(ovl);
+	m = ggiOvlGetMotorHandle(ovl);
+	LIB_ASSERT(pos != NULL && lense != NULL && priv != NULL && m != NULL);
+	if (m == NULL || pos == NULL || lense == NULL || priv == NULL) 
+		return -1;
 
+	mp = ggiGAGetProperties(m);
 
+	/* TODO: all of the above, and 
+	   validate to motor props (mul_min/mul_man/div_min/div_max) */
 
-int ggiOvlSetZoom(ggiOvl_t ovl, long x, long y, long w, long h, int keep_ratio)
-{
-	return LIBGGI_OVLEXT(ovl->vis)->setzoom(ovl, x,y, w,h, keep_ratio);
+	return LIBGGI_OVLEXT(priv->vis)->setvals(ovl,x,y,w,h,lx,ly,lw,lh,
+						 cb, pos, lense, priv, m, mp);
+
 }	/* ggiOvlSetZoom */
 

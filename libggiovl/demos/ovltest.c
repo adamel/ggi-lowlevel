@@ -51,21 +51,17 @@ static int do_demo(ggi_visual_t vis)
 	ggiGA_resource_handle sprite_cursor_tank = NULL;
 	ggiGA_resource_handle sprite_cursor_carb = NULL;
 
-
 	ggiOvlClearMotorProperties(&props_motor);
 	ggiOvlClearTankProperties(&props_tank);
 	ggiOvlClearCarbProperties(&props_carb);
-
 
 	printf("call ggiGAAddSimpleMode...");
 	rc = ggiGAAddSimpleMode(vis, &reqlist, GGI_AUTO, GGI_AUTO,
 			GGI_AUTO, GT_AUTO, &frame_handle);
 	printf("done -- rc: %i\n", rc);
 
-
-
-	props_motor.sub.motor.grid_start.x = 0;
-	props_motor.sub.motor.grid_start.y = 0;
+	props_motor.size.area.x = 50;
+	props_motor.size.area.y = 50;
 	props_tank.size.area.x = 50;
 	props_tank.size.area.y = 50;
 	props_tank.sub.tank.gt = GT_AUTO;
@@ -77,24 +73,24 @@ static int do_demo(ggi_visual_t vis)
 		       &sprite_ptr_motor, &sprite_ptr_carb, 
 		       &sprite_ptr_tank, NULL);
 			
-	printf("done -- rc: %i, sprite_ptr (motor/tank/carb) %p,%p,%p\n", rc,
-		sprite_ptr_motor, sprite_ptr_tank, sprite_ptr_carb);
-
+	printf("done -- rc: %i\n", rc);
 
 	props_tank.size.area.x = GGI_AUTO;
 	props_tank.size.area.y = GGI_AUTO;
 	props_tank.sub.tank.gt = GT_AUTO;
 
+#if 0
 	printf("Add Sprite-Cursor...");
 	rc = ggiOvlAdd(&reqlist, &props_motor, &props_carb, &props_tank, NULL,
 		       GA_RT_SPRITE_CURSOR,
 		       &sprite_cursor_motor, &sprite_cursor_carb, 
 		       &sprite_cursor_tank, NULL);
 		       
-	printf("done -- rc: %i, sprite_cursor (motor/carb/tank) %p,%p,%p\n", 
-	       rc,sprite_cursor_motor,sprite_cursor_carb,sprite_cursor_tank);
+	printf("done -- rc: %i\n", rc);
 
-	printf("call ggiGAanprintf() before ggiGACheck()\n");
+#endif
+
+	printf("Before checking, reqlist contains:\n");
 	ggiGAanprintf(vis, reqlist, 1024, NULL, &pr);
 	printf("%s\n", pr);
 	free(pr);
@@ -102,13 +98,28 @@ static int do_demo(ggi_visual_t vis)
 	rc = ggiGACheck(vis, reqlist, &reqlist);
 	if (rc != GALLOC_OK) {
 		printf("check failed: %i!\n", rc);
+		printf("After checking reqlist contains:\n");
+		ggiGAanprintf(vis, reqlist, 1024, NULL, &pr);
+		printf("%s\n", pr);
+		free(pr);
+		printf("Checking again with suggested values\n");
+		rc = ggiGACheck(vis, reqlist, &reqlist);
+		if (rc != GALLOC_OK) {
+			printf("check failed: %i!\n", rc);
+			printf("After checking reqlist contains:\n");
+			ggiGAanprintf(vis, reqlist, 1024, NULL, &pr);
+			printf("%s\n", pr);
+			free(pr);
 		return -1;
+		}
 	}	/* if */
 
-	printf("call ggiGAanprintf() after ggiGACheck()\n");
+	printf("After checking reqlist contains:\n");
 	ggiGAanprintf(vis, reqlist, 1024, NULL, &pr);
 	printf("%s\n", pr);
 	free(pr);
+
+#if 0
 
 	rc = ggiGASet(vis, reqlist, &reslist);
 	if (rc != GALLOC_OK) {
@@ -254,7 +265,7 @@ cleanup:
 	free(pr);
 
 	ggiGAEmptyList(&reqlist);
-
+#endif
 	return 0;
 }	/* do_demo */
 

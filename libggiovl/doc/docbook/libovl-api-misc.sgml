@@ -17,7 +17,7 @@
 <funcprototype>
 <funcdef>void *<function/ggiOvl2Buf/</funcdef>
 <paramdef>
-ggiOvl_t <parameter/Ovl/
+ggiOvl_t <parameter/ovl/
 </paramdef>
 </funcprototype>
 
@@ -27,8 +27,8 @@ ggiOvl_t <parameter/Ovl/
 <title/Description/
 
 <para>
-<function/ggiOvl2Buf/ creates a LibBuf object corresponding to a LibOvl
-object.  In order to keep the libraries separate on the API level, you
+<function/ggiOvl2Buf/ creates a LibBuf object corresponding to the LibOvl
+object ovl.  In order to keep the libraries separate on the API level, you
 must cast the returned void* pointer to a LibBuf ggiBuf_t yourself.
 For resources with data buffers, such as sprite bitmaps, the LibBuf_t
 object can be used as a lightweight mechanism (vs. opening a new
@@ -71,15 +71,15 @@ ggiBuf_t, or NULL in the event of an error.
 <funcprototype>
 <funcdef>ggi_visual_t <function/ggiOvl2Vis/</funcdef>
 <paramdef>
-ggiOvl_t <parameter/Ovl/,
+ggiOvl_t <parameter/ovl/,
 ...
 </paramdef>
 </funcprototype>
 
 <funcprototype>
-<funcdef>int <function/ggiLoadVis/</funcdef>
+<funcdef>int <function/ggiOvlLoadVis/</funcdef>
 <paramdef>
-ggiOvl_t <parameter/Ovl/,
+ggiOvl_t <parameter/ovl/,
 int <parameter/x/,
 int <parameter/y/,
 int <parameter/w/,
@@ -125,7 +125,7 @@ which the overlay belongs.  Only normal color data (not alpha/Z data)
 may be loaded in this fashion, and no interpolation or scaling is done.
 This function is not guaranteed to be particularly fast, but will
 process color space conversion as appropriate, and will be more 
-universally available then <function/ggiOvl2Vis/ or <function/ggiOvl2Buf/.   
+universally available than <function/ggiOvl2Vis/ or <function/ggiOvl2Buf/.   
 The parameters <parameter/x/,<parameter/y/, and <parameter/w/, <parameter/h/ 
 represent coordinates in pixels of a rectangle in the visual from which 
 to load the data.

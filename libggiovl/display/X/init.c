@@ -6,6 +6,7 @@
    Display-X: initialization
 
    Copyright (C) 2001	Christoph Egger	[Christoph_Egger@t-online.de]
+   Copyright (C) 2002	Brian S. Julin	[bri@tull.umassp.edu]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -44,23 +45,22 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 #endif
 	LIBGGI_OVLEXT(vis)->tie = OVL_X_tie;
 
+#if 0
+
 	LIBGGI_OVLEXT(vis)->setimage = OVL_X_setimage;
 
 	LIBGGI_OVLEXT(vis)->setpos = OVL_X_setpos;
-	LIBGGI_OVLEXT(vis)->move = OVL_X_move;
-
 	LIBGGI_OVLEXT(vis)->setsize = OVL_X_setsize;
+	LIBGGI_OVLEXT(vis)->setzoom = OVL_X_setzoom;
+	LIBGGI_OVLEXT(vis)->setvals = OVL_X_setvals;
+
 	LIBGGI_OVLEXT(vis)->setpriority = OVL_X_setpriority;
 	LIBGGI_OVLEXT(vis)->setflags = OVL_X_setflags;
-
-	LIBGGI_OVLEXT(vis)->setzoom = OVL_X_setzoom;
 
 	LIBGGI_OVLEXT(vis)->show = OVL_X_show;
 	LIBGGI_OVLEXT(vis)->hide = OVL_X_hide;
 
-	LIBGGI_OVLEXT(vis)->enable = OVL_X_enable;
-	LIBGGI_OVLEXT(vis)->disable = OVL_X_disable;
-
+#endif
 
 	*dlret = (GGI_DL_EXTENSION | GGI_DL_OPDISPLAY);
 	return 0;

@@ -3,6 +3,7 @@
 
    LibOVL: extension internals
 
+   Copyright (C) 2002 Brian S. Julin    [bri@tull.umassp.edu]
    Copyright (C) 2001 Christoph Egger   [Christoph_Egger@t-online.de]
 
    Permission is hereby granted, free of charge, to any person obtaining a
@@ -31,7 +32,6 @@
 #include <ggi/internal/internal.h>
 #include <ggi/galloc.h>
 
-
 #define HAVE_STRUCT_OVL
 #include <ggi/ovl.h>
 
@@ -44,137 +44,46 @@ extern ggi_extid    _ovlID;
 IMPORTVAR ggi_extid _ovlID;
 #endif
 
+extern struct ggi_ll_cb _ovl_defcb_pixels;
+
 __END_DECLS
 
 
 
 /* Internal data types */
 
-struct Common {
-	/* pointer to a directbuffer.
-	 * Note, that this may be shared with other sprites.
-	 * If direct access to the sprite has to be emulated,
-	 * these functions should not use the read and
-	 * write members of this db-struct.
-	 */
-	const ggi_directbuffer *db;
-
-	/* Pointers to the VRAM adress, if the sprite data
-	 * can be accessed directly. Otherwise, they point
-	 * to some RAM allocated from system memory.
-	 */
-	void *read;
-	void *write;
-
-	/* Pointer to set/get functions.  These functions will
-	 * transfer the contents of a system RAM buffer to/from the
-	 * sprite.  If you are writing to VRAM directly, the function
-	 * will do nothing, but returning OVL_EDOESNOTHING.
-	 */
-	int (*setmem)(ggiOvl_t ovl, void *buf);
-	int (*getmem)(ggiOvl_t ovl, void *buf);
-
-
-	/* Pointer to set/get functions. These functions will
-	 * transfer the contents of a VRAM buffer to/from the sprite
-	 * If you are writing to a system RAM buffer, the function
-	 * will do nothing, but returning OVL_EDOESNOTHING.
-	 */
-	int (*setdb)(ggiOvl_t ovl, void *buf);
-	int (*getdb)(ggiOvl_t ovl, void *buf);
-};
-
-
-struct Sprite {
-	/* You can add target independent datatypes for the
-	 * properties here
-	 */
-
-	/* target specific stuff */
-	void *target;
-};
-
-struct Video {
-	/* You can add target independent datatypes for the
-	 * properties here
-	 */
-
-	/* target specific stuff */
-	void *target;
-};
-
-struct Window {
-	/* You can add target independent datatypes for the
-	 * properties here
-	 */
-
-	/* target specific stuff */
-	void *target;
-};
-
-
+/* This struct should never be alloced or sizeof() taken.   It is 
+ * defined for the sake of bounds checkers.  Well, OK, to deceive bounds
+ * checkers really.  :-) 
+ */
+#define GGI_LL_MAX_NUM_PTRS 16
 struct ggiOvl {
-
-	struct ggiGA_resource_props *props;
-
-	ggiGA_resource_handle res_handle_tank,  req_handle_tank;
-	ggiGA_resource_handle res_handle_carb,  req_handle_carb;
-	ggiGA_resource_handle res_handle_motor, req_handle_motor;
-
-	int motor_count;	/* usage counter of the motor */
-	int carb_count;		/* usage counter of the carb */
-
-	enum ggiGA_resource_type res_type;
-	ggi_visual_t vis;
-	long x,y;	/* current position */
-	long w,h;	/* the size of the STORAGE */
-
-	/* current pos/size - needed for pixel-doubling and zooming */
-	long cur_x, cur_y;
-	long cur_w, cur_h;
-
-
-	int hidecount;
-	int disablecount;
-
-
-	uint32 slot;
-	uint32 flags;
-	int zoomed;
-
-
-	void *alpha;
-	size_t alpha_size;
-
-	/* The coordbase the resource is actually stored
-	 * and handled by the target
-	 */
-	uint16 cb;
-
-	/* This is the coordbase the user is working with.
-	 * Can be any kind of supported coordbase.
-	 */
-	uint16 user_cb;
-
-	struct Common common;
-	union {
-		struct Sprite sprite;
-		struct Video  video;
-		struct Window window;
-	} Ovltype;
+	GGI_LL_OBJ(GGI_LL_MAX_NUM_PTRS)
 };
 
+struct ggiOvl_llpriv {
+	ggi_visual	*vis;	/* Visual that owns this overlay. */
+	sint32		slot;   /* Hidden flag/priority vs others in group */
+};
+typedef struct ggiOvl_llpriv * ggiOvl_llpriv_t;
+#define OVL_LL(obj) \
+(ggiOvl_llpriv_t)obj->ptrs[(obj->map>>GGI_LL_EXTPRIV_SHIFT)&GGI_LL_ATTRIB_MASK]
 
-#define ggiOvlDirectAccess(ovl)		(ovl->common.db != NULL)
+/* Internal functions provided in alloc.c */
+ggiOvl_t _ovl_newovl(ggi_visual *vis);
 
-
-#define ggiOvlSetMemData(ovl, buf)	ovl->common.setmem(ovl, buf);
-#define ggiOvlGetMemData(ovl, buf)	ovl->common.getmem(ovl, buf);
-
-#define ggiOvlSetDBData(ovl, buf)	ovl->common.setdb(ovl, buf);
-#define ggiOvlGetDBData(ovl, buf)	ovl->common.getdb(ovl, buf);
-
-
+/* Internal functions provided in cb.c */
+ggi_ll_cb_t _ovl_match_cb(ggiGA_resource_handle motor, ggi_ll_cb_t cb);
+ggi_ll_cb_t _ovl_new_cb(ggiOvl_t ovl, ggi_ll_cb_t cb);
+void _ovl_reduce_ratio(sint16 *n, sint16 *p);
+void _ovl_xy2cb (ggi_ll_cb_t cb, long x, long y, long *xcb, long *ycb);
+void _ovl_wh2cb (ggi_ll_cb_t cb, long w, long h, long *wcb, long *hcb);
+void _ovl_xywh2cb (ggi_ll_cb_t cb, long x, long y, long w, long h, 
+		   long *xcb, long *ycb, long *wcb, long *hcb);
+void _ovl_cb2xy (ggi_ll_cb_t cb, long xcb, long ycb, long *x, long *y);
+void _ovl_cb2wh (ggi_ll_cb_t cb, long wcb, long hcb, long *w, long *h);
+void _ovl_cb2xywh (ggi_ll_cb_t cb, long xcb, long ycb, long wcb, long hcb, 
+		   long *x, long *y, long *w, long *h);
 
 
 /* Data types for the API functions */
@@ -184,19 +93,45 @@ typedef int (OvlSetImage)(ggiOvl_t ovl, ggi_visual_t vis,
 			long x, long y, unsigned char *alpha);
 
 
-typedef int (OvlSetPos)(ggiOvl_t ovl, long x, long y);
-typedef int (OvlMove)(ggiOvl_t ovl, long x, long y);
+typedef int (OvlSetPos)(ggiOvl_t ovl, long x, long y, 
+			ggi_ll_cb_t cb, 
+			ggi_ll_pos_t pos, 
+			ggi_ll_lense_t lense, 
+			ggiOvl_llpriv_t priv,
+			ggiGA_resource_handle motor, 
+			struct ggiGA_resource_props *motorp);
 
-typedef int (OvlSetSize)(ggiOvl_t ovl, long w, long h);
-typedef int (OvlSetPriority)(ggiOvl_t ovl, uint32 slot, int swap);
-typedef int (OvlSetFlags)(ggiOvl_t ovl, enum ggiOvl_flags flags);
+typedef int (OvlSetSize)(ggiOvl_t ovl, long w, long h,
+			ggi_ll_cb_t cb, 
+			ggi_ll_pos_t pos, 
+			ggiOvl_llpriv_t priv,
+			ggiGA_resource_handle motor, 
+			struct ggiGA_resource_props *motorp);
 
-typedef int (OvlSetZoom)(ggiOvl_t ovl, long x, long y,
-			long w, long h, int keep_ratio);
+typedef int (OvlSetLense)(ggiOvl_t ovl, long lx, long ly, long lw, long lh,
+			  ggi_ll_cb_t cb, 
+			  ggi_ll_pos_t pos, 
+			  ggi_ll_lense_t lense, 
+			  ggiOvl_llpriv_t priv,
+			  ggiGA_resource_handle motor, 
+			  struct ggiGA_resource_props *motorp);
 
+typedef int (OvlSetVals)(ggiOvl_t ovl, long x, long y, long w, long h,
+			 long lx, long ly, long lw, long lh,
+			 ggi_ll_cb_t cb, 
+			 ggi_ll_pos_t pos, 
+			 ggi_ll_lense_t lense, 
+			 ggiOvl_llpriv_t priv,
+			 ggiGA_resource_handle motor, 
+			 struct ggiGA_resource_props *motorp);
 
-typedef int (OvlShow)(ggiOvl_t ovl);
-typedef int (OvlHide)(ggiOvl_t ovl);
+typedef int (OvlSetPriority)(ggiOvl_t ovl, uint32 slot, int swap, 
+			     ggiOvl_llpriv_t priv);
+typedef int (OvlSetFlags)(ggiOvl_t ovl, enum ggiOvl_flags flags,
+			  ggiOvl_llpriv_t priv);
+
+typedef int (OvlShow)(ggiOvl_t ovl, ggiOvl_llpriv_t priv);
+typedef int (OvlHide)(ggiOvl_t ovl, ggiOvl_llpriv_t priv);
 
 typedef int (OvlEnable)(ggiOvl_t ovl);
 typedef int (OvlDisable)(ggiOvl_t ovl);
@@ -208,13 +143,12 @@ typedef struct ovlpriv {
 	OvlSetImage	*setimage;
 
 	OvlSetPos	*setpos;
-	OvlMove		*move;
-
 	OvlSetSize	*setsize;
+	OvlSetLense	*setlense;
+	OvlSetVals	*setvals;
+
 	OvlSetPriority	*setpriority;
 	OvlSetFlags	*setflags;
-
-	OvlSetZoom	*setzoom;
 
 	OvlShow		*show;
 	OvlHide		*hide;
@@ -222,10 +156,6 @@ typedef struct ovlpriv {
 	OvlEnable	*enable;
 	OvlDisable	*disable;
 
-
-
-
-	
 	ggiGA_resource_list *reqlist;  /* Pointer to application provided 
 					  "global" request list for lazy API */
 
@@ -238,9 +168,6 @@ typedef struct ovlpriv {
 /* Used to access the ovlpriv structure for a particular visual. */
 #define LIBGGI_OVLEXT(vis) ((ovlpriv *)LIBGGI_EXT((vis),_ovlID))
 
-
-
 int _ggiOvlSync(ggiOvl_t ovl);
-
 
 #endif /* _GGI_OVL_INT_H */

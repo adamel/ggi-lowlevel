@@ -66,6 +66,7 @@ static int do_demo(ggi_visual_t vis)
 		ggiPanic("Unable to attach OVL extension to visual\n");
 	}	/* if */
 
+#if 0
 	ggiGAGet(vis, &reslist);
 	printf("Reslist after ggiSetMode\n");
 	ggiGAanprintf(vis, reslist, 1024, NULL, &pr);
@@ -230,7 +231,7 @@ cleanup:
 
 	rc = ggiGAReleaseList(vis, &reqlist);
 	printf("ret-val from ggiGAReleaseList: %i\n", rc);
-
+#endif
 	/* Detach extension from visual */
 	ggiOvlDetach(vis);
 

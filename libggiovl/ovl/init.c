@@ -77,13 +77,12 @@ static void clearfuncs(ovlpriv *priv)
 	priv->setimage = (void *)dummyfunc;
 
 	priv->setpos = (void *)dummyfunc;
-	priv->move = (void *)dummyfunc;
-
 	priv->setsize = (void *)dummyfunc;
+	priv->setlense = (void *)dummyfunc;
+	priv->setvals = (void *)dummyfunc;
+
 	priv->setpriority = (void *)dummyfunc;
 	priv->setflags = (void *)dummyfunc;
-
-	priv->setzoom = (void *)dummyfunc;
 
 	priv->show = (void *)dummyfunc;
 	priv->hide = (void *)dummyfunc;
@@ -100,8 +99,7 @@ static int changed(ggi_visual_t vis, int whatchanged)
 			vis, whatchanged);
 
 	switch (whatchanged) {
-	case GGI_CHG_APILIST:
-		{
+	case GGI_CHG_APILIST: {
 		int i;
 		const char *fname;
 		ggi_dlhandle *lib;
@@ -119,8 +117,8 @@ static int changed(ggi_visual_t vis, int whatchanged)
 			lib = ggiExtensionLoadDL(vis, fname, args, NULL,
 						 SUBLIB_PREFIX);
 		}	/* for */
-		}
-		break;
+	}
+	break;
 	}	/* switch */
                                 
 	return 0;
@@ -167,7 +165,11 @@ int ggiOvlInit(void)
 		return _ovlID;
 	}	/* if */
 
-	ggiGAInit();
+	if (ggiGAInit() != GGI_OK) {
+		OVLDPRINT_CORE("Failure when initializing LibGAlloc\n");
+		ggiOvlExit();
+		return GGI_EFATAL;
+	}	/* if */
 
 	return 0;
 }	/* ggiOvlInit */
@@ -182,11 +184,13 @@ int ggiOvlExit(void)
 	if (!_ovlLibIsUp) return -1;
 
 	if (_ovlLibIsUp > 1) {
+		OVLDPRINT_CORE("LibOVL exiting this instance.\n");
 		/* Exit only at last call */
 		_ovlLibIsUp--;
 		return 0;
 	}	/* if */
 	
+	OVLDPRINT_CORE("LibOVL exiting last instance.\n");
 	rc = ggiExtensionUnregister(_ovlID);
 	ggFreeConfig(_ovlConfigHandle);
 
@@ -208,7 +212,7 @@ int ggiOvlAttach(ggi_visual_t vis, ggiGA_resource_list *reqlist)
 
 	rc = ggiExtensionAttach(vis, _ovlID);
 	if (rc < 0) {
-		/* error occured */
+		OVLDPRINT_CORE("Failed to attach myself to this visual.\n");
 		goto err0;
 	}	/* if */
 
@@ -252,9 +256,7 @@ int ggiOvlDetach(ggi_visual_t vis)
 	ggiGA_resource_handle next = NULL;
 
 	int type;
-
-	void *priv = NULL;
-
+	ovlpriv *priv = NULL;
 
 	priv = LIBGGI_OVLEXT(vis)->priv;
 
@@ -272,7 +274,6 @@ int ggiOvlDetach(ggi_visual_t vis)
 			current = ggiGAGetNext(current);
 			continue;
 		}	/* if */
-
 
 		next = ggiGAGetNext(current);
 

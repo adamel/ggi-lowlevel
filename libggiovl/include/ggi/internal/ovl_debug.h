@@ -71,8 +71,12 @@ __END_DECLS
 #define LIB_ASSERT(x)	\
 	if (!(x))	\
 		fprintf(stderr,"LIBOVL:%s:%s:%d: assertion \"%s\" failed.\n", DEBUG_INFO, #x);
+#define APP_ASSERT(x)	\
+	if (!(x))	\
+		fprintf(stderr,"LIBOVL:%s:%s:%d: APPLICATION ERROR: assertion \"%s\" failed.\n", DEBUG_INFO, #x);
 #else
 #define LIB_ASSERT(x)	do{}while(0)
+#define APP_ASSERT(x)	do{}while(0)
 #endif
 
 

@@ -4,6 +4,7 @@
    OVL implementation for X target - API functions.
 
    Copyright (C) 2001	Christoph Egger	[Christoph_Egger@t-online.de]
+   Copyright (C) 2002	Brian S. Julin	[bri@tull.umassp.edu]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -41,6 +42,8 @@
 
 int OVL_X_tie(ggi_visual_t vis, ggiOvl_t ovl)
 {
+  return 0;
+#if 0
 	int rc = GALLOC_OK;
 
 	if (ovl == NULL) return GGI_EARGINVAL;
@@ -130,10 +133,11 @@ int OVL_X_tie(ggi_visual_t vis, ggiOvl_t ovl)
 
 err:
 	return rc;
+#endif
 }	/* OVL_X_tie */
 
 
-
+#if 0
 int OVL_X_setimage(ggiOvl_t ovl, ggi_visual_t vis,
 		   long x, long y, unsigned char *alpha)
 {
@@ -584,3 +588,4 @@ int OVL_X_setzoom(ggiOvl_t ovl, long x, long y, long w, long h, int keep_ratio)
 	/* fail as long as not ready implemented */
 	return GALLOC_EFAILED;
 }	/* OVL_X_setzoom */
+#endif
