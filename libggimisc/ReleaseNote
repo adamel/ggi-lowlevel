@@ -1,7 +1,15 @@
-version: 2.0.1
-date: 2001-08-26
+version: 2.0.2
+date: 2002-12-17
 http:
-ftp://ftp.ggi-project.org/pub/ggi/extensions/libggimisc/libggimisc-2.0.1.tar.gz
+ftp://ftp.ggi-project.org/pub/ggi/extensions/libggimisc/libggimisc-2.0.2.tar.bz2
+
+New in 2.0.2:
+
+* Major buildsystem update
+* Fix to compile with libggi 2.0.2
+* New fbdev target
+* Disabled X-target (volunteers for updating it are wanted)
+
 
 LibGGIMisc hath returneth, what me placeth with utmost delicacy unto thine
 "lowlevel" cretch.
