@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.14 2004/11/27 01:22:40 soyt Exp $
+/* $Id: init.c,v 1.15 2004/11/27 19:38:48 soyt Exp $
 ******************************************************************************
 
    LibBlt: extension initialization.
@@ -136,14 +136,14 @@ int ggiBltInit(void)
 
 	str = getenv("BLT_DEBUGSYNC");
 	if (str != NULL) {
-		_bltDebug |= BLTDEBUG_SYNC;
+		_bltDebug |= DEBUG_SYNC;
 	}
 	
 	str = getenv("BLT_DEBUG");
 	if (str != NULL) {
-		_bltDebug |= atoi(str) & BLTDEBUG_ALL;
+		_bltDebug |= atoi(str) & DEBUG_ALL;
 		DPRINT_CORE("%s Debugging=%d\n",
-			       BLTDEBUG_ISSYNC ? "sync" : "async",
+			       DEBUG_ISSYNC ? "sync" : "async",
 			       _bltDebug);
 	}
 	
