@@ -1,5 +1,4 @@
 man_MANS = \
-           libggiovl.7 \
            ggiOvlInit.3 \
            ggiOvlExit.3 \
            ggiOvlAttach.3 \
@@ -31,6 +30,7 @@ man_MANS = \
            ggiOvl2Vis.3 \
            ggiOvlLoadVis.3 \
            ggiOvlSetFlags.3 \
-           ggiOvlGetFlags.3
+           ggiOvlGetFlags.3 \
+           libggiovl.7
 
 EXTRA_DIST = $(man_MANS)
