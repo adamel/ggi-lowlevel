@@ -1,6 +1,6 @@
 version: 2.0.2
 date: 2002-12-17
-http:
+http://prdownloads.sourceforge.net/ggi/libggimisc-2.0.2.src.tar.bz2?download
 ftp://ftp.ggi-project.org/pub/ggi/extensions/libggimisc/libggimisc-2.0.2.tar.bz2
 
 New in 2.0.2:
