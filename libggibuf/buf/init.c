@@ -75,6 +75,7 @@ static void clearfuncs(bufpriv *priv)
 	priv->_clad  = (void *) dummyfunc;
 	priv->tie    = (void *) dummyfunc;
 
+	priv->getapi = (void *) dummyfunc;
 }	/* clearfuncs */
 
 
@@ -224,6 +225,7 @@ int ggiBufAttach(ggi_visual_t vis)
 		LIBGGI_BUFEXT(vis)->old_opdraw = NULL;
 		LIBGGI_BUFEXT(vis)->abuf = NULL;
 		LIBGGI_BUFEXT(vis)->zbuf = NULL;
+		LIBGGI_BUFEXT(vis)->getapi = vis->opdisplay->getapi;
 
 
 #ifdef BUILD_WIDTH_LIBGALLOC

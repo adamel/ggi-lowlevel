@@ -27,6 +27,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 #define _GGI_BUF_INT_H
 
 #include <ggi/internal/internal.h>
+#include <ggi/internal/structs.h>
 #include <ggi/galloc.h>
 #include <ggi/ga_prop.h>
 
@@ -150,12 +151,17 @@ typedef int (Buffunc_ggiBufTie)(ggi_visual *vis,
 
 
 
+
 typedef struct bufpriv {
 	/*-* API function pointers */
 	Buffunc_ggiBufStrip	*strip;
 	Buffunc_ggiBuf_untie	*_untie;
 	Buffunc_ggiBuf_clad	*_clad;
 	Buffunc_ggiBufTie	*tie;
+
+
+	/* pointer is needed to override libggi's getapi function */
+	ggifunc_getapi		*getapi;
 
 
 	/*-* Other structure members */

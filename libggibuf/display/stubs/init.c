@@ -42,6 +42,8 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	LIBGGI_BUFEXT(vis)->strip = BUF_Stubs_ggiBufStrip;
 	LIBGGI_BUFEXT(vis)->_clad = BUF_Stubs_ggiBuf_clad;
 
+	vis->opdisplay->getapi = BUF_Stubs_getapi;
+
         /*-* Apply initial values */
 
 	*dlret = GGI_DL_EXTENSION;

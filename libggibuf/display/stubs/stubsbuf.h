@@ -31,10 +31,13 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 /*-* Function prototypes */
 
-Buffunc_ggiBufTie BUF_Stubs_ggiBufTie;
-Buffunc_ggiBuf_untie BUF_Stubs_ggiBuf_untie;
-Buffunc_ggiBufStrip BUF_Stubs_ggiBufStrip;
-Buffunc_ggiBuf_clad BUF_Stubs_ggiBuf_clad;
+Buffunc_ggiBufTie	BUF_Stubs_ggiBufTie;
+Buffunc_ggiBuf_untie	BUF_Stubs_ggiBuf_untie;
+Buffunc_ggiBufStrip	BUF_Stubs_ggiBufStrip;
+Buffunc_ggiBuf_clad	BUF_Stubs_ggiBuf_clad;
+
+ggifunc_getapi		BUF_Stubs_getapi;
+
 
 /*-* Structure holding private data. */
 

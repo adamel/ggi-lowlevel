@@ -38,19 +38,25 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 /*-* API Implementation */
 
 int BUF_Stubs_ggiBufTie(ggi_visual *vis, 
-			ggiGA_resource_handle handle, ggiBuf_t *res) {
-	printf("Function BUF_Stubs_ggiBufTie(ggi_visual *vis, handle, ggiBuf_t *res) called.\n");
+			ggiGA_resource_handle handle,
+			ggiBuf_t *res)
+{
+	BUFDPRINT("Function BUF_Stubs_ggiBufTie(ggi_visual *vis,
+		handle, ggiBuf_t *res) called.\n");
 	return(0);
-}
+}	/* BUF_Stubs_ggiBufTie */
 
 
-int BUF_Stubs_ggiBuf_untie(ggi_visual *vis, ggiBuf_t *buf) {
-	printf("Function BUF_Stubs_ggiBuf_untie(ggi_visual *vis, ggiBuf_t *buf) called.\n");
+int BUF_Stubs_ggiBuf_untie(ggi_visual *vis, ggiBuf_t *buf)
+{
+	BUFDPRINT("Function BUF_Stubs_ggiBuf_untie(ggi_visual *vis,
+			ggiBuf_t *buf) called.\n");
 	return(0);
-}
+}	/* BUF_Stubs_ggiBuf_untie */
 
 
-int BUF_Stubs_ggiBufStrip(ggi_visual *vis) {
+int BUF_Stubs_ggiBufStrip(ggi_visual *vis)
+{
 	bufpriv *priv;
 	priv = LIBGGI_BUFEXT(vis);
 	
@@ -61,15 +67,46 @@ int BUF_Stubs_ggiBufStrip(ggi_visual *vis) {
                                sizeof(struct ggi_visual_opdraw));
 		free(priv->old_opdraw);
 		priv->is_clad = 0;
-	}
+	}	/* if */
+
 	return(0);
-} /* BUF_Stubs_ggiBufStrip */
+}	/* BUF_Stubs_ggiBufStrip */
+
+
+int BUF_Stubs_getapi(ggi_visual_t vis,int num, char *apiname ,char *arguments)
+{
+
+	/* We call libggi's getapi function to not break it.
+	 */
+	LIBGGI_BUFEXT(vis)->getapi(vis, num, apiname, arguments);
+
+	*arguments = '\0';
+	switch (num) {
+		case 0:
+			strcpy(apiname  ,"display-stubs");
+			return 0;
+		case 1:
+			strcpy(apiname ,"generic-stubs");
+			return 0;
+		case 2:
+			strcpy(apiname ,"generic-color");
+			return 0;
+		case 3:
+			sprintf(apiname, "generic-linear-%d",
+				GT_SIZE(LIBGGI_MODE(vis)->graphtype));
+			return 0;
+	}	/* switch */
+
+	return -1;
+}	/* BUF_Stubs_getapi */
+
 
 
 /* TODO: move this to a better place, perhaps even GGI internal core. */
 #define GETAPI_FSTR_GIVE_PIXFMT 1
 #define GETAPI_FSTR_ALPHA_USED  2
-static void getapi_fstr (ggi_visual *vis, char* str, int flags) {
+static void getapi_fstr (ggi_visual *vis, char* str, int flags)
+{
 
 	if (flags & GETAPI_FSTR_GIVE_PIXFMT) {
 		char alpha_or_pad, *ptr;
@@ -100,11 +137,13 @@ static void getapi_fstr (ggi_visual *vis, char* str, int flags) {
 				       );
 			if (!idx) break;
 			idx--;
-		}
+		}	/* while */
 		*ptr = '\0';
-	}
+	}	/* if */
 	else sprintf(str, "%d", GT_SIZE(LIBGGI_GT(vis)));
-}
+}	/* getapi_fstr */
+
+
 
 int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags, 
 			  int numbufs, ggiBuf_t *bufs, ggiBuf_t *res) {
