@@ -397,7 +397,7 @@ int ggiOvlDestroyOvl(ggiOvl_t *ovl)
 	ggiGA_resource_handle handle_carb = NULL;
 	ggiGA_resource_handle handle_motor = NULL;
 	ggi_visual_t vis;
-	int rc;
+	int rc = 0;
 
 #warning TODO
 
