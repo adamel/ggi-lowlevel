@@ -1,6 +1,0 @@
-<reference id="libbuf-api"><title>LibBuf API</title>
-&libbuf-api-control;
-&libbuf-api-alloc;
-&libbuf-api-gc;
-&libbuf-api-access;
-</reference>
