@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
+/* $Id$
 ******************************************************************************
 
    Demo of the LibGGIMisc extension.
@@ -172,9 +172,11 @@ int main(void)
 	  if (cy > height - incy) {
 	    cy = 0; 
 	    cx += inc;
+	    ggiFlush(vis);
 	  }
 	  ggUSleep(100);
         }
+        ggiGetc(vis);
 	free(str);
 
 	/* Detach the LibGGIMisc extension from visual */
