@@ -46,9 +46,9 @@ static int do_demo(ggi_visual_t vis)
 	ggiGA_resource_list reqlist = NULL;
 	ggiGA_resource_list reslist = NULL;
 
-	ggiGAClearMotorProperties(&props_motor);
-	ggiGAClearCarbProperties(&props_carb);
-	ggiGAClearTankProperties(&props_tank);
+	ggiOvlClearMotorProperties(&props_motor);
+	ggiOvlClearCarbProperties(&props_carb);
+	ggiOvlClearTankProperties(&props_tank);
 
 	props_motor.sub.motor.grid_start.x =
 	props_motor.sub.motor.grid_start.y = 0;

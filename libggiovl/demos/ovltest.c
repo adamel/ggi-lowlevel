@@ -52,9 +52,9 @@ static int do_demo(ggi_visual_t vis)
 	ggiGA_resource_handle sprite_cursor_carb = NULL;
 
 
-	ggiGAClearMotorProperties(&props_motor);
-	ggiGAClearTankProperties(&props_tank);
-	ggiGAClearCarbProperties(&props_carb);
+	ggiOvlClearMotorProperties(&props_motor);
+	ggiOvlClearTankProperties(&props_tank);
+	ggiOvlClearCarbProperties(&props_carb);
 
 
 	printf("call ggiGAAddSimpleMode...");
