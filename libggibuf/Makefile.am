@@ -7,4 +7,4 @@ ggiconfdata_DATA = libggibuf.conf
 
 DISTCLEANFILES = libggibuf.conf
 
-EXTRA_DIST = autogen.sh
+EXTRA_DIST = autogen.sh checkversion.sh
