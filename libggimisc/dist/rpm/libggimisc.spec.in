@@ -68,6 +68,9 @@ gmake
 
 
 %changelog
+* Sat Aug 25 2001 Christoph Egger <Christoph_Egger@t-online.de>
+- added missing man9 files
+
 * Tue Aug 21 2001 Thayne Harbaugh <thayne@plug.org>
 - initial libggimisc.spec
 
