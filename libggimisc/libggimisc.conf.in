@@ -11,3 +11,6 @@ display-svga-ggimisc		display/svgalib_ggimisc.@DLLEXT@
 display-svgalib-ggimisc		display/svgalib_ggimisc.@DLLEXT@
 display-x-ggimisc		display/x_ggimisc.@DLLEXT@
 display-directx-ggimisc		display/directx_ggimisc.@DLLEXT@
+
+# Stubs library - code for pseudo targets goes here
+generic-pseudo-stubs-ggimisc	display/pseudo_stubs_ggimisc.@DLLEXT@

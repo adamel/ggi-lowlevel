@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.19 2004/04/25 20:19:21 pekberg Exp $
+dnl $Id: configure.in,v 1.20 2004/04/26 10:44:58 pekberg Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -156,7 +156,7 @@ fi
 dnl ========================================================================
 dnl - Checks for target-specific libraries and headers
 
-DISPLAYSUBDIRS=""
+DISPLAYSUBDIRS="pseudo_stubs"
 
 dnl Check for the function 'vga_init' in the 'vga' library.
 dnl If not found we disable the "svgalib" target.
@@ -295,6 +295,7 @@ include/ggi/Makefile
 include/ggi/internal/Makefile
 ggimisc/Makefile
 display/Makefile
+display/pseudo_stubs/Makefile
 display/X/Makefile
 display/svgalib/Makefile
 display/fbdev/Makefile
