@@ -38,7 +38,7 @@
 #define _GGI_GGIMISC_INT_H
 
 #include <ggi/internal/internal.h>
-#include "misc.h"
+#include <ggi/misc.h>
 
 __BEGIN_DECLS
 
@@ -58,12 +58,15 @@ typedef int (ggiMiscfunc_SetSplitline)(ggi_visual *vis, int y);
 
 
 typedef struct ggiMiscpriv {
+
   /*-* API function pointers */
 	ggiMiscfunc_WaitRayPos *waitraypos;
 	ggiMiscfunc_GetRayPos *getraypos;
 	ggiMiscfunc_SetSplitline *setsplitline;
+
   /*-* Other structure members */
-	void* priv;
+	void *priv;
+
 } ggiMiscpriv;
 
 /* Used to access the ggimiscpriv structure for a particular visual. */
