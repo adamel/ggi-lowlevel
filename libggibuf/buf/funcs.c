@@ -91,6 +91,8 @@ ggiBuf_t ggiBufCreateZ(ggi_visual_t vis, ggiBuf_t forthis,
       result->bg_val = 0 - (1 << (depth - 2));
     }
     result->type = GA_RT_BUFFER_ZBUFFER;
+    result->depth = depth;
+    fprintf(stderr, "point a depth = %d\n", depth);
     return result;
   }
 

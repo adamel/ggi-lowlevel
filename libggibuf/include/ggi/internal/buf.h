@@ -100,7 +100,8 @@ struct ggiBuf {
 int ggiBuf_untie(ggi_visual *vis, ggiBuf_t *buf);
 int ggiBuf_clad(ggi_visual *vis, int flags, int numbufs, 
 		ggiBuf_t *bufs, ggiBuf_t *res);
-
+/* Values for ggiBuf_clad's flags parameter */
+#define BUF_CLAD_VISUAL		0x0001
 
 /* Exported variables */
 #ifdef BUILDING_LIBBUF
@@ -126,6 +127,8 @@ typedef struct Bufpriv {
   Buffunc_ggiBufTie *tie;
 
   /*-* Other structure members */
+	int is_clad;
+	struct ggi_visual_opdraw * old_opdraw;
   ggiBuf_t abuf; /* We are clad with this Alpha buffer */
   struct ggi_bufgc abuf_gc; /* hw state kept here. */
   ggiBuf_t zbuf; /* We are clad with this Z buffer */

@@ -164,6 +164,8 @@ int ggiBufAttach(ggi_visual_t vis)
 		memset(LIBGGI_BUFEXT(vis), 0, sizeof(Bufpriv));
 
 		/*-* Apply initial values */
+		LIBGGI_BUFEXT(vis)->is_clad = 0;
+		LIBGGI_BUFEXT(vis)->old_opdraw = NULL;
 		LIBGGI_BUFEXT(vis)->abuf = NULL;
 		LIBGGI_BUFEXT(vis)->zbuf = NULL;
 
@@ -179,10 +181,18 @@ int ggiBufAttach(ggi_visual_t vis)
  */
 int ggiBufDetach(ggi_visual_t vis)
 {
-	printf("LibBuf: BufDetach(%p) called\n", vis);
-
+	Bufpriv *priv;
+	
+	priv = LIBGGI_BUFEXT(vis);
+	if (priv->old_opdraw != NULL) {
+		if (priv->is_clad)
+		/* Restore the visual's drawing primitives. */
+			memcpy(vis->opdraw, priv->old_opdraw, 
+			       sizeof(struct ggi_visual_opdraw));
+		free(priv->old_opdraw);
+	}
 	return ggiExtensionDetach(vis, _BufID);
-}
+}	/* ggiBufDetach */
 
 /* This should be included by exactly _one_ file in each extension library. */
 #include <ggi/internal/ggilibinit.h>

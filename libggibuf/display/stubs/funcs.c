@@ -53,52 +53,135 @@ int BUF_Stubs_ggiBuf_untie(ggi_visual *vis, ggiBuf_t *buf) {
 
 
 int BUF_Stubs_ggiBufStrip(ggi_visual *vis) {
-	printf("Function BUF_Stubs_ggiBufStrip(ggi_visual *vis) called.\n");
+	Bufpriv *priv;
+	priv = LIBGGI_BUFEXT(vis);
+	
+	if (priv->old_opdraw != NULL) {
+		if (priv->is_clad)
+			/* Restore the visual's drawing primitives. */
+			memcpy(vis->opdraw, priv->old_opdraw, 
+                               sizeof(struct ggi_visual_opdraw));
+		free(priv->old_opdraw);
+		priv->is_clad = 0;
+	}
 	return(0);
+} /* BUF_Stubs_ggiBufStrip */
+
+
+/* TODO: move this to a better place, perhaps even GGI internal core. */
+#define GETAPI_FSTR_GIVE_PIXFMT 1
+#define GETAPI_FSTR_ALPHA_USED  2
+static void getapi_fstr (ggi_visual *vis, char* str, int flags) {
+
+	if (flags & GETAPI_FSTR_GIVE_PIXFMT) {
+		char alpha_or_pad, *ptr;
+		ggi_pixelformat *pixfmt;
+		int idx;
+
+		pixfmt = LIBGGI_PIXFMT(vis);
+		alpha_or_pad = (flags & GETAPI_FSTR_ALPHA_USED) ? 'a' : 'p';
+		idx = pixfmt->depth - 1;
+		if (idx > 31) return; /* paranoia never hurts. */
+		ptr = str + sprintf(str, "generic-linear-");
+
+		while (1) {
+			switch(pixfmt->bitmeaning[idx-1] & ~0xff) {
+			      case GGI_BM_TYPE_COLOR | GGI_BM_SUB_RED:
+				*(ptr++) = 'r';
+			      case GGI_BM_TYPE_COLOR | GGI_BM_SUB_GREEN:
+				*(ptr++) = 'g';
+			      case GGI_BM_TYPE_COLOR | GGI_BM_SUB_BLUE:
+				*(ptr++) = 'b';
+			      case GGI_BM_TYPE_ATTRIB | GGI_BM_SUB_ALPHA:
+				*(ptr++) = alpha_or_pad;
+			      default:
+				*(ptr++) = 'p';
+			}
+			ptr += sprintf(ptr, "%d", 
+				       256-(pixfmt->bitmeaning[idx-1] & ~0xff)
+				       );
+			if (!idx) break;
+			idx--;
+		}
+		*ptr = '\0';
+	}
+	else {
+		int size;
+		size = GT_SIZE(LIBGGI_GT(vis));
+		if (GT_SCHEME(LIBGGI_GT(vis)) == GT_TEXT) {
+			sprintf(str, "generic-text-%d", size);
+			return;
+		}
+		else {
+			sprintf(str, "generic-linear-%d", size);
+		}
+	}
 }
 
+int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags, 
+			  int numbufs, ggiBuf_t *bufs, ggiBuf_t *res) {
 
-int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags, int numbufs, ggiBuf_t *bufs, ggiBuf_t *res) {
+	int err, idx;
 
-  int err, idx, have_z, have_a;
+	if (flags & BUF_CLAD_VISUAL) {
+		Bufpriv *priv;
+		char fstr[150], zstr[5], astr[5];
+		priv = LIBGGI_BUFEXT(vis);
+		fstr[0] = zstr[0] = astr[0] = '\0';
 
-  /* Normally we would check the flags, but we are only implementing the
-     main framebuffer for proof-of-concept */
+		/* Save the current set of primitives. */
+		if (priv->old_opdraw == NULL) {
+			priv->old_opdraw = 
+				calloc(1, sizeof(struct ggi_visual_opdraw));
+			if (priv->old_opdraw == NULL) return GGI_EFATAL;
+		}	/* if */
+		memcpy(priv->old_opdraw, vis->opdraw, sizeof(*vis->opdraw));
 
-  /* kill off the vanilla GGI primitives (we'd save them but I'm in a hurry) 
-    and put the braindead stubs in. */
-  err = _ggiOpenDL(vis, "generic-stubs", NULL, NULL);
-  if (err) {
-    fprintf(stderr,"display-memory: Can't open generic-stubs");
-    return GGI_EFATAL;
-  } else {
-    GGIDPRINT_LIBS("Success in loading generic stubs\n");
-  }
-  have_a = have_z = 0;
-  for (idx = 0; idx < numbufs; idx++) {
-    if (bufs[idx]->type == GA_RT_BUFFER_ZBUFFER) {
-      have_z++;
-      LIBGGI_BUFEXT(vis)->zbuf = bufs[idx];
-    }
-    if (bufs[idx]->type == GA_RT_BUFFER_ABUFFER) have_a++;
-  }
-  if (have_a && have_z) {
-    return GGI_EFATAL;
-  }
-  else if (have_z) {
-    /* Normally we'd construct a string from bitdepth. */
-    err = _ggiOpenDL(vis, "linear-16-z8", NULL, NULL);
-    if (err) {
-      fprintf(stderr,"display-memory: Can't open linear-1-z8");
-      return GGI_EFATAL;
-    } else {
-      GGIDPRINT_LIBS("Success in loading rgba-z\n");
-    }
-  }
-
-  else { return GGI_EFATAL; }
-  
-
+		/* kill off the vanilla GGI primitives and put stubs in. */
+		err = _ggiOpenDL(vis, "generic-stubs", NULL, NULL);
+		if (err) {
+			fprintf(stderr,"LibBuf: Can't open generic-stubs");
+			return GGI_EFATAL;
+		} else {
+			GGIDPRINT_LIBS("Success in loading generic stubs\n");
+		}
+		for (idx = 0; idx < numbufs; idx++) {
+			if (bufs[idx]->type == GA_RT_BUFFER_ZBUFFER) {
+				sprintf(zstr, "-z%d", bufs[idx]->depth);
+				LIBGGI_BUFEXT(vis)->zbuf = bufs[idx];
+			}
+			if (bufs[idx]->type == GA_RT_BUFFER_ABUFFER) {
+				if (0 /* TODO:test for alpha in pixel */) {
+					getapi_fstr(vis, fstr,
+						    GETAPI_FSTR_GIVE_PIXFMT |
+						    GETAPI_FSTR_ALPHA_USED);
+				}
+				else {
+					sprintf(astr,"-a%d",bufs[idx]->depth);
+					getapi_fstr(vis, fstr,
+						    GETAPI_FSTR_GIVE_PIXFMT);
+					LIBGGI_BUFEXT(vis)->abuf = bufs[idx];
+				}
+			}
+		}
+		if (*fstr == '\0') getapi_fstr(vis, fstr, 0);
+		if (*fstr == '\0') return GGI_EFATAL;
+		sprintf(fstr, "%s%s%s", fstr, astr, zstr);
+		err = _ggiOpenDL(vis, fstr, NULL, NULL);
+		if (err) {
+			fprintf(stderr,"LibBuf: Can't open %s", fstr);
+			return GGI_EFATAL;
+		} else {
+			GGIDPRINT_LIBS("Success in loading %s\n", fstr);
+			return 0;
+		}
+		return GGI_EFATAL;
+	}
+	else {
+	  /* TODO: Clad other buffers */
+	  return GGI_EFATAL;
+	}
+	
 	return(0);
 }
 

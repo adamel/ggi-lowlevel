@@ -32,8 +32,6 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		   const char *args, void *argptr, uint32 *dlret)
 {
-	printf("LibBuf: GGIopen(%p, %p, %s, %p, %p) called for Stubs_Buf sublib\n",
-	       vis, dlh, args ? args : "(NULL)", argptr, dlret);
 
 	/*-* Initialize target-private data structure */
 
@@ -52,10 +50,8 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
-	printf("LibBuf: GGIdlclose(%p, %p) called for StubsBuf sublib\n", vis, dlh);
 
 	/*-* Free target-private structure */
-
 
 	return 0;
 }
