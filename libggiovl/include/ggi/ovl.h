@@ -1,0 +1,137 @@
+/*
+******************************************************************************
+
+   LibOVL: extension API header file
+
+   Copyright (C) 2001 Christoph Egger   [Christoph_Egger@t-online.de]
+
+   Permission is hereby granted, free of charge, to any person obtaining a
+   copy of this software and associated documentation files (the "Software"),
+   to deal in the Software without restriction, including without limitation
+   the rights to use, copy, modify, merge, publish, distribute, sublicense,
+   and/or sell copies of the Software, and to permit persons to whom the
+   Software is furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+   THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+   IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+   CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+******************************************************************************
+*/
+
+#ifndef _GGI_OVL_H
+#define _GGI_OVL_H
+
+#ifndef _GGI_INTERNAL_GII_H
+#include <ggi/ggi.h>
+#endif
+
+__BEGIN_DECLS
+
+#include <ggi/galloc.h>
+
+/* Extension management
+ */
+int ggiOvlInit(void);
+int ggiOvlExit(void);
+
+int ggiOvlAttach(ggi_visual_t vis, ggiGA_resource_list *reqlist);
+int ggiOvlDetach(ggi_visual_t vis);
+
+
+/* Structure
+ */
+
+#ifdef HAVE_STRUCT_OVL
+typedef struct ggiOvl *ggiOvl_t;
+#else
+struct ggiOvl { };
+
+typedef struct ggiOvl *ggiOvl_t;
+#endif
+
+
+/* API functions
+ */
+
+
+int ggiOvlAddSprite(ggiGA_resource_list *reqlist,
+		struct GA_ResourceProperties *props,
+		enum GA_resource_type type,
+		ggiGA_resource_handle *handle);
+
+int ggiOvlAddVideo(ggiGA_resource_list *reqlist,
+		struct GA_ResourceProperties *props,
+		enum GA_resource_type type,
+		ggiGA_resource_handle *handle);
+
+int ggiOvlAddWindow(ggiGA_resource_list *reqlist,
+		struct GA_ResourceProperties *props,
+		enum GA_resource_type type,
+		ggiGA_resource_handle *handle);
+
+
+ggiOvl_t ggiOvlTie(ggiGA_resource_handle handle);
+
+int ggiOvlUntie(ggiOvl_t *ovl);
+
+
+
+
+ggiOvl_t ggiOvlCreateSprite(ggi_visual_t vis,
+			    struct GA_ResourceProperties *props,
+			    enum GA_resource_type type);
+
+int ggiOvlDestroySprite(ggiOvl_t *ovl);
+
+
+ggiOvl_t ggiOvlCreateVideo(ggi_visual_t vis,
+			    struct GA_ResourceProperties *props,
+			    enum GA_resource_type type);
+
+int ggiOvlDestroyVideo(ggiOvl_t *ovl);
+
+
+ggiOvl_t ggiOvlCreateWindow(ggi_visual_t vis,
+			    struct GA_ResourceProperties *props,
+			    enum GA_resource_type type);
+
+int ggiOvlDestroyWindow(ggiOvl_t *ovl);
+
+
+ggiGA_resource_handle ggiOvlGetHandle(ggiOvl_t ovl);
+
+
+
+/* Set the given image (vis) to the ovl-area with grabbing the image
+ * from a visual at pos (x,y)
+ */
+int ggiOvlSetImage(ggiOvl_t ovl, ggi_visual_t vis,
+			int x, int y, unsigned char *alpha);
+
+
+/* moves the ovl-area to (x,y), where (x,y) is the top-left corner
+ * of the ovl-area. If the overlay must be positioned on a "snap to"
+ * grid, then the actual coordinates used will be rounded down to
+ * nearest coordinates that fit on the grid.
+ */
+int ggiOvlMove(ggiOvl_t ovl, int x, int y);
+
+
+/* shows/hides the ovl-area
+ */
+int ggiOvlShow(ggiOvl_t ovl);
+int ggiOvlHide(ggiOvl_t ovl);
+int ggiOvlIsHidden(ggiOvl_t ovl);
+
+
+__END_DECLS
+
+#endif /* _GGI_OVL_H */

@@ -1,0 +1,19 @@
+				==================		Updated:
+				LibOVL extension		20010317
+				==================
+
+Introduction
+============
+
+LibOVL is a LibGGI extension meant to act access to overlay resources like
+hardware-sprites, YUV-windows and others. It uses libGAlloc in order to
+get the best out of the used target.
+
+
+GGI resources
+=============
+
+Web site: http://www.ggi-project.org/
+FTP site: ftp://ftp.ggi-project.org/pub/ggi
+
+Christoph Egger		[Christoph_Egger@t-online.de]

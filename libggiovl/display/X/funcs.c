@@ -1,0 +1,390 @@
+/*
+******************************************************************************
+
+   OVL implementation for X target - API functions.
+
+   Copyright (C) 2001	Christoph Egger	[Christoph_Egger@t-online.de]
+
+   Permission is hereby granted, free of charge, to any person obtaining a
+   copy of this software and associated documentation files (the "Software"),
+   to deal in the Software without restriction, including without limitation
+   the rights to use, copy, modify, merge, publish, distribute, sublicense,
+   and/or sell copies of the Software, and to permit persons to whom the
+   Software is furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+   THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+   IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+   CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+******************************************************************************
+*/
+
+#include <stdio.h>
+#include <math.h>
+
+#include "xovl.h"
+
+#include <ggi/display/xcommon.h>
+#include <ggi/display/x.h>
+
+#include <X11/X.h>
+
+#include <ggi/ggi.h>
+
+
+
+
+int OVL_X_tie(ggiOvl_t ovl, ggiGA_resource_handle handle)
+{
+	int rc = GALLOC_OK;
+
+	if (ovl == NULL) return GGI_EARGINVAL;
+	if (handle == NULL) return GGI_EARGINVAL;
+
+
+	switch (ovl->res_type & GA_RT_TYPE_MASK) {
+	case GA_RT_SPRITE:
+		{
+		struct xovl_Sprite *sprite = NULL;
+
+		sprite = malloc(sizeof(struct xovl_Sprite));
+		if (!sprite) return GGI_ENOMEM;
+		ovl->Ovltype.sprite.target = (void *)sprite;
+
+		sprite->sprite = ggiGAGetPriv(handle);
+		LIB_ASSERT(sprite->sprite != NULL);
+		if (!sprite->sprite) {
+			free(sprite);
+			rc = GALLOC_EFAILED;
+			break;
+		}	/* if */
+
+		rc = GALLOC_OK;
+		break;
+		}
+
+	case GA_RT_WINDOW:
+		{
+		struct xovl_Window *window = NULL;
+
+		window = malloc(sizeof(struct xovl_Window));
+		if (!window) return GGI_ENOMEM;
+		ovl->Ovltype.window.target = (void *)window;
+
+		window->window = ggiGAGetPriv(handle);
+		LIB_ASSERT(window->window != NULL);
+		if (!window->window) {
+			free(window);
+			rc = GALLOC_EFAILED;
+			break;
+		}	/* if */
+
+		rc = GALLOC_OK;
+		break;
+		}
+
+	case GA_RT_VIDEO:
+		{
+		struct xovl_Video *video = NULL;
+
+		video = malloc(sizeof(struct xovl_Video));
+		if (!video) return GGI_ENOMEM;
+		ovl->Ovltype.video.target = (void *)video;
+
+		video->video = ggiGAGetPriv(handle);
+		LIB_ASSERT(video->video != NULL);
+		if (!video->video) {
+			free(video);
+			rc = GALLOC_EFAILED;
+			break;
+		}	/* if */
+
+		rc = GALLOC_OK;
+		break;
+		}
+	}	/* switch */
+
+	return rc;
+}	/* OVL_X_tie */
+
+
+
+int OVL_X_setimage(ggiOvl_t ovl, ggi_visual_t vis,
+		int x, int y, unsigned char *alpha)
+{
+	ggi_xwin_common *priv = NULL;
+	priv = LIBGGI_PRIVATE(ovl->vis);
+
+
+	fprintf(stderr, "libOVL:%s:%s:%i: enter\n",
+		__FILE__,__PRETTY_FUNCTION__,__LINE__);
+
+
+	switch (ovl->res_type & GA_RT_TYPE_MASK) {
+	case GA_RT_SPRITE:
+
+		switch (ovl->res_type & GA_RT_SUBTYPE_MASK) {
+		case (GA_RT_SPRITE_DONTCARE & GA_RT_SUBTYPE_MASK):
+
+#warning TODO: Handle dontcare
+			break;
+
+		case (GA_RT_SPRITE_POINTER & GA_RT_SUBTYPE_MASK):
+			{
+			XColor fg, bg;
+			ggi_color fg_col, bg_col;
+			Pixmap source, mask;
+
+			int xx, yy;
+
+			struct xovl_Sprite *sprite;
+			char *pix_buf = NULL;
+
+
+			pix_buf = (char *)malloc(ovl->w * ovl->h);
+			if (!pix_buf) return GGI_ENOMEM;
+
+			sprite = (struct xovl_Sprite *)
+					ovl->Ovltype.sprite.target;
+
+			fprintf(stderr, "sprite-size: (%i,%i)\n",
+				ovl->w, ovl->h);
+
+
+			for (yy = 0; yy < ovl->h; yy++) {
+				for (xx = 0; xx < ovl->w; xx++) {
+					int i;
+					ggi_color col;
+					ggi_pixel pix;
+
+					ggiGetPixel(vis, x+xx,y+yy, &pix);
+					ggiUnmapPixel(vis, pix, &col);
+
+				        /* NB: This formula is not very good...
+					 */
+				        pix = (col.r*82 +
+						col.g*124 +
+						col.b*50) / 256;
+
+					pix = (int)rint((double)(pix / 65536.0f));
+					LIB_ASSERT(pix == 0 || pix == 1);
+
+					i = yy * ovl->w + xx;
+
+					pix_buf[i] = pix;
+				}	/* for */
+			}	/* for */
+
+
+			/* When this fails, then something
+			 * is wrong in libGAlloc
+			 */
+			XFreeCursor(priv->x.display,
+				sprite->sprite->cursor);
+
+			fg.pixel = LIBGGI_GC_FGCOLOR(vis);
+			bg.pixel = LIBGGI_GC_BGCOLOR(vis);
+
+			ggiUnmapPixel(vis, fg.pixel, &fg_col);
+			ggiUnmapPixel(vis, bg.pixel, &bg_col);
+
+			fg.red = fg_col.r;
+			fg.green = fg_col.g;
+			fg.blue = fg_col.b;
+			fg.flags = DoRed | DoGreen | DoBlue;
+
+			bg.red = bg_col.r;
+			bg.green = bg_col.g;
+			bg.blue = bg_col.b;
+			bg.flags = DoRed | DoGreen | DoBlue;
+
+#if 0
+			source = XCreatePixmapFromBitmapData(
+					priv->x.display,
+					priv->window,
+					(signed char *)pix_buf,
+					ovl->w, ovl->h,
+					fg.pixel, bg.pixel,
+					priv->visual.depth);
+#else
+			source = XCreateBitmapFromData(
+					priv->x.display,
+					priv->window,
+					(signed char *)pix_buf,
+					ovl->w, ovl->h);
+#endif
+
+			if (alpha == NULL) {
+				mask = None;
+			} else {
+				mask = XCreateBitmapFromData(
+					priv->x.display,
+					priv->window,
+					(signed char *)alpha,
+					ovl->w, ovl->h);
+			}	/* if */
+
+			sprite->sprite->cursor = XCreatePixmapCursor(
+				priv->x.display,
+				source, mask,
+				&fg, &bg, 0, 0);
+
+			if (!ggiOvlIsHidden(ovl)) {
+				XDefineCursor(priv->x.display,
+					priv->window,
+					sprite->sprite->cursor);
+			}	/* if */
+
+
+			if (mask != None) {
+				XFreePixmap(priv->x.display, mask);
+			}	/* if */
+
+			XFreePixmap(priv->x.display, source);
+			free(pix_buf);
+
+			return GALLOC_OK;
+			}
+
+		case (GA_RT_SPRITE_CURSOR & GA_RT_SUBTYPE_MASK):
+			{
+			struct xovl_Sprite *sprite;
+
+			sprite = (struct xovl_Sprite *)
+					ovl->Ovltype.sprite.target;
+
+			/* When this fails, then something
+			 * is wrong in libGAlloc
+			 */
+			XFreeCursor(priv->x.display,
+				sprite->sprite->cursor);
+
+			/* Only Xlib has access to the font-structure
+			 * in ggi_xlib_priv, so the X-target has a less
+			 * flexible sprite-cursor.
+			 */
+			sprite->sprite->cursor = XCreateFontCursor(
+					priv->x.display, CursorShape);
+
+			if (!ggiOvlIsHidden(ovl)) {
+				XDefineCursor(priv->x.display,
+					priv->window,
+					sprite->sprite->cursor);
+			}	/* if */
+
+			return GALLOC_OK;
+			}
+
+		case (GA_RT_SPRITE_SPRITE & GA_RT_SUBTYPE_MASK):
+			/* true hw-sprites are not supported by X :-( */
+			return GALLOC_EUNAVAILABLE;
+
+		}	/* switch */
+
+	case GA_RT_WINDOW:
+		/* nothing todo here for this resource.
+		 * The user takes care about its content.
+		 */
+		return GALLOC_OK;
+
+	case GA_RT_VIDEO:
+
+#warning FIXME: What should we do here?
+
+		return GALLOC_EUNAVAILABLE;
+
+	}	/* switch */
+
+	return GALLOC_EFAILED;
+}	/* OVL_X_setimage */
+
+
+
+static int display(ggiOvl_t ovl)
+{
+	int rc = GALLOC_OK;
+
+	switch (ovl->res_type & GA_RT_TYPE_MASK) {
+	case GA_RT_SPRITE:
+
+		rc = sprite_show(ovl);
+		break;
+
+	default:
+		return GALLOC_EFAILED;
+	}	/* switch */
+
+	return rc;
+}	/* display */
+
+
+int OVL_X_move(ggiOvl_t ovl, int x, int y)
+{
+	int rc = GALLOC_OK;
+
+	if (x == ovl->x && y == ovl->y) {
+		return rc;	/* It's already there */
+	}	/* if */
+
+	ovl->x = x;
+	ovl->y = y;
+
+	if (ovl->hidecount != 0) {
+		return rc;	/* It's hidden */
+	}	/* if */
+
+
+	rc = display(ovl);
+
+	return rc;
+}	/* OVL_X_move */
+
+
+
+int OVL_X_show(ggiOvl_t ovl)
+{
+	int rc = GALLOC_OK;
+
+	if (ovl->hidecount > 0) {
+		ovl->hidecount--;
+	}	/* if */
+
+	if (ovl->hidecount != 0) {
+		return rc;	/* still hidden */
+	}	/* if */
+
+
+	rc = display(ovl);
+
+	return rc;
+}	/* OVL_X_show */
+
+
+
+int OVL_X_hide(ggiOvl_t ovl)
+{
+	int rc = GALLOC_OK;
+
+	if (ovl->hidecount == 0) {
+
+		switch (ovl->res_type & GA_RT_TYPE_MASK) {
+		case GA_RT_SPRITE:
+
+			rc = sprite_hide(ovl);
+			break;
+
+		default:
+			break;
+		}	/* switch */
+
+	}	/* if */
+
+	ovl->hidecount++;
+	return rc;
+}	/* OVL_X_hide */

@@ -1,0 +1,10 @@
+# Mapping file for suggest-strings to libraries
+.root: @ggi_libdir@/ggi/ovl
+#
+# suggest_name			library_name			versions
+# ------------			------------------------	--------
+# Displays
+
+display-x-ovl			display/X_ovl.@DLLEXT@
+#display-xlib-ovl		display/Xlib_ovl.@DLLEXT@
+#display-my-ovl			display/my_ovl.@DLLEXT@
