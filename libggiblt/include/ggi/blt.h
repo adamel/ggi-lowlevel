@@ -1,4 +1,4 @@
-/* $Id: blt.h,v 1.10 2004/09/18 12:18:39 cegger Exp $
+/* $Id: blt.h,v 1.11 2004/11/03 20:01:59 cegger Exp $
 ******************************************************************************
 
    LibBLT: extension API header file
@@ -72,7 +72,7 @@ typedef struct ggiBlt *ggiBlt_t;
 #define BLT_OP_ALPHABLT		0x00010004	/* Blt uses an alpha channel */
 #define BLT_OP_ZBLT		0x00010008	/* Blt uses a Z channel */
 #define BLT_OP_BUFBLT		0x00010010	/* source/dest is ggiBuf_t */
-#define BLT_OP_PAT		0x00010020	/* Blt tesslates */
+#define BLT_OP_PAT		0x00010020	/* Blt tesselates */
 #define BLT_OP_SRC2		0x00010040      /* Multi-source blit */
 /* TODO: This list is not complete for multi-source */
 
