@@ -1,4 +1,4 @@
-# $Id: Makefile.in,v 1.1 1998/09/20 01:31:23 marcus Exp $
+# $Id: Makefile.in,v 1.2 1998/09/26 18:42:38 marcus Exp $
 
 srcdir = @srcdir@
 top_srcdir = @top_srcdir@
@@ -52,7 +52,7 @@ install:: libggimisc.conf
 	ln -sf $(SONAME) $(INST_LIB)/libggimisc.$(DLLEXT)
 	$(INSTALL) -m 0644 misc.h $(INST_INCLUDE)/ext
 
-clean::
+basicclean::
 	$(RM) libggimisc.conf $(SHLIBGGI) $(SHLIBGGI_A) libggimisc.$(DLLEXT)
 
 distclean::
