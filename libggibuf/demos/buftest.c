@@ -33,6 +33,9 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 #include <ggi/buf.h>
 
 
+#include "testtime.inc"
+
+
 static void drawsquares(ggi_visual_t vis, ggiBuf_t z, ggiBuf_t a, 
 		 int x, int y, int w, int h,
 		 char *title)
@@ -151,6 +154,58 @@ static void drawthings (ggi_visual_t vis, ggiBuf_t z,
 		ggiDrawVLine(vis, (w + w * i / numobjs) / 2, (h - bh) / 2, bh);
 	}	/* for */
 }	/* drawthings */
+
+
+static void copybox(ggi_visual_t vis)
+{
+	int i;
+	int sx_5, sy_5;
+	int count;
+	ggi_mode mode;
+
+	ggiGetMode(vis, &mode);
+	sx_5 = mode.visible.x / 5;
+	sy_5 = mode.visible.y / 5;
+
+	count = 0;
+	TestStart();
+	while (TestTime() < 4) {
+		for (i=0; (i < sy_5) && (TestTime() < 4); i++) {
+			ggiCopyBox(vis, /* from */ sx_5*2, sy_5*2, sx_5*2, sy_5*2,
+					/* to */ sx_5*2, sy_5*2 - 1);
+			if (ggiKbhit(vis)) goto copybox_end;
+		}
+		count += i;
+		if (TestTime() >= 4) break;
+ 
+		for (i=0; (i < sx_5) && (TestTime() < 4); i++) {
+			ggiCopyBox(vis, /* from */ sx_5, sy_5, sx_5*2, sy_5*2,
+					/* to */ sx_5 - 1, sy_5);
+			if (ggiKbhit(vis)) goto copybox_end;
+		}
+		count += i;
+		if (TestTime() >= 4) break;
+
+		for (i=0; (i < sx_5) && (TestTime() < 4); i++) {
+			ggiCopyBox(vis, /* from */ 10, sy_5*2, sx_5*2, sy_5*2,
+					/* to */ 11, sy_5*2);
+			if (ggiKbhit(vis)) goto copybox_end;
+		}
+		count += i;
+		if (TestTime() >= 4) break;
+                
+		for (i=0; (i < sy_5) && (TestTime() < 4); i++) {
+			ggiCopyBox(vis, /* from */ sx_5, 0, sx_5*2, sy_5*2,
+					/* to */ sx_5, 1);
+			if (ggiKbhit(vis)) goto copybox_end;
+		}
+		count += i;
+	}
+  copybox_end:
+	printf("CopyBox(): %d boxes\n", count);
+
+	return;
+}	/* copybox */
 
 
 int main(void)
@@ -364,7 +419,9 @@ int main(void)
 	(void) ggiGetc(vis);
 
 
-	}
+	}	/* while */
+
+	copybox(vis);
 
 
  out:
