@@ -1,4 +1,4 @@
-man_MANS = libbuf.7 \
+man_MANS = libggibuf.7 \
 ggiBufAdd.3 ggiBufAddAlpha.3 ggiBufAddSwatch.3 \
 ggiBufAddZ.3 ggiBufAttach.3 ggiBufBuf2Buf.3 ggiBufBuf2Mem.3 \
 ggiBufClad.3 ggiBufCladVis.3 ggiBufClear.3 ggiBufConst2Buf.3 \
