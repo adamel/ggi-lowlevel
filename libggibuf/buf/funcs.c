@@ -146,6 +146,7 @@ int ggiBufSetGCFlags(ggiBuf_t buf, enum ggiBuf_flags flags)
 	       (LL_MATH_Z_DISPOSE << LL_MATH_ALTSHIFT)))
 	    goto badflag;
 	  mathgc->math = (flags & mathmask) | carb_p->sub.carb.must.math;
+	  mathgc->math |= (flags & BUF_PUTGET);
 	  break;
 	case GA_RT_BUFFER_ABUFFER:
 	  mathmask = BUF_BLENDTYPE_MASK | BUF_DISPOSE | BUF_BLEND_POSTDIV | 
@@ -156,6 +157,7 @@ int ggiBufSetGCFlags(ggiBuf_t buf, enum ggiBuf_flags flags)
 	  if ((carb_p->sub.carb.must.math & (~flags)) & mathmask) goto badflag;
 	  mathgc->math = (flags & mathmask) | carb_p->sub.carb.must.math;
 	  mathgc->math |= (flags & BUF_BLEND_ALT);
+	  mathgc->math |= (flags & BUF_PUTGET);
 	  break;
 	default:
 	  BUFDPRINT("Buffer not Alpha or Z, setflags not implemented yet.\n");
@@ -239,7 +241,7 @@ int ggiBufGetGCFlags(ggiBuf_t buf, enum ggiBuf_flags *flags)
 	 */
 	switch(ggiGAGetType(tank_h)) {
 	case GA_RT_BUFFER_ZBUFFER:
-	  mathmask = BUF_CMP_MASK | BUF_CMP_SIGNED;
+	  mathmask = BUF_PUTGET | BUF_CMP_MASK | BUF_CMP_SIGNED;
 	  *flags = mathgc->math & mathmask;
 	  
 	  if (mathgc->math & LL_MATH_Z_DISPOSE) *flags |= BUF_DISPOSE;
@@ -249,7 +251,7 @@ int ggiBufGetGCFlags(ggiBuf_t buf, enum ggiBuf_flags *flags)
 	case GA_RT_BUFFER_ABUFFER:
 	  mathmask = BUF_BLENDTYPE_MASK | BUF_CMP_MASK | BUF_CMP_SIGNED |
 	    (BUF_BLENDTYPE_MASK << BUF_ALTBLEND_SHIFT) | BUF_DISPOSE |
-	    (BUF_DISPOSE << BUF_TOGGLE_SHIFT);
+	    BUF_PUTGET | (BUF_DISPOSE << BUF_TOGGLE_SHIFT);
 	  *flags = mathgc->math & mathmask;
 	  break;
 	default:
