@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.17 2003/10/09 15:11:48 cegger Exp $
+dnl $Id: configure.in,v 1.18 2003/11/27 19:47:24 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -94,6 +94,7 @@ GGI_DLLEXT
 dnl ========================================================================
 dnl - Checks for library functions.
 
+AC_FUNC_ALLOCA
 AC_FUNC_VPRINTF
 AC_CHECK_FUNCS([strstr])
 
