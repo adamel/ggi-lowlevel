@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.21 2004/04/27 10:02:32 pekberg Exp $
+dnl $Id: configure.in,v 1.22 2004/05/06 06:30:21 pekberg Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -152,6 +152,7 @@ save_LDFLAGS="$LDFLAGS"
 LDFLAGS="$LDFLAGS -lgg $THREADLIBS"
 AC_CHECK_LIB(ggi,ggiInit,foo=bar,ggi_missing_part=yes)
 CC="$save_CC"
+LDFLAGS="$save_LDFLAGS"
 
 if test "$ac_cv_header_ggi_ggi_h" != "yes" -o \
         "$ggi_missing_part" = "yes" ; then
