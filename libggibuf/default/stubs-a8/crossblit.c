@@ -1,4 +1,4 @@
-/* $Id: crossblit.c,v 1.7 2003/12/12 20:44:53 cegger Exp $
+/* $Id: crossblit.c,v 1.8 2003/12/12 23:40:25 agraef Exp $
 ******************************************************************************
 
    Graphics library for GGI.
@@ -105,11 +105,11 @@ int GGI_stubs_a8_crossblit(ggi_visual * src, int sx, int sy, int w, int h,
 			dst->opcolor->unpackpixels(dst, dpix, dcol, w);
 			/* get the alpha values */
 			sstops->storage2mem(sststate, (size_t) sx,
-					    (size_t) (sy + y), 0, sa, 1, w,
-					    1);
+					    (size_t) (sy + y), 0, sa, 1,
+					    (size_t) (w), 1);
 			dstops->storage2mem(dststate, (size_t) dx,
-					    (size_t) (dy + y), 0, da, 1, w,
-					    1);
+					    (size_t) (dy + y), 0, da, 1,
+					    (size_t) (w), 1);
 			/* blend */
 			if (daflags & BUF_BLEND_POSTDIV)
 				switch (daflags & BUF_BLENDTYPE_MASK) {
@@ -329,7 +329,7 @@ int GGI_stubs_a8_crossblit(ggi_visual * src, int sx, int sy, int w, int h,
 			if (!(daflags & BUF_DISPOSE))
 				dstops->mem2storage(dststate, (size_t) dx,
 						    (size_t) (dy + y), 0,
-						    da, 1, w, 1);
+						    da, 1, (size_t)(w), 1);
 	} else
 		/* same for the case that src has no alpha buffer (use default 0xff
 		   value) */
@@ -341,8 +341,8 @@ int GGI_stubs_a8_crossblit(ggi_visual * src, int sx, int sy, int w, int h,
 			src->opcolor->unpackpixels(src, spix, scol, w);
 			dst->opcolor->unpackpixels(dst, dpix, dcol, w);
 			dstops->storage2mem(dststate, (size_t) dx,
-					    (size_t) (dy + y), 0, da, 1, w,
-					    1);
+					    (size_t) (dy + y), 0, da, 1,
+					    (size_t) (w), 1);
 			/* blend */
 			if (daflags & BUF_BLEND_POSTDIV)
 				switch (daflags & BUF_BLENDTYPE_MASK) {
@@ -559,7 +559,7 @@ int GGI_stubs_a8_crossblit(ggi_visual * src, int sx, int sy, int w, int h,
 			if (!(daflags & BUF_DISPOSE))
 				dstops->mem2storage(dststate, (size_t) dx,
 						    (size_t) (dy + y), 0,
-						    da, 1, w, 1);
+						    da, 1, (size_t)(w), 1);
 		}
 
 	free(spix);
