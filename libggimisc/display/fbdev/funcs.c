@@ -92,7 +92,7 @@ int GGIMISC_Fbdev_GetRayPos(ggi_visual *vis, sint32 *x, sint32 *y)
 	   GGI_RP_DOTS_ADJUSTED, GGI_RP_DOTS_RAW
 	   GGI_RP_RAW_ADJUSTED, GGI_RP_RAW
 
-	   On the fbdev side, the expension feilds in fb_vblank
+	   On the fbdev side, the expension field in fb_vblank
 	   are there by my plea, and hopefully will someday be used 
 	   in the future to specify just what is being returned in 
 	   the count variables.
