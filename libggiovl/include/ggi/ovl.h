@@ -147,20 +147,20 @@ ggiGA_resource_handle ggiOvlGetTankHandle	(ggiOvl_t ovl);
 int ggiOvlHide(ggiOvl_t ovl);
 int ggiOvlIsHidden(ggiOvl_t ovl);
 int ggiOvlShow(ggiOvl_t ovl);
-int ggiOvlSetPriority(ggiOvl_t ovl, int slot, int swap);
-int ggiOvlGetPriority(ggiOvl_t ovl, int *slot);
+int ggiOvlSetPriority(ggiOvl_t ovl, uint32 slot, int swap);
+int ggiOvlGetPriority(ggiOvl_t ovl, uint32 *slot);
 
 int ggiOvlSetPos(ggiOvl_t ovl, long x, long y);
 int ggiOvlMove(ggiOvl_t ovl, long x, long y);
 int ggiOvlGetPos(ggiOvl_t ovl, long *x, long *y);
 int ggiOvlSetSize(ggiOvl_t ovl, long w, long h);
 int ggiOvlGetSize(ggiOvl_t ovl, long *x, long *y);
-int ggiOvlSetZoom(ggiOvl_t ovl, long x, long y, long w, long h);
-int ggiOvlGetZoom(ggiOvl_t ovl, long *x, long *y);
+int ggiOvlSetZoom(ggiOvl_t ovl, long x, long y, long w, long h, int keep_ratio);
+int ggiOvlGetZoom(ggiOvl_t ovl, long *x, long *y, long *w, long *h);
 int ggiOvlSetVals(ggiOvl_t ovl, long x, long y, long w, long h,
 		  long zx, long zy, long zw, long zh);
 
-int ggiOvlSetCoordBase(ggiOvl_t ovl, unsigned int flags, x, y, sx, sy);
+int ggiOvlSetCoordBase(ggiOvl_t ovl, unsigned int flags);
 
 int ggiOvlSetFlags(ggiOvl_t, unsigned int flags);
 
