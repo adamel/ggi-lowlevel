@@ -1,4 +1,4 @@
-/* $Id: stubs-a8-lib.h,v 1.13 2003/12/12 20:25:20 cegger Exp $
+/* $Id: stubs-a8-lib.h,v 1.14 2003/12/12 23:40:25 agraef Exp $
 ******************************************************************************
 
    Inlines and typedefs for stubs version of emulated alpha/z support.
@@ -148,6 +148,231 @@ static inline ggi_pixel calc_pixel(ggi_visual * vis, int x, int y,
 				   0, &da, 1, 1, 1);
 	}
 	return d;
+}
+
+/* For copybox.c and crossblit.c */
+
+static inline size_t pack_size(ggi_visual * vis, int n)
+{
+    unsigned int bpp, r;
+    bpp = GT_SIZE(LIBGGI_MODE(vis)->graphtype);
+    r = ((bpp * n) % 8 > 0) ? 1 : 0;
+    return (bpp * n) / 8 + r;
+}
+
+static inline void blend1(ggi_visual * vis, enum ggiBuf_flags aflags,
+			  ggi_color * scol, ggi_color * dcol,
+			  uint8 sa, uint8 * da, int w)
+{
+    int x;
+    if (aflags & BUF_BLEND_POSTDIV)
+	switch (aflags & BUF_BLENDTYPE_MASK) {
+	case BUF_BLEND_OVER:
+	    for (x = 0; x < w; x++)
+		docol_alpha_over_div(vis, scol[x], sa, dcol + x, da + x);
+	    break;
+	case BUF_BLEND_UNDER:
+	    for (x = 0; x < w; x++)
+		docol_alpha_under_div(vis, scol[x], sa, dcol + x, da + x);
+	    break;
+	case BUF_BLEND_SRC_IN:
+	    for (x = 0; x < w; x++)
+		docol_alpha_in_div(vis, scol[x], sa, dcol + x, da + x);
+	    break;
+	case BUF_BLEND_DST_IN:
+	    for (x = 0; x < w; x++)
+		docol_alpha_dst_in_div(vis, scol[x], sa, dcol + x, da + x);
+	    break;
+	case BUF_BLEND_SRC_OUT:
+	    for (x = 0; x < w; x++)
+		docol_alpha_out_div(vis, scol[x], sa, dcol + x, da + x);
+	    break;
+	case BUF_BLEND_DST_OUT:
+	    for (x = 0; x < w; x++)
+		docol_alpha_dst_out_div(vis, scol[x], sa,
+					dcol + x, da + x);
+	    break;
+	case BUF_BLEND_TOP:
+	    for (x = 0; x < w; x++)
+		docol_alpha_top_div(vis, scol[x], sa, dcol + x, da + x);
+	    break;
+	case BUF_BLEND_BOTTOM:
+	    for (x = 0; x < w; x++)
+		docol_alpha_bottom_div(vis, scol[x], sa, dcol + x, da + x);
+	    break;
+	case BUF_BLEND_XOR:
+	    for (x = 0; x < w; x++)
+		docol_alpha_xor_div(vis, scol[x], sa, dcol + x, da + x);
+	    break;
+	case BUF_BLEND_PLUS:
+	    for (x = 0; x < w; x++)
+		docol_alpha_plus_div(vis, scol[x], sa, dcol + x, da + x);
+	    break;
+	default:
+	    for (x = 0; x < w; x++) {
+		dcol[x] = scol[x];
+		da[x] = sa;
+	    }
+	    break;
+    } else
+	switch (aflags & BUF_BLENDTYPE_MASK) {
+	case BUF_BLEND_OVER:
+	    for (x = 0; x < w; x++)
+		docol_alpha_over(vis, scol[x], sa, dcol + x, da + x);
+	    break;
+	case BUF_BLEND_UNDER:
+	    for (x = 0; x < w; x++)
+		docol_alpha_under(vis, scol[x], sa, dcol + x, da + x);
+	    break;
+	case BUF_BLEND_SRC_IN:
+	    for (x = 0; x < w; x++)
+		docol_alpha_in(vis, scol[x], sa, dcol + x, da + x);
+	    break;
+	case BUF_BLEND_DST_IN:
+	    for (x = 0; x < w; x++)
+		docol_alpha_dst_in(vis, scol[x], sa, dcol + x, da + x);
+	    break;
+	case BUF_BLEND_SRC_OUT:
+	    for (x = 0; x < w; x++)
+		docol_alpha_out(vis, scol[x], sa, dcol + x, da + x);
+	    break;
+	case BUF_BLEND_DST_OUT:
+	    for (x = 0; x < w; x++)
+		docol_alpha_dst_out(vis, scol[x], sa, dcol + x, da + x);
+	    break;
+	case BUF_BLEND_TOP:
+	    for (x = 0; x < w; x++)
+		docol_alpha_top(vis, scol[x], sa, dcol + x, da + x);
+	    break;
+	case BUF_BLEND_BOTTOM:
+	    for (x = 0; x < w; x++)
+		docol_alpha_bottom(vis, scol[x], sa, dcol + x, da + x);
+	    break;
+	case BUF_BLEND_XOR:
+	    for (x = 0; x < w; x++)
+		docol_alpha_xor(vis, scol[x], sa, dcol + x, da + x);
+	    break;
+	case BUF_BLEND_PLUS:
+	    for (x = 0; x < w; x++)
+		docol_alpha_plus(vis, scol[x], sa, dcol + x, da + x);
+	    break;
+	default:
+	    for (x = 0; x < w; x++) {
+		dcol[x] = scol[x];
+		da[x] = sa;
+	    }
+	    break;
+	}
+}
+
+static inline void blend(ggi_visual * vis, enum ggiBuf_flags aflags,
+			 ggi_color * scol, ggi_color * dcol,
+			 uint8 * sa, uint8 * da, int w)
+{
+    int x;
+    if (aflags & BUF_BLEND_POSTDIV)
+	switch (aflags & BUF_BLENDTYPE_MASK) {
+	case BUF_BLEND_OVER:
+	    for (x = 0; x < w; x++)
+		docol_alpha_over_div(vis, scol[x], sa[x],
+				     dcol + x, da + x);
+	    break;
+	case BUF_BLEND_UNDER:
+	    for (x = 0; x < w; x++)
+		docol_alpha_under_div(vis, scol[x], sa[x],
+				      dcol + x, da + x);
+	    break;
+	case BUF_BLEND_SRC_IN:
+	    for (x = 0; x < w; x++)
+		docol_alpha_in_div(vis, scol[x], sa[x], dcol + x, da + x);
+	    break;
+	case BUF_BLEND_DST_IN:
+	    for (x = 0; x < w; x++)
+		docol_alpha_dst_in_div(vis, scol[x], sa[x],
+				       dcol + x, da + x);
+	    break;
+	case BUF_BLEND_SRC_OUT:
+	    for (x = 0; x < w; x++)
+		docol_alpha_out_div(vis, scol[x], sa[x], dcol + x, da + x);
+	    break;
+	case BUF_BLEND_DST_OUT:
+	    for (x = 0; x < w; x++)
+		docol_alpha_dst_out_div(vis, scol[x],
+					sa[x], dcol + x, da + x);
+	    break;
+	case BUF_BLEND_TOP:
+	    for (x = 0; x < w; x++)
+		docol_alpha_top_div(vis, scol[x], sa[x], dcol + x, da + x);
+	    break;
+	case BUF_BLEND_BOTTOM:
+	    for (x = 0; x < w; x++)
+		docol_alpha_bottom_div(vis, scol[x], sa[x],
+				       dcol + x, da + x);
+	    break;
+	case BUF_BLEND_XOR:
+	    for (x = 0; x < w; x++)
+		docol_alpha_xor_div(vis, scol[x], sa[x], dcol + x, da + x);
+	    break;
+	case BUF_BLEND_PLUS:
+	    for (x = 0; x < w; x++)
+		docol_alpha_plus_div(vis, scol[x], sa[x],
+				     dcol + x, da + x);
+	    break;
+	default:
+	    for (x = 0; x < w; x++) {
+		dcol[x] = scol[x];
+		da[x] = sa[x];
+	    }
+	    break;
+    } else
+	switch (aflags & BUF_BLENDTYPE_MASK) {
+	case BUF_BLEND_OVER:
+	    for (x = 0; x < w; x++)
+		docol_alpha_over(vis, scol[x], sa[x], dcol + x, da + x);
+	    break;
+	case BUF_BLEND_UNDER:
+	    for (x = 0; x < w; x++)
+		docol_alpha_under(vis, scol[x], sa[x], dcol + x, da + x);
+	    break;
+	case BUF_BLEND_SRC_IN:
+	    for (x = 0; x < w; x++)
+		docol_alpha_in(vis, scol[x], sa[x], dcol + x, da + x);
+	    break;
+	case BUF_BLEND_DST_IN:
+	    for (x = 0; x < w; x++)
+		docol_alpha_dst_in(vis, scol[x], sa[x], dcol + x, da + x);
+	    break;
+	case BUF_BLEND_SRC_OUT:
+	    for (x = 0; x < w; x++)
+		docol_alpha_out(vis, scol[x], sa[x], dcol + x, da + x);
+	    break;
+	case BUF_BLEND_DST_OUT:
+	    for (x = 0; x < w; x++)
+		docol_alpha_dst_out(vis, scol[x], sa[x], dcol + x, da + x);
+	    break;
+	case BUF_BLEND_TOP:
+	    for (x = 0; x < w; x++)
+		docol_alpha_top(vis, scol[x], sa[x], dcol + x, da + x);
+	    break;
+	case BUF_BLEND_BOTTOM:
+	    for (x = 0; x < w; x++)
+		docol_alpha_bottom(vis, scol[x], sa[x], dcol + x, da + x);
+	    break;
+	case BUF_BLEND_XOR:
+	    for (x = 0; x < w; x++)
+		docol_alpha_xor(vis, scol[x], sa[x], dcol + x, da + x);
+	    break;
+	case BUF_BLEND_PLUS:
+	    for (x = 0; x < w; x++)
+		docol_alpha_plus(vis, scol[x], sa[x], dcol + x, da + x);
+	    break;
+	default:
+	    for (x = 0; x < w; x++) {
+		dcol[x] = scol[x];
+		da[x] = sa[x];
+	    }
+	    break;
+	}
 }
 
 
