@@ -31,6 +31,11 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 #define HAVE_STRUCT_BUF
 #include <ggi/buf.h>
 
+#ifdef HAVE_STDINT_H
+#include <stdint.h>
+#endif
+
+
 __BEGIN_DECLS
 /* Exported variables */
 #ifdef BUILDING_LIBBUF
