@@ -71,10 +71,10 @@ documentation for full a list of values and their meanings for this field.
 The parameter <parameter/depth/ chooses the bit depth of the buffer 
 (currently only the value 8 is supported in this field.)  The parameter 
 <parameter/flags/ designates the signedness of the Z data (signed if 
-BUF_FLAGS_SIGNED is set), the sense (larger values are deeper if 
-BUF_FLAGS_REVERSE_SENSE is set), and which value is atop the other in 
-the event of matching Z values (the source buffer is on top if 
-BUF_FLAGS_SOURCE_WINS is set).
+BUF_FLAG_SIGNED is set), the sense (larger values are deeper if 
+BUF_FLAG_REVERSE_SENSE is set), and which value is atop the other in 
+the event of matching Z values (the destination buffer is on top if 
+BUF_FLAG_DEST_WINS is set).
 </para>
 
 <para>
@@ -93,7 +93,7 @@ meanings for this field.
 The parameter <parameter/depth/ chooses the bit depth of the buffer 
 (currently only the value 8 is supported in this field.)  The parameter 
 <parameter/flags/ designates the sense of the Alpha data (smaller values 
-are more solid if BUF_FLAGS_REVERSE_SENSE is set).
+are more solid if BUF_FLAG_REVERSE_SENSE is set).
 </para>
 <para>
 Note that hardware acceleration for alpha side-buffers is rare, and
@@ -189,6 +189,7 @@ ggi_visual_t vis/,
 ggiGA_resource_list *<parameter/reqlist/,
 enum ggiGA_resource_type <parameter/subtype/,
 struct ggiGA_ResourceProperties* <parameter/props/,
+enum ggiBuf_flags <parameter/flags/,
 ggiGA_resource_handle <parameter/tothis/,
 ggiGA_resource_handle *<parameter/handle/
 </paramdef>
@@ -201,7 +202,7 @@ ggi_visual_t <parameter/vis/,
 ggiGA_resource_list *<parameter/reqlist/,
 enum ggiGA_storage_type <parameter/sneed/,
 int <parameter/depth/,
-int <parameter/flags/,
+enum ggiBuf_flags <parameter/flags/,
 ggiGA_resource_handle <parameter/tothis/,
 ggiGA_resource_handle *<parameter/handle/
 </paramdef>
@@ -214,7 +215,7 @@ ggi_visual_t <parameter/vis/,
 ggiGA_resource_list *<parameter/reqlist/,
 enum ggiGA_storage_type <parameter/sneed/,
 int <parameter/depth/,
-int <parameter/flags/,
+enum ggiBuf_flags <parameter/flags/,
 ggiGA_resource_handle <parameter/tothis/,
 ggiGA_resource_handle *<parameter/handle/
 </paramdef>
@@ -254,8 +255,9 @@ returned in the parameter <parameter/handle/.
 by the properties in <paramater/props/.  The parameter <parameter/subtype/
 designates the type of ancillary buffer desired.  See the LibGAlloc 
 documentation for a list of buffer types and the meanings of the properties 
-structure.  This function is provided for advanced users who are familiar 
-with LibGAlloc.
+structure.  The parameter <parameter/flags/ is placed in the .flags
+member of an auto-generated carb resource.  This function is provided 
+for advanced users who are familiar with LibGAlloc.
 </para>
 
 <para>
@@ -269,10 +271,10 @@ for full a list of values and their meanings for this field.
 The parameter <parameter/depth/ chooses the bit depth of the buffer 
 (currently only the value 8 is supported in this field.)  The parameter 
 <parameter/flags/ designates the signedness of the Z data (signed if 
-BUF_FLAGS_SIGNED is set), the sense (larger values are deeper if 
-BUF_FLAGS_REVERSE_SENSE is set), and which value is atop the other in 
+BUF_FLAG_SIGNED is set), the sense (larger values are deeper if 
+BUF_FLAG_REVERSE_SENSE is set), and which value is atop the other in 
 the event of matching Z values (the source buffer is on top if 
-BUF_FLAGS_SOURCE_WINS is set).
+BUF_FLAG_DEST_WINS is set).
 </para>
 
 <para>
@@ -286,7 +288,7 @@ documentation for full a list of values and their meanings for this field.
 The parameter <parameter/depth/ chooses the bit depth of the buffer (currently 
 only the value 8 is supported in this field.)  The parameter <parameter/flags/ 
 designates the sense of the Alpha data (smaller values are more solid 
-if BUF_FLAGS_REVERSE_SENSE is set).
+if BUF_FLAG_REVERSE_SENSE is set).
 </para>
 <para>
 Note that hardware acceleration for alpha side-buffers is rare, and

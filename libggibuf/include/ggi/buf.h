@@ -57,52 +57,57 @@ typedef ggi_pixel ggi_bufval;
 
 
 /* Flags
- */
 
+   Some simple flags for people not using carbs/LibBlt directly.
+   These are translated to appropriate LibGAlloc flags and/or other settings.
+   They will work if put into the carb .flags as they are the same as
+   the ones in LibGAlloc.
+*/
 
 enum ggiBuf_flags {
 
-	BUF_FLAGS_UNSIGNED	= 0x0000,
-	BUF_FLAGS_SIGNED	= 0x0001,
+  /* We have a collision with the stereo buffer flags, we
+     will solve this later when we actually want to do
+     stereo buffers (worst case make flags bigger) 	*/
 
-	/* stereo buffer property */
-	BUF_FLAGS_NORMAL	= 0x0000,
-	BUF_FLAGS_LEFT		= 0x0002,
-	BUF_FLAGS_RIGHT		= 0x0004,
+  BUF_FLAG_UNSIGNED             =       0x0000,
+  BUF_FLAG_SIGNED               =       0x0001,
+  BUF_FLAG_REVERSE_SENSE        =       0x0002, /* > vs <  */
+  BUF_FLAG_DEST_WINS            =       0x0004, /* > vs >= */
+  BUF_FLAG_DISPOSE              =       0x0008, /* Throw away src value */
+  BUF_FLAG_TOGGLE_SIGNED        =       0x0010, /* Can toggle from default */
+  BUF_FLAG_TOGGLE_REVERSE_SENSE =       0x0020,     
+  BUF_FLAG_TOGGLE_DEST_WINS     =       0x0040,     
+  BUF_FLAG_TOGGLE_DISPOSE       =       0x0080,
 
-	/* */
-	BUF_FLAGS_REVERSE_SENSE	= 0x0008,
-
-	/* */
-	BUF_FLAGS_SOURCE_WINS	= 0x0010,
+  BUF_FLAG_ALPHA_OVER           =       0x0100,
+  BUF_FLAG_ALPHA_UNDER          =       0x0200,
+  BUF_FLAG_ALPHA_IN             =       0x0400,
+  BUF_FLAG_ALPHA_OUT            =       0x0800,
+  BUF_FLAG_ALPHA_ATOP           =       0x1000,
+  BUF_FLAG_ALPHA_XOR            =       0x2000,
+  BUF_FLAG_ALPHA_PLUS           =       0x4000,
+  BUF_FLAG_ALPHA_PRECISE        =       0x8000,
 };
-
 
 
 /* API functions
  */
 
-int ggiBufAddBuffer(ggi_visual_t vis, 
-		    ggiGA_resource_list *reqlist,
-		    ggiGA_resource_handle tothis,
-		    struct ggiGA_resource_props *prop_motor,
-		    struct ggiGA_resource_props *prop_tank,
-		    struct ggiGA_resource_props *prop_tank_cap,
-		    struct ggiGA_resource_props *prop_carb,
+int ggiBufAdd(ggi_visual_t vis, 
+	      ggiGA_resource_list *reqlist,
+	      enum ggiGA_resource_type subtype,
+	      struct ggiGA_resource_props *props,
+	      enum ggiBuf_flags flags,
+	      ggiGA_resource_handle tothis,
+	      ggiGA_resource_handle *handle);
+
+
+int ggiBufAdd2Group(ggiGA_resource_list *reqlist,
+		    struct ggiGA_resource_props *prop,
 		    enum ggiGA_resource_type type,
-		    ggiGA_resource_handle *handle_motor,
-		    ggiGA_resource_handle *handle_tank,
-		    ggiGA_resource_handle *handle_tank_cap,
-		    ggiGA_resource_handle *handle_carb);
+		    ggiGA_resource_handle *handle);
 
-
-int ggiBufAddBuf2Group(ggiGA_resource_list *reqlist,
-		       struct ggiGA_resource_props *prop_tank,
-		       struct ggiGA_resource_props *prop_tank_cap,
-		       enum ggiGA_resource_type type,
-		       ggiGA_resource_handle handle_carb,
-		       ggiGA_resource_handle *handle_tank,
-		       ggiGA_resource_handle *handle_tank_cap);
 
 ggiBuf_t ggiBufTie(ggi_visual_t vis, ggiGA_resource_handle handle_tank,
 		   int narg, void *args);
