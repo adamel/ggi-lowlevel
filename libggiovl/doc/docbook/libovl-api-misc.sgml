@@ -1,12 +1,4 @@
-<refentry id="ggiOvl2Buf">
 
-<refmeta>
-<refentrytitle><function/ggiOvl2Buf/</refentrytitle>
-<manvolnum/3ggi/
-<refmiscinfo/GGI/
-</refmeta>
-
-<refnamediv>
 <refname/ggiOvl2Buf/
 <refpurpose/Represent the data inside an overlay with a LibBuf object/
 </refnamediv>
@@ -31,13 +23,13 @@ ggiOvl_t <parameter/Ovl/
 <function/ggiOvl2Buf/ creates a LibBuf object corresponding to a LibOvl
 object.  In order to keep the libraries separate on the API level, you
 must cast the returned void* pointer to a LibBuf ggiBuf_t yourself.
-For resources with data buffers, such a sprite bitmaps, the LibBuf_t
-object can be used to load data to/from the data buffer.  For certain
-other resources, a LibBuf object may be useful for use-time (vs resource
-creation-time) configuration of Alpha blending rules, and other such 
-features not accessible through ggiOvlSetFlags.  If still further 
-functionality is needed, such as logical bitwise raster ops, the LibBuf 
-object can be converted into a LibBlt ggiBlt_source_t using ggiBuf2BltSource.
+For resources with data buffers, such as sprite bitmaps, the LibBuf_t
+object can be used as a lightweight mechanism (vs. opening a new
+visual with <function/ggiOvl2Vis/) to load data to/from the data buffer, or to
+create ancillary buffers for the overlay.  For certain other resources, 
+a LibBuf object may be useful for use-time (vs resource creation-time) 
+configuration of Alpha blending rules, and other such features not 
+accessible through <function/ggiOvlSetFlags/.
 </para>
 
 </refsect1>
@@ -52,18 +44,86 @@ ggiBuf_t, or NULL in the event of an error.
 
 </refsect1>
 
+<refname/ggiOvl2Vis/
+<refname/ggiOvlLoadVis/
+<refpurpose/Access an overlay as a LibGGI visual; load data into an overlay/
+</refnamediv>
+
+<refsynopsisdiv><funcsynopsis>
+<funcsynopsisinfo>#include &lt;ggi/ovl.h&gt;</funcsynopsisinfo>
+
+<funcprototype>
+<funcdef>ggi_visual_t <function/ggiOvl2Vis/</funcdef>
+<paramdef>
+ggiOvl_t <parameter/Ovl/,
+...
+</paramdef>
+</funcprototype>
+
+<funcprototype>
+<funcdef>int <function/ggiLoadVis/</funcdef>
+<paramdef>
+ggiOvl_t <parameter/Ovl/,
+int <parameter/x/,
+int <parameter/y/,
+int <parameter/w/,
+int <parameter/h/
+</paramdef>
+</funcprototype>
+
+</funcsynopsis></refsynopsisdiv>
+
 <refsect1>
-<title/Examples/
+<title/Description/
 
-<example>
-<title/Load a texture into a sprite./
-<programlisting>
+<para>
+<function/ggiOvl2Vis/ creates a LibGGI visual handle which may be used
+to draw in the object using basic LibGGI primitives, to manipulate
+the overlay's color pallette if it has one, gain directbuffer
+access to the overlay's data if such access is allowed, and many
+other fun and/or abusive things.
+</para>
+<para>
+The created visual is not automatically attached to any of the 
+extension libraries of the parent visual.  There may be restrictions
+on which extensions it may be attached to.  These restrictions
+will be fully enumerated in the ggiClone function which will be
+added to LibGGI during it's 3.0 release cycle.
+</para>
+<para>
+Caveat: not all overlays were meant to be used as visuals.  Depending 
+on the nature of the overlay, and how useful/practical converting it to 
+a visual is, you may find that the resulting visual performs slowly, or 
+that certain LibGGI primitives fail with an error code, or even that 
+<function/ggiOvl2Vis/ fails entirely in the first place.  Consider using 
+the more lightweight function <function/ggiOvl2Buf/.
+</para>
+<para>
+In a similar manner to ggiOpen, arguments to the back-end target may 
+be passed via additional parameters.
+</para>
+<para>
+The function <function/ggiOvlLoadVis/ is a rudimentary function 
+for loading an image into an overlay from an area of the visual to 
+which the overlay belongs.  Only normal color data (not alpha/Z data)
+may be loaded in this fashion, and no interpolation or scaling is done.
+This function is not guaranteed to be particularly fast, but will
+process color space conversion as appropriate, and will be more 
+universally available then <function/ggiOvl2Vis/ or <function/ggiOvl2Buf/.   
+The parameters <parameter/x/,<parameter/y/, and <parameter/w/, <parameter/h/ 
+represent coordinates in pixels of a rectangle in the visual from which 
+to load the data.
+</para>
+</refsect1>
 
-buf = (ggiBuf_t)ggiOvl2Buf(sprite);
-ggiBufMem2Buf(buf,0,0,0,texture,0,64,64);
+<refsect1>
+<title/Return value/
 
-</programlisting>
-</example>
+<para>
+<function/ggiOvl2Vis/ returns a ggi_visual_t handle, or NULL in the event 
+of an error. <function/ggiOvlLoadVis/ returns zero (GGI_OK) on success
+or a negative error code on failure.
+</para>
 
 </refsect1>
 </refentry>
