@@ -30,19 +30,17 @@
 #include <ggi/internal/galloc_ops.h>
 
 
+int ggiOvlAdd(ggiGA_resource_list *reqlist,
+	      struct ggiGA_resource_props *prop_motor,
+	      struct ggiGA_resource_props *prop_carb,
+	      struct ggiGA_resource_props *prop_tank,
+	      struct ggiGA_resource_props *prop_tank_cap,
+	      enum ggiGA_resource_type type,
+	      ggiGA_resource_handle *handle_motor,
+	      ggiGA_resource_handle *handle_carb,
+	      ggiGA_resource_handle *handle_tank,
+	      ggiGA_resource_handle *handle_tank_cap)
 
-
-
-int ggiOvlAddOvl(ggiGA_resource_list *reqlist,
-		struct ggiGA_resource_props *prop_motor,
-		struct ggiGA_resource_props *prop_tank,
-		struct ggiGA_resource_props *prop_tank_cap,
-		struct ggiGA_resource_props *prop_carb,
-		enum ggiGA_resource_type type,
-		ggiGA_resource_handle *handle_motor,
-		ggiGA_resource_handle *handle_tank,
-		ggiGA_resource_handle *handle_tank_cap,
-		ggiGA_resource_handle *handle_carb)
 {
 	int rc = GALLOC_OK;
 
@@ -63,15 +61,15 @@ int ggiOvlAddOvl(ggiGA_resource_list *reqlist,
 	}	/* if */
 
 	rc = ggiGAAdd(reqlist, prop_motor, GA_RT_MOTOR, handle_motor);
-	LIB_ASSERT(rc != GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK);
 
 	rc = ggiGAAdd(reqlist, prop_tank, type, handle_tank);
-	LIB_ASSERT(rc != GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK);
 
 	if (prop_tank_cap != NULL) {
 		rc = ggiGAAdd(reqlist, prop_tank_cap, type,
 				handle_tank_cap);
-		LIB_ASSERT(rc != GALLOC_OK);
+		LIB_ASSERT(rc == GALLOC_OK);
 
 		ggiGAAddStateFlag(handle_tank_cap[0], GA_STATE_CAP);
 	} else {
@@ -82,42 +80,46 @@ int ggiOvlAddOvl(ggiGA_resource_list *reqlist,
 
 	rc = ggiGAAdd(reqlist, prop_tank, GA_RT_CARB, handle_carb);
 	ggiGAAddStateFlag(handle_carb[0], GA_STATE_SEEABOVE);
-	LIB_ASSERT(rc != GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK);
 
 	return rc;
-}	/* ggiOvlAddOvl */
+}	/* ggiOvlAdd */
 
 
 
-int ggiOvlAddOvl2Group(ggiGA_resource_list *reqlist,
-		struct ggiGA_resource_props *prop_tank,
-		struct ggiGA_resource_props *prop_tank_cap,
-		enum ggiGA_resource_type type,
-		ggiGA_resource_handle handle_carb,
-		ggiGA_resource_handle *handle_tank,
-		ggiGA_resource_handle *handle_tank_cap)
+int ggiOvlAdd2Group(ggiGA_resource_list *reqlist,
+		    struct ggiGA_resource_props *prop_tank,
+		    struct ggiGA_resource_props *prop_tank_cap,
+		    ggiGA_resource_handle handle_carb,
+		    ggiGA_resource_handle *handle_tank,
+		    ggiGA_resource_handle *handle_tank_cap)
 {
 	int rc = GALLOC_OK;
+	enum ggiGA_resource_type type;
 
 	if (reqlist == NULL) return GGI_EARGINVAL;
 	if (prop_tank == NULL) return GGI_EARGINVAL;
 	if (handle_tank == NULL) return GGI_EARGINVAL;
 	if (handle_carb == NULL) return GGI_EARGINVAL;
 
-	if (  (!(type & GA_RT_TYPE_MASK) == GA_RT_SPRITE)
-	   || (!(type & GA_RT_TYPE_MASK) == GA_RT_VIDEO)
-	   || (!(type & GA_RT_TYPE_MASK) == GA_RT_WINDOW))
-	{
+	type = ggiGAGetType(handle_carb);
+	type &= GA_RT_TYPE_MASK | GA_RT_SUBTYPE_MASK;
+	switch (type &= GA_RT_TYPE_MASK) {
+	case GA_RT_SPRITE:
+	case GA_RT_VIDEO:
+	case GA_RT_WINDOW:
+		break;
+	default:
 		return GALLOC_ESPECIFY;
-	}	/* if */
+	}	/* switch */
 
 	rc = ggiGAAdd(reqlist, prop_tank, type, handle_tank);
-	LIB_ASSERT(rc != GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK);
 
 	if (prop_tank_cap != NULL) {
 		rc = ggiGAAdd(reqlist, prop_tank_cap, type,
 				handle_tank_cap);
-		LIB_ASSERT(rc != GALLOC_OK);
+		LIB_ASSERT(rc == GALLOC_OK);
 
 		ggiGAAddStateFlag(handle_tank_cap[0], GA_STATE_CAP);
 	} else {
@@ -127,20 +129,18 @@ int ggiOvlAddOvl2Group(ggiGA_resource_list *reqlist,
 	}	/* if */
 
 	rc = ggiGAAppend(handle_carb, reqlist);	
-	LIB_ASSERT(rc != GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK);
 
 	return rc;
-}	/* ggiOvlAddOvl2Group */
+}	/* ggiOvlAdd2Group */
 
 
 
-
-
-ggiOvl_t ggiOvlCreateOvl(ggi_visual_t vis,
-			 struct ggiGA_resource_props *prop_motor,
-			 struct ggiGA_resource_props *prop_tank,
-			 struct ggiGA_resource_props *prop_carb,
-			 enum ggiGA_resource_type type)
+ggiOvl_t ggiOvlCreate(ggi_visual_t vis,
+		      struct ggiGA_resource_props *prop_motor,
+		      struct ggiGA_resource_props *prop_carb,
+		      struct ggiGA_resource_props *prop_tank,
+		      enum ggiGA_resource_type type)
 {
 	ggiGA_resource_handle reqhandle_motor = NULL;
 	ggiGA_resource_handle reqhandle_tank = NULL;
@@ -173,10 +173,10 @@ ggiOvl_t ggiOvlCreateOvl(ggi_visual_t vis,
 	LIB_ASSERT(rc == GALLOC_OK);
 	if (rc != GALLOC_OK) return NULL;
 
-	rc = ggiOvlAddOvl(&reslist, prop_motor, prop_tank,
-			 NULL, prop_carb, type,
-			 &reshandle_motor, &reshandle_tank,
-			 NULL, &reshandle_carb);
+	rc = ggiOvlAdd(&reslist, prop_motor, prop_carb,
+		       prop_tank, NULL, type,
+		       &reshandle_motor, &reshandle_carb,
+		       &reshandle_tank, NULL);
 	LIB_ASSERT(rc == GALLOC_OK);
 	if (rc != GALLOC_OK) goto err0;
 
@@ -203,15 +203,15 @@ ggiOvl_t ggiOvlCreateOvl(ggi_visual_t vis,
 	if (reshandle2_tank == NULL) goto err3;
 
 
-	ovl = ggiOvlTie(reslist2, reshandle2_motor,
-			reshandle2_tank, reshandle2_carb);
+	ovl = ggiOvlTie(vis, reshandle2_motor, reshandle2_carb, 
+			reshandle2_tank);
 	if (ovl == NULL) goto err4;
 
 
-	rc = ggiOvlAddOvl(LIBGGI_OVLEXT(vis)->reqlist,
-			     prop_motor, prop_tank, NULL, prop_carb, type,
-			     &reqhandle_motor, &reqhandle_tank, NULL,
-			     &reqhandle_carb);
+	rc = ggiOvlAdd(LIBGGI_OVLEXT(vis)->reqlist,
+		       prop_motor, prop_carb, prop_tank, NULL, type,
+		       &reqhandle_motor, &reqhandle_carb,
+		       &reqhandle_tank, NULL);
 	LIB_ASSERT(rc == GALLOC_OK);
 	if (rc != GALLOC_OK) goto err5;
 
@@ -244,14 +244,14 @@ ggiOvl_t ggiOvlCreateOvl(ggi_visual_t vis,
 	LIB_ASSERT(rc == GALLOC_OK);
 
 	return NULL;
-}	/* ggiOvlCreateOvl */
+}	/* ggiOvlCreate\ */
 
 
 
 ggiOvl_t ggiOvlCreateSprite(ggi_visual_t vis,
-			long width, long height,
-			enum ggiGA_resource_type type,
-			enum ggiOvl_flags flags)
+			    long width, long height,
+			    enum ggiGA_resource_type subtype,
+			    enum ggiOvl_flags flags)
 {
 	struct ggiGA_resource_props props_motor;
 	struct ggiGA_resource_props props_tank;
@@ -267,59 +267,55 @@ ggiOvl_t ggiOvlCreateSprite(ggi_visual_t vis,
 	props_tank.size.area.x = width;
 	props_tank.size.area.y = height;
 
-	return ggiOvlCreateOvl(vis, &props_motor, &props_tank,
-				&props_carb, type);
+	return ggiOvlCreate(vis, &props_motor, &props_carb,
+			    &props_tank, subtype);
 }	/* ggiOvlCreateSprite */
 
 
 ggiOvl_t ggiOvlCreateWindow(ggi_visual_t vis,
-			long width, long height,
-			enum ggiGA_resource_type type,
-			enum ggiOvl_flags flags)
+			    long width, long height,
+			    enum ggiGA_resource_type subtype,
+			    enum ggiOvl_flags flags)
 {
 	struct ggiGA_resource_props props_motor;
-	struct ggiGA_resource_props props_tank;
 	struct ggiGA_resource_props props_carb;
+	struct ggiGA_resource_props props_tank;
 
 
 	ggiOvlClearMotorProperties(&props_motor);
-	ggiOvlClearTankProperties(&props_tank);
 	ggiOvlClearCarbProperties(&props_carb);
-
+	ggiOvlClearTankProperties(&props_tank);
 
 	props_tank.flags = flags;
 	props_tank.size.area.x = width;
 	props_tank.size.area.y = height;
 
-	return ggiOvlCreateOvl(vis, &props_motor, &props_tank,
-				&props_carb, type);
+	return ggiOvlCreate(vis, &props_motor, &props_carb,
+			    &props_tank, subtype);
 }	/* ggiOvlCreateWindow */
 
 
 ggiOvl_t ggiOvlCreateVideo(ggi_visual_t vis,
-			long width, long height,
-			enum ggiGA_resource_type type,
-			enum ggiOvl_flags flags)
+			   long width, long height,
+			   enum ggiGA_resource_type subtype,
+			   enum ggiOvl_flags flags)
 {
 	struct ggiGA_resource_props props_motor;
-	struct ggiGA_resource_props props_tank;
 	struct ggiGA_resource_props props_carb;
+	struct ggiGA_resource_props props_tank;
 
 
 	ggiOvlClearMotorProperties(&props_motor);
-	ggiOvlClearTankProperties(&props_tank);
 	ggiOvlClearCarbProperties(&props_carb);
-
+	ggiOvlClearTankProperties(&props_tank);
 
 	props_tank.flags = flags;
 	props_tank.size.area.x = width;
 	props_tank.size.area.y = height;
 
-	return ggiOvlCreateOvl(vis, &props_motor, &props_tank,
-				&props_carb, type);
+        return ggiOvlCreate(vis, &props_motor, &props_carb,
+	                    &props_tank, subtype);
 }	/* ggiOvlCreateVideo */
-
-
 
 
 int ggiOvlDestroyOvl(ggiOvl_t *ovl)

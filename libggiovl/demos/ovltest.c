@@ -71,11 +71,12 @@ static int do_demo(ggi_visual_t vis)
 	props_tank.sub.tank.gt = GT_AUTO;
 
 	printf("Add Sprite-Pointer...");
-	rc = ggiOvlAddOvl(&reqlist,
-			&props_motor, &props_tank, NULL, &props_carb,
-			GA_RT_SPRITE_POINTER,
-			&sprite_ptr_motor, &sprite_ptr_tank, NULL,
-			&sprite_ptr_carb);
+	rc = ggiOvlAdd(&reqlist,
+		       &props_motor, &props_carb, &props_tank, NULL, 
+		       GA_RT_SPRITE_POINTER,
+		       &sprite_ptr_motor, &sprite_ptr_carb, 
+		       &sprite_ptr_tank, NULL);
+			
 	printf("done -- rc: %i, sprite_ptr (motor/tank/carb) %p,%p,%p\n", rc,
 		sprite_ptr_motor, sprite_ptr_tank, sprite_ptr_carb);
 
@@ -85,20 +86,18 @@ static int do_demo(ggi_visual_t vis)
 	props_tank.sub.tank.gt = GT_AUTO;
 
 	printf("Add Sprite-Cursor...");
-	rc = ggiOvlAddOvl(&reqlist, &props_motor, &props_tank, NULL,
-			&props_carb, GA_RT_SPRITE_CURSOR,
-			&sprite_cursor_motor, &sprite_cursor_tank, NULL,
-			&sprite_cursor_carb);
-	printf("done -- rc: %i, sprite_cursor (motor/tank/carb) %p,%p,%p\n", rc,
-		sprite_cursor_motor, sprite_cursor_tank, sprite_cursor_carb);
-
-
+	rc = ggiOvlAdd(&reqlist, &props_motor, &props_carb, &props_tank, NULL,
+		       GA_RT_SPRITE_CURSOR,
+		       &sprite_cursor_motor, &sprite_cursor_carb, 
+		       &sprite_cursor_tank, NULL);
+		       
+	printf("done -- rc: %i, sprite_cursor (motor/carb/tank) %p,%p,%p\n", 
+	       rc,sprite_cursor_motor,sprite_cursor_carb,sprite_cursor_tank);
 
 	printf("call ggiGAanprintf() before ggiGACheck()\n");
 	ggiGAanprintf(vis, reqlist, 1024, NULL, &pr);
 	printf("%s\n", pr);
 	free(pr);
-
 
 	rc = ggiGACheck(vis, reqlist, &reqlist);
 	if (rc != GALLOC_OK) {
@@ -117,7 +116,6 @@ static int do_demo(ggi_visual_t vis)
 		return -1;
 	}	/* if */
 
-
 	printf("reqlist.....\n");
 	ggiGAanprintf(vis, reqlist, 1024, NULL, &pr);
 	printf("%s\n", pr);
@@ -128,20 +126,22 @@ static int do_demo(ggi_visual_t vis)
 	printf("%s\n", pr);
 	free(pr);
 
-
 	frame_handle = ggiGAHandle(reslist, reqlist, frame_handle);
 	sprite_ptr_motor = ggiGAHandle(reslist, reqlist, sprite_ptr_motor);
-	sprite_ptr_tank = ggiGAHandle(reslist, reqlist, sprite_ptr_tank);
 	sprite_ptr_carb = ggiGAHandle(reslist, reqlist, sprite_ptr_carb);
-	sprite_cursor_motor = ggiGAHandle(reslist, reqlist, sprite_cursor_motor);
-	sprite_cursor_tank = ggiGAHandle(reslist, reqlist, sprite_cursor_tank);
+	sprite_ptr_tank = ggiGAHandle(reslist, reqlist, sprite_ptr_tank);
+
+	sprite_cursor_motor = 
+		ggiGAHandle(reslist, reqlist, sprite_cursor_motor);
 	sprite_cursor_carb = ggiGAHandle(reslist, reqlist, sprite_cursor_carb);
+	sprite_cursor_tank = ggiGAHandle(reslist, reqlist, sprite_cursor_tank);
+
 
 	printf("call ggiOvlTie()...\n");
 	ovl_sprite_ptr = ggiOvlTie(reslist,
 				   sprite_ptr_motor,
-				   sprite_ptr_tank,
-				   sprite_ptr_carb);
+				   sprite_ptr_carb,
+				   sprite_ptr_tank);
 	if (!ovl_sprite_ptr) {
 		printf("tie failed!\n");
 		return -1;
@@ -150,8 +150,8 @@ static int do_demo(ggi_visual_t vis)
 	printf("call ggiOvlTie()...\n");
 	ovl_sprite_cursor = ggiOvlTie(reslist,
 				      sprite_cursor_motor,
-				      sprite_cursor_tank,
-				      sprite_cursor_carb);
+				      sprite_cursor_carb,
+				      sprite_cursor_tank);
 	if (!ovl_sprite_ptr) {
 		printf("tie failed!\n");
 		return -1;

@@ -114,15 +114,15 @@ struct Window {
 
 
 struct ggiOvl {
-	struct ggiGA_resource_props *props;
-	ggiGA_resource_handle res_handle_tank, req_handle_tank;
 
+	struct ggiGA_resource_props *props;
+
+	ggiGA_resource_handle res_handle_tank,  req_handle_tank;
+	ggiGA_resource_handle res_handle_carb,  req_handle_carb;
 	ggiGA_resource_handle res_handle_motor, req_handle_motor;
-	ggiGA_resource_handle res_handle_carb, req_handle_carb;
 
 	int motor_count;	/* usage counter of the motor */
 	int carb_count;		/* usage counter of the carb */
-
 
 	enum ggiGA_resource_type res_type;
 	ggi_visual_t vis;
@@ -164,11 +164,7 @@ struct ggiOvl {
 
 
 /* Data types for the API functions */
-typedef int (OvlTie)(ggiOvl_t ovl,
-		ggiGA_resource_list reslist,
-		ggiGA_resource_handle handle_motor,
-		ggiGA_resource_handle handle_tank,
-		ggiGA_resource_handle handle_carb);
+typedef int (OvlTie)(ggi_visual_t vis, ggiOvl_t ovl);
 
 typedef int (OvlSetImage)(ggiOvl_t ovl, ggi_visual_t vis,
 			long x, long y, unsigned char *alpha);

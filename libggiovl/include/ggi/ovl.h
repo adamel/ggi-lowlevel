@@ -77,82 +77,69 @@ enum ggiOvl_flags {
  * Otherwise, everything fails.
  */
 
-
-
-int ggiOvlAddOvl(ggiGA_resource_list *reqlist,
-		struct ggiGA_resource_props *prop_motor,
-		struct ggiGA_resource_props *prop_tank,
-		struct ggiGA_resource_props *prop_tank_cap,
-		struct ggiGA_resource_props *prop_carb,
-		enum ggiGA_resource_type type,
-		ggiGA_resource_handle *handle_motor,
-		ggiGA_resource_handle *handle_tank,
-		ggiGA_resource_handle *handle_tank_cap,
-		ggiGA_resource_handle *handle_carb);
-
-
-int ggiOvlAddOvl2Group(ggiGA_resource_list *reqlist,
-		struct ggiGA_resource_props *prop_tank,
-		struct ggiGA_resource_props *prop_tank_cap,
-		ggiGA_resource_handle handle_carb,
-		ggiGA_resource_handle *handle_tank,
-		ggiGA_resource_handle *handle_tank_cap);
-
-
-ggiOvl_t ggiOvlTie(ggiGA_resource_list reslist,
-		   ggiGA_resource_handle handle_motor,
-		   ggiGA_resource_handle handle_tank,
-		   ggiGA_resource_handle handle_carb);
-
-
-int ggiOvlUntie(ggiOvl_t *ovl);
-
-
-
-
-ggiOvl_t ggiOvlCreateOvl(ggi_visual_t vis,
-			    struct ggiGA_resource_props *prop_motor,
-			    struct ggiGA_resource_props *prop_tank,
-			    struct ggiGA_resource_props *prop_carb,
-			    enum ggiGA_resource_type type);
-
-ggiOvl_t ggiOvlCreateOvl2Group(ggi_visual_t vis, ggiOvl_t group_leader,
-			    struct ggiGA_resource_props *prop_tank,
-			    enum ggiGA_resource_type type);
-
+/* On-the-fly beginners interface */
 
 ggiOvl_t ggiOvlCreateSprite(ggi_visual_t vis,
-			long width, long height,
-			enum ggiGA_resource_type type,
-			enum ggiOvl_flags flags);
-
+			    long width, long height,
+			    enum ggiGA_resource_type subtype,
+			    enum ggiOvl_flags flags);
 
 ggiOvl_t ggiOvlCreateWindow(ggi_visual_t vis,
-			long width, long height,
-			enum ggiGA_resource_type type,
-			enum ggiOvl_flags flags);
-
+			    long width, long height,
+			    enum ggiGA_resource_type subtype,
+			    enum ggiOvl_flags flags);
 
 ggiOvl_t ggiOvlCreateVideo(ggi_visual_t vis,
-			long width, long height,
-			enum ggiGA_resource_type type,
-			enum ggiOvl_flags flags);
+			   long width, long height,
+			   enum ggiGA_resource_type subtype,
+			   enum ggiOvl_flags flags);
 
+int ggiOvlClearMotorProperties (struct ggiGA_resource_props *prop);
+int ggiOvlClearCarbProperties  (struct ggiGA_resource_props *prop);
+int ggiOvlClearTankProperties  (struct ggiGA_resource_props *prop);
 
+ggiOvl_t ggiOvlCreate(ggi_visual_t vis,
+		      struct ggiGA_resource_props *prop_motor,
+		      struct ggiGA_resource_props *prop_carb,
+		      struct ggiGA_resource_props *prop_tank,
+		      enum ggiGA_resource_type type);
+
+ggiOvl_t ggiOvlCreateInGroup(ggi_visual_t vis, ggiOvl_t group_leader,
+			     struct ggiGA_resource_props *prop_tank);
 
 int ggiOvlDestroyOvl(ggiOvl_t *ovl);
 
 
-ggiGA_resource_handle ggiOvlGetMotorHandle(ggiOvl_t ovl);
-ggiGA_resource_handle ggiOvlGetTankHandle(ggiOvl_t ovl);
-ggiGA_resource_handle ggiOvlGetCarbHandle(ggiOvl_t ovl);
+/* Interface for the LibGAlloc adept. */
 
+int ggiOvlAdd(ggiGA_resource_list *reqlist,
+	      struct ggiGA_resource_props *prop_motor,
+	      struct ggiGA_resource_props *prop_carb,
+	      struct ggiGA_resource_props *prop_tank,
+	      struct ggiGA_resource_props *prop_tank_cap,
+	      enum ggiGA_resource_type type,
+	      ggiGA_resource_handle *handle_motor,
+	      ggiGA_resource_handle *handle_carb,
+	      ggiGA_resource_handle *handle_tank,
+	      ggiGA_resource_handle *handle_tank_cap);
 
-/* Fills properties with useful default values */
-int ggiOvlClearMotorProperties(struct ggiGA_resource_props *prop);
-int ggiOvlClearCarbProperties(struct ggiGA_resource_props *prop);
-int ggiOvlClearTankProperties(struct ggiGA_resource_props *prop);
+int ggiOvlAdd2Group(ggiGA_resource_list *reqlist,
+		    struct ggiGA_resource_props *prop_tank,
+		    struct ggiGA_resource_props *prop_tank_cap,
+		    ggiGA_resource_handle handle_carb,
+		    ggiGA_resource_handle *handle_tank,
+		    ggiGA_resource_handle *handle_tank_cap);
 
+ggiOvl_t ggiOvlTie(ggi_visual_t vis,
+		   ggiGA_resource_handle handle_motor,
+		   ggiGA_resource_handle handle_carb,
+		   ggiGA_resource_handle handle_tank);
+
+int ggiOvlUntie(ggiOvl_t *ovl);
+
+ggiGA_resource_handle ggiOvlGetMotorHandle	(ggiOvl_t ovl);
+ggiGA_resource_handle ggiOvlGetCarbHandle	(ggiOvl_t ovl);
+ggiGA_resource_handle ggiOvlGetTankHandle	(ggiOvl_t ovl);
 
 
 /* Note, this don't change the internal coordbase. It merely tells

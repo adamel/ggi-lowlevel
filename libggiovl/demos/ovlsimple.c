@@ -40,16 +40,15 @@ static int do_demo(ggi_visual_t vis)
 	char *pr;
 
 	struct ggiGA_resource_props props_motor;
-	struct ggiGA_resource_props props_tank;
 	struct ggiGA_resource_props props_carb;
+	struct ggiGA_resource_props props_tank;
 
 	ggiGA_resource_list reqlist = NULL;
 	ggiGA_resource_list reslist = NULL;
 
-
 	ggiGAClearMotorProperties(&props_motor);
-	ggiGAClearTankProperties(&props_tank);
 	ggiGAClearCarbProperties(&props_carb);
+	ggiGAClearTankProperties(&props_tank);
 
 	props_motor.sub.motor.grid_start.x =
 	props_motor.sub.motor.grid_start.y = 0;
@@ -75,8 +74,8 @@ static int do_demo(ggi_visual_t vis)
 	ggiGAEmptyList(&reslist);
 
 	printf("Add Sprite-Pointer...");
-	ovl_sprite_ptr = ggiOvlCreateOvl(vis, &props_motor, &props_tank,
-					&props_carb, GA_RT_SPRITE_POINTER);
+	ovl_sprite_ptr = ggiOvlCreate(vis, &props_motor, &props_carb,
+				      &props_tank, GA_RT_SPRITE_POINTER);
 	printf("done -- ovl_sprite_ptr: %p\n", ovl_sprite_ptr);
 
 
@@ -85,9 +84,8 @@ static int do_demo(ggi_visual_t vis)
 	props_tank.sub.tank.gt = GT_AUTO;
 
 	printf("Add Sprite-Cursor...");
-	ovl_sprite_cursor = ggiOvlCreateOvl(vis, &props_motor,
-					    &props_tank, &props_carb,
-					    GA_RT_SPRITE_CURSOR);
+	ovl_sprite_cursor = ggiOvlCreate(vis, &props_motor, &props_carb,
+					 &props_tank, GA_RT_SPRITE_CURSOR);
 	printf("done -- ovl_sprite_cursor: %p\n", ovl_sprite_cursor);
 
 	ggiGAGet(vis, &reslist);

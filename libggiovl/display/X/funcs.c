@@ -39,19 +39,14 @@
 
 
 
-
-int OVL_X_tie(ggiOvl_t ovl,
-		ggiGA_resource_list reslist,
-		ggiGA_resource_handle handle_motor,
-		ggiGA_resource_handle handle_tank,
-		ggiGA_resource_handle handle_carb)
+int OVL_X_tie(ggi_visual_t vis, ggiOvl_t ovl)
 {
 	int rc = GALLOC_OK;
 
 	if (ovl == NULL) return GGI_EARGINVAL;
-	if (handle_motor == NULL) return GGI_EARGINVAL;
-	if (handle_tank == NULL) return GGI_EARGINVAL;
-	if (handle_carb == NULL) return GGI_EARGINVAL;
+	if (ovl->res_handle_motor == NULL) return GGI_EARGINVAL;
+	if (ovl->res_handle_carb == NULL) return GGI_EARGINVAL;
+	if (ovl->res_handle_tank == NULL) return GGI_EARGINVAL;
 
 	switch (ovl->res_type & GA_RT_TYPE_MASK) {
 	case GA_RT_SPRITE:
@@ -62,7 +57,7 @@ int OVL_X_tie(ggiOvl_t ovl,
 		if (!sprite) return GGI_ENOMEM;
 		ovl->Ovltype.sprite.target = (void *)sprite;
 
-		sprite->sprite = ggiGAGetPriv(handle_tank);
+		sprite->sprite = ggiGAGetPriv(ovl->res_handle_tank);
 		LIB_ASSERT(sprite->sprite != NULL);
 		if (!sprite->sprite) {
 			free(sprite);
@@ -84,7 +79,7 @@ int OVL_X_tie(ggiOvl_t ovl,
 		if (!window) return GGI_ENOMEM;
 		ovl->Ovltype.window.target = (void *)window;
 
-		window->window = ggiGAGetPriv(handle_tank);
+		window->window = ggiGAGetPriv(ovl->res_handle_tank);
 		LIB_ASSERT(window->window != NULL);
 		if (!window->window) {
 			free(window);
@@ -106,7 +101,7 @@ int OVL_X_tie(ggiOvl_t ovl,
 		if (!video) return GGI_ENOMEM;
 		ovl->Ovltype.video.target = (void *)video;
 
-		video->video = ggiGAGetPriv(handle_tank);
+		video->video = ggiGAGetPriv(ovl->res_handle_tank);
 		LIB_ASSERT(video->video != NULL);
 		if (!video->video) {
 			free(video);
@@ -123,8 +118,13 @@ int OVL_X_tie(ggiOvl_t ovl,
 
 
 	/* "Connect" motor and carb together
-	 */
-	rc = ggiGATagMotorCarb(reslist, handle_motor, handle_carb);
+
+        Christoph: This should have been done before resources are checked/set
+	Probably this call is a leftover from an older implementation?
+
+	rc = ggiGATagMotorCarb(reslist, ovl->res_handle_motor, 
+			       ovl->res_handle_carb);
+	*/
 
 	return GALLOC_OK;
 

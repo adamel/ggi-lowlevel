@@ -30,17 +30,18 @@
 #include <ggi/internal/galloc_ops.h>
 
 
-ggiOvl_t ggiOvlTie(ggiGA_resource_list reslist,
+ggiOvl_t ggiOvlTie(ggi_visual_t vis,
 		   ggiGA_resource_handle handle_motor,
-                   ggiGA_resource_handle handle_tank,
-                   ggiGA_resource_handle handle_carb)
+                   ggiGA_resource_handle handle_carb,
+                   ggiGA_resource_handle handle_tank)
+
 {
 	int rc = GALLOC_OK;
 	ggiOvl_t ovl;
-
+	
 	if (handle_motor == NULL
-	   || handle_tank == NULL
-	   || handle_carb == NULL)
+	    || handle_tank == NULL
+	    || handle_carb == NULL)
 	{
 		/* invalid argument */
 		goto err0;
@@ -78,7 +79,6 @@ ggiOvl_t ggiOvlTie(ggiGA_resource_list reslist,
 	ggiGAAppend(handle_carb, &(ovl->res_handle_carb));
 	if (ovl->res_handle_carb == NULL) goto err3;
 
-
 	ovl->vis = ggiGAGetVisual(ovl->res_handle_tank);
 	LIB_ASSERT(ovl->vis != NULL);
 	ovl->res_type = ggiGAGetType(ovl->res_handle_tank);
@@ -101,10 +101,7 @@ ggiOvl_t ggiOvlTie(ggiGA_resource_list reslist,
 
 	ovl->cb = ggiGAGetCoordBase(ovl->res_handle_tank);
 
-	rc = LIBGGI_OVLEXT(ovl->vis)->tie(ovl, reslist,
-					ovl->res_handle_motor,
-					ovl->res_handle_tank,
-					ovl->res_handle_carb);
+	rc = LIBGGI_OVLEXT(ovl->vis)->tie(vis, ovl);
 
 	LIB_ASSERT(rc == GALLOC_OK);
 	if (rc != GALLOC_OK) {
@@ -194,3 +191,4 @@ int ggiOvlIsHidden(ggiOvl_t ovl)
 {
 	return (ovl->hidecount > 0) ? 1 : 0;
 }	/* ggiOvlIsHidden */
+
