@@ -1,8 +1,9 @@
-.TH "ggiBufTie" 3 GGI
+.TH "ggiBufTie" 3 "2003-04-18" "libggibuf-current" GGI
 .SH NAME
 \fBggiBufTie\fR, \fBggiBufClad\fR, \fBggiBufCladVis\fR : Activate an ancillary buffer resource
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/buf.h>
 
 ggiBuf_t ggiBufTie(ggi_visual_t vis, ggiGA_resource_handle handle_tank,
@@ -12,6 +13,7 @@ int ggiBufClad(ggiBuf_t buf, int numbufs, ggiBuf_t *bufs, ggiBuf_t *res);
 
 int ggiBufCladVis(ggi_visual_t vis, int numbufs, ggiBuf_t *bufs);
 .fi
+
 .SH DESCRIPTION
 \fBggiBufTie\fR creates a ggiBuf_t object from an approved LibGAlloc
 resource handle.  For normal use, \fBnarg\fR will be 0 and \fBargs\fR
@@ -25,7 +27,7 @@ or both.
 The following pertains only to users performing their own memory
 management: If the \fBnarg\fR parameter is not zero but the \fBargs\fR
 parameter is NULL, the ggiBuf_t created will refer to the \fBnarg\fR'th
-instance in a resource where the qty feild > 1.  If the converse (the
+instance in a resource where the qty field > 1.  If the converse (the
 \fBnarg\fR parameter is zero but the \fBargs\fR parameter contains a
 non-NULL value, then \fBargs\fR is assumed to point to a size_t
 containing an offset at which the ggiBuf_t object should manage data.
@@ -68,6 +70,7 @@ negative value on failure.
 Create a clad visual and draw one box under another:
 
 .nb
+.nf
 ggiGASet(vis, reqlist, &reslist);  /* get resources from LibGAlloc */
 res_z = ggiGAHandle(vis, reslist, reqlist, res_z); /* Get approved handle */
 zbuf = ggiBufTie(res_z, 0, NULL);
@@ -79,3 +82,4 @@ ggiGCSetForeground(vis, green);
 ggiBufSetGCForeground(zbuf, 200);
 ggiDrawBox(vis, 50, 20, 50, 50);
 .fi
+

@@ -1,8 +1,9 @@
-.TH "ggiBufSetGCForeground" 3 GGI
+.TH "ggiBufSetGCForeground" 3 "2003-04-18" "libggibuf-current" GGI
 .SH NAME
 \fBggiBufSetGCForeground\fR, \fBggiBufSetGCBackground\fR, \fBggiBufSetGCFlags\fR, \fBggiBufGetGCForeground\fR, \fBggiBufGetGCBackground\fR, \fBggiBufGetGCFlags\fR : Set or get the foreground, background default values and flags of a buffer
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/buf.h>
 
 int ggiBufSetGCForeground(ggiBuf_t buf, ggi_bufval val);
@@ -17,6 +18,7 @@ int ggiBufGetGCBackground(ggiBuf_t buf, ggi_bufval *val);
 
 int ggiBufGetGCFlags(ggiBuf_t buf, enum ggiBuf_flags *flags);
 .fi
+
 .SH DESCRIPTION
 \fBggiBufSetGCForeground\fR and \fBggiBufGetGCForeground\fR set and read,
 respectively, the current value used as a default for the channel
@@ -79,9 +81,11 @@ Values are blended using the following rule expressed with normalized
 Alpha values:
 
 .nb
+.nf
 D = As * S + (1 - As) * D * Ad;
 A = As + (1 - As) * Ad
 .fi
+
 
 .TP
 \fBBUF_BLEND_UNDER\fR or \fBBUF_BLEND_DST_OVER\fR
@@ -89,9 +93,11 @@ Values are blended using the following rule expressed with normalized
 Alpha values:
 
 .nb
+.nf
 D = Ad * D + (1 - Ad) * S * As;
 A = Ad + (1 - Ad) * As
 .fi
+
 
 .TP
 \fBBUF_BLEND_SRC_IN\fR
@@ -99,9 +105,11 @@ Values are blended using the following rule expressed with normalized
 Alpha values:
 
 .nb
+.nf
 D = As * S * Ad;
 A = As * Ad
 .fi
+
 
 .TP
 \fBBUF_BLEND_DST_IN\fR
@@ -109,9 +117,11 @@ Values are blended using the following rule expressed with normalized
 Alpha values:
 
 .nb
+.nf
 D = Ad * D * As;
 A = Ad * As
 .fi
+
 
 .TP
 \fBBUF_BLEND_SRC_OUT\fR
@@ -119,9 +129,11 @@ Values are blended using the following rule expressed with normalized
 Alpha values:
 
 .nb
+.nf
 D = As * S * (1 - Ad);
 A = As * (1 - Ad)
 .fi
+
 
 .TP
 \fBBUF_BLEND_DST_OUT\fR
@@ -129,9 +141,11 @@ Values are blended using the following rule expressed with normalized
 Alpha values:
 
 .nb
+.nf
 D = Ad * D * (1 - As);
 A = Ad * (1 - As)
 .fi
+
 
 .TP
 \fBBUF_BLEND_TOP\fR or \fBBUF_BLEND_SRC_TOP\fR
@@ -139,9 +153,11 @@ Values are blended using the following rule expressed with normalized
 Alpha values:
 
 .nb
+.nf
 D = As * S * Ad + (1 - As) * D * Ad;
 A = As * Ad + (1 - As) * Ad
 .fi
+
 
 .TP
 \fBBUF_BLEND_BOTTOM\fR or \fBBUF_BLEND_DST_TOP\fR
@@ -149,9 +165,11 @@ Values are blended using the following rule expressed with normalized
 Alpha values:
 
 .nb
+.nf
 D = Ad * D * As + (1 - Ad) * S * As;
 A = Ad * As + (1 - Ad) * As
 .fi
+
 
 .TP
 \fBBUF_BLEND_XOR\fR
@@ -159,9 +177,11 @@ Values are blended using the following rule expressed with normalized
 Alpha values:
 
 .nb
+.nf
 D = As * S * (1-Ad) + (1-As) * D * Ad;
 A = As * (1-Ad) + (1-As) * Ad
 .fi
+
 
 .TP
 \fBBUF_BLEND_PLUS\fR
@@ -169,9 +189,11 @@ Values are blended using the following rule expressed with normalized
 Alpha values:
 
 .nb
+.nf
 D = As * S + Ad * D;
 A = As * Ad
 .fi
+
 
 .TP
 \fBBUF_BLEND_ALT\fR

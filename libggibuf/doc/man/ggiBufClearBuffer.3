@@ -1,8 +1,9 @@
-.TH "ggiBufClearBuffer" 3 GGI
+.TH "ggiBufClearBuffer" 3 "2003-04-18" "libggibuf-current" GGI
 .SH NAME
 \fBggiBufClearBuffer\fR, \fBggiBufBuf2Mem\fR, \fBggiBufMem2Buf\fR, \fBggiBufBuf2Buf\fR, \fBggiBufConst2Buf\fR, \fBggiBufGetValue\fR, \fBggiBufPutValue\fR : Methods for raw access to buffer data
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/buf.h>
 
 int ggiBufClearBuffer(ggiBuf_t buf);
@@ -30,6 +31,7 @@ int ggiBufGetValue(ggiBuf_t buf, size_t xoffset, size_t yoffset,
 int ggiBufPutValue(ggiBuf_t buf, size_t xoffset, size_t yoffset,
                    size_t stride, ggi_bufval val);
 .fi
+
 .SH DESCRIPTION
 \fBggiBufPutValue\fR and \fBggiBufGetValue\fR set or retrieve a single value
 from the data inside a buffer.  The value is taken from or stored in
@@ -78,22 +80,24 @@ data.
 The following macros can be used if the buffer is 1D:
 
 .nb
-#define ggiBufBuf2Mem1D(src, offset, dest, linewidth)           \
+.nf
+#define ggiBufBuf2Mem1D(src, offset, dest, linewidth)           \e
          ggiBufBuf2Mem(src, offset, 0, 0, dest, 0, linewidth, 0);
 
-#define ggiBufMem2Buf1D(dest, offset, membuf, linewidth)        \
+#define ggiBufMem2Buf1D(dest, offset, membuf, linewidth)        \e
         ggiBufMem2Buf(dest, offset, 0, 0, membuf, 0, linewidth, 0);
 
-#define ggiBufBuf2Buf1D(dest, offset, src, srcoffset, srcstride, linewidth)  \
-        ggiBufBuf2Buf(dest, offset, 0, 0, src, srcoffset, 0,    \
+#define ggiBufBuf2Buf1D(dest, offset, src, srcoffset, srcstride, linewidth)  \e
+        ggiBufBuf2Buf(dest, offset, 0, 0, src, srcoffset, 0,    \e
                       0, srcstride, linewidth, 0);
 
-#define ggiBufConst2Buf1D(dest, offset, val, linewidth)         \
+#define ggiBufConst2Buf1D(dest, offset, val, linewidth)         \e
         ggiBufConst2Buf(dest, offset, 0, 0, val, linewidth, 0);
 
-#define ggiBufGetValue1D(buf, offset, val)      \
+#define ggiBufGetValue1D(buf, offset, val)      \e
         ggiBufGetValue(buf, offset, 0, 0, val);
 
-#define ggiBufPutValue1D(buf, offset, val)      \
+#define ggiBufPutValue1D(buf, offset, val)      \e
         ggiBufPutValue(buf, offset, 0, 0, val);
 .fi
+

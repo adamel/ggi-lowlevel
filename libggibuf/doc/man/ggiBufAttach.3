@@ -1,14 +1,16 @@
-.TH "ggiBufAttach" 3 GGI
+.TH "ggiBufAttach" 3 "2003-04-18" "libggibuf-current" GGI
 .SH NAME
 \fBggiBufAttach\fR, \fBggiBufDetach\fR : Enable the LibGGIBuf API on a LibGGI visual
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/buf.h>
 
 int ggiBufAttach(ggi_visual_t vis, ggiGA_resource_list *reqlist);
 
 int ggiBufDetach(ggi_visual_t vis);
 .fi
+
 .SH DESCRIPTION
 \fBggiBufAttach\fR extends the visual \fBvis\fR such that the LibGGIBuf API
 may be used on the visual handle.  This function must be called before
@@ -30,6 +32,7 @@ Both functions return \fB0\fR for OK, otherwise an error code.
 Activate LibBuf such that the \fBggiBufCreate*\fR functions work:
 
 .nb
+.nf
 ggiGA_resource_list reslist;
 reslist = NULL;
 ggiBufInit();
@@ -40,3 +43,4 @@ ggiBufAttach(vis, &reslist);
 ggiBufDetach(vis);
 ggiBufExit();
 .fi
+

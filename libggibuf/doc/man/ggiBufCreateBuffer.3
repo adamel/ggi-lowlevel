@@ -1,8 +1,9 @@
-.TH "ggiBufCreateBuffer" 3 GGI
+.TH "ggiBufCreateBuffer" 3 "2003-04-18" "libggibuf-current" GGI
 .SH NAME
 \fBggiBufCreateBuffer\fR, \fBggiBufCreateZ\fR, \fBggiBufCreateAlpha\fR : Allocate and activate an auxillary buffer resource on the fly
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/buf.h>
 
 ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis, 
@@ -18,6 +19,7 @@ ggiBuf_t ggiBufCreateAlpha(ggi_visual_t vis, ggiBuf_t forthis,
                            enum ggiGA_storage_type stype,
                            ggi_graphtype gt, enum ggiBuf_flags flags);
 .fi
+
 .SH DESCRIPTION
 \fBggiBufCreateZ\fR allocates and creates a Z buffer suitable for use with
 the buffer referenced by \fBforthis\fR.  If \fBforthis\fR is \fBNULL\fR, a Z
@@ -103,6 +105,7 @@ will be returned.
 Activate an emulated 8-bit Z buffer for the main framebuffer:
 
 .nb
+.nf
 zbuf = ggiBufCreateZ(vis, NULL, GA_STORAGE_SWAP, 
                      GT_CONSTRUCT(8, GT_GRAYSCALE, 8), GT_CMP_LTE);
 if(zbuf == NULL) {
@@ -112,5 +115,6 @@ else {
       ggiCladVis(vis, 1, &amp;zbuf); /* Turn it on */
 }
 .fi
+
 .SH SEE ALSO
 \fBggiBufClad(3)\fR, \fBggiBufCladVis(3)\fR
