@@ -78,15 +78,16 @@ THREADLIBS = @THREADLIBS@
 VERSION = @VERSION@
 dynload_libs = @dynload_libs@
 extra_includes = @extra_includes@
+extra_libraries = @extra_libraries@
 ggi_confdir = @ggi_confdir@
 sublib_libs = @sublib_libs@
 
-INCLUDES = -I${top_srcdir}/include
+INCLUDES = -I${top_srcdir}/include ${extra_includes}
 
 lib_LTLIBRARIES = libggimisc.la
 
 libggimisc_la_SOURCES = init.c stubs.c
-libggimisc_la_LDFLAGS = -version-info 2:0
+libggimisc_la_LDFLAGS = ${extra_libraries} -version-info 1:0
 libggimisc_la_ = ${top_builddir}/ggi/libggi.la
 
 ggiincludedir = ${includedir}/ggi

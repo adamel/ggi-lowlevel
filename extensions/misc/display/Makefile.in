@@ -78,6 +78,7 @@ THREADLIBS = @THREADLIBS@
 VERSION = @VERSION@
 dynload_libs = @dynload_libs@
 extra_includes = @extra_includes@
+extra_libraries = @extra_libraries@
 ggi_confdir = @ggi_confdir@
 sublib_libs = @sublib_libs@
 
