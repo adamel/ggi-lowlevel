@@ -1,7 +1,6 @@
-
-	        LibBuf EXTENSION README FILE
-
-LAST UPDATED: 290801
+		============================	Updated:
+	        LibBuf EXTENSION README FILE	20010829
+		============================
 
 Introduction
 ============
@@ -20,9 +19,8 @@ GGI resources
 Web site: http://www.ggi-project.org/
 FTP site: ftp://ftp.ggi-project.org/pub/ggi
 
-
-Author(s)
-=============
+Maintainers
+===========
 
 	Brian S. Julin		bri@tull.umassp.edu
 	Christoph Egger		Christoph_Egger@t-online.de
