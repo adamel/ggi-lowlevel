@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.7 1998/12/18 21:36:24 marcus Exp $
+/* $Id: init.c,v 1.8 1999/05/31 21:16:27 marcus Exp $
 ******************************************************************************
 
    Misc extension implementation for X target
@@ -38,7 +38,7 @@
 static int
 GGI_x_setsplitline(ggi_visual *vis, int y)
 {
-	struct Xhooks *priv;
+	ggi_x_priv *priv;
 
 	GGIDPRINT("X setting splitline %d !\n", y);
 
