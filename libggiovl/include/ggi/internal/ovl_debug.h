@@ -65,9 +65,9 @@ __END_DECLS
 #define OVLDEBUG_ALL	0xffffffff
 
 
-#ifdef DEBUG
 #define DEBUG_INFO	__FILE__,__PRETTY_FUNCTION__,__LINE__
 
+#ifdef DEBUG
 #define LIB_ASSERT(x)	\
 	if (!(x))	\
 		fprintf(stderr,"LIBOVL:%s:%s:%d: assertion \"%s\" failed.\n", DEBUG_INFO, #x);
