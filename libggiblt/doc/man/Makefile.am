@@ -1,4 +1,4 @@
-man_MANS = libblt.7 \
+man_MANS = libggiblt.7 \
 ggiBltAdd.3 ggiBltAlterA.3 ggiBltAlterBobIdx.3 ggiBltAlterBox.3 \
 ggiBltAlterCoord.3 ggiBltAlterStretchBox.3 ggiBltAlterZ.3 \
 ggiBltAt.3 ggiBltAttach.3 ggiBltCreate.3 ggiBltCreateBob.3 \
