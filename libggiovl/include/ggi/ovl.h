@@ -94,7 +94,6 @@ int ggiOvlAddOvl(ggiGA_resource_list *reqlist,
 int ggiOvlAddOvl2Group(ggiGA_resource_list *reqlist,
 		struct ggiGA_resource_props *prop_tank,
 		struct ggiGA_resource_props *prop_tank_cap,
-		enum ggiGA_resource_type type,
 		ggiGA_resource_handle handle_carb,
 		ggiGA_resource_handle *handle_tank,
 		ggiGA_resource_handle *handle_tank_cap);

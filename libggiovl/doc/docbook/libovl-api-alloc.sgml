@@ -1,0 +1,395 @@
+<refentry id="ggiOvlCreate">
+
+<refmeta>
+<refentrytitle><function/ggiOvlCreate/</refentrytitle>
+<manvolnum/3ggi/
+<refmiscinfo/GGI/
+</refmeta>
+
+<refnamediv>
+<refname/ggiOvlCreateSprite/
+<refname/ggiOvlCreateWindow/
+<refname/ggiOvlCreateVideo/
+<refname/ggiOvlCreate/
+<refname/ggiOvlCreateInGroup/
+<refpurpose>Allocate and activate a video overlay resource on the fly.
+</refpurpose>
+</refnamediv>
+
+<refsynopsisdiv>
+<funcsynopsis>
+<funcsynopsisinfo>#include &lt;ggi/buf.h&gt;</funcsynopsisinfo>
+
+<funcprototype>
+<funcdef>ggiOvl_t <function/ggiOvlCreateSprite/</funcdef>
+<paramdef>
+ggi_visual_t <parameter/vis/
+int <parameter/width/
+int <parameter/height/
+ggiGA_resource_type <parameter/subtype/
+enum ggiOvlFlags <parameter/flags/
+</paramdef>
+</funcprototype>
+
+<funcprototype>
+<funcdef>ggiOvl_t <function/ggiOvlCreateVideo/</funcdef>
+<paramdef>
+ggi_visual_t <parameter/vis/
+int <parameter/width/
+int <parameter/height/
+ggiGA_resource_type <parameter/subtype/
+enum ggiOvlFlags <parameter/flags/
+</paramdef>
+</funcprototype>
+
+<funcprototype>
+<funcdef>ggiOvl_t <function/ggiOvlCreate/</funcdef>
+<paramdef>
+ggi_visual_t <parameter/vis/
+struct ggiGA_resource_props *<parameter/prop_motor/
+struct ggiGA_resource_props *<parameter/prop_carb/
+struct ggiGA_resource_props *<parameter/prop_tank/
+ggiGA_resource_type <parameter/type/
+</paramdef>
+</funcprototype>
+
+<funcprototype>
+<funcdef>ggiOvl_t <function/ggiOvlCreateInGroup/</funcdef>
+<paramdef>
+ggi_visual_t <parameter/vis/
+ggiOvl_t<parameter/grop_leader/
+struct ggiGA_resource_props *<parameter/prop_tank/
+</paramdef>
+</funcprototype>
+
+</funcsynopsis>
+</refsynopsisdiv>
+
+<refsect1>
+<title>Description</title>
+
+<para>
+<function/ggiOvlCreateSprite/ allocates and creates a Sprite object for use
+on the given visual.  The parameter subtype allows choosing a particular
+type of sprite: GA_RT_SPRITE_POINTER will find hardware mouse cursors,
+GA_RT_SPRITE_CURSOR will find hardware text cursors, and GA_RT_SPRITE_SPRITE
+will find a true sprite, if one exists, before trying one of the former
+two resources.  The value zero, or the value GA_RT_SPRITE_DONTCARE, will get 
+any sprite available regardless of it's type.  For resources of subtype 
+GA_RT_SPRITE_POINTER, the flag value OVL_FLAGS_AUTOTRACK designate that
+the target has the ability to automatically move the mouse cursor based
+on user input, transparent the LibGII input handler.  Some targets, in
+fact, must always do so, and in those cases ggiOvlCreateSprite will fail
+unless the flag value OVL_FLAGS_AUTOTRACK is set.
+</para>
+<para>
+<function/ggiOvlCreateVideo/ allocates and creates a video overlay
+area for use on the given visual.  The video overlay may or may not
+require the use of video card RAM, depending on the display subsystem.
+The parameter subtype allows choosing a particular type of video overlay.
+Currently there is only one type implemented, GA_RT_VIDEO_MOTION. 
+The value zero, or the value GA_RT_VIDEO_DONTCARE will get any video
+overlay available regardless of its type, which is of dubious usefulness
+since video overlay windows vary widely in their application.
+</para>
+<para>
+<function/ggiOvlCreateWindow/ allocates and creates a viewport or 
+other area which provides hardware translation of pixel format or
+pixel layout.  The parameter subtype allows choosing a particular
+type of window: GA_RT_WINDOW_YUV will find overlays which allow
+you to store pixels in a certain screen area in untranslated YUV
+colorspace, yet still display them normally to the user;  
+GA_RT_WINDOW_MMU will create a memory translation overlay, which 
+allows you to access a sub-area of the framebuffer as if it were its
+own framebuffer, with memory layout translated by the display subsystem
+(think of this as a directbuffer for display-sub.)  The value zero, 
+or the value GA_RT_WINDOW_DONTCARE, will get any  overlay window available 
+regardless of its type, which is of dubious usefulness since overlay 
+windows vary widely in their application.
+</para>
+<para>
+In the above three functions, the width and height parameters request
+a minimum visual size of the object.  This size is given in the
+current default units, see ggiOvlSetCoordBase.
+</para>
+<para>
+<function/ggiOvlCreate/ and ggiOvlCreateInGroup are provided for 
+advanced users.  The three parameters props_motor, props_carb, and 
+props_tank represent LibGAlloc properties structures, and are 
+documented in the LibGAlloc documentation.  The parameter type selects 
+the type of the resource. <function/ggiOvlCreateInGroup/ allows the
+creation of new members of groups of resources that share something, 
+e.g. a set of sprites which share a priority engine.  The parameter
+group_leader can actually be any ggiOvl_t which is also in that 
+group.
+</para>
+</refsect1>
+
+<refsect1>
+<title/Return value/
+
+<para>
+For all five functions a ggiOvl_t object handle will be returned if
+the overlay was successfully allocated and activated.  On error,
+NULL will be returned.
+</para>
+
+</refsect1>
+
+<refsect1>
+<title>Examples</title>
+
+<example>
+<title>Activate a mouse cursor.</title>
+<programlisting>
+cursor = ggiOvlCreateSprite(vis, 64, 64, 
+                            GA_RT_SPRITE_POINTER, OVL_FLAGS_AUTOTRACK);
+if(cursor == NULL) {
+	cursor = ggiOvlCreateSprite(vis, 64, 64, GA_RT_SPRITE_POINTER, 0);
+	if (cursor == NULL) autotrack = 0;
+	else {
+		/* Cannot get a mouse cursor. */
+		}
+}
+else {
+	autotrack = 1;
+}
+</programlisting>
+</example>
+
+</refsect1>
+
+<refsect1>
+<title>See Also</title>
+
+<simplelist TYPE=inline>
+<member><xref linkend="ggiOvlAdd"></member>
+<member><xref linkend="ggiOvlSetCoordBase"></member>
+</simplelist>
+
+
+
+</refsect1>
+
+</refentry>
+
+<refentry id="ggiOvlAdd">
+
+<refmeta>
+<refentrytitle><function/ggiOvlAdd/</refentrytitle>
+<manvolnum/3ggi/
+<refmiscinfo/GGI/
+</refmeta>
+
+<refnamediv>
+<refname/ggiOvlAdd/
+<refname/ggiOvlAdd2Group/
+<refpurpose>Add a request for a graphics overlay to a LibGAlloc request list.
+</refpurpose>
+</refnamediv>
+
+<refsynopsisdiv>
+<funcsynopsis>
+<funcsynopsisinfo>#include &lt;ggi/ovl.h&gt;</funcsynopsisinfo>
+
+<funcprototype>
+<funcdef>int <function/ggiOvlAdd/</funcdef>
+<paramdef>
+ggiGA_resource_list *reqlist
+struct ggiGA_resource_props *<parameter/prop_motor/
+struct ggiGA_resource_props *<parameter/prop_carb/
+struct ggiGA_resource_props *<parameter/prop_tank/
+struct ggiGA_resource_props *<parameter/prop_tank_cap/
+enum ggiGA_resource_type <parameter/type/
+ggiGA_resource_handle *<parameter/handle_motor/
+ggiGA_resource_handle *<parameter/handle_carb/
+ggiGA_resource_handle *<parameter/handle_tank/
+ggiGA_resource_handle *<parameter/handle_tank_cap/
+</paramdef>
+</funcprototype>
+
+<funcprototype>
+<funcdef>int <function/ggiOvlAdd2Group/</funcdef>
+<paramdef>
+ggiGA_resource_list *reqlist
+struct ggiGA_resource_props *<parameter/prop_tank/
+struct ggiGA_resource_props *<parameter/prop_tank_cap/
+enum ggiGA_resource_type <parameter/type/
+ggiGA_resource_handle *<parameter/handle_carb/
+ggiGA_resource_handle *<parameter/handle_tank/
+ggiGA_resource_handle *<parameter/handle_tank_cap/
+</paramdef>
+</funcprototype>
+
+</funcsynopsis>
+</refsynopsisdiv>
+
+<refsect1>
+<title>Description</title>
+
+<para>
+The ggiOvlAdd functions are LibOvl's interface to LibGAlloc.  Currently
+support for these functions is sporadic; it will be completed in a later
+stage of LibOvl's development.
+</para>
+
+<para> In both functions, the parameter reqlist refers to a LibGAlloc
+request list, and the parameter *handle returns a handle to the newly
+added request.
+</para>
+
+<para>
+<function/ggiOvlAdd/ supplies a more convenient way to attach a 
+request for a graphics overlay.  The parameters prop_motor
+and prop_tank are used to create a motor and tank resource,
+respectively for the overlay.  The parameter prop_tank_cap, if
+not NULL, creates a cap resource for the added tank, to prevent any
+GGI_AUTOs contained therein from absorbing excessive graphics resources.
+The parameter prop_carb creates a carb resource which is then 
+attached as appropriate to the motor and to the tank, thus fully 
+defining the resource.  All resources are added with the resource type
+given in the paremeter type.  The last four parameters are used to return
+handles to the resulting resources as they appear in the list.
+</para>
+
+<para>
+<function/ggiOvlAdd2Group/ is used to add a request for a graphics
+overlay resource based on a previously added resource.  The 
+parameter handle_carb refers to a carb resource in the list, for
+example, one returned in the handle_carb parameter to ggiOvlAdd,
+and is used to find the group to which the new resource is to be
+joined.  The prop_tank and prop_tank_cap parameters work as decribed
+for ggiOvlAdd.
+</para>
+
+<para>
+In comparing these functions to the ggiOvlCreate* function group,
+it is useful to note that the "flags" parameter of the ggiOvlCreate*
+functions simply alters the member .flags in the motor properties.
+</para>
+
+</refsect1>
+
+<refsect1>
+<title/Return value/
+
+<para>
+Both functions return 0 on success, or a negative value if an error occurred.
+</para>
+
+</refsect1>
+
+<refsect1>
+<title>Examples</title>
+
+<example>
+<title>Add a request for two sprites in the same sprite engine</title>
+<programlisting>
+ggiGA_resource_list reqlist = NULL;
+struct ggiGA_resource_properties pm, pc, pt;
+ggiGA_resource_handle m, c, t1, t2;
+
+ggiGAOvlClearProperties(&pm);
+ggiGAOvlClearProperties(&pc);
+ggiGAOvlClearProperties(&pt);
+
+pt.size.area.x = pt.size.area.y = 64;
+
+ggiOvlAdd(vis, reqlist, 
+          &pm, &pc, &pt, NULL, GA_RT_SPRITE_SPRITE, 
+          &m,  &c,  &t1, NULL);
+ggiOvlAdd2Group(vis, reqlist, &pt, NULL, c, &t2, NULL);
+
+</programlisting>
+</example>
+
+</refsect1>
+
+<refsect1>
+<title>See Also</title>
+
+<simplelist TYPE=inline>
+<member><xref linkend="ggiGACreate"></member>
+</simplelist>
+
+</refsect1>
+
+</refentry>
+
+<refentry id="ggiOvlTie">
+
+<refmeta>
+<refentrytitle><function/ggiOvlTie/</refentrytitle>
+<manvolnum/3ggi/
+<refmiscinfo/GGI/
+</refmeta>
+
+<refnamediv>
+<refname/ggiOvlTie/
+<refpurpose>Activate an allocated graphics overlay resource
+</refpurpose>
+</refnamediv>
+
+<refsynopsisdiv>
+<funcsynopsis>
+<funcsynopsisinfo>#include &lt;ggi/buf.h&gt;</funcsynopsisinfo>
+
+<funcprototype>
+<funcdef>ggiOvl_t <function/ggiOvlTie/</funcdef>
+<paramdef>
+ggi_visual <parameter/vis/
+ggiGA_resource_handle <parameter/handle_motor/
+ggiGA_resource_handle <parameter/handle_tank/
+ggiGA_resource_handle <parameter/handle_carb/
+</paramdef>
+</funcprototype>
+
+</funcsynopsis>
+</refsynopsisdiv>
+
+<refsect1>
+<title>Description</title>
+
+<para>
+<function/ggiOvlTie/ creates a ggiOvl_t object from approved
+resource handles.
+</para>
+
+</refsect1>
+
+<refsect1>
+<title/Return value/
+
+<para>
+<function/ggiOvlTie/ returns a newly allocated ggiOvl_t object, or NULL
+on failure.
+</para>
+
+</refsect1>
+
+<refsect1>
+<title>Examples</title>
+
+<example>
+<title>Tie a resource using the return values of ggiOvlAdd.</title>
+<programlisting>
+ggiGASet(vis, reqlist, &reslist);  /* get resources from LibGAlloc */
+m  = ggiGAHandle(vis, reslist, reqlist, m);
+c  = ggiGAHandle(vis, reslist, reqlist, c);
+t1 = ggiGAHandle(vis, reslist, reqlist, t1);
+overlay = ggiOvlTie(vis, m, c, t1);
+</programlisting>
+</example>
+
+</refsect1>
+
+<refsect1>
+<title>See Also</title>
+
+<simplelist TYPE=inline>
+<member><xref linkend="ggiOvlAdd"></member>
+</simplelist>
+
+</refsect1>
+
+</refentry>
