@@ -83,6 +83,5 @@ which affect the behaviour of LibGGIBlt:
 	your program's output.
 
 `BLT_DEBUGSYNC`
-
 	Turn on synchronous debugging output, flushing the output
 	buffers before returning from `GGIDPRINT` calls.
