@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
+/* $Id: blt_debug.h,v 1.5 2004/09/18 12:18:39 cegger Exp $
 ******************************************************************************
 
    BLT debugging macros
@@ -41,8 +41,7 @@
 __BEGIN_DECLS
 
 /* Exported variables */
-GGIBLTAPIVAR uint32     _bltDebugState;
-GGIBLTAPIVAR int        _bltDebugSync;
+GGIBLTAPIVAR uint32     _bltDebug;
 
 __END_DECLS
 
@@ -58,38 +57,30 @@ __END_DECLS
 #define BLTDEBUG_LIBS		(1<<6)	/*  64 */
 #define BLTDEBUG_EVENTS		(1<<7)	/* 128 */
 
-#define BLTDEBUG_ALL	0xffffffff
+#define BLTDEBUG_ALL	 0x7fffffff
+#define BLTDEBUG_SYNC	 0x80000000
 
-#define DEBUG_INFO	__FILE__,__PRETTY_FUNCTION__,__LINE__
-
-#ifdef DEBUG
-#define LIB_ASSERT(x)	\
-	if (!(x))	\
-		fprintf(stderr,"LIBBLT:%s:%s:%d: assertion \"%s\" failed.\n", DEBUG_INFO, #x);
-#else
-#define LIB_ASSERT(x)	do{}while(0)
-#endif
-
+#define BLTDEBUG_ISSYNC  (_bltDebug&BLTDEBUG_SYNC)
 
 #ifdef __GNUC__
 
 #ifdef DEBUG
-#define BLTDPRINT(args...)	   if (_bltDebugState) { ggDPrintf(_bltDebugSync, "LibBLT",args); }
-#define BLTDPRINT_CORE(args...)   if (_bltDebugState & BLTDEBUG_CORE) { ggDPrintf(_bltDebugSync,"LibBLT",args); }
-#define BLTDPRINT_MODE(args...)   if (_bltDebugState & BLTDEBUG_MODE) { ggDPrintf(_bltDebugSync,"LibBLT",args); }
-#define BLTDPRINT_COLOR(args...)  if (_bltDebugState & BLTDEBUG_COLOR) { ggDPrintf(_bltDebugSync,"LibBLT",args); }
-#define BLTDPRINT_DRAW(args...)   if (_bltDebugState & BLTDEBUG_DRAW) { ggDPrintf(_bltDebugSync,"LibBLT",args); }
-#define BLTDPRINT_MISC(args...)   if (_bltDebugState & BLTDEBUG_MISC) { ggDPrintf(_bltDebugSync,"LibBLT",args); }
-#define BLTDPRINT_LIBS(args...)   if (_bltDebugState & BLTDEBUG_LIBS) { ggDPrintf(_bltDebugSync,"LibBLT",args); }
-#define BLTDPRINT_EVENTS(args...) if (_bltDebugState & BLTDEBUG_EVENTS) { ggDPrintf(_bltDebugSync,"LibBLT",args); }
+#define BLTDPRINT(args...)        if (_bltDebug & BLTDEBUG_ALL)    ggDPrintf(BLTDEBUG_ISSYNC,"LibBLT",args)
+#define BLTDPRINT_CORE(args...)   if (_bltDebug & BLTDEBUG_CORE)   ggDPrintf(BLTDEBUG_ISSYNC,"LibBLT",args)
+#define BLTDPRINT_MODE(args...)   if (_bltDebug & BLTDEBUG_MODE)   ggDPrintf(BLTDEBUG_ISSYNC,"LibBLT",args)
+#define BLTDPRINT_COLOR(args...)  if (_bltDebug & BLTDEBUG_COLOR)  ggDPrintf(BLTDEBUG_ISSYNC,"LibBLT",args)
+#define BLTDPRINT_DRAW(args...)   if (_bltDebug & BLTDEBUG_DRAW)   ggDPrintf(BLTDEBUG_ISSYNC,"LibBLT",args)
+#define BLTDPRINT_MISC(args...)   if (_bltDebug & BLTDEBUG_MISC)   ggDPrintf(BLTDEBUG_ISSYNC,"LibBLT",args)
+#define BLTDPRINT_LIBS(args...)   if (_bltDebug & BLTDEBUG_LIBS)   ggDPrintf(BLTDEBUG_ISSYNC,"LibBLT",args)
+#define BLTDPRINT_EVENTS(args...) if (_bltDebug & BLTDEBUG_EVENTS) ggDPrintf(BLTDEBUG_ISSYNC,"LibBLT",args)
 #else /* DEBUG */
 #define BLTDPRINT(args...)		do{}while(0)
-#define BLTDPRINT_CORE(args...)	do{}while(0)
-#define BLTDPRINT_MODE(args...)	do{}while(0)
+#define BLTDPRINT_CORE(args...)		do{}while(0)
+#define BLTDPRINT_MODE(args...)		do{}while(0)
 #define BLTDPRINT_COLOR(args...)	do{}while(0)
-#define BLTDPRINT_DRAW(args...)	do{}while(0)
-#define BLTDPRINT_MISC(args...)	do{}while(0)
-#define BLTDPRINT_LIBS(args...)	do{}while(0)
+#define BLTDPRINT_DRAW(args...)		do{}while(0)
+#define BLTDPRINT_MISC(args...)		do{}while(0)
+#define BLTDPRINT_LIBS(args...)		do{}while(0)
 #define BLTDPRINT_EVENTS(args...)	do{}while(0)
 #endif /* DEBUG */
 
@@ -97,125 +88,29 @@ __END_DECLS
 
 __BEGIN_DECLS
 
-static inline void BLTDPRINT(const char *form,...)
-{
 #ifdef DEBUG
-	if (_bltDebugState) {
-		va_list args;
+#define BLTDPRINTIF(mask) do {                   \
+    if (_bltDebug & mask) {                      \
+	    va_list args;                        \
+	    fprintf(stderr, "LibBLT: ");         \
+	    va_start(args, form);                \
+	    vfprintf(stderr, form, args);        \
+	    va_end(args);                        \
+	    if (BLTDEBUG_ISSYNC) fflush(stderr); \
+    }                                            \
+} while(0)
+#else /* DEBUG */
+#define BLTDPRINTIF(mask)  do{}while(0)
+#endif  /* DEBUG */
 
-		fprintf(stderr, "BLT: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_bltDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void BLTDPRINT_CORE(const char *form,...)
-{
-#ifdef DEBUG
-	if (_bltDebugState & BLTDEBUG_CORE) {
-		va_list args;
-
-		fprintf(stderr, "BLT: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_bltDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void BLTDPRINT_MODE(const char *form,...)
-{
-#ifdef DEBUG
-	if (_bltDebugState & BLTDEBUG_MODE) {
-		va_list args;
-
-		fprintf(stderr, "BLT: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_bltDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void BLTDPRINT_COLOR(const char *form,...)
-{
-#ifdef DEBUG
-	if (_bltDebugState & BLTDEBUG_COLOR) {
-		va_list args;
-
-		fprintf(stderr, "BLT: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_bltDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void BLTDPRINT_DRAW(const char *form,...)
-{
-#ifdef DEBUG
-	if (_bltDebugState & BLTDEBUG_DRAW) {
-		va_list args;
-
-		fprintf(stderr, "BLT: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_bltDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void BLTDPRINT_MISC(const char *form,...)
-{
-#ifdef DEBUG
-	if (_bltDebugState & BLTDEBUG_MISC) {
-		va_list args;
-
-		fprintf(stderr, "BLT: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_bltDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void BLTDPRINT_LIBS(const char *form,...)
-{
-#ifdef DEBUG
-	if (_bltDebugState & BLTDEBUG_LIBS) {
-		va_list args;
-
-		fprintf(stderr, "BLT: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_bltDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void BLTDPRINT_EVENTS(const char *form,...)
-{
-#ifdef DEBUG
-	if (_bltDebugState & BLTDEBUG_EVENTS) {
-		va_list args;
-
-		fprintf(stderr, "BLT: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_bltDebugSync) fflush(stderr);
-	}
-#endif
-}
+static inline void BLTDPRINT(const char *form,...)        { BLTDPRINTIF(BLTDEBUG_ALL);    }
+static inline void BLTDPRINT_CORE(const char *form,...)   { BLTDPRINTIF(BLTDEBUG_CORE);   }
+static inline void BLTDPRINT_MODE(const char *form,...)   { BLTDPRINTIF(BLTDEBUG_MODE);   }
+static inline void BLTDPRINT_COLOR(const char *form,...)  { BLTDPRINTIF(BLTDEBUG_COLOR);  }
+static inline void BLTDPRINT_DRAW(const char *form,...)   { BLTDPRINTIF(BLTDEBUG_DRAW);   }
+static inline void BLTDPRINT_MISC(const char *form,...)   { BLTDPRINTIF(BLTDEBUG_MISC);   }
+static inline void BLTDPRINT_LIBS(const char *form,...)   { BLTDPRINTIF(BLTDEBUG_LIBS);   }
+static inline void BLTDPRINT_EVENTS(const char *form,...) { BLTDPRINTIF(BLTDEBUG_EVENTS); }
 
 __END_DECLS
 
@@ -224,12 +119,12 @@ __END_DECLS
 #ifdef DEBUG
 #define BLT_ASSERT(x,str) \
 { if (!(x)) { \
-	fprintf(stderr,"BLT:%s:%d: INTERNAL ERROR: %s\n",__FILE__,__LINE__,str); \
+	fprintf(stderr,"LibBLT:%s:%d: INTERNAL ERROR: %s\n",__FILE__,__LINE__,str); \
 	exit(1); \
 } }
 #define BLT_APPASSERT(x,str) \
 { if (!(x)) { \
-	fprintf(stderr,"BLT:%s:%d: APPLICATION ERROR: %s\n",__FILE__,__LINE__,str); \
+	fprintf(stderr,"LibBLT:%s:%d: APPLICATION ERROR: %s\n",__FILE__,__LINE__,str); \
 	exit(1); \
 } }
 #else /* DEBUG */

@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
+/* $Id: stretchblit.c,v 1.6 2004/09/18 12:18:38 cegger Exp $
 ******************************************************************************
 
    BLT implementation for X target - stretch functions.
@@ -115,7 +115,7 @@ int stretch_crossblit(ggiBlt_t src, ggiBlt_t dst,
 			ystart = i;
 			y++;
 
-			LIB_ASSERT(((src_idx - src_ystart) >> SHIFT) >= src->w);
+			BLT_ASSERT(((src_idx - src_ystart) >> SHIFT) >= src->w);
 
 			tmp = src_y;
 			src_y += src_yinc;
@@ -226,7 +226,7 @@ int stretch_crossvis2vis(ggi_visual_t src, int sx, int sy, int sw, int sh,
 			ystart = i;
 			y++;
 
-			LIB_ASSERT(((src_idx - src_ystart) >> SHIFT) >= sw);
+			BLT_ASSERT(((src_idx - src_ystart) >> SHIFT) >= sw);
 
 			src_ystart = src_idx;
 			src_y += src_yinc;
@@ -360,7 +360,7 @@ int stretch_blit2vis(ggiBlt_t blt, int dx, int dy, int width, int height,
 		bob_idx += bob_xinc;
 
 
-		LIB_ASSERT((i - ystart) <= width);
+		BLT_ASSERT((i - ystart) <= width);
 
 		if (x == width) {
 			int tmp;
@@ -376,7 +376,7 @@ int stretch_blit2vis(ggiBlt_t blt, int dx, int dy, int width, int height,
 			ystart = i;
 			y++;
 
-			LIB_ASSERT(((bob_idx - bob_ystart) >>SHIFT) >= blt->w);
+			BLT_ASSERT(((bob_idx - bob_ystart) >>SHIFT) >= blt->w);
 
 			tmp = bob_y;
 			bob_y += bob_yinc;
