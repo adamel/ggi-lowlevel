@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.21 2004/09/15 23:14:52 pekberg Exp $
+dnl $Id: configure.in,v 1.22 2004/10/18 21:17:50 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ([2.59])
@@ -236,10 +236,11 @@ AC_SUBST(ggi_sysconfdir_to_libdir)
 AC_SUBST(ggi_sysconfdir)
 AC_SUBST(static_libdir)
 AC_SUBST(static_sysconfdir)
-AC_DEFINE_UNQUOTED(BLTTAGLEN,$TAGLEN)
-AC_DEFINE_UNQUOTED(BLTPATHTAG,"$PATHTAG")
-AC_DEFINE_UNQUOTED(BLTCONFFILE,"$blt_conffile")
-AC_DEFINE_UNQUOTED(BLTCONFDIR,"$PATHTAG$static_sysconfdir/$ggi_subdir")
+AC_DEFINE_UNQUOTED([BLTTAGLEN],$TAGLEN, [The length of the tag])
+AC_DEFINE_UNQUOTED([BLTPATHTAG],"$PATHTAG", [Tag to identify path to $blt_conffile])
+AC_DEFINE_UNQUOTED([BLTCONFFILE],"$blt_conffile", [Name of LibBlt master config file])
+AC_DEFINE_UNQUOTED([BLTCONFDIR],"$PATHTAG$static_sysconfdir/$ggi_subdir",
+		[Tag plus path to config dir])
 
 AM_CONFIG_HEADER(config.h)
 
