@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.7 2002/09/08 03:05:47 skids Exp $
+/* $Id: funcs.c,v 1.8 2002/11/27 01:56:40 cegger Exp $
 ******************************************************************************
 
    Raw storage area access default (direct memory access) implementation.
@@ -169,7 +169,7 @@ int storage_stubs_const2storage(ggi_ll_ststate_t dest, size_t xoffset,
 		while (numlines--) {
 			yoffset = linewidth;
 			while (yoffset--) {
-				*(((u_int16_t *)dest->write.addr + 
+				*(((uint16_t *)dest->write.addr + 
 				   (yoffset * stride)) + xoffset) = val;
 			}	/* while */
 			xoffset += stride;
@@ -180,7 +180,7 @@ int storage_stubs_const2storage(ggi_ll_ststate_t dest, size_t xoffset,
 		while (numlines--) {
 			yoffset = linewidth;
 			while (yoffset--) {
-				*(((u_int32_t *)dest->write.addr + 
+				*(((uint32_t *)dest->write.addr + 
 				   (yoffset * stride)) + xoffset) = val;
 			}	/* while */
 			xoffset += stride;
