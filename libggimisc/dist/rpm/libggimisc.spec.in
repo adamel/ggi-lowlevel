@@ -64,6 +64,7 @@ gmake
 %{_libdir}/*.so
 %{_includedir}/ggi/*
 %{_mandir}/man3/*
+%{_mandir}/man9/*
 
 
 %changelog

@@ -5,6 +5,9 @@ Version : 0.4.1
 Due : 2001-08-26
 
 * Move the build process to a 3-number versioning scheme. (christoph)
+* Change makefile so that the sgml files don't go in the
+  tarballs. (christoph)
+* Verify that 'man9' is not missing in dist/rpm/libggimisc.spec.in (christoph)
 
 ------------------------------------------
 Long-term plan
