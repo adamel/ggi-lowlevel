@@ -90,7 +90,7 @@ ggiBlt_t ggiBltCreateBob(ggi_visual_t vis,
 	blt = ggiBltTie(reshandle2);
 	if (blt == NULL) goto err2;
 	rc = ggiBltAddBob(LIBGGI_BLTEXT(vis)->reqlist,
-			  props, &reshandle);
+			  props, &reqhandle);
 	LIB_ASSERT(rc == GALLOC_OK);
 	printf("libBlt: rc: %i\n", rc);
 	if (rc != GALLOC_OK) goto err3;
