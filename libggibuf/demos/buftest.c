@@ -73,7 +73,7 @@ void drawsquares(ggi_visual_t vis, ggiBuf_t z, ggiBuf_t a,
   ggiBufSetGCForeground(a, 255);
   ggiBufSetGCBackground(a, 255);
   ggiBufSetGCFlags(a, 0);
-  ggiPuts(vis, x, y + 7*h/8, title);
+  ggiPuts(vis, x, y + 3*h/8, title);
 
 }
 
@@ -117,6 +117,15 @@ int main(void)
 	if (ggiBufAttach(vis, &reqlist) < 0) {
 		ggiPanic("Unable to attach LibBuf extension to visual\n");
 	}
+
+
+	for (i = 0; i < mode.visible.x; i++) {
+	  ggi_color c;
+	  c.r = c.g = c.b = i % 10 * 6553;
+	  ggiSetGCForeground(vis, ggiMapColor(vis, &c));
+	  ggiDrawVLine(vis, i, 0, mode.visible.y);
+	}
+
 	/* Try the API functions */
 	a = ggiBufCreateAlpha(vis, NULL, GA_STORAGE_SWAP, 8, 0);
 	z = ggiBufCreateZ(vis, NULL, GA_STORAGE_SWAP, 8, 0);
@@ -126,6 +135,10 @@ int main(void)
 	ggiBufSetGCBackground(z, 255);
 	ggiBufClearBuffer(a);
 	ggiBufClearBuffer(z);
+
+	for (i = 0; i < mode.visible.y; i++) {
+	  ggiBufConst2Buf(a, 0, i, 0, (i % 10) * 25, mode.visible.x, 1);
+	}
 
 	bufbunch[0] = z;
 	bufbunch[1] = a;
