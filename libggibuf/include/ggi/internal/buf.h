@@ -33,7 +33,17 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 #define HAVE_STRUCT_BUF
 #include <ggi/buf.h>
 
+
 __BEGIN_DECLS
+/* Exported variables */
+#ifdef BUILDING_LIBBUF
+extern ggi_extid    _bufID;
+#else
+IMPORTVAR ggi_extid _bufID;
+#endif
+
+__END_DECLS
+
 
 /* Protos for the overloadable access methods. */
 
@@ -65,36 +75,51 @@ struct buf_ops {
 	BufConst2Buf            *const2buf;
 };
 
+
 /* One of these is to be kept in the clad visual's private area for each
-   attached buffer, and compared to the values in the object itself before 
-   drawops so the hardware state can be adjusted if needed. That part 
-   isn't implemented in this tree. */
+ * attached buffer, and compared to the values in the object itself before 
+ * drawops so the hardware state can be adjusted if needed. That part 
+ * isn't implemented in this tree.
+ */
+
 struct ggi_bufgc {
-  ggi_bufval fg_val, bg_val;
+	ggi_bufval fg_val, bg_val;
 };
+
+
 
 struct ggiBuf {
-  struct ggiGA_resource_properties *props;
-  ggiGA_resource_handle res_handle, req_handle;
+	struct ggiGA_resource_properties *props;
+	ggiGA_resource_handle res_handle, req_handle;
 
-  /* Don't know why we don't just use res_handle here (Christoph?) */
-  enum ggiGA_resource_type type;
+	/* Don't know why we don't just use res_handle here (Christoph?) */
+	enum ggiGA_resource_type type;
 
-  ggi_visual_t vis; /* Visual we are tied to */
+	ggi_visual_t vis; /* Visual we are tied to */
 
-  int w, h, depth, stride; /* Stride is actually in the *db, 
-			      here temporarily  */
-  int sign;
+	/* Stride is actually in the *db, here temporarily  */
+	int w, h, depth, stride;
+	int sign;
 
-  ggi_bufval fg_val; /* Our idea of the GC, may not be in sync with hw */
-  ggi_bufval bg_val;
+	/* Our idea of the GC, may not be in sync with hw */
+	ggi_bufval fg_val;
+	ggi_bufval bg_val;
 
-  /* ops and db can be shared with other objects to keep things lightweight */
-  struct buf_ops *ops;  
-  ggi_directbuffer *db;
-  void *read;  /* Pointers to overload the ones in the shared db */
-  void *write;
+	/* ops and db can be shared with other objects to keep
+	 * things lightweight
+	 */
+	struct buf_ops *ops;  
+	ggi_directbuffer *db;
+
+	/* Pointers to overload the ones in the shared db */
+	void *read;
+	void *write;
 };
+
+
+
+
+
 
 /* These are per-visual overloads but not visible in public API */
 int ggiBuf_untie(ggi_visual *vis, ggiBuf_t *buf);
@@ -114,29 +139,64 @@ __END_DECLS
 
 /*-* Data types for the API functions */
 typedef int (Buffunc_ggiBufStrip)(ggi_visual *vis);
-typedef int (Buffunc_ggiBuf_untie)(ggi_visual *vis, ggiBuf_t *buf);
-typedef int (Buffunc_ggiBuf_clad)(ggi_visual *vis, int flags, int numbufs, ggiBuf_t *bufs, ggiBuf_t *res);
-typedef int (Buffunc_ggiBufTie)(ggi_visual *vis, ggiGA_resource_handle, ggiBuf_t *res);
+typedef int (Buffunc_ggiBuf_untie)(ggi_visual *vis,
+				ggiBuf_t *buf);
+typedef int (Buffunc_ggiBuf_clad)(ggi_visual *vis,
+				int flags, int numbufs,
+				ggiBuf_t *bufs, ggiBuf_t *res);
+typedef int (Buffunc_ggiBufTie)(ggi_visual *vis,
+				ggiGA_resource_handle, ggiBuf_t *res);
+
+
+typedef int (BufGetValue)(ggiBuf_t buf, size_t xoffset, size_t yoffset,
+			size_t stride, ggi_bufval *val);
+
+typedef int (BufPutValue)(ggiBuf_t buf, size_t xoffset, size_t yoffset,
+			size_t stride, ggi_bufval val);
+
 
 
 typedef struct Bufpriv {
-  /*-* API function pointers */
-  Buffunc_ggiBufStrip *strip;
-  Buffunc_ggiBuf_untie *_untie;
-  Buffunc_ggiBuf_clad *_clad;
-  Buffunc_ggiBufTie *tie;
+	/*-* API function pointers */
+	Buffunc_ggiBufStrip	*strip;
+	Buffunc_ggiBuf_untie	*_untie;
+	Buffunc_ggiBuf_clad	*_clad;
+	Buffunc_ggiBufTie	*tie;
 
-  /*-* Other structure members */
+	BufGetPixel		*getpixel;
+	BufPutPixel		*putpixel;
+
+
+	/*-* Other structure members */
 	int is_clad;
 	struct ggi_visual_opdraw * old_opdraw;
-  ggiBuf_t abuf; /* We are clad with this Alpha buffer */
-  struct ggi_bufgc abuf_gc; /* hw state kept here. */
-  ggiBuf_t zbuf; /* We are clad with this Z buffer */
-  struct ggi_bufgc zbuf_gc; /* hw state kept here */
 
+	/* We are clad with this Alpha buffer */
+	ggiBuf_t abuf;	
+	struct ggi_bufgc abuf_gc; /* hw state kept here. */
+
+	/* We are clad with this Z buffer */
+	ggiBuf_t zbuf;
+	struct ggi_bufgc zbuf_gc; /* hw state kept here */
+
+
+#ifdef BUILD_WIDTH_LIBGALLOC
+	ggiGA_resource_list *reqlist;  /* Pointer to application provided
+                                          "global" request list for lazy API
+                                        */
+#endif
+
+	void *priv;	/* Here sublibs can store visual specific private data.
+			 * If you have more than one sublib (for each visual)
+			 * that needs private data, just add more pointers or
+			 * add the data fields directly in this structure.
+			 */
 } Bufpriv;
+
 
 /* Used to access the bufpriv structure for a particular visual. */
 #define LIBGGI_BUFEXT(vis) ((Bufpriv *)LIBGGI_EXT((vis),_BufID))
+
+
 
 #endif /* _GGI_BUF_INT_H */
