@@ -1,0 +1,12 @@
+# Mapping file for suggest-strings to libraries
+.root: @prefix@/lib/ggi
+#
+# suggest_name			library_name			versions
+# ------------			-----------------------------	--------
+# Displays
+display-KGI-misc		display/kgi-misc.@DLLEXT@
+display-kgi-misc		display/kgi-misc.@DLLEXT@
+display-suidkgi-misc		display/suidkgi-misc.@DLLEXT@
+display-X-misc			display/X-misc.@DLLEXT@
+display-x-misc			display/X-misc.@DLLEXT@
+display-svga-misc		display/svgalib-misc.@DLLEXT@

@@ -29,7 +29,7 @@
 #include <stdlib.h>
 
 #include <ggi/internal/ggi-dl.h>
-#include "../../misc.h"
+#include "misc_int.h"
 #include "../display/X/Xvisual.h"
 
 int GGIwaitraypos(ggi_visual *vis,sint32 *x,sint32 *y)

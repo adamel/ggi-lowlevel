@@ -31,7 +31,7 @@
 #include <signal.h>
 
 #include <ggi/internal/ggi-dl.h>
-#include "../../misc_int.h"
+#include "misc_int.h"
 
 int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 {

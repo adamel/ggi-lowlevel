@@ -1,4 +1,4 @@
-/* $Id: misctest.c,v 1.5 1998/10/29 21:36:59 becka Exp $
+/* $Id: misctest.c,v 1.6 1998/11/19 01:06:30 marcus Exp $
 ******************************************************************************
 
    Test program for the "misc" extension.
@@ -30,9 +30,9 @@
 
 #include <ggi/ggi.h>
 #include <ggi/ggi_ext.h>
-#include "../misc.h"
+#include "misc.h"
 
-void main()
+int main(void)
 {
 	ggi_visual_t vis;
 	int temp;
@@ -69,6 +69,8 @@ void main()
 
 	ggiClose(vis);
 
-	temp=ggiMiscExit();printf("MiscExit : %i\n",temp);
-	temp=ggiExit();    printf("ggiExit  : %i\n",temp);
+	ggiMiscExit();
+	ggiExit();
+
+	return 0;
 }
