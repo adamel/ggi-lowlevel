@@ -44,7 +44,6 @@ ggiOvl_t <parameter/ovl/
 <funcprototype>
 <funcdef>ggiOvl_t <function/ggiOvlSetPriority/</funcdef>
 <paramdef>
-<paramdef>
 ggiOvl_t <parameter/ovl/
 int <parameter/slot/
 int <parameter/swap/
@@ -53,7 +52,6 @@ int <parameter/swap/
 
 <funcprototype>
 <funcdef>ggiOvl_t <function/ggiOvlGetPriority/</funcdef>
-<paramdef>
 <paramdef>
 ggiOvl_t <parameter/ovl/
 int *<parameter/slot/
@@ -91,6 +89,7 @@ currently residing in the requested slot, it will be moved to a slot
 with a negative number thus causing it to be hidden.  Values other than
 one or zero for the parameter swap are reserved for future use.  
 </para>
+<para>
 For ggiOvlSetPriority, the special slot value of OVL_SLOT_FIND will
 look for an unoccupied slot in the priority group, starting at the
 highest priority, and if found, will put ovl in that slot.  Otherwise,
@@ -212,6 +211,7 @@ int *<parameter/h/
 </paramdef>
 </funcprototype>
 
+<funcprototype>
 <funcdef>int <function/ggiOvlSetVals/</funcdef>
 <paramdef>
 ggiOvl_t <parameter/ovl/
@@ -303,7 +303,7 @@ ggi_mode mode;
 ggiGASetCoordBase(GA_COORBASE_PIXELS,0,0,0,0);
 
 /* Get the current size of the overlay */
-ggiOvlGetSize(ovl, &sizex, &sizey);
+ggiOvlGetSize(ovl, &amp;sizex, &amp;sizey);
 
 err = ggiOvlMove(video,(mode.visible.x - sizex/2),(mode.visible.y - sizey/2));
 if (err) {
@@ -312,7 +312,7 @@ if (err) {
 
 /* Get the current position of the overlay, 
    which may be slightly off from the above. */
-ggiOvlGetPos(ovl, &posx, &posy);
+ggiOvlGetPos(ovl, &amp;posx, &amp;posy);
 
 /* Zoom the contents of the overlay to twice their normal size. */
 ggiOvlZoom(ovl, sizex * 2, sizey * 2, posx, posy);
@@ -410,7 +410,7 @@ value on failure.
 <programlisting>
 
 ggiOvlSetCoordBase(GA_COORDBASE_MILLIMETERS, 0, 0, 0, 0);
-ggiOvlGetSize(sprite, &sx, &sy)
+ggiOvlGetSize(sprite, &amp;sx, &amp;sy)
 ggiOvlSetCoordBase(ovl, GA_COORDBASE_RESET, 50 - sx/2, 50 - sy/2, 0, 0);
 for (i = 0; i < 500; i++) {
 	/* Note lack of "+ offset" in below.  Handy, eh? */
