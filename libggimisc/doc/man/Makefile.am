@@ -1,4 +1,3 @@
-man_MANS = ggiWaitRayPos.3ggi ggiGetRayPos.3ggi \
-	ggiSetSplitline.3ggi 
+man_MANS = ggiWaitRayPos.3 ggiGetRayPos.3 ggiSetSplitline.3 
 
 EXTRA_DIST = $(man_MANS)
