@@ -30,6 +30,8 @@
 #include <ggi/internal/ovl_debug.h>
 #include <ggi/internal/galloc_ops.h>
 
+#include <string.h>
+
 /* Define some read-only default coordinate bases for simple objects.  
  * Save space when coordinate bases are not used. 
  */ 
@@ -275,6 +277,7 @@ int ggiOvlSetCoordBase(ggiOvl_t ovl, enum ggi_ll_coordbase units,
 			break;
 		case LL_COORDBASE_MILLIMETER:
 		default:
+			break;
 		}
 		goto finish;
 	}
@@ -301,6 +304,7 @@ int ggiOvlSetCoordBase(ggiOvl_t ovl, enum ggi_ll_coordbase units,
 			break;
 		case LL_COORDBASE_MILLIMETER:
 		default:
+			break;
 		}
 		goto finish;
 	}
@@ -315,6 +319,7 @@ int ggiOvlSetCoordBase(ggiOvl_t ovl, enum ggi_ll_coordbase units,
 		break;
 	case LL_COORDBASE_MILLIMETER:
 	default:
+		break;
 	}
 	switch (cb->cb & LL_COORDBASE_MASK) {
 	case LL_COORDBASE_1_64_INCH:
@@ -326,6 +331,7 @@ int ggiOvlSetCoordBase(ggiOvl_t ovl, enum ggi_ll_coordbase units,
 		break;
 	case LL_COORDBASE_MILLIMETER:
 	default:
+		break;
 	}
 
  finish:
