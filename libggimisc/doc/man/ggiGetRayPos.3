@@ -1,4 +1,4 @@
-.TH "ggiGetRayPos" 3 "2004-10-14" "libggimisc-2.1.x" GGI
+.TH "ggiGetRayPos" 3 "2004-11-15" "libggimisc-2.1.x" GGI
 .SH NAME
 \fBggiGetRayPos\fR : Find out where the raster beam is
 .SH SYNOPSIS
@@ -21,6 +21,6 @@ values, the following values can be returned in either dimension:
 \fBGGI_RP_BLANK\fR means the raster is past the border and is turned off;
 \fBGGI_RP_SYNC\fR means the raster is retracing to the top of the screen.
 .SH RETURN VALUE
-\fB0\fR for OK, otherwise an error code.
+\fB0\fR for OK, otherwise an \fBggi-error(3)\fR code.
 .SH SEE ALSO
 \fBggiWaitRayPos(3)\fR
