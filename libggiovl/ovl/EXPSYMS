@@ -11,6 +11,9 @@ ggiOvlCreateSprite
 ggiOvlCreateVideo
 ggiOvlCreateWindow
 ggiOvlGetMotorHandle
+ggiOvlClearCarbProperties
+ggiOvlClearMotorProperties
+ggiOvlClearTankProperties
 _ovlID
 _ovlDebugState
 _ovlDebugSync
