@@ -84,7 +84,7 @@ typedef struct ggiBlt_source *ggiBlt_source_list;
 
 
 int ggiBltAddBob(ggiGA_resource_list *reqlist,
-		struct GA_ResourceProperties *props,
+		struct ggiGA_ResourceProperties *props,
 		ggiGA_resource_handle *handle);
 
 
@@ -94,7 +94,7 @@ int ggiBltUntie(ggiBlt_t *blt);
 
 
 ggiBlt_t ggiBltCreateBob(ggi_visual_t vis,
-			 struct GA_ResourceProperties *props);
+			 struct ggiGA_ResourceProperties *props);
 
 int ggiBltDestroyBob(ggiBlt_t *blt);
 
