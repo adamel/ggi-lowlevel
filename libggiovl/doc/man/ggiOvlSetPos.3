@@ -1,4 +1,4 @@
-.TH "ggiOvlSetPos" 3 "2003-04-29" "libggiovl-current" GGI
+.TH "ggiOvlSetPos" 3 "2004-02-27" "libggiovl-current" GGI
 .SH NAME
 \fBggiOvlSetPos\fR, \fBggiOvlMove\fR, \fBggiOvlGetPos\fR, \fBggiOvlSetSize\fR, \fBggiOvlGetSize\fR, \fBggiOvlSetLense\fR, \fBggiOvlGetLense\fR, \fBggiOvlSetVals\fR : Position, resize and zoom a graphics overlay
 .SH SYNOPSIS
@@ -30,36 +30,36 @@ int ggiOvlSetVals(ggiOvl_t ovl, long x, long y, long w, long h,
 all the coordinates and sizes are given in the units which were
 last set with the function ggiOvlSetCoordBase.  In addition, where
 noted below, coordinates are offset by the values last passed to
-\fBggiOvlSetCoordBase\fR.  New resources, opon which
+\fBggiOvlSetCoordBase(3)\fR.  New resources, opon which
 \fBggiOvlSetCoordbase\fR has never been used, start with their point of
 origin at the top left corner of the visual, and use the same units
 that were used to negotiate them via the \fBggiOvlAdd*\fR or
 \fBggiOvlCreate*\fR functions.  If you didn't specifically ask for
-certain units, then you should call \fBggiOvlSetCoordBase\fR to set the
+certain units, then you should call \fBggiOvlSetCoordBase(3)\fR to set the
 desired units before attempting to use these functions.
 .RE
 \fBggiOvlSetPos\fR positions the graphics overlay with the top left corner
-at the given coordinates \fBx\fR and \fBy\fR.  The actual coordinates
+at the given coordinates \fIx\fR and \fIy\fR.  The actual coordinates
 used may be altered by the target subsystem if their are restrictions
 on the placement of the resource.  \fBggiOvlGetPos\fR will read the actual
-position of the resource into the offered parameters \fBx\fR and
-\fBy\fR.  \fBggiOvlMove\fR is just another name for \fBggiOvlSetPos\fR.  The
+position of the resource into the offered parameters \fIx\fR and
+\fIy\fR.  \fBggiOvlMove\fR is just another name for \fBggiOvlSetPos\fR.  The
 \fIlense\fR origin (see below) is interpolated to match the new position.
 
 \fBggiOvlSetSize\fR alters the visible size of a graphics overlay.  The
 actual sizes used may be altered by the target subsystem if their are
 restrictions on the pplacement of the resource.  \fBggiOvlGetSize\fR will
 read the actual position of the resource into the offered parameters
-\fBx\fR and \fBy\fR.  The \fIlense\fR parameters (see below) are \fInot\fR
+\fIx\fR and \fIy\fR.  The \fIlense\fR parameters (see below) are \fInot\fR
 interpolated to the new size of the resource, and as such more of the
 contents of the resource may be displayed.
 
 \fBggiOvlSetLense\fR alters the contents displayed inside the overlay on
 resources which support zooming, tesslation, and panning.  The
 parameters are given in the same units as those of the above five
-functions, and if the contents are not to be panned or zoomed, \fBx\fR,
-\fBy\fR will have the same values as last supplied to \fBggiOvlSetPos\fR
-and \fBw\fR, \fBh\fR will have the same values as last supplied to
+functions, and if the contents are not to be panned or zoomed, \fIx\fR,
+\fIy\fR will have the same values as last supplied to \fBggiOvlSetPos\fR
+and \fIw\fR, \fIh\fR will have the same values as last supplied to
 \fBggiOvlSetLense\fR.  Their usage is best described by example, see
 below.
 

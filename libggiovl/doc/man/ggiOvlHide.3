@@ -1,4 +1,4 @@
-.TH "ggiOvlHide" 3 "2003-04-29" "libggiovl-current" GGI
+.TH "ggiOvlHide" 3 "2004-02-27" "libggiovl-current" GGI
 .SH NAME
 \fBggiOvlHide\fR, \fBggiOvlIsHidden\fR, \fBggiOvlShow\fR, \fBggiOvlSetPriority\fR, \fBggiOvlGetPriority\fR : Set the display priority of an overlay within its group
 .SH SYNOPSIS
@@ -33,15 +33,15 @@ another overlay, or is for some other reason not visible to the user.
 slot of an overlay which is a member of a group, e.g. a sprite engine.
 An overlay in a higher priority slot will appear to be in front of
 overlays in lower priority slots.  Overlays with negative priorities
-are hidden from view.  The parameter \fBswap\fR, if set to 1, will
+are hidden from view.  The parameter \fIswap\fR, if set to 1, will
 cause the overlay which currently occupies that priority slot to
-exchange priorities with the overlay ovl, or if \fBswap\fR is set to 0,
+exchange priorities with the overlay ovl, or if \fIswap\fR is set to 0,
 if there is an overlay currently residing in the requested slot, it
 will be moved to a slot with a negative number thus causing it to be
-hidden.  Values other than one or zero for the parameter \fBswap\fR are
+hidden.  Values other than one or zero for the parameter \fIswap\fR are
 reserved for future use.
 
-For \fBggiOvlSetPriority\fR, the special slot value of \fBOVL_SLOT_FIND\fR
+For \fBggiOvlSetPriority\fR, the special slot value of \fB'OVL_SLOT_FIND'\fR
 will look for an unoccupied slot in the priority group, starting at
 the highest priority, and if found, will put ovl in that slot.
 Otherwise, the ovl will be left in its current slot and

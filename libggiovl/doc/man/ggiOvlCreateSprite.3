@@ -1,4 +1,4 @@
-.TH "ggiOvlCreateSprite" 3 "2003-04-29" "libggiovl-current" GGI
+.TH "ggiOvlCreateSprite" 3 "2004-02-27" "libggiovl-current" GGI
 .SH NAME
 \fBggiOvlCreateSprite\fR, \fBggiOvlCreateWindow\fR, \fBggiOvlCreateVideo\fR, \fBggiOvlCreate\fR, \fBggiOvlCreateInGroup\fR : Allocate and activate a video overlay resource on the fly
 .SH SYNOPSIS
@@ -35,39 +35,39 @@ ggiOvl_t ggiOvlCreateInGroup(ggi_visual_t vis, ggiOvl_t group_leader,
 .SH DESCRIPTION
 \fBggiOvlCreateSprite\fR allocates and creates a Sprite object for use on
 the given visual.  The parameter subtype allows choosing a particular
-type of sprite: \fBGA_RT_SPRITE_POINTER\fR will find hardware mouse
-cursors, \fBGA_RT_SPRITE_CURSOR\fR will find hardware text cursors,
-\fBGA_RT_SPRITE_SPRITE` will find a true sprite, if one exists, before
+type of sprite: \fB'GA_RT_SPRITE_POINTER'\fR will find hardware mouse
+cursors, \fB'GA_RT_SPRITE_CURSOR'\fR will find hardware text cursors,
+\fB'GA_RT_SPRITE_SPRITE` will find a true sprite, if one exists, before
 trying one of the former two resources.  The value zero, or the value
-``GA_RT_SPRITE_DONTCARE\fR, will get any sprite available regardless of
-it's type.  For resources of subtype \fBGA_RT_SPRITE_POINTER\fR, the
-flag value \fBOVL_FLAGS_AUTOTRACK\fR designates that the target has the
+``GA_RT_SPRITE_DONTCARE'\fR, will get any sprite available regardless of
+it's type.  For resources of subtype \fB'GA_RT_SPRITE_POINTER'\fR, the
+flag value \fB'OVL_FLAGS_AUTOTRACK'\fR designates that the target has the
 ability to automatically move the mouse cursor based on user input,
 transparent the LibGII input handler.  Some targets, in fact, must
 always do so, and in those cases ggiOvlCreateSprite will fail unless
-the flag value \fBOVL_FLAGS_AUTOTRACK\fR is set.
+the flag value \fB'OVL_FLAGS_AUTOTRACK'\fR is set.
 
 \fBggiOvlCreateVideo\fR allocates and creates a video overlay area for use
 on the given visual.  The video overlay may or may not require the use
 of video card RAM, depending on the display subsystem.  If it does,
 the RAM is set aside for use by this resource.  The parameter subtype
 allows choosing a particular type of video overlay.  Currently there
-is only one type implemented, \fBGA_RT_VIDEO_MOTION\fR.  The value zero,
-or the value \fBGA_RT_VIDEO_DONTCARE\fR will get any video overlay
+is only one type implemented, \fB'GA_RT_VIDEO_MOTION'\fR.  The value zero,
+or the value \fB'GA_RT_VIDEO_DONTCARE'\fR will get any video overlay
 available regardless of its type, which is of dubious usefulness since
 video overlay windows vary widely in their application.
 
 \fBggiOvlCreateWindow\fR allocates and creates a viewport or other area
 which provides hardware translation of pixel format or pixel layout.
 The parameter subtype allows choosing a particular type of window:
-\fBGA_RT_WINDOW_YUV\fR will find overlays which allow you to store
+\fB'GA_RT_WINDOW_YUV'\fR will find overlays which allow you to store
 pixels in a certain screen area in untranslated YUV colorspace, yet
-still display them normally to the user; \fBGA_RT_WINDOW_MMU\fR will
+still display them normally to the user; \fB'GA_RT_WINDOW_MMU'\fR will
 create a memory translation overlay, which allows you to access a
 sub-area of the framebuffer as if it were its own framebuffer, with
 memory layout translated by the display subsystem (think of this as a
 directbuffer for display-sub.)  The value zero, or the value
-\fBGA_RT_WINDOW_DONTCARE\fR, will get any overlay window available
+\fB'GA_RT_WINDOW_DONTCARE'\fR, will get any overlay window available
 regardless of its type, which is of dubious utility since overlay
 windows vary widely in their application.
 
@@ -77,8 +77,8 @@ If sub-pixel accuracy is desired at creation time, you should use
 \fBggiOvlCreate\fR.
 
 \fBggiOvlCreate\fR and ggiOvlCreateInGroup are provided for advanced
-users.  The three parameters \fBprops_motor\fR, \fBprops_carb\fR, and
-\fBprops_tank\fR represent LibGAlloc properties structures, and are
+users.  The three parameters \fIprops_motor\fR, \fIprops_carb\fR, and
+\fIprops_tank\fR represent LibGAlloc properties structures, and are
 documented in the LibGAlloc documentation.  The parameter type selects
 the type of the resource. \fBggiOvlCreateInGroup\fR allows the creation of
 new members of groups of resources that share something, e.g. a set of
