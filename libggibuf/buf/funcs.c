@@ -286,13 +286,14 @@ int ggiBufClearBuffer(ggiBuf_t buf)
 int ggiBufGetValue(ggiBuf_t buf, size_t xoffset, size_t yoffset,
 		   size_t stride, ggi_bufval *val)
 {
+	*val = 0;
 	return ggiBufBuf2Mem(buf, xoffset, yoffset, stride,
-			     val, sizeof(*val), sizeof(*val), 1);
+			     val, 0, 1, 1);
 }	/* ggiBufGetValue */
 
 int ggiBufPutValue(ggiBuf_t buf, size_t xoffset, size_t yoffset,
 		   size_t stride, ggi_bufval val)
 {
 	return ggiBufMem2Buf(buf, xoffset, yoffset, stride,
-			     &val, sizeof(val), sizeof(val), 1);
+			     &val, 0, 1, 1);
 }	/* ggiBufPutValue */
