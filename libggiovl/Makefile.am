@@ -7,4 +7,4 @@ ggiconfdata_DATA = libggiovl.conf
 
 DISTCLEANFILES = libggiovl.conf
 
-EXTRA_DIST = autogen.sh
+EXTRA_DIST = autogen.sh checkversion.sh
