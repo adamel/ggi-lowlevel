@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.5 2001/07/10 05:22:11 thayne Exp $
+dnl $Id: configure.in,v 1.6 2001/07/16 15:08:54 thayne Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -240,7 +240,7 @@ AC_SUBST(static_libdir)
 AC_SUBST(static_sysconfdir)
 AC_DEFINE_UNQUOTED(GGIMISCTAGLEN,$TAGLEN)
 AC_DEFINE_UNQUOTED(GGIMISCPATHTAG,"$PATHTAG")
-AC_DEFINE_UNQUOTED(GGIMISCCONFDIR,"$PATHTAG$static_sysconfdir/$ggi_subdir/$ggimisc_conffile")
+AC_DEFINE_UNQUOTED(GGIMISCCONFFILE,"$PATHTAG$static_sysconfdir/$ggi_subdir/$ggimisc_conffile")
 
 AM_CONFIG_HEADER(config.h)
 
