@@ -206,7 +206,7 @@ int ggiBltPolyCrossBlit(ggiBlt_source_list src, size_t nmemb,
 int ggiBltCrossVis2Vis(ggi_visual_t src, int sx, int sy, int sw, int sh,
 		       ggi_visual_t dst, int dx, int dy,
 		       int width, int height, enum ggiGA_rop rop,
-		       enum ggiGA_coord_mode cm)
+		       enum ggiGA_coord_base cm)
 {
 	if (src == NULL) return GGI_EARGINVAL;
 	if (dst == NULL) return GGI_EARGINVAL;
@@ -220,7 +220,7 @@ int ggiBltCrossVis2Vis(ggi_visual_t src, int sx, int sy, int sw, int sh,
 
 int ggiBltCrossBlit2Vis(ggiBlt_t blt, ggi_visual_t vis,
 		   int dx, int dy, int width, int height,
-		   enum ggiGA_rop rop, enum ggiGA_coord_mode cm)
+		   enum ggiGA_rop rop, enum ggiGA_coord_base cm)
 {
 	if (blt == NULL) return GGI_EARGINVAL;
 	if (vis == NULL) return GGI_EARGINVAL;

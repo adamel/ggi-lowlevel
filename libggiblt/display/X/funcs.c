@@ -252,7 +252,7 @@ exit:
 
 int BLT_X_crossvis2vis(ggi_visual_t src, int sx, int sy, int sw, int sh,
 		       ggi_visual_t dst, int dx, int dy, int width, int height,
-		       enum ggiGA_rop rop, enum ggiGA_coord_mode cm)
+		       enum ggiGA_rop rop, enum ggiGA_coord_base cm)
 {
 	int rc = GALLOC_OK;
 	int stretch;
@@ -298,7 +298,7 @@ exit:
 
 int BLT_X_crossblit2vis(ggiBlt_t blt, ggi_visual_t vis,
 			int dx, int dy, int width, int height,
-			enum ggiGA_rop rop, enum ggiGA_coord_mode cm)
+			enum ggiGA_rop rop, enum ggiGA_coord_base cm)
 {
 	int rc = GALLOC_OK;
 	int stretch;

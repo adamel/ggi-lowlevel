@@ -159,7 +159,7 @@ ggiGA_resource_handle ggiBltGetHandle(ggiBlt_t blt)
 
 /* Set the default base for the coordinates: Either pixels or dots
  */
-int ggiBltSetCoordBase(ggiBlt_t blt, enum ggiGA_coord_mode cm)
+int ggiBltSetCoordBase(ggiBlt_t blt, enum ggiGA_coord_base cm)
 {
 	if (blt == NULL) return GGI_EARGINVAL;
 
@@ -170,7 +170,7 @@ int ggiBltSetCoordBase(ggiBlt_t blt, enum ggiGA_coord_mode cm)
 }	/* ggiBltSetCoordBase */
 
 
-enum ggiGA_coord_mode ggiBltGetCoordBase(ggiBlt_t blt)
+enum ggiGA_coord_base ggiBltGetCoordBase(ggiBlt_t blt)
 {
 	if (blt == NULL) return GGI_EARGINVAL;
 

@@ -166,7 +166,7 @@ int stretch_polycrossblit(ggiBlt_source_list src, size_t nmemb,
 int stretch_crossvis2vis(ggi_visual_t src, int sx, int sy, int sw, int sh,
 			 ggi_visual_t dst, int dx, int dy,
 			 int width, int height, enum ggiGA_rop rop,
-			 enum ggiGA_coord_mode cm)
+			 enum ggiGA_coord_base cm)
 {
 	int i;
 	int y,ystart;
@@ -245,7 +245,7 @@ int stretch_crossvis2vis(ggi_visual_t src, int sx, int sy, int sw, int sh,
 
 int stretch_crossblit2vis(ggiBlt_t blt, ggi_visual_t vis,
 			  int dx, int dy, int width, int height,
-			  enum ggiGA_rop rop, enum ggiGA_coord_mode cm)
+			  enum ggiGA_rop rop, enum ggiGA_coord_base cm)
 {
 	if (blt == NULL) return GGI_EARGINVAL;
 	if (vis == NULL) return GGI_EARGINVAL;
@@ -268,7 +268,7 @@ int stretch_blit2vis(ggiBlt_t blt, int dx, int dy, int width, int height,
 		   enum ggiGA_rop rop)
 {
 	struct GA_x_bob *bob = NULL;
-	enum ggiGA_coord_mode cm;
+	enum ggiGA_coord_base cm;
 
 	int i;
 	int y,ystart;

@@ -98,7 +98,7 @@ int rop_polycrossblit(ggiBlt_source_list src, size_t nmemb, ggiBlt_t blt)
 
 int rop_crossvis2vis(ggi_visual_t src, int sx,int sy, int sw,int sh,
 		     ggi_visual_t dst, int dx, int dy,
-		     enum ggiGA_rop rop, enum ggiGA_coord_mode cm)
+		     enum ggiGA_rop rop, enum ggiGA_coord_base cm)
 {
 	/* not implemented yet */
 	return -1;
@@ -106,7 +106,7 @@ int rop_crossvis2vis(ggi_visual_t src, int sx,int sy, int sw,int sh,
 
 
 int rop_crossblit2vis(ggiBlt_t blt, ggi_visual_t vis, int dx, int dy,
-			enum ggiGA_rop rop, enum ggiGA_coord_mode cm)
+			enum ggiGA_rop rop, enum ggiGA_coord_base cm)
 {
 	/* not implemented yet */
 	return -1;

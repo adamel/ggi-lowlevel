@@ -96,7 +96,7 @@ struct ggiBlt {
 
 	void *alpha;
 
-	enum ggiGA_coord_mode cm;
+	enum ggiGA_coord_base cm;
 	ggi_flags sync_mode;
 
 	struct queue_t *queue;
@@ -127,11 +127,11 @@ typedef int (BltPolyCrossBlit)(ggiBlt_source_list src, size_t nmemb,
 typedef int (BltCrossVis2Vis)(ggi_visual_t src, int sx,int sy, int sw,int sh,
 			      ggi_visual_t dst, int dx, int dy,
 			      int width, int height, enum ggiGA_rop rop,
-			      enum ggiGA_coord_mode cm);
+			      enum ggiGA_coord_base cm);
 
 typedef int (BltCrossBlit2Vis)(ggiBlt_t blt, ggi_visual_t vis,
 			       int dx, int dy, int width, int height,
-			       enum ggiGA_rop rop, enum ggiGA_coord_mode cm);
+			       enum ggiGA_rop rop, enum ggiGA_coord_base cm);
 
 typedef int (BltBlit2Vis)(ggiBlt_t blt, int dx, int dy, int width, int height,
 			  enum ggiGA_rop rop);

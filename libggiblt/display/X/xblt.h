@@ -72,10 +72,10 @@ int fast_crossblit(ggiBlt_t src, ggiBlt_t dst);
 
 int fast_crossvis2vis(ggi_visual_t src, int sx, int sy, int sw, int sh,
 		      ggi_visual_t dst, int dx, int dy,
-		      enum ggiGA_coord_mode cm);
+		      enum ggiGA_coord_base cm);
 
 int fast_crossblit2vis(ggiBlt_t blt, ggi_visual_t vis,
-		       int dx, int dy, enum ggiGA_coord_mode cm);
+		       int dx, int dy, enum ggiGA_coord_base cm);
 
 int fast_blit2vis(ggiBlt_t blt, int dx, int dy);
 
@@ -98,10 +98,10 @@ int rop_polycrossblit(ggiBlt_source_list src, size_t nmemb, ggiBlt_t blt);
 
 int rop_crossvis2vis(ggi_visual_t src, int sx, int sy, int sw, int sh,
 		     ggi_visual_t dst, int dx, int dy,
-		     enum ggiGA_rop rop, enum ggiGA_coord_mode cm);
+		     enum ggiGA_rop rop, enum ggiGA_coord_base cm);
 
 int rop_crossblit2vis(ggiBlt_t blt, ggi_visual_t vis, int dx, int dy,
-		      enum ggiGA_rop rop, enum ggiGA_coord_mode cm);
+		      enum ggiGA_rop rop, enum ggiGA_coord_base cm);
 
 int rop_blit2vis(ggiBlt_t blt, int dx, int dy, enum ggiGA_rop rop);
 
@@ -128,11 +128,11 @@ int stretch_polycrossblit(ggiBlt_source_list src, size_t nmemb,
 int stretch_crossvis2vis(ggi_visual_t src, int sx,int sy, int sw,int sh,
 			 ggi_visual_t dst, int dx,int dy,
 			 int width,int height, enum ggiGA_rop rop,
-			 enum ggiGA_coord_mode cm);
+			 enum ggiGA_coord_base cm);
 
 int stretch_crossblit2vis(ggiBlt_t blt, ggi_visual_t vis,
 			  int dx, int dy, int width, int height,
-			  enum ggiGA_rop rop, enum ggiGA_coord_mode cm);
+			  enum ggiGA_rop rop, enum ggiGA_coord_base cm);
 
 int stretch_blit2vis(ggiBlt_t blt, int dx, int dy, int width, int height,
 		     enum ggiGA_rop rop);
