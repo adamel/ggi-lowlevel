@@ -6,7 +6,3 @@ _ggiMiscID
 ggiSetSplitline
 ggiGetRayPos
 ggiWaitRayPos
-ggiMiscSetSplitline
-ggiMiscGetRayPos
-ggiMiscWaitRayPos
-

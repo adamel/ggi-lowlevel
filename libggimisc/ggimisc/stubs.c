@@ -36,41 +36,14 @@
 
 #include <ggi/internal/misc.h>
 
-
+/*-* Stub function code. */
 int ggiWaitRayPos(ggi_visual_t vis, sint32 *x, sint32 *y)
-{
-	return ggiMiscWaitRayPos(vis, x, y);
-}
-
+{       return LIBGGI_GGIMISCEXT(vis)->waitraypos(vis, x, y); }
 
 int ggiGetRayPos(ggi_visual_t vis, sint32 *x, sint32 *y)
-{
-	return ggiMiscGetRayPos(vis, x, y);
-}
-
+{       return LIBGGI_GGIMISCEXT(vis)->getraypos(vis, x, y); }
 
 int ggiSetSplitline(ggi_visual_t vis, int y)
-{
-	return ggiMiscSetSplitline(vis, y);
-}
+{       return LIBGGI_GGIMISCEXT(vis)->setsplitline(vis, y); }
 
-
-
-
-int ggiMiscWaitRayPos(ggi_visual_t vis, sint32 *x, sint32 *y)
-{
-	return LIBGGI_GGIMISCEXT(vis)->waitraypos(vis, x, y);
-}
-
-
-int ggiMiscGetRayPos(ggi_visual_t vis, sint32 *x, sint32 *y)
-{
-	return LIBGGI_GGIMISCEXT(vis)->getraypos(vis, x, y);
-}
-
-
-int ggiMiscSetSplitline(ggi_visual_t vis, int y)
-{
-	return LIBGGI_GGIMISCEXT(vis)->setsplitline(vis, y);
-}
-
+/*-*/
