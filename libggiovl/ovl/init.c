@@ -172,11 +172,19 @@ int ggiOvlAttach(ggi_visual_t vis, ggiGA_resource_list *reqlist)
 
 	printf("LibOVL: ovlAttach(%p) called\n", vis);
 
-	rc = ggiGAAttach(vis);
-	if (rc != 0) return rc;
-
 	rc = ggiExtensionAttach(vis, _ovlID);
+	if (rc < 0) {
+		/* error occured */
+		goto err0;
+	}	/* if */
+
 	if (rc == 0) {
+		rc = ggiGAAttach(vis);
+		if (rc < 0) {
+			goto err1;
+		}	/* if */
+		rc = 0;
+
 		/* We are actually creating the primary instance. */
 		memset(LIBGGI_OVLEXT(vis), 0, sizeof(ovlpriv));
 		LIBGGI_OVLEXT(vis)->priv = NULL;
@@ -186,6 +194,11 @@ int ggiOvlAttach(ggi_visual_t vis, ggiGA_resource_list *reqlist)
 		changed(vis, GGI_CHG_APILIST);
 	}	/* if */
 
+	return rc;
+
+err1:
+	ggiExtensionDetach(vis, _ovlID);
+err0:
 	return rc;
 }	/* ggiOvlAttach */
 
@@ -203,6 +216,10 @@ int ggiOvlDetach(ggi_visual_t vis)
 	int type;
 
 	printf("LibOVL: ovlDetach(%p) called\n", vis);
+
+	rc = ggiExtensionDetach(vis, _ovlID);
+	if (rc != 0) return rc;
+
 
 	rc = ggiGAGet(vis, &list);
 	LIB_ASSERT(rc == GALLOC_OK);
@@ -233,12 +250,12 @@ int ggiOvlDetach(ggi_visual_t vis)
 	rc = ggiGAEmptyList(&list);
 	LIB_ASSERT(rc == GALLOC_OK);
 
-
 	if (LIBGGI_OVLEXT(vis)->priv != NULL) free (LIBGGI_OVLEXT(vis)->priv);
 	free (LIBGGI_OVLEXT(vis));
-	rc = ggiExtensionDetach(vis, _ovlID);
 
 	rc = ggiGADetach(vis);
+	LIB_ASSERT(rc == 0);
+
 	return rc;
 }	/* ggiOvlDetach */
 
