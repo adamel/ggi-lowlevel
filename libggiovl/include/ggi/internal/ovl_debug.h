@@ -1,9 +1,9 @@
-/* $Id: ovl_debug.h,v 1.7 2004/11/27 19:38:54 soyt Exp $
+/* $Id: ovl_debug.h,v 1.8 2004/11/27 23:21:11 soyt Exp $
 ******************************************************************************
 
    OVL debugging macros
 
-   Copyright (C) 2004 Eric Faurot       [eric.faurot@info.unicaen.fr]
+   Copyright (C) 2004 Eric Faurot       [eric.faurot@gmail.com]
    Copyright (C) 2001 Christoph Egger	[Christoph_Egger@t-online.de]
   
    Permission is hereby granted, free of charge, to any person obtaining a
