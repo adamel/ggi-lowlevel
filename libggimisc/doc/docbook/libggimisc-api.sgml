@@ -1,50 +1,5 @@
 <reference id="libggimisc-api">
 <title>LibGGIMisc API</title>
-<refentry id="libggimisc-introduction">
-<refmeta>
-<refentrytitle><systemitem/libggimisc/</refentrytitle>
-<manvolnum/7ggimisc/
-<refmiscinfo/GGI/
-</refmeta>
-
-<refnamediv>
-<refname><systemitem/libggimisc/</refname>
-<refpurpose/Add-on to LibGGI for extraneous features/
-</refnamediv>
-
-<refsect1>
-<title/Description/
-
-<para>
-<firstterm>LibGGIMisc</firstterm> is a LibGGI extension implementing
-support for a range of hard to categorize features.
-</para>
-
-<para>
-LibGGIMisc consists of a main library (<filename/libggimisc.so/) and a few
-(there should be more) dynamic drivers. At runtime, the library loads 
-the necessary drivers taking hints from the graphics device if necessary.
-</para>
-
-</refsect1>
-
-<refsect1>
-<title>See Also</title>
-<simplelist TYPE=inline>
-<member>
-<xref linkEnd="ggiWaitRayPos">
-</member>
-<member>
-<xref linkEnd="ggiGetRayPos">
-</member>
-<member>
-<xref linkEnd="ggiSetSplitLine">
-</member>
-
-</simplelist>
-</refsect1>
-
-</refentry>
 
 <!-- This should go into libggimisc-api as it grows -->
 

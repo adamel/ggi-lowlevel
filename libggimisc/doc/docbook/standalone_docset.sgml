@@ -1,5 +1,7 @@
 <!DOCTYPE set PUBLIC "-//OASIS//DTD DocBook V3.1//EN" [
 <!ENTITY libggimisc-book	SYSTEM "./libggimisc-book.sgml">
+<!ENTITY libggimisc-ref		SYSTEM "./libggimisc-ref.sgml">
+
 ]>
 
 <set id="index" lang="en">
