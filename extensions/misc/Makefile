@@ -1,4 +1,4 @@
-# $Id: Makefile,v 1.3 1998/06/17 17:33:38 becka Exp $
+# $Id: Makefile,v 1.1 1998/06/21 15:09:07 becka Exp $
 # -----------------------------------------------------------------------------
 #
 #	Copyright (C) 1997 by The GGI Project
@@ -83,6 +83,5 @@ else
 	ln -sf $(SHLIBGGI)  $(INST_LIB)/$(SONAME)
 	ln -sf $(SONAME) $(INST_LIB)/libggimisc.$(DLLEXT)
 	install -m 0644 misc.h $(INST_INCLUDE)/ext/
-	$(LDCONFIG)
 endif
 
