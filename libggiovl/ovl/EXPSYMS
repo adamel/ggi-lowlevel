@@ -10,4 +10,7 @@ ggiOvlCreate
 ggiOvlCreateSprite
 ggiOvlCreateVideo
 ggiOvlCreateWindow
+ggiOvlGetMotorHandle
 _ovlID
+_ovlDebugState
+_ovlDebugSync
