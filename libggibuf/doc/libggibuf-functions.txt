@@ -228,7 +228,7 @@ of flags do ensure this implicitly where it makes sense.
 Note that hardware acceleration for alpha side-buffers is rare, and
 unless you want to use blends that are not usually found implemented
 in hardware, what you probably really want is to negotiate an alpha
-channel-buffer along with the video mode.  :man:`ggiBufCladVis(3)`
+channel-buffer along with the video mode.  :man:`ggiBufCladVis(3)` 
 will activate such channel-buffers implicitly.
 
 
@@ -632,17 +632,17 @@ type of blend performed:
     left by `BUF_ALTBLEND_SHIFT` bits.  In order to use this feature,
     this flag must have been set on both the Z and the Alpha buffer
     when they were first created.  This flag should not be shifted by
-    `BUF_BLEND_SHIFT`, as it obviously applies to both blends.
+    `BUF_ALTBLEND_SHIFT`, as it obviously applies to both blends.
 
 `BUF_BLEND_SRC_PREMULT`
     Values in the source are premultiplied by their Alpha.  This flag
-    should not be shifted by `BUF_BLEND_SHIFT`, as it applies to both
+    should not be shifted by `BUF_ALTBLEND_SHIFT`, as it applies to both
     the primary and secondary blend.
 
 
 `BUF_BLEND_DST_PREMULT`
     Values in the destination are premultiplied by their Alpha.  This
-    flag should not be shifted by `BUF_BLEND_SHIFT`, as it applies to
+    flag should not be shifted by `BUF_ALTBLEND_SHIFT`, as it applies to
     both the primary and secondary blend.
 
 `BUF_BLEND_POSTDIV`
