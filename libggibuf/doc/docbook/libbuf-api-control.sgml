@@ -37,8 +37,8 @@ before using other LibBuf functions; otherwise the results will be undefined.
 
 <para>
 <function/ggiBufExit/ uninitializes the library (after being initalized by
-<function/ggiBufInit/) and automatically cleanup if necessary.  This should be
-called after an application is finished with the library.  If any LibBuf
+<function/ggiBufInit/) and automatically cleans up if necessary.  This should 
+be called after an application is finished with the library.  If any LibBuf
 functions are called after the library has been uninitialized, the results
 will be undefined.
 </para>
@@ -150,21 +150,22 @@ ggi_visual_t <parameter/vis/
 <title/Description/
 
 <para>
-<function/ggiBufAttach/ extends a visual such that the LibBuf API may be
-used on the visual handle.the library.  This function must be called
+<function/ggiBufAttach/ extends the visual <parameter/vis/ such that the 
+LibBuf API may be used on the visual handle.  This function must be called
 before using other LibBuf functions on the visual handle.  The parameter
-reslist is a pointer to a LibGAlloc resource list kept by the application,
-and such an object must exist and be passed here in order to use the
-simple-form ggiBufCreate* functions.
+<parameter/reslist/ is a pointer to a LibGAlloc resource list kept by the 
+application, and such an object must exist and be passed to 
+<function/ggiOvlAttach/ in order to use the simple-form ggiBufCreate* 
+functions.
 </para>
 
 <para>
 <function/ggiBufDetach/ cleans up all state associated with using the
-LibBuf API on this visual.  The visual is stripped of any active buffers.
-Note, however, that the buffers are not themselves destroyed and will
-still exist as objects, consuming resources.  Behavior of these objects
-is at this point undefined.  They should be destroyed before calling
-ggiBufDetach.
+LibBuf API on the visual <parameter/vis/.  The visual is stripped of any 
+active buffers.  Note, however, that the buffers are not themselves 
+currently guaranteed to be destroyed and may still exist as objects, 
+consuming resources.  Behavior of these objects is at this point 
+undefined.  They should be destroyed before calling <function/ggiBufDetach/.
 </para>
 
 </refsect1>

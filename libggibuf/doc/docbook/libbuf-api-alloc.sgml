@@ -21,10 +21,10 @@
 <funcprototype>
 <funcdef>ggiBuf_t <function/ggiBufCreateZ/</funcdef>
 <paramdef>
-ggi_visual_t <parameter/vis/
-ggi_Buf_t <parameter/forthis/
-enum ggiGA_storage_type <parameter/stype/
-int <parameter/depth/
+ggi_visual_t <parameter/vis/,
+ggi_Buf_t <parameter/forthis/,
+enum ggiGA_storage_type <parameter/stype/,
+int <parameter/depth/,
 int <parameter/flags/
 </paramdef>
 </funcprototype>
@@ -32,10 +32,10 @@ int <parameter/flags/
 <funcprototype>
 <funcdef>ggiBuf_t <function/ggiBufCreateAlpha/</funcdef>
 <paramdef>
-ggi_visual_t <parameter/vis/
-ggi_Buf_t <parameter/forthis/
-enum ggiGA_storage_type <parameter/stype/
-int <parameter/depth/
+ggi_visual_t <parameter/vis/,
+ggi_Buf_t <parameter/forthis/,
+enum ggiGA_storage_type <parameter/stype/,
+int <parameter/depth/,
 int <parameter/flags/
 </paramdef>
 </funcprototype>
@@ -43,9 +43,9 @@ int <parameter/flags/
 <funcprototype>
 <funcdef>ggiBuf_t <function/ggiBufCreateSwatch/</funcdef>
 <paramdef>
-ggi_visual_t <parameter/vis/
-ggi_Buf_t <parameter/forthis/
-enum ggiGA_storage_type <parameter/stype/
+ggi_visual_t <parameter/vis/,
+ggi_Buf_t <parameter/forthis/,
+enum ggiGA_storage_type <parameter/stype/,
 int <parameter/numpixels/
 </paramdef>
 </funcprototype>
@@ -58,40 +58,42 @@ int <parameter/numpixels/
 
 <para>
 <function/ggiBufCreateZ/ allocates and creates a Z buffer suitable for use
-with the buffer referenced by forthis.  If forthis is NULL, a Z buffer
-for the main framebuffer of vis is created.  The parameter stype designates
-the type of storage which the Z buffer is to use, for example, 
-GA_STORAGE_SWAP will get normal system memory, and GA_STORAGE_VRAM will 
-get video board memory.  GA_STORAGE_DONTCARE will pick the preferred storage 
-type for the visual automatically.  See the storage type definitions in 
-the LibGAlloc documentation for full a list of values and their meanings 
-for this field.
+with the buffer referenced by <parameter/forthis/.  If <parameter/forthis/ 
+is NULL, a Z buffer for the main framebuffer of <parameter/vis/ is created.  
+The parameter <parameter/stype/ designates the type of storage which the 
+Z buffer is to use, for example, GA_STORAGE_SWAP will get normal system 
+memory, and GA_STORAGE_VRAM will get video board memory.  
+GA_STORAGE_DONTCARE will pick the preferred storage type for the visual 
+automatically.  See the storage type definitions in the LibGAlloc 
+documentation for full a list of values and their meanings for this field.
 </para>
 <para>
-The parameter depth chooses the bit depth of the buffer (currently only 
-the value 8 is supported in this field.)  The parameter flags designates 
-the signedness of the Z data (signed if BUF_FLAGS_SIGNED is set), the sense 
-(larger values are deeper if BUF_FLAGS_REVERSE_SENSE is set), and which 
-value is atop the other in the event of matching Z values (the source 
-buffer is on top if BUF_FLAGS_SOURCE_WINS is set).
+The parameter <parameter/depth/ chooses the bit depth of the buffer 
+(currently only the value 8 is supported in this field.)  The parameter 
+<parameter/flags/ designates the signedness of the Z data (signed if 
+BUF_FLAGS_SIGNED is set), the sense (larger values are deeper if 
+BUF_FLAGS_REVERSE_SENSE is set), and which value is atop the other in 
+the event of matching Z values (the source buffer is on top if 
+BUF_FLAGS_SOURCE_WINS is set).
 </para>
 
 <para>
 <function/ggiBufCreateAlpha/ allocates and creates a Alpha side-buffer 
-suitable for use with the buffer referenced by forthis.  If forthis is 
-NULL, an Alpha buffer for the main framebuffer of vis is created.  The 
-parameter stype designates the type of storage which the Alpha buffer is 
-to use, for example, GA_STORAGE_SWAP will get normal system memory, 
-and GA_STORAGE_VRAM will get video board memory.  GA_STORAGE_DONTCARE
-will pick the preferred storage type for the visual automatically.  
-See the storage type definitions in the LibGAlloc documentation for 
-full a list of values and their meanings for this field.
+suitable for use with the buffer referenced by <parameter/forthis/.  
+If <parameter/forthis/ is NULL, an Alpha buffer for the main framebuffer 
+of <parameter/vis/ is created.  The parameter <parameter/stype/ designates 
+the type of storage which the Alpha buffer is to use, for example, 
+GA_STORAGE_SWAP will get normal system memory, and GA_STORAGE_VRAM will 
+get video board memory.  GA_STORAGE_DONTCARE will pick the preferred 
+storage type for the visual automatically.  See the storage type definitions 
+in the LibGAlloc documentation for full a list of values and their 
+meanings for this field.
 </para>
 <para>
-The parameter depth chooses the bit depth of the buffer (currently 
-only the value 8 is supported in this field.)  The parameter flags 
-designates the sense of the Alpha data (smaller values are more solid 
-if BUF_FLAGS_REVERSE_SENSE is set).
+The parameter <parameter/depth/ chooses the bit depth of the buffer 
+(currently only the value 8 is supported in this field.)  The parameter 
+<parameter/flags/ designates the sense of the Alpha data (smaller values 
+are more solid if BUF_FLAGS_REVERSE_SENSE is set).
 </para>
 <para>
 Note that hardware acceleration for alpha side-buffers is rare, and
@@ -102,11 +104,12 @@ implicitly.
 
 <para>
 <function/ggiBufCreateSwatch/ allocates and creates a swatch buffer 
-suitable for use with the buffer referenced by forthis.  A swatch is a
-dimensionless area full of pixels in the same pixel format as the buffer 
-it was created for.  If the parameter forthis is NULL, a Swatch buffer 
-for the main framebuffer of vis is created.  The parameter stype 
-designates the type of storage which the Alpha buffer is to use, for 
+suitable for use with the buffer referenced by <parameter/forthis/.  
+A swatch is a dimensionless area full of pixels in the same pixel 
+format as the buffer it was created for.  If the parameter 
+<parameter/forthis/ is NULL, a Swatch buffer for the main framebuffer 
+of <parameter/vis/ is created.  The parameter <parameter/stype/ 
+designates the type of storage which the swatch buffer is to use, for 
 example, GA_STORAGE_SWAP will get normal system memory, and GA_STORAGE_VRAM 
 will get video board memory.    GA_STORAGE_DONTCARE will pick the preferred 
 storage type for the visual automatically.    See the storage type 
@@ -182,11 +185,11 @@ else {
 <funcprototype>
 <funcdef>int <function/ggiBufAdd/</funcdef>
 <paramdef>
-ggi_visual_t vis/
-enum ggiGA_resource_type <parameter/subtype/
-struct ggiGA_ResourceProperties* <parameter/props/
-ggiGA_resource_handle <parameter/tothis/
-ggiGA_resource_list *<parameter/reqlist/
+ggi_visual_t vis/,
+ggiGA_resource_list *<parameter/reqlist/,
+enum ggiGA_resource_type <parameter/subtype/,
+struct ggiGA_ResourceProperties* <parameter/props/,
+ggiGA_resource_handle <parameter/tothis/,
 ggiGA_resource_handle *<parameter/handle/
 </paramdef>
 </funcprototype>
@@ -194,12 +197,12 @@ ggiGA_resource_handle *<parameter/handle/
 <funcprototype>
 <funcdef>int <function/ggiBufAddZ/</funcdef>
 <paramdef>
-ggi_visual_t <parameter/vis/
-enum ggiGA_storage_type <parameter/sneed/
-int <parameter/depth/
-int <parameter/flags/
-ggiGA_resource_handle <parameter/tothis/
-ggiGA_resource_list *<parameter/reqlist/
+ggi_visual_t <parameter/vis/,
+ggiGA_resource_list *<parameter/reqlist/,
+enum ggiGA_storage_type <parameter/sneed/,
+int <parameter/depth/,
+int <parameter/flags/,
+ggiGA_resource_handle <parameter/tothis/,
 ggiGA_resource_handle *<parameter/handle/
 </paramdef>
 </funcprototype>
@@ -207,12 +210,12 @@ ggiGA_resource_handle *<parameter/handle/
 <funcprototype>
 <funcdef>int <function/ggiBufAddAlpha/</funcdef>
 <paramdef>
-ggi_visual_t <parameter/vis/
-enum ggiGA_storage_type <parameter/sneed/
-int <parameter/depth/
-int <parameter/flags/
-ggiGA_resource_handle <parameter/tothis/
-ggiGA_resource_list *<parameter/reqlist/
+ggi_visual_t <parameter/vis/,
+ggiGA_resource_list *<parameter/reqlist/,
+enum ggiGA_storage_type <parameter/sneed/,
+int <parameter/depth/,
+int <parameter/flags/,
+ggiGA_resource_handle <parameter/tothis/,
 ggiGA_resource_handle *<parameter/handle/
 </paramdef>
 </funcprototype>
@@ -220,11 +223,11 @@ ggiGA_resource_handle *<parameter/handle/
 <funcprototype>
 <funcdef>int <function/ggiBufAddSwatch/</funcdef>
 <paramdef>
-ggi_visual_t <parameter/vis/
-enum ggiGA_storage_type <parameter/sneed/
-size_t <parameter/numpixels/
-ggiGA_resource_handle <parameter/tothis/
-ggiGA_resource_list *<parameter/reqlist/
+ggi_visual_t <parameter/vis/,
+ggiGA_resource_list *<parameter/reqlist/,
+enum ggiGA_storage_type <parameter/sneed/,
+size_t <parameter/numpixels/,
+ggiGA_resource_handle <parameter/tothis/,
 ggiGA_resource_handle *<parameter/handle/
 </paramdef>
 </funcprototype>
@@ -241,64 +244,66 @@ support for these functions is sporadic; it will be completed in a later
 stage of LibBuf's development.
 </para>
 
-<para> In all three functions, the parameter reqlist refers to a LibGAlloc
-request list, and the parameter *handle returns a handle to the newly
-added request.
+<para> In all three functions, the parameter <parameter/reqlist/ refers 
+to a LibGAlloc request list, and a handle to the newly added request is
+returned in the parameter <parameter/handle/.
 </para>
 
 <para>
 <function/ggiBufAdd/ attaches a request for an ancilarry buffer defined
-by the properties in props.  The parameter subtype designates the
-type of ancillary buffer desired.  See the LibGAlloc documentation for
-a list of buffer types and the meanings of the properties structure.  
-This function is provided for advanced users who are familiar with LibGAlloc.
+by the properties in <paramater/props/.  The parameter <parameter/subtype/
+designates the type of ancillary buffer desired.  See the LibGAlloc 
+documentation for a list of buffer types and the meanings of the properties 
+structure.  This function is provided for advanced users who are familiar 
+with LibGAlloc.
 </para>
 
 <para>
 <function/ggiBufAddZ/ attaches a request for a Z buffer suitable for use
-with the resource referenced by tothis.  The parameter sneed designates
-the type of storage which the Z buffer is to use; see the storage type 
-definitions in the LibGAlloc documentation for full a list of values 
-and their meanings for this field.
+with the resource referenced by <parameter/tothis/.  The parameter 
+<parameter/sneed/ designates the type of storage which the Z buffer is 
+to use; see the storage type definitions in the LibGAlloc documentation 
+for full a list of values and their meanings for this field.
 </para>
 <para>
-The parameter depth chooses the bit depth of the buffer (currently only 
-the value 8 is supported in this field.)  The parameter flags designates 
-the signedness of the Z data (signed if BUF_FLAGS_SIGNED is set), the sense 
-(larger values are deeper if BUF_FLAGS_REVERSE_SENSE is set), and which 
-value is atop the other in the event of matching Z values (the source 
-buffer is on top if BUF_FLAGS_SOURCE_WINS is set).
+The parameter <parameter/depth/ chooses the bit depth of the buffer 
+(currently only the value 8 is supported in this field.)  The parameter 
+<parameter/flags/ designates the signedness of the Z data (signed if 
+BUF_FLAGS_SIGNED is set), the sense (larger values are deeper if 
+BUF_FLAGS_REVERSE_SENSE is set), and which value is atop the other in 
+the event of matching Z values (the source buffer is on top if 
+BUF_FLAGS_SOURCE_WINS is set).
 </para>
 
 <para>
 <function/ggiBufAddAlpha/ attaches a request for an Alpha side-buffer
-suitable for use with the resource referenced by tothis.  The parameter 
-sneed designates the type of storage which the Z buffer is to use; see 
-the storage type See the storage type definitions in the LibGAlloc 
+suitable for use with the resource referenced by <parameter/tothis/.  
+The parameter <parameter/sneed/ designates the type of storage which 
+the Z buffer is to use; see the storage type definitions in the LibGAlloc 
 documentation for full a list of values and their meanings for this field.
 </para>
 <para>
-The parameter depth chooses the bit depth of the buffer (currently 
-only the value 8 is supported in this field.)  The parameter flags 
+The parameter <parameter/depth/ chooses the bit depth of the buffer (currently 
+only the value 8 is supported in this field.)  The parameter <parameter/flags/ 
 designates the sense of the Alpha data (smaller values are more solid 
 if BUF_FLAGS_REVERSE_SENSE is set).
 </para>
 <para>
 Note that hardware acceleration for alpha side-buffers is rare, and
 what you probably really want is to negotiate an alpha channel-buffer 
-along with the video mode.  ggiBufCladVis will activate such channel-buffers 
-implicitly.
+along with the video mode.  <function/ggiBufCladVis/ will activate such 
+channel-buffers implicitly.
 </para>
 
 <para>
 <function/ggiBufAddSwatch/ attaches a request for an swatch buffer
-suitable for use with the resource referenced by tothis.  A swatch is a
-dimensionless area full of pixels in the same pixel format as the buffer 
-it was created for; the numpixels parameter specifies how many pixels 
-are needed.  The parameter sneed designates the type of storage 
-which the Z buffer is to use; see the storage type See the storage type 
-definitions in the LibGAlloc documentation for full a list of values 
-and their meanings for this field.
+suitable for use with the resource referenced by <parameter/tothis/.  
+A swatch is a dimensionless area full of pixels in the same pixel 
+format as the buffer it was created for; the numpixels parameter 
+specifies how many pixels are needed.  The parameter <parameter/sneed/ 
+designates the type of storage which the Z buffer is to use; see the 
+storage type definitions in the LibGAlloc documentation for full a 
+list of values and their meanings for this field.
 </para>
 
 </refsect1>
@@ -323,7 +328,7 @@ ggiGA_resource_list reqlist = NULL;
 ggiGA_resource_handle mode_h, z_h;
 
 ggiGAAddSimpleMode(vis, reqlist, 640, 480, 1, GT_AUTO, &amp;mode_h);
-ggiBufAddZ(vis, GA_STORAGE_SWAP, 8, 0, mode_h, reqlist, &amp;z_h);
+ggiBufAddZ(vis, reqlist, GA_STORAGE_SWAP, 8, 0, mode_h, &amp;z_h);
 
 </programlisting>
 </example>
@@ -354,7 +359,7 @@ ggiBufAddZ(vis, GA_STORAGE_SWAP, 8, 0, mode_h, reqlist, &amp;z_h);
 <refname/ggiBufTie/
 <refname/ggiBufClad/
 <refname/ggiBufCladVis/
-<refpurpose>Allocate and activate an ancillary buffer resource on the fly.
+<refpurpose>Activate an ancillary buffer resource.
 </refpurpose>
 </refnamediv>
 
@@ -365,8 +370,8 @@ ggiBufAddZ(vis, GA_STORAGE_SWAP, 8, 0, mode_h, reqlist, &amp;z_h);
 <funcprototype>
 <funcdef>ggiBuf_t <function/ggiBufTie/</funcdef>
 <paramdef>
-ggiGA_resource_handle <parameter/resource/
-int <parameter/narg/
+ggiGA_resource_handle <parameter/resource/,
+int <parameter/narg/,
 void *<parameter/args/
 </paramdef>
 </funcprototype>
@@ -374,9 +379,9 @@ void *<parameter/args/
 <funcprototype>
 <funcdef>int <function/ggiBufClad/</funcdef>
 <paramdef>
-ggi_visual_t <parameter/vis/
-int <parameter/nbufs/
-ggiBuf_t *<parameter/bufs/
+ggi_visual_t <parameter/vis/,
+int <parameter/nbufs/,
+ggiBuf_t *<parameter/bufs/,
 ggiBuf_t *<parameter/res/
 </paramdef>
 </funcprototype>
@@ -384,8 +389,8 @@ ggiBuf_t *<parameter/res/
 <funcprototype>
 <funcdef>int <function/ggiBufCladVis/</funcdef>
 <paramdef>
-ggi_visual_t <parameter/vis/
-int <parameter/nbufs/
+ggi_visual_t <parameter/vis/,
+int <parameter/nbufs/,
 ggiBuf_t *<parameter/bufs/
 </paramdef>
 </funcprototype>
@@ -398,49 +403,52 @@ ggiBuf_t *<parameter/bufs/
 
 <para>
 <function/ggiBufTie/ creates a ggiBuf_t object from an approved
-resource handle.  For normal use, narg will be 0 and args will be NULL.
-If the narg parameter is not 0 and the args parameter is not NULL, 
-the args parameter should be passed a char ** pointer to a list 
-of strings which are used as arguments to set up additional 
+resource handle.  For normal use, <parameter/narg/ will be 0 and 
+<parameter/args/ will be NULL.  If the <parameter/narg/ parameter 
+is not 0 and the <parameter/args/ parameter is not NULL, 
+the <parameter/args/ parameter should be passed a char ** pointer 
+to a list of strings which are used as arguments to set up additional 
 resources not managed by LibBuf/LibGAlloc/LibGGI.  These arguments
 may be specific to the visual, or to the type of resource, or both.
 </para>
 <para>
 The following pertains only to users performing their own memory
-management: If the narg parameter is not zero but the args parameter 
-is NULL, the ggiBuf_t created will refer to the narg'th instance
-in a resource where the qty feild > 1.  If the opposite (the narg
-parameter is zero but the args parameter contains a non-NULL value,
-then *args is assumed to point to a size_t containing an offset
-at which the ggiBuf_t object should manage data.  In this case,
+management: If the <parameter/narg/ parameter is not zero but the 
+<parameter/args/ parameter is NULL, the ggiBuf_t created will 
+refer to the <parameter/narg/'th instance in a resource where the 
+qty feild > 1.  If the converse (the <parameter/narg/ parameter is 
+zero but the <parameter/args/ parameter contains a non-NULL value,
+then *<parameter/args/ is assumed to point to a size_t containing an 
+offset at which the ggiBuf_t object should manage data.  In this case,
 on return that size_t will contain the offset that was actually used,
 if different from that which was requested.
 </para>
 
 <para>
-<function/ggiBufClad/ will combine the nbuf buffers who's handles are
-stored in the array pointed to by the parameter bufs into a single "clad
-buffer", returned in the parameter <parameter/res/.  A clad buffer is 
-one which consists of a stack of layered buffers containing different 
-aspects of data with a common geometry, e.g. pixel data in one layer, 
-Z coordinates in another, and Alpha weights in a third.  Clad buffers 
-may not be accessed via the methods documented in the ggiBufGetValue 
-manpage, nor may they be used as arguments to the 
-ggiBufSetGCForeground/ggiBufGetGCForeground functions.
-Clad buffers are mainly for internal use by other libraries, but as they
-may have potential use to experienced LibGGI programmers, they are
-provided as part of the formal API.
+<function/ggiBufClad/ will combine the <parameter/nbuf/ buffers who's 
+handles are stored in the array pointed to by the parameter <parameter/bufs/
+into a single "clad buffer", returned in the parameter <parameter/res/.  
+A clad buffer is one which consists of a stack of layered buffers 
+containing different aspects of data with a common geometry, e.g. pixel 
+data in one layer, Z coordinates in another, and Alpha weights in a third.
+Clad buffers may not be accessed via the methods documented in the 
+<function/ggiBufGetValue/ manpage, nor may they be used as arguments to the 
+<function/ggiBufSetGCForeground//<function/ggiBufGetGCForeground/ functions.
+Clad buffers are mainly for internal use by other libraries (e.g. through
+functions like ggiBuf2BltSource), but as they may have potential use to 
+experienced LibGGI programmers, they are provided as part of the formal API.
 </para>
 
 <para>
-<function/ggiBufCladVis/ causes nbuf ancillary buffers who's handles are
-stored in the array pointed to by the parameter bufs to be used by the
-named visual to provide additional channels, e.g. alpha or Z.  In addition,
-it also activates any special purpose channels which aready exist in the
-visual's pixel format.  After a visual has been clad, any drawing operations
-performed on the visual are subject to the effects of these ancilary buffers.
-The behavior of calling ggiBufCladVis on a visual which has already been
-clad is currently undefined.
+<function/ggiBufCladVis/ causes <parameter/nbuf/ ancillary buffers who's 
+handles are stored in the array pointed to by the parameter <parameter/bufs/
+to be used by the visual <parameter/vis/ to provide additional channels, 
+e.g. alpha or Z.  In addition, it also activates any special purpose 
+channels which aready exist in the visual's pixel format.  After a visual 
+has been clad, any drawing operations performed on the visual are subject 
+to the effects of these ancilary buffers.  The behavior of calling 
+<function/ggiBufCladVis/ on a visual which has already been clad is 
+currently undefined.
 </para>
 
 </refsect1>
