@@ -1,4 +1,4 @@
-AM_CFLAGS = -DDEBUG_NAMESPACE='"libggimisc:display:X"'
+AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libggimisc.display.X"'
 INCLUDES = -I$(top_srcdir)/include $(extra_includes)  $(X_CFLAGS)
 x_ggimisc_la_LIBADD = $(top_builddir)/ggimisc/libggimisc.la  $(X_LIBS) -lX11 -lXext $(X_EXTRA_LIBS)
 x_ggimisc_la_LDFLAGS = $(extra_libraries) -module -no-undefined -avoid-version \

@@ -1,4 +1,4 @@
-AM_CFLAGS = -DDEBUG_NAMESPACE='"libggimisc:display:directx"'
+AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libggimisc.display.directx"'
 INCLUDES = -I$(top_srcdir)/include $(extra_includes)
 directx_ggimisc_la_LIBADD = $(top_builddir)/ggimisc/libggimisc.la  -lddraw
 directx_ggimisc_la_LDFLAGS = $(extra_libraries) -module -no-undefined -avoid-version \
