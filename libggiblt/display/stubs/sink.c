@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
+/* $Id: sink.c,v 1.3 2004/09/18 12:18:39 cegger Exp $
 ******************************************************************************
 
    Fallback stubs for BLT implementation - sink batchop go function.
@@ -54,7 +54,7 @@ int BLT_stubs_sink_go(batchop_t src, batchop_t dest, int numrows) {
 			maxw = row->srcw;
 			if (maxw < row->stackw) maxw = row->stackw;
 			while (x < row->srcw) {
-				int nextx;
+				int nextx = 0;
 				do_switches(row, stack, x, y, maxw, &nextx);
 				maxw = row->srcw - nextx;
 				if (maxw < row->stackw) maxw = row->stackw;
