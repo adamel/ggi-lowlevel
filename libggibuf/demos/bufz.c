@@ -135,7 +135,7 @@ static void do_z8_demo(ggi_visual_t vis)
 		phase += 0.01;
 		if (ggiKbhit(vis)) break;
 		if (phase > 3.1415) break;
-		usleep(100000);
+		ggUSleep(100000);
 	}	/* while */
 
 	(void) ggiGetc(vis);
