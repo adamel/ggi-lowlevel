@@ -131,8 +131,12 @@ int OVL_X_setimage(ggiOvl_t ovl, ggi_visual_t vis,
 		switch (ovl->res_type & GA_RT_SUBTYPE_MASK) {
 		case (GA_RT_SPRITE_DONTCARE & GA_RT_SUBTYPE_MASK):
 
-#warning TODO: Handle dontcare
-			break;
+			/* Oops! We know, X can handle kind of sprites:
+			 * X-mouse-cursor-sprite and X-text-cursor-sprite.
+			 * But nothing is specified to allocate, so we
+			 * fail here.
+			 */
+			return GALLOC_EUNAVAILABLE;
 
 		case (GA_RT_SPRITE_POINTER & GA_RT_SUBTYPE_MASK):
 			{
@@ -146,7 +150,8 @@ int OVL_X_setimage(ggiOvl_t ovl, ggi_visual_t vis,
 			char *pix_buf = NULL;
 
 
-			pix_buf = (char *)malloc(ovl->w * ovl->h);
+			pix_buf = (char *)malloc(ovl->w * ovl->h *
+						sizeof(ggi_pixel));
 			if (!pix_buf) return GGI_ENOMEM;
 
 			sprite = (struct xovl_Sprite *)
@@ -155,7 +160,7 @@ int OVL_X_setimage(ggiOvl_t ovl, ggi_visual_t vis,
 			OVLDPRINT("%s:%s:%i: sprite-size: (%i,%i)\n",
 				DEBUG_INFO, ovl->w, ovl->h);
 
-
+#if 0
 			for (yy = 0; yy < ovl->h; yy++) {
 				for (xx = 0; xx < ovl->w; xx++) {
 					int i;
@@ -179,7 +184,9 @@ int OVL_X_setimage(ggiOvl_t ovl, ggi_visual_t vis,
 					pix_buf[i] = pix;
 				}	/* for */
 			}	/* for */
-
+#else
+			ggiGetBox(vis, x,y, ovl->w,ovl->h, pix_buf);
+#endif
 
 			/* When this fails, then something
 			 * is wrong in libGAlloc
@@ -203,7 +210,7 @@ int OVL_X_setimage(ggiOvl_t ovl, ggi_visual_t vis,
 			bg.blue = bg_col.b;
 			bg.flags = DoRed | DoGreen | DoBlue;
 
-#if 0
+#if 1
 			source = XCreatePixmapFromBitmapData(
 					priv->x.display,
 					priv->window,
