@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.1.1.1 2001/05/21 02:50:33 skids Exp $
+dnl $Id: configure.in,v 1.2 2001/05/21 22:18:21 skids Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -22,7 +22,7 @@ ggimisc_conffile="libggimisc.conf"
 use_debug="yes"
 
 dnl - Targets
-build_fbdev_target="auto"
+build_fbdev_target="no"
 build_svgalib_target="auto"
 build_x_target="auto"
 
@@ -213,15 +213,12 @@ dnl Bah! autoconf hasn't set prefix to it's default value yet!
 test "x$prefix" = xNONE && prefix=$ac_default_prefix
 test "x$exec_prefix" = xNONE && exec_prefix='${prefix}'
 
-eval foo="$libdir"
-eval ggi_libdir="$foo"
-eval ggi_confdir="$sysconfdir/ggi"
+eval ggi_confdir="ggi"
 
-AC_SUBST(ggi_libdir)
 AC_SUBST(ggi_confdir)
 AC_DEFINE_UNQUOTED(GGIMISCTAGLEN,$TAGLEN)
 AC_DEFINE_UNQUOTED(GGIMISCPATHTAG,"$PATHTAG")
-AC_DEFINE_UNQUOTED(GGIMISCCONFFILE,"$PATHTAG$ggi_confdir/$ggimisc_conffile")
+AC_DEFINE_UNQUOTED(GGIMISCCONFFILE,"$PATHTAG$sysconfdir/$ggi_confdir/$ggimisc_conffile")
 
 AM_CONFIG_HEADER(config.h)
 
