@@ -5,7 +5,7 @@ stubs_a8_la_LDFLAGS = $(extra_libraries) -module -no-undefined \
 
 sublib_LTLIBRARIES = stubs_a8.la
 
-stubs_a8_la_SOURCES = pixel.c pixela.c visual.c
+stubs_a8_la_SOURCES = pixel.c pixela.c copybox.c crossblit.c visual.c
 
 sublibdir = $(libdir)/$(ggi_subdir)/default
 

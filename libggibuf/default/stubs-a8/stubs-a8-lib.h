@@ -1,4 +1,4 @@
-/* $Id: stubs-a8-lib.h,v 1.8 2003/12/08 20:21:00 cegger Exp $
+/* $Id: stubs-a8-lib.h,v 1.9 2003/12/09 18:36:15 cegger Exp $
 ******************************************************************************
 
    Inlines and typedefs for stubs version of emulated alpha/z support.
@@ -287,4 +287,5 @@ ggifunc_drawpixel       GGI_stubs_a8_drawpixela;
 ggifunc_putpixel_nc     GGI_stubs_a8_putpixel_nca;
 ggifunc_putpixel        GGI_stubs_a8_putpixela;
 
+ggifunc_copybox         GGI_stubs_a8_copybox;
 ggifunc_crossblit       GGI_stubs_a8_crossblit;
