@@ -90,7 +90,6 @@ static int changed(ggi_visual_t vis, int whatchanged)
 		bufpriv *priv;
 
 		priv = LIBGGI_BUFEXT(vis);
-
 		clearfuncs(priv);
 
 		/* We use the old getapi hook, avoiding recursion. */
@@ -205,36 +204,36 @@ int ggiBufAttach(ggi_visual_t vis, ggiGA_resource_list *reqlist)
 		goto err0;
 	}	/* if */
 
-	if (rc != 0) return rc;
+	if (rc == 0) {
+		rc = ggiGAAttach(vis);
+		if (rc < 0) {
+			BUFDPRINT_CORE("LibGAlloc Failed to attach to this visual.\n");
+			goto err1;
+		}	/* if */
+		rc = 0;
 
-	rc = ggiGAAttach(vis);
-	if (rc < 0) {
-		BUFDPRINT_CORE("LibGAlloc Failed to attach to this visual.\n");
-		goto err1;
-	}	/* if */
-	rc = 0;
+		/* We are actually creating the primary instance. */
+		memset(LIBGGI_BUFEXT(vis), 0, sizeof(bufpriv));
+		LIBGGI_BUFEXT(vis)->priv = NULL;
 	
-	/* We are actually creating the primary instance. */
-	memset(LIBGGI_BUFEXT(vis), 0, sizeof(bufpriv));
-	LIBGGI_BUFEXT(vis)->priv = NULL;
+		/*-* Apply initial values */
+		LIBGGI_BUFEXT(vis)->is_clad = 0;
+		LIBGGI_BUFEXT(vis)->old_opdraw = NULL;
+		LIBGGI_BUFEXT(vis)->abuf = NULL;
+		LIBGGI_BUFEXT(vis)->zbuf = NULL;
+		LIBGGI_BUFEXT(vis)->getapi = vis->opdisplay->getapi;
+		LIBGGI_BUFEXT(vis)->cfghand = _BufConfigHandle;
+		LIBGGI_BUFEXT(vis)->achannel = 0;
 	
-	/*-* Apply initial values */
-	LIBGGI_BUFEXT(vis)->is_clad = 0;
-	LIBGGI_BUFEXT(vis)->old_opdraw = NULL;
-	LIBGGI_BUFEXT(vis)->abuf = NULL;
-	LIBGGI_BUFEXT(vis)->zbuf = NULL;
-	LIBGGI_BUFEXT(vis)->getapi = vis->opdisplay->getapi;
-	LIBGGI_BUFEXT(vis)->cfghand = _BufConfigHandle;
-	LIBGGI_BUFEXT(vis)->achannel = 0;
-	
-	if (reqlist == NULL) {
-		LIBGGI_BUFEXT(vis)->reqlist = &reqdummy;
-	} else {
-		LIBGGI_BUFEXT(vis)->reqlist = reqlist;
-	}	/* if */
+		if (reqlist == NULL) {
+			LIBGGI_BUFEXT(vis)->reqlist = &reqdummy;
+		} else {
+			LIBGGI_BUFEXT(vis)->reqlist = reqlist;
+		}	/* if */
 
-	/* Now fake an "API change" so the right libs get loaded */
-	changed(vis, GGI_CHG_APILIST);
+		/* Now fake an "API change" so the right libs get loaded */
+		changed(vis, GGI_CHG_APILIST);
+	}	/* if */
 
 	return rc;
 
@@ -251,7 +250,10 @@ int ggiBufDetach(ggi_visual_t vis)
 {
 	int rc;
 	ggiGA_resource_list list = NULL;
+	ggiGA_resource_handle current = NULL;
+	ggiGA_resource_handle next = NULL;
 
+	int type;
 	bufpriv *priv = NULL;
 
 	priv = LIBGGI_BUFEXT(vis)->priv;
@@ -263,6 +265,25 @@ int ggiBufDetach(ggi_visual_t vis)
 
 	rc = ggiGAGet(vis, &list);
 	LIB_ASSERT(rc == GALLOC_OK);
+
+	current = list;
+	while (current != NULL) {
+		if (ggiGAGetVisual(current) != vis) {
+			current = ggiGAGetNext(current);
+			continue;
+		}	/* if */
+
+		next = ggiGAGetNext(current);
+                
+		/* Release all types of buffers here */
+		type = (ggiGAGetType(current) & GA_RT_TYPE_MASK);
+		if (type == GA_RT_BUFFER) {
+			rc = ggiGARelease(vis, &list, &current);
+			LIB_ASSERT(rc == GALLOC_OK);
+		}	/* if */
+
+		current = next;
+	}	/* while */
 
 	if (priv != NULL) {
 		if (priv->old_opdraw != NULL) {
