@@ -1,4 +1,4 @@
-/* $Id: blt.h,v 1.11 2004/11/03 20:01:59 cegger Exp $
+/* $Id: blt.h,v 1.12 2004/11/03 22:32:06 aldot Exp $
 ******************************************************************************
 
    LibBLT: extension API header file
@@ -147,14 +147,14 @@ struct ggiBlt_source { /* Yes, this is a public, non-opaque structure. */
 GGIBLTAPIFUNC ggiBlt_t ggiBltCreate(
 	ggi_visual_t vis, enum ggiGA_storage_type stype,
 	int numrows, enum ggi_ll_rop rop, enum ggiBlt_flags flags);
-int ggiBltDestroy(ggiBlt_t *blt);
+GGIBLTAPIFUNC int ggiBltDestroy(ggiBlt_t *blt);
 
 GGIBLTAPIFUNC ggiBlt_source_t ggiBltCreateBob(
 	ggi_visual_t vis, ggiBlt_t forthis,
 	enum ggiGA_storage_type stype, int w, int h,
 	int qty, ggi_graphtype gt);
 int ggiReuseBob(ggiBlt_source_t bob, ggiBlt_t forthis);
-int ggiBltDestroyBob(ggiBlt_source_t *blt);
+GGIBLTAPIFUNC int ggiBltDestroyBob(ggiBlt_source_t *blt);
 
 
 /* LibGAlloc advanced interface.
