@@ -4,10 +4,10 @@ ggiWaitRayPos \- Wait for the raster to reach a point
 .SH SYNOPSIS
 \fB#include <ggi/misc.h>\fR
 
-int \fBggiWaitRayPos\fR( ggi_visual_t \fIsrc\fR,  sint32* \fIsx\fR,  sint32* \fIsy\fR );
+int \fBggiWaitRayPos\fR( ggi_visual_t \fIsrc\fR, sint32* \fIsx\fR, sint32* \fIsy\fR );
 .SH DESCRIPTION
-\fBggiWaitRayPos\fR will wait, as best supported by the     target, until the raster reaches a certain point on the screen.     Actual integer coordinates don't mean anything under current     implementations, and the units the coordinates are provided in     haven't been firmly decided. Instead, use one of the following macros:      \fBGGI_RP_BORDER\fR means the raster is in the border     of the screen; \fBGGI_RP_BLANK\fR means the raster is     past the border and is turned off; \fBGGI_RP_SYNC\fR     means the raster is retracing to the top of the screen;     \fBGGI_RP_DONTCARE\fR means you don't care where the     raster is in this direction.
+\fBggiWaitRayPos\fR will wait, as best supported by the target, until the raster reaches a certain point on the screen. Actual integer coordinates don't mean anything under current implementations, and the units the coordinates are provided in haven't been firmly decided. Instead, use one of the following macros: \fBGGI_RP_BORDER\fR means the raster is in the border of the screen; \fBGGI_RP_BLANK\fR means the raster is past the border and is turned off; \fBGGI_RP_SYNC\fR means the raster is retracing to the top of the screen; \fBGGI_RP_DONTCARE\fR means you don't care where the raster is in this direction.
 .SH RETURN VALUE
-\fB0\fR for OK, otherwise an error code.  In     the event that there is an error, it is most likely that the     implementation on the given target is limited.  In this case, the     parameters \fIx\fR,\fIy\fR will     be assigned values equal to one of the above macros, which should     work on the target, supposing using those values actually     accomplishes what you want to do.
+\fB0\fR for OK, otherwise an error code. In the event that there is an error, it is most likely that the implementation on the given target is limited. In this case, the parameters \fIx\fR,\fIy\fR will be assigned values equal to one of the above macros, which should work on the target, supposing using those values actually accomplishes what you want to do.
 .SH SEE ALSO
 \fBggiGetRayPos\fR (3) 
