@@ -40,7 +40,6 @@ int ggiOvlAdd(ggiGA_resource_list *reqlist,
 	      ggiGA_resource_handle *handle_carb,
 	      ggiGA_resource_handle *handle_tank,
 	      ggiGA_resource_handle *handle_tank_cap)
-
 {
 	int rc = GALLOC_OK;
 
@@ -80,6 +79,9 @@ int ggiOvlAdd(ggiGA_resource_list *reqlist,
 
 	rc = ggiGAAdd(reqlist, prop_tank, GA_RT_CARB, handle_carb);
 	ggiGAAddStateFlag(handle_carb[0], GA_STATE_SEEABOVE);
+	LIB_ASSERT(rc == GALLOC_OK);
+
+	rc = ggiGATagMotorCarb(reqlist[0], handle_motor[0], handle_carb[0]);
 	LIB_ASSERT(rc == GALLOC_OK);
 
 	return rc;
