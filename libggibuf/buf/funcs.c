@@ -32,6 +32,20 @@
 
 
 
+int ggiBufClad(ggiBuf_t buf, int numbufs, ggiBuf_t *bufs, ggiBuf_t *res)
+{
+	return ggiBuf_clad(buf->vis, 0, numbufs, bufs, res);
+}	/* ggiBufClad */
+
+int ggiBufCladVis(ggi_visual_t vis, int numbufs, ggiBuf_t *bufs)
+{
+	return ggiBuf_clad(vis, 1 /* overload the visual */,
+				numbufs, bufs, NULL);
+}	/* ggiBufCladVis */
+
+
+
+
 int ggiBufSetGCForeground(ggiBuf_t buf, ggi_bufval val)
 {
 	if (buf == NULL) return GGI_EARGINVAL;
