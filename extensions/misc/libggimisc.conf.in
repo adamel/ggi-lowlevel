@@ -1,5 +1,4 @@
 # Mapping file for suggest-strings to libraries
-.root: @prefix@/lib/ggi
 #
 # suggest_name			library_name			versions
 # ------------			-----------------------------	--------
