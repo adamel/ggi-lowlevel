@@ -1,4 +1,4 @@
-# $Id: Makefile,v 1.3 1998/07/01 00:44:59 becka Exp $
+# $Id: Makefile,v 1.4 1998/07/03 18:55:31 marcus Exp $
 # -----------------------------------------------------------------------------
 #
 #	Copyright (C) 1997 by The GGI Project
@@ -24,6 +24,7 @@ SHLIBGGI=libggimisc.$(DLLEXT).$(SOMAJOR).$(SOMINOR)
 SONAME=libggimisc.$(DLLEXT).$(SOMAJOR)
 LIBGGI=libggimisc.$(DLLEXT)
 BINNAME=libggimisc-$(SOMAJOR).$(SOMINOR)
+LIBGGIMISCCONF=libggimisc.conf
 TARBALL=$(BINNAME)-bin.tar
 BINPACKAGE=$(BINNAME).install
 FINDDLLS=find $(BINNAME)/ -name \*.$(DLLEXT) -path \*dll/\*
@@ -55,15 +56,18 @@ else
 	$(HOST_LIBGGI_RULE)
 endif
 
-libggimisc.conf:: templates/libggimisc.conf.templ
-	cat templates/libggimisc.conf.templ | sed -e "s|CONFDIR|$(CONFDIR)|g" -e "s|GGIDIR|$(PREFIX)/lib/ggi|g" -e "s|DLLEXT|$(DLLEXT)|g" > libggimisc.conf
+$(LIBGGIMISCCONF):: templates/$(LIBGGIMISCCONF).templ
+	cat templates/$(LIBGGIMISCCONF).templ | sed -e "s|CONFDIR|$(CONFDIR)|g" -e "s|GGIDIR|$(PREFIX)/lib/ggi|g" -e "s|DLLEXT|$(DLLEXT)|g" > $(LIBGGIMISCCONF)
 
 install:: libggimisc.conf
-	$(MKDIR) $(INST_CONFIG)
-	$(MKDIR) $(INST_LIB)
-	$(MKDIR) $(INST_INCLUDE)/ext
+	$(MKDIRTREE) $(INST_CONFIG)
+	$(MKDIRTREE) $(INST_LIB)
+	$(MKDIRTREE) $(INST_INCLUDE)/ext
 	$(INSTALL) libggimisc.conf $(INST_CONFIG)
 	$(INSTALL) $(SHLIBGGI) $(INST_LIB)
 	ln -sf $(SHLIBGGI)  $(INST_LIB)/$(SONAME)
 	ln -sf $(SONAME) $(INST_LIB)/libggimisc.$(DLLEXT)
 	$(INSTALL) -m 0644 misc.h $(INST_INCLUDE)/ext
+
+clean::
+	$(RM) libggimisc.conf

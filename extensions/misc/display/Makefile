@@ -1,4 +1,4 @@
-# $Id: Makefile,v 1.1 1998/06/21 15:09:07 becka Exp $
+# $Id: Makefile,v 1.2 1998/07/03 18:55:32 marcus Exp $
 # -----------------------------------------------------------------------------
 #
 #	Copyright (C) 1997 by The GGI Project
@@ -35,5 +35,5 @@ SUBDIRS+=$(filter X,$(DISPLAY_TARGETS))
 include $(LIBGGI_TOPLEVEL)/Makerules
 
 install::
-	$(MKDIR) $(INST_DLL)/display
+	$(MKDIRTREE) $(INST_DLL)/display
 	$(INSTALL) dll/*.so $(INST_DLL)/display
