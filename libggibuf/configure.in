@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.26 2004/10/23 14:28:52 cegger Exp $
+dnl $Id: configure.in,v 1.27 2004/10/23 14:58:18 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.59)
@@ -10,7 +10,6 @@ dnl Put the name and version of the package here
 AM_INIT_AUTOMAKE(libggibuf,0.0.0,-)
 
 AM_MAINTAINER_MODE
-AM_DISABLE_STATIC
 
 
 dnl ========================================================================
@@ -37,8 +36,7 @@ AC_PROG_LN_S
 AC_PROG_MAKE_SET
 AC_PROG_RANLIB
 
-AC_LIBTOOL_WIN32_DLL
-AM_PROG_LIBTOOL
+LT_INIT([disable-static dlopen win32-dll])
 
 dnl ========================================================================
 dnl Generate libtool
