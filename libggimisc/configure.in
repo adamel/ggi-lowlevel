@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.15 2002/12/10 21:21:07 cegger Exp $
+dnl $Id: configure.in,v 1.16 2002/12/17 20:20:23 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -220,9 +220,10 @@ dnl _THREAD_SAFE is used instead of _REENTRANT on some systems
 CFLAGS="$CFLAGS -D_REENTRANT -D_THREAD_SAFE"
 
 if test "x$use_debug" = "xyes"; then
-  AC_DEFINE(DEBUG)
+  CFLAGS="$CFLAGS -DDEBUG"
   if test "$ac_cv_prog_gcc" = "yes"; then
-    CFLAGS="$CFLAGS -g -Wall -Wstrict-prototypes"
+    CFLAGS="$CFLAGS -g -Wall -Wpointer-arith -Wsign-compare"
+    CFLAGS="$CFLAGS -Wno-uninitialized -Wstrict-prototypes"
   fi
 fi
 
