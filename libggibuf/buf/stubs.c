@@ -26,12 +26,12 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 #include <ggi/internal/buf.h>
 #include <ggi/internal/buf_debug.h>
 
-#ifdef BUILD_WIDTH_LIBGALLOC
+#ifdef USE_LIBGALLOC
 #include <ggi/internal/galloc_ops.h>
 #endif
 
 
-#ifdef BUILD_WIDTH_LIBGALLOC
+#ifdef USE_LIBGALLOC
 
 ggiBuf_t ggiBufTie(ggiGA_resource_handle handle)
 {
@@ -150,7 +150,7 @@ int ggiBufTie(ggi_visual_t vis, ggiGA_resource_handle handle, ggiBuf_t *res)
 #endif
 
 
-#ifdef BUILD_WIDTH_LIBGALLOC
+#ifdef USE_LIBGALLOC
 
 int ggiBufUntie(ggiBuf_t *buf)
 {

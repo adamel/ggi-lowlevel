@@ -38,7 +38,7 @@ int ggiBufAttach2Handle(ggiGA_resource_list *reqlist,
 			enum ggiGA_resource_type subtype,
 			ggiGA_resource_handle *handle)
 {
-#ifdef BUILD_WIDTH_LIBGALLOC
+#ifdef USE_LIBGALLOC
 	handle[0] = ggiGAWrapIntoResource(props, NULL, 0);
 	if (handle[0] == NULL) return GGI_ENOMEM;
 
@@ -58,7 +58,7 @@ int ggiBufAdd(ggi_visual_t vis,
 	      ggiGA_resource_list *reqlist,
 	      ggiGA_resource_handle *handle)
 {
-#ifdef BUILD_WIDTH_LIBGALLOC
+#ifdef USE_LIBGALLOC
 	int rc;
 
 	if (props == NULL) return GGI_EARGINVAL;
@@ -88,7 +88,7 @@ int ggiBufAddRaw(ggi_visual_t vis, enum ggiGA_storage_type sneed,
 		ggiGA_resource_list *reqlist,
 		ggiGA_resource_handle *handle)
 {
-#ifdef BUILD_WIDTH_LIBGALLOC
+#ifdef USE_LIBGALLOC
 	struct ggiGA_resource_props props;
 
 	ggiGAClearProperties(&props);
@@ -113,7 +113,7 @@ int ggiBufAddZ(ggi_visual_t vis,
 	       ggiGA_resource_list *reqlist,
 	       ggiGA_resource_handle *handle)
 {
-#ifdef BUILD_WIDTH_LIBGALLOC
+#ifdef USE_LIBGALLOC
 	struct ggiGA_resource_props props;
 
 	ggiGAClearProperties(&props);
@@ -139,7 +139,7 @@ int ggiBufAddAlpha(ggi_visual_t vis,
 		   ggiGA_resource_list *reqlist,
 		   ggiGA_resource_handle *handle)
 {
-#ifdef BUILD_WIDTH_LIBGALLOC
+#ifdef USE_LIBGALLOC
 	struct ggiGA_resource_props props;
 
 	ggiGAClearProperties(&props);
@@ -166,7 +166,7 @@ int ggiBufAddSwatch(ggi_visual_t vis,
 		    ggiGA_resource_list *reqlist,
 		    ggiGA_resource_handle *handle)
 {
-#ifdef BUILD_WIDTH_LIBGALLOC
+#ifdef USE_LIBGALLOC
 	struct ggiGA_resource_props props;
 
 	ggiGAClearProperties(&props);
@@ -230,7 +230,7 @@ int ggiBufAddStencil(ggi_visual_t vis,
 ggiBuf_t ggiBufCreateZ(ggi_visual_t vis, enum ggiGA_storage_type stype,
 			int depth, int sign)
 {
-#ifdef BUILD_WIDTH_LIBGALLOC
+#ifdef USE_LIBGALLOC
 
 	ggiGA_resource_handle reqhandle = NULL;
 	ggiGA_resource_handle reshandle = NULL;
@@ -347,7 +347,7 @@ ggiBuf_t ggiBufCreateZ(ggi_visual_t vis, enum ggiGA_storage_type stype,
 ggiBuf_t ggiBufCreateAlpha(ggi_visual_t vis, enum ggiGA_storage_type stype,
 			int depth, int sign)
 {
-#ifdef BUILD_WIDTH_LIBGALLOC
+#ifdef USE_LIBGALLOC
 
 	ggiGA_resource_handle reqhandle = NULL;
 	ggiGA_resource_handle reshandle = NULL;
@@ -456,7 +456,7 @@ ggiBuf_t ggiBufCreateAlpha(ggi_visual_t vis, enum ggiGA_storage_type stype,
 ggiBuf_t ggiBufCreateSwatch(ggi_visual_t vis, enum ggiGA_storage_type stype,
 			size_t numpixels)
 {
-#ifdef BUILD_WIDTH_LIBGALLOC
+#ifdef USE_LIBGALLOC
 
 	ggiGA_resource_handle reqhandle = NULL;
 	ggiGA_resource_handle reshandle = NULL;
@@ -559,7 +559,7 @@ ggiBuf_t ggiBufCreateBufFromVis(ggi_visual_t vis, ggi_visual_t bufvis,
 				int x, int y, int w, int h)
 {
 
-#ifdef BUILD_WIDTH_LIBGALLOC
+#ifdef USE_LIBGALLOC
 
 	ggiGA_resource_handle reqhandle = NULL;
 	ggiGA_resource_handle reshandle = NULL;
@@ -648,7 +648,7 @@ ggiBuf_t ggiBufCreateBufFromVis(ggi_visual_t vis, ggi_visual_t bufvis,
 
 int ggiBufDestroyBuffer(ggiBuf_t *buf)
 {
-#ifdef BUILD_WIDTH_LIBGALLOC
+#ifdef USE_LIBGALLOC
 
 	ggiGA_resource_handle handle = NULL;
 	ggi_visual_t vis;

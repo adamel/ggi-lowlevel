@@ -39,7 +39,7 @@ static void	*_BufConfigHandle  = NULL;
 static char      _Bufconfstub[512] = BUFCONFFILE;
 static char     *_Bufconffile      = _Bufconfstub+BUFTAGLEN;
 
-#ifdef BUILD_WIDTH_LIBGALLOC
+#ifdef USE_LIBGALLOC
 static ggiGA_resource_list reqdummy = NULL;
 #endif
 
@@ -153,7 +153,7 @@ int ggiBufInit(void)
 	}	/* if */
 
 
-#ifdef BUILD_WIDTH_LIBGALLOC
+#ifdef USE_LIBGALLOC
 	ggiGAInit();
 #endif
 
@@ -180,7 +180,7 @@ int ggiBufExit(void)
 
 	_BufLibIsUp = 0;
 
-#ifdef BUILD_WIDTH_LIBGALLOC
+#ifdef USE_LIBGALLOC
 	ggiGAExit();
 #endif
 
@@ -190,7 +190,7 @@ int ggiBufExit(void)
 
 /* Attach the extension to a visual
  */
-#ifdef BUILD_WIDTH_LIBGALLOC
+#ifdef USE_LIBGALLOC
 int ggiBufAttach(ggi_visual_t vis, ggiGA_resource_list *reqlist)
 #else
 int ggiBufAttach(ggi_visual_t vis)
@@ -207,7 +207,7 @@ int ggiBufAttach(ggi_visual_t vis)
 	}	/* if */
 
 	if (rc == 0) {
-#ifdef BUILD_WIDTH_LIBGALLOC
+#ifdef USE_LIBGALLOC
 		rc = ggiGAAttach(vis);
 		if (rc < 0) {
 			goto err1;
@@ -228,7 +228,7 @@ int ggiBufAttach(ggi_visual_t vis)
 		LIBGGI_BUFEXT(vis)->getapi = vis->opdisplay->getapi;
 
 
-#ifdef BUILD_WIDTH_LIBGALLOC
+#ifdef USE_LIBGALLOC
 		if (reqlist == NULL) {
 			LIBGGI_BUFEXT(vis)->reqlist = &reqdummy;
 		} else {
@@ -241,7 +241,7 @@ int ggiBufAttach(ggi_visual_t vis)
 
 	return rc;
 
-#ifdef BUILD_WIDTH_LIBGALLOC
+#ifdef USE_LIBGALLOC
 err1:
 	ggiExtensionDetach(vis, _BufID);
 #endif
@@ -256,7 +256,7 @@ int ggiBufDetach(ggi_visual_t vis)
 {
 	int rc;
 
-#ifdef BUILD_WIDTH_LIBGALLOC
+#ifdef USE_LIBGALLOC
 	ggiGA_resource_list list = NULL;
 	ggiGA_resource_handle current = NULL;
 	ggiGA_resource_handle next = NULL;
@@ -277,7 +277,7 @@ int ggiBufDetach(ggi_visual_t vis)
 	if (rc != 0) return rc;
 
 
-#ifdef BUILD_WIDTH_LIBGALLOC
+#ifdef USE_LIBGALLOC
 	rc = ggiGAGet(vis, &list);
 	LIB_ASSERT(rc == GALLOC_OK);
 
@@ -320,7 +320,7 @@ int ggiBufDetach(ggi_visual_t vis)
 		free(priv);
 	}	/* if */
 
-#ifdef BUILD_WIDTH_LIBGALLOC
+#ifdef USE_LIBGALLOC
 	ggiGADetach(vis);
 #endif
 

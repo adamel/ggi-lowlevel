@@ -183,7 +183,7 @@ typedef struct bufpriv {
 	struct ggi_bufgc zbuf_gc; /* hw state kept here */
 
 
-#ifdef BUILD_WIDTH_LIBGALLOC
+#ifdef USE_LIBGALLOC
 	ggiGA_resource_list *reqlist;  /* Pointer to application provided
                                           "global" request list for lazy API
                                         */

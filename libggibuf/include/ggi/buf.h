@@ -33,7 +33,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 __BEGIN_DECLS
 
 
-#ifdef BUILD_WIDTH_LIBGALLOC
+#ifdef USE_LIBGALLOC
 #include <ggi/galloc.h>
 #endif
 
@@ -43,7 +43,7 @@ __BEGIN_DECLS
 int ggiBufInit(void);
 int ggiBufExit(void);
 
-#ifdef BUILD_WIDTH_LIBGALLOC
+#ifdef USE_LIBGALLOC
 int ggiBufAttach(ggi_visual_t vis, ggiGA_resource_list *reqlist);
 #else
 int ggiBufAttach(ggi_visual_t vis);
@@ -76,7 +76,7 @@ typedef ggi_pixel ggi_bufval;
 /* API functions
  */
 
-#ifdef BUILD_WIDTH_LIBGALLOC
+#ifdef USE_LIBGALLOC
 
 /* Hands-on raw resource version.  Of all functions in this and last section,
  * this is the only one that needs a stub/ops entry. The rest just call this.
@@ -135,7 +135,7 @@ int ggiBufAddStencil(ggi_visual_t vis,
 #endif	/* LIBGALLOC */
 
 
-#ifdef BUILD_WIDTH_LIBGALLOC
+#ifdef USE_LIBGALLOC
 ggiBuf_t ggiBufTie(ggiGA_resource_handle handle);
 #else
 int ggiBufTie(ggi_visual_t vis, ggiGA_resource_handle, ggiBuf_t *res);
