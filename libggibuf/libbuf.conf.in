@@ -10,3 +10,4 @@ generic-stubs-buf		display/stubs_buf.@DLLEXT@
 
 .root: @static_libdir@/@ggi_subdir@
 generic-linear-16-z8		default/linear_16_z8.@DLLEXT@
+generic-stubs-z8		default/stubs_z8.@DLLEXT@

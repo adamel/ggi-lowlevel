@@ -1,3 +1,3 @@
-SUBDIRS = linear-16-z8
+SUBDIRS = stubs-z8 linear-16-z8
 
-DIST_SUBDIRS = linear-16-z8
+DIST_SUBDIRS = stubs-z8 linear-16-z8

@@ -2,8 +2,6 @@
 ******************************************************************************
 
    Libbuf implementation for "stubs" target -- API functions.
-
-   
   
    Copyright (c) Wed Aug 29 2001 by: 
 	Brian S. Julin		bri@tull.umassp.edu
@@ -82,7 +80,7 @@ static void getapi_fstr (ggi_visual *vis, char* str, int flags) {
 		alpha_or_pad = (flags & GETAPI_FSTR_ALPHA_USED) ? 'a' : 'p';
 		idx = pixfmt->depth - 1;
 		if (idx > 31) return; /* paranoia never hurts. */
-		ptr = str + sprintf(str, "generic-linear-");
+		ptr = str;
 
 		while (1) {
 			switch(pixfmt->bitmeaning[idx-1] & ~0xff) {
@@ -105,17 +103,7 @@ static void getapi_fstr (ggi_visual *vis, char* str, int flags) {
 		}
 		*ptr = '\0';
 	}
-	else {
-		int size;
-		size = GT_SIZE(LIBGGI_GT(vis));
-		if (GT_SCHEME(LIBGGI_GT(vis)) == GT_TEXT) {
-			sprintf(str, "generic-text-%d", size);
-			return;
-		}
-		else {
-			sprintf(str, "generic-linear-%d", size);
-		}
-	}
+	else sprintf(str, "%d", GT_SIZE(LIBGGI_GT(vis)));
 }
 
 int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags, 
@@ -125,7 +113,7 @@ int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags,
 
 	if (flags & BUF_CLAD_VISUAL) {
 		Bufpriv *priv;
-		char fstr[150], zstr[5], astr[5];
+		char fstr[150], zstr[5], astr[5], lstr[200];
 		priv = LIBGGI_BUFEXT(vis);
 		fstr[0] = zstr[0] = astr[0] = '\0';
 
@@ -166,14 +154,27 @@ int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags,
 		}
 		if (*fstr == '\0') getapi_fstr(vis, fstr, 0);
 		if (*fstr == '\0') return GGI_EFATAL;
-		sprintf(fstr, "%s%s%s", fstr, astr, zstr);
-		err = _ggiOpenDL(vis, fstr, NULL, NULL);
+		sprintf(lstr, "generic-stubs%s%s", astr, zstr);
+		err = _ggiOpenDL(vis, lstr, NULL, NULL);
 		if (err) {
-			fprintf(stderr,"LibBuf: Can't open %s", fstr);
+			fprintf(stderr,"LibBuf: Can't open %s", lstr);
 			return GGI_EFATAL;
 		} else {
-			GGIDPRINT_LIBS("Success in loading %s\n", fstr);
-			return 0;
+			GGIDPRINT_LIBS("Success in loading %s\n", lstr);
+		}
+		*lstr = '\0';
+		if (GT_SCHEME(LIBGGI_GT(vis)) == GT_TRUECOLOR) {
+		  sprintf(lstr, "generic-linear-%s%s%s", fstr, astr, zstr);
+		}
+		if (*lstr != '\0') {
+		  err = _ggiOpenDL(vis, lstr, NULL, NULL);
+		  if (err) {
+		    fprintf(stderr,"LibBuf: Can't open %s", lstr);
+		    return GGI_EFATAL;
+		  } else {
+		    GGIDPRINT_LIBS("Success in loading %s\n", lstr);
+		    return 0;
+		  }
 		}
 		return GGI_EFATAL;
 	}
