@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.12 2004/09/18 12:18:38 cegger Exp $
+/* $Id: init.c,v 1.13 2004/10/27 10:10:14 pekberg Exp $
 ******************************************************************************
 
    LibBlt: extension initialization.
@@ -44,8 +44,7 @@ static char     *_bltconfdir       = _bltconfstub+BLTTAGLEN;
 
 static ggiGA_resource_list reqdummy = NULL;
 
-int _bltDebugSync = 0;
-uint32 _bltDebugState = 0;
+uint32 _bltDebug = 0;
 
 
 /* Extension ID. Defaulting to -1 should make segfault on abuse more likely...
@@ -134,17 +133,20 @@ int ggiBltInit(void)
 	_bltLibIsUp++;
 	if (_bltLibIsUp > 1) return 0; /* Initialize only at first call. */
 
-	str = getenv("BLT_DEBUG");
-	if (str != NULL) {
-		_bltDebugState = atoi(str);
-		BLTDPRINT_CORE("Debugging=%d\n", _bltDebugState);
-	}	/* if */
 
 	str = getenv("BLT_DEBUGSYNC");
 	if (str != NULL) {
-		_bltDebugSync = 1;
-	}	/* if */
-
+		_bltDebug |= BLTDEBUG_SYNC;
+	}
+	
+	str = getenv("BLT_DEBUG");
+	if (str != NULL) {
+		_bltDebug |= atoi(str) & BLTDEBUG_ALL;
+		BLTDPRINT_CORE("%s Debugging=%d\n",
+			       BLTDEBUG_ISSYNC ? "sync" : "async",
+			       _bltDebug);
+	}
+	
 	conffile = malloc(strlen(ggiBltGetConfDir()) + 1
 			  + strlen(BLTCONFFILE) +1);
 	if (conffile == NULL) {
