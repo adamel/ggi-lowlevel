@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $
+/* $Id: buf.h,v 1.26 2004/09/18 12:25:05 cegger Exp $
 ******************************************************************************
 
    LibBuf extension internals.
@@ -23,8 +23,8 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ******************************************************************************
 */
 
-#ifndef _GGI_BUF_INT_H
-#define _GGI_BUF_INT_H
+#ifndef _GGI_INTERNAL_BUF_H
+#define _GGI_INTERNAL_BUF_H
 
 #include <ggi/internal/internal.h>
 
@@ -137,4 +137,4 @@ typedef struct bufpriv {
 /* Used to access the bufpriv structure for a particular visual. */
 #define LIBGGI_BUFEXT(vis) ((bufpriv *)LIBGGI_EXT((vis),_BufID))
 
-#endif /* _GGI_BUF_INT_H */
+#endif /* _GGI_INTERNAL_BUF_H */
