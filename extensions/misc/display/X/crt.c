@@ -1,4 +1,4 @@
-/* $Id:$
+/* $Id: crt.c,v 1.5 1998/12/18 21:36:24 marcus Exp $
 ******************************************************************************
 
    Graphics library for GGI. CRT specifics
@@ -43,7 +43,7 @@ int GGIwaitraypos(ggi_visual *vis,sint32 *x,sint32 *y)
 int GGIsetsplitline(ggi_visual *vis,int y)
 {
 	struct Xhooks *xhook;
-	DPRINT("GOTCHA ! X setting splitline %d !\n",y);
+	GGIDPRINT("GOTCHA ! X setting splitline %d !\n",y);
 
 	if (y<0 || y>LIBGGI_MODE(vis)->visible.y) return -1;
 
