@@ -223,13 +223,17 @@ int ggiBltDetach(ggi_visual_t vis)
 
 	int type;
 
+	void *priv = NULL;
+
+
+
+	priv = LIBGGI_BLTEXT(vis)->priv;
+
+
 	printf("LibBlt: ggiBltDetach(%p) called\n", vis);
 
-	if (LIBGGI_EXTAC(vis, _bltID) > 1) {
-		rc = ggiExtensionDetach(vis, _bltID);
-                LIB_ASSERT(rc != 0);
-                return rc;
-        }       /* if */
+	rc = ggiExtensionDetach(vis, _bltID);
+	if (rc != 0) return rc;	
 
 	rc = ggiGAGet(vis, &list);
 	LIB_ASSERT(rc == GALLOC_OK);
@@ -242,42 +246,27 @@ int ggiBltDetach(ggi_visual_t vis)
 		}	/* if */
 
 
-		printf("libBlt: Check-Point A\n");
-
 		next = ggiGAGetNext(current);
 
 		/* Release all BOB's here */
 		type = (ggiGAGetType(current) & GA_RT_TYPE_MASK);
 		if (type == GA_RT_BOB) {
-			printf("libBlt: Check-Point Release\n");
 			rc = ggiGARelease(vis, &list, &current);
 			LIB_ASSERT(rc == GALLOC_OK);
 		}	/* if */
 
-		printf("libBlt: Check-Point B\n");
-
 		current = next;
 	}	/* while */
-
-	printf("libBlt: Check-Point C\n");
 
 	rc = ggiGAEmptyList(&list);
 	LIB_ASSERT(rc == GALLOC_OK);
 
-	if (LIBGGI_BLTEXT(vis)->priv != NULL) {
-		free (LIBGGI_BLTEXT(vis)->priv);
+	if (priv != NULL) {
+		free(priv);
 	}	/* if */
-
-	free (LIBGGI_BLTEXT(vis));
-	printf("libBlt: Check-Point D\n");
 
 	ggiGADetach(vis);
 
-
-	rc = ggiExtensionDetach(vis, _bltID);
-	LIB_ASSERT(rc == 0);
-
-	printf("libBlt: Check-Point E\n");
 	return rc;
 }	/* ggiBltDetach */
 
