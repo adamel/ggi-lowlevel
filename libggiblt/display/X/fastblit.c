@@ -147,6 +147,7 @@ int fast_crossblit2vis(ggiBlt_t blt, ggi_visual_t vis,
 	ggi_pixel *bob_buf = NULL;
 	ggi_pixel *vis_buf = NULL;
 	unsigned char *alpha = NULL;
+	ggi_mode mode;
 
 	int i, y, ystart;
 
@@ -170,6 +171,8 @@ int fast_crossblit2vis(ggiBlt_t blt, ggi_visual_t vis,
 	vis_buf = malloc(blt->w * sizeof(ggi_pixel));
 	if (!vis_buf) return GGI_ENOMEM;
 
+	ggiGetMode(blt->vis, &mode);
+
 	for (i = ystart; i <= ((blt->w - 1) * (blt->h - 1)); ) {
 		ggi_color col;
 
@@ -184,6 +187,9 @@ int fast_crossblit2vis(ggiBlt_t blt, ggi_visual_t vis,
 					dx + x,dy + y, vis_buf[x]);
 				break;
 			case 0xff:	/* Transparent */
+				if ((dx + x) >= mode.virt.x) break;
+				if ((dy + y) >= mode.virt.y) break;
+
 				ggiGetPixel(blt->vis, dx + x, dy + y,
 					&vis_buf[x]);
 				break;
@@ -193,6 +199,10 @@ int fast_crossblit2vis(ggiBlt_t blt, ggi_visual_t vis,
 				ggi_pixel bgpix;
 
 				x = i - ystart;
+
+				if ((dx + x) >= mode.virt.x) break;
+				if ((dy + y) >= mode.virt.y) break;
+
 				ggiGetPixel(blt->vis, dx + x, dy + y,
 					    &bgpix);
 				ggiUnmapPixel(blt->vis, bob_buf[0], &sprcol);
@@ -273,14 +283,12 @@ int fast_blit2vis(ggiBlt_t blt, int dx, int dy)
 					dx + x,dy + y, vis_buf[x]);
 				break;
 			case 0xff:	/* Transparent */
-			{
 				if ((dx + x) >= mode.virt.x) break;
 				if ((dy + y) >= mode.virt.y) break;
 
 				ggiGetPixel(blt->vis, dx + x, dy + y,
 					&vis_buf[x]);
 				break;
-			}
 
 			default:	/* Partially Transparent*/
 			{
