@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.17 2003/11/27 19:52:30 cegger Exp $
+dnl $Id: configure.in,v 1.18 2004/05/09 20:45:54 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -89,9 +89,6 @@ AC_TYPE_SIZE_T
 dnl Check for the extension of shared libraries (excluding the dot) and
 dnl put it in the @DLLEXT@ Makefile variable.
 GGI_DLLEXT
-
-dnl Thread autodetection. Sets $THREADLIBS
-GGI_THREADLIBS
 
 dnl ========================================================================
 dnl Checks for library functions.
