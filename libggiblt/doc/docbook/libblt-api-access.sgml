@@ -333,6 +333,7 @@ of consecutive rows (designated by the parameter <parameter/numrows/).
 If the values being altered are not pertinant to a given row (e.g.
 ggiBltAlterA is attempts to alter a row which does not contain a command
 that performs alpha blending) they are silently ignored for that row.
+</para>
 <para>
 <function/ggiBltAlterBobIdx/ alters the texture indexes which were imparted
 to the precompiled command contained in each specified row by the BOB or 

@@ -196,6 +196,7 @@ ggi_graphtype <parameter/gt/
 ggi_visual_t <parameter/vis/,
 ggiBlt_t <parameter/forthis/
 </paramdef>
+</funcprototype>
 <funcprototype>
 <funcdef>int <function/ggiBltDestroyBob/</funcdef>
 <paramdef>
@@ -232,7 +233,7 @@ requests multiple identical data areas be created, which can then be selected
 via the function <function/ggiBltSetSourceIdx/, and thus managed by the same
 ggiBlt_source_t object.  The parameter <parameter/gt/ chooses
 the bit-depth and color scheme of the BOB as per a normal ggi_graphtype.
-<para>
+</para>
 <para>
 <function/ggiBltReUseBob/ checks to see if a BOB may be used with a blit
 for which it was not originally created.  The parameter <parameter/forthis/
@@ -428,14 +429,12 @@ LibGAlloc resource handles, passed via the parameter <parameter/handles/
 in array form.  The parameter <parameter/numhandles/ designates the 
 number of handles in the array.
 </para>
-<para>
 
 <para>
 <function/ggiBltUnTie/ destroys a ggiBlt_t object, but does not release 
 resources allocated via LibGAlloc.  To entirely release all resources, 
 use the function <function/ggiBltDestroy/.
 </para>
-<para>
 
 <para>
 <function/ggiBltTieBob/ creates a ggiBlt_source_t object from a set of approved
@@ -449,7 +448,6 @@ structure stored in the src1 member, which must not be altered.
 release resources allocated via LibGAlloc.  To entirely release all resources, 
 use the function <function/ggiBltDestroyBob/.
 </para>
-<para>
 
 </refsect1>
 
