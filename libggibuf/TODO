@@ -1,0 +1,20 @@
+
+ - add support for premultiply to stubs-a8-z8
+ - implement opcolor stubs lib providing faithful unmap/map
+ - add support for getput to stubs-a8-z8
+ - add support for z signedness to stubs-a8-z8
+ - add support for in-channel alpha
+ - implement at least hline / vline / copybox for stubs-a8-z8
+ - clean up/optimize code in stubs-a8-z8, make more reusable, move common 
+   code to a common directory.
+ - port changes back to stubs-a8 and stubs-z8
+ - implement z16/a16 stubs varients (trivial, except overflow issues)
+ - implement a sample linear-16 renderer
+ - implement a sample accellerated target (will use stock linear renderer)
+ - implement an -ar8g8b8 (independent r,g,b alphas) stubs sublib
+ - complete linear-16 renderers
+ - implement linear-32 renderers
+ - implement linear-8 renderers (alpha lookup tables?)
+ - implement linear-4 renderers
+ - implement planar renderers?
+ - implement more accelerated targets

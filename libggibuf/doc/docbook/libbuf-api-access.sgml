@@ -139,8 +139,7 @@ designates the buffer into which to store data.
 In all functions, the parameter <parameter/stride/ (and <parameter/srcstride/,
 if present) represent the number of values between two consecutive "lines" 
 of the buffer.  However, if the value 0 is given, the default stride stored 
-in the ggiBuf_t is used (in order to acheive a stride of zero, use a 
-single line of the appropriate length).
+in the ggiBuf_t is used.
 </para>
 <para>In all functions, the <parameter/xoffset//<parameter/yoffset/ parameters 
 (and <parameter/srcxoffset//<parameter/srcyoffset/, if present) give the 

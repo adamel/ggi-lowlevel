@@ -56,9 +56,10 @@ of a buffer.
 <para>
 <function/ggiBufSetGCForeground/ and <function/ggiBufGetGCForeground/ set 
 and read, respectively, the current value used as a default for the channel
-represented by the buffer buf when a drawing primitive is invoked containing
-data that has no corresponding channel.  This value applies to all pixels
-drawn in the foreground color in two-color operations, or otherwise to all
+(Alpha, Z, etc.) represented by the buffer buf when data is sent to a 
+compound buffer or clad visual to which buf belongs, when such data has no 
+corresponding channel.  This value applies to all pixels drawn in the 
+foreground color in two-color operations, or otherwise to all
 pixels.
 </para>
 <para>
@@ -69,6 +70,7 @@ that the foreground value is used when a two-color operation like text
 drawing is performed, but applies only to pixels drawn in the background 
 color.
 </para>
+<para>
 <function/ggiBufSetGCFlags/ and <function/ggiBufGetGCFlags/ set and read,
 respectively, flags which define the default behavior of the buffer.
 </para>
@@ -78,26 +80,28 @@ The following flag values are defined for both Alpha and Z buffers:
 <variablelist>
 
 <varlistentry>
-<term>BUF_BLEND_ALT</term>
-<listitem><para>
-This nifty feature allows you to choose a second blend to be used
-in when both alpha and Z are in use, which will be used when the
-Z value of the source is determined to be "behind" that of the
-destination.  To choose the second blend, shift any of the below
-BUF_BLEND* flags (with the exception of BUF_BLEND_*_PREMULT)
-left by BUF_ALTBLEND_SHIFT bits.  In order to use this
-feature, this flag must have been set on both the Z and the Alpha
-buffer.
-</para></listitem>
-</varlistentry>
-
-<varlistentry>
 <term>BUF_DISPOSE</term>
 <listitem><para>
 Designates that the resultant alpha or Z value is not to overwrite the
 destination alpha or Z value, and is instead thrown away.
 </para></listitem>
 </varlistentry>
+
+<term>BUF_PUTGET</term>
+<listitem><para>
+Designates that the channel is valid as both source and destination
+when a command is invoked which causes data from the buffer to be
+written back to itself at another position.  In other words, on a 
+clad visual, when this flag is not set, the copybox operation will use
+the buffer's foreground value for the source value, whereas, when it
+is set, the values in the buffer at the source location will be used.
+(This also works for crossblt, when the clad visual is used as the
+source visual.)  Note that this also affects LibGGI get/put operations 
+when used on a clad visual that contains alpha or Z in-pixel channels, 
+however, using it as such must only be done when it is known that the 
+channels are in-pixel, because otherwise it has no affect on get/put 
+operations.
+</para></listitem>
 
 </variablelist>
 <para>
@@ -106,7 +110,7 @@ The following flag values are defined for Z buffers:
 <variablelist>
 
 <varlistentry>
-<term>BUF_CMP_GT, BUF_CMP_LT, BUF_CMP_GTE, BUF_CMP_LTE</term>
+<term>BUF_CMP_GT, BUF_CMP_LT, BUF_CMP_EQ, BUF_CMP_GTE, BUF_CMP_LTE</term>
 <listitem><para>
 These flags determine the comparison type (greater than, less than,
 greater than or equal, and less than or equal, respectively) used
@@ -130,7 +134,7 @@ of blend performed:
 <listitem><para>
 Values are blended using the following rule expressed with normalized 
 Alpha values:
-D = As * S + (1 - As) * D * Ad
+D = As * S + (1 - As) * D * Ad;
 A = As + (1 - As) * Ad
 </para></listitem>
 </varlistentry>
@@ -140,7 +144,7 @@ A = As + (1 - As) * Ad
 <listitem><para>
 Values are blended using the following rule expressed with normalized 
 Alpha values:
-D = Ad * D + (1 - Ad) * S * As
+D = Ad * D + (1 - Ad) * S * As;
 A = Ad + (1 - Ad) * As
 </para></listitem>
 </varlistentry>
@@ -150,7 +154,7 @@ A = Ad + (1 - Ad) * As
 <listitem><para>
 Values are blended using the following rule expressed with normalized 
 Alpha values:
-D = As * S * Ad
+D = As * S * Ad;
 A = As * Ad
 </para></listitem>
 </varlistentry>
@@ -160,7 +164,7 @@ A = As * Ad
 <listitem><para>
 Values are blended using the following rule expressed with normalized 
 Alpha values:
-D = Ad * D * As
+D = Ad * D * As;
 A = Ad * As
 </para></listitem>
 </varlistentry>
@@ -170,7 +174,7 @@ A = Ad * As
 <listitem><para>
 Values are blended using the following rule expressed with normalized 
 Alpha values:
-D = As * S * (1 - Ad)
+D = As * S * (1 - Ad);
 A = As * (1 - Ad)
 </para></listitem>
 </varlistentry>
@@ -180,7 +184,7 @@ A = As * (1 - Ad)
 <listitem><para>
 Values are blended using the following rule expressed with normalized 
 Alpha values:
-D = Ad * D * (1 - As)
+D = Ad * D * (1 - As);
 A = Ad * (1 - As)
 </para></listitem>
 </varlistentry>
@@ -190,7 +194,7 @@ A = Ad * (1 - As)
 <listitem><para>
 Values are blended using the following rule expressed with normalized 
 Alpha values:
-D = As * S * Ad + (1 - As) * D * Ad
+D = As * S * Ad + (1 - As) * D * Ad;
 A = As * Ad + (1 - As) * Ad
 </para></listitem>
 </varlistentry>
@@ -200,7 +204,7 @@ A = As * Ad + (1 - As) * Ad
 <listitem><para>
 Values are blended using the following rule expressed with normalized 
 Alpha values:
-D = Ad * D * As + (1 - Ad) * S * As
+D = Ad * D * As + (1 - Ad) * S * As;
 A = Ad * As + (1 - Ad) * As
 </para></listitem>
 </varlistentry>
@@ -210,7 +214,7 @@ A = Ad * As + (1 - Ad) * As
 <listitem><para>
 Values are blended using the following rule expressed with normalized 
 Alpha values:
-D = As * S * (1-Ad) + (1-As) * D * Ad
+D = As * S * (1-Ad) + (1-As) * D * Ad;
 A = As * (1-Ad) + (1-As) * Ad
 </para></listitem>
 </varlistentry>
@@ -220,30 +224,50 @@ A = As * (1-Ad) + (1-As) * Ad
 <listitem><para>
 Values are blended using the following rule expressed with normalized 
 Alpha values:
-D = As * S + Ad * D
+D = As * S + Ad * D;
 A = As * Ad
+</para></listitem>
+</varlistentry>
+
+<varlistentry>
+<term>BUF_BLEND_ALT</term>
+<listitem><para>
+This nifty feature allows you to choose a second blend to be used
+in when both alpha and Z are in use, which will be used when the
+Z value of the source is determined to be "behind" that of the
+destination.  To choose the second blend, shift any of the below
+BUF_BLEND* flags (with the exception of BUF_BLEND_*_PREMULT)
+left by BUF_ALTBLEND_SHIFT bits.  In order to use this
+feature, this flag must have been set on both the Z and the Alpha
+buffer when they were first created.  This flag should not be shifted 
+by BUF_BLEND_SHIFT, as it obviously applies to both blends.
 </para></listitem>
 </varlistentry>
 
 <varlistentry>
 <term>BUF_BLEND_SRC_PREMULT</term>
 <listitem><para>
-Values in the source are premultiplied by their Alpha.
+Values in the source are premultiplied by their Alpha.  This flag 
+should not be shifted by BUF_BLEND_SHIFT, as it applies to both the
+primary and secondary blend.
 </para></listitem>
 </varlistentry>
 
 <varlistentry>
 <term>BUF_BLEND_DST_PREMULT</term>
 <listitem><para>
-Values in the destination are premultiplied by their Alpha.
+Values in the destination are premultiplied by their Alpha.  This flag 
+should not be shifted by BUF_BLEND_SHIFT, as it applies to both the
+primary and secondary blend.
 </para></listitem>
 </varlistentry>
 
 <varlistentry>
 <term>BUF_BLEND_POSTDIV</term>
 <listitem><para>
-The values obtained from the above formulas are divided by the
-resultant Alpha.
+The values obtained from the above formulas are divided by the resultant Alpha.
+This is generally desired for OVER/UNDER/XOR/PLUS blends, and generally not 
+desired for the IN/OUT blends.
 </para></listitem>
 </varlistentry>
 

@@ -89,16 +89,18 @@ enum ggiBuf_flags {
 #define BUF_TOGGLE_SHIFT	16
 
 	BUF_BLEND_ALT		= 0x00001000,
+
+	BUF_PUTGET		= 0x10000000,
+	BUF_BLEND_SRC_PREMULT	= 0x40000000,
+	BUF_BLEND_DST_PREMULT	= 0x80000000,
+	BUF_CMP_UNSIGNED	= 0x00000000,
+	BUF_CMP_SIGNED		= 0x20000000,
 	BUF_CMP_GT		= 0x00002000,
 	BUF_CMP_LT		= 0x00004000,
 	BUF_CMP_EQ		= 0x00008000,
 	BUF_CMP_GTE		= 0x0000a000,
 	BUF_CMP_LTE		= 0x0000c000,
-	BUF_CMP_MASK		= 0x0000e000,
-	BUF_CMP_UNSIGNED	= 0x00000000,
-	BUF_CMP_SIGNED		= 0x20000000,
-	BUF_BLEND_SRC_PREMULT	= 0x40000000,
-	BUF_BLEND_DST_PREMULT	= 0x80000000
+	BUF_CMP_MASK		= 0x0000e000
 
 };	/* ggiBuf_flags */
 
@@ -162,11 +164,11 @@ ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis,
 
 ggiBuf_t ggiBufCreateZ(ggi_visual_t vis, ggiBuf_t forthis,
 		       enum ggiGA_storage_type stype,
-		       int depth, enum ggiBuf_flags flags);
+		       ggi_graphtype gt, enum ggiBuf_flags flags);
 
 ggiBuf_t ggiBufCreateAlpha(ggi_visual_t vis, ggiBuf_t forthis,
-			enum ggiGA_storage_type stype,
-			int depth, enum ggiBuf_flags flags);
+			   enum ggiGA_storage_type stype,
+		           ggi_graphtype gt, enum ggiBuf_flags flags);
 
 /* Destroys the object and releases the resource if it is the
  * last one holding.

@@ -289,16 +289,16 @@ ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis,
 
 ggiBuf_t ggiBufCreateZ(ggi_visual_t vis, ggiBuf_t forthis,
 			enum ggiGA_storage_type stype,
-			int depth, enum ggiBuf_flags flags)
+			ggi_graphtype gt, enum ggiBuf_flags flags)
 {
 	struct ggiGA_resource_props props;
 
-	BUFDPRINT_CORE("ggiBufCreateZ(%p,%p,%x,%i,%x) called\n",
-		       vis, forthis, stype, depth, flags);
+	BUFDPRINT_CORE("ggiBufCreateZ(%p,%p,%x,%x,%x) called\n",
+		       vis, forthis, stype, gt, flags);
 
 	ggiBufClearTankProperties(&props);
 
-	props.sub.tank.gt = GT_CONSTRUCT(depth, GT_GREYSCALE, depth);
+	props.sub.tank.gt = gt;
 	props.storage_need = props.storage_ok = stype;
 
 	return ggiBufCreateBuffer(vis, GA_RT_BUFFER_ZBUFFER,
@@ -310,16 +310,16 @@ ggiBuf_t ggiBufCreateZ(ggi_visual_t vis, ggiBuf_t forthis,
 /* Same for alpha */
 ggiBuf_t ggiBufCreateAlpha(ggi_visual_t vis, ggiBuf_t forthis,
 			enum ggiGA_storage_type stype,
-			int depth, enum ggiBuf_flags flags)
+			ggi_graphtype gt, enum ggiBuf_flags flags)
 {
 	struct ggiGA_resource_props props;
 
-	BUFDPRINT_CORE("ggiBufCreateAlpha(%p,%p,%x,%i,%x) called\n",
-		       vis, forthis, stype, depth, flags);
+	BUFDPRINT_CORE("ggiBufCreateAlpha(%p,%p,%x,%x,%x) called\n",
+		       vis, forthis, stype, gt, flags);
 
 	ggiBufClearTankProperties(&props);
 
-	props.sub.tank.gt = GT_CONSTRUCT(depth, GT_GREYSCALE, depth);
+	props.sub.tank.gt = gt;
 	props.storage_need = props.storage_ok = stype;
 
 	return ggiBufCreateBuffer(vis, GA_RT_BUFFER_ABUFFER,

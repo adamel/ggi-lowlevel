@@ -24,7 +24,7 @@
 ggi_visual_t <parameter/vis/,
 ggi_Buf_t <parameter/forthis/,
 enum ggiGA_storage_type <parameter/stype/,
-int <parameter/depth/,
+ggi_graphtype <parameter/gt/,
 int <parameter/flags/
 </paramdef>
 </funcprototype>
@@ -35,7 +35,7 @@ int <parameter/flags/
 ggi_visual_t <parameter/vis/,
 ggi_Buf_t <parameter/forthis/,
 enum ggiGA_storage_type <parameter/stype/,
-int <parameter/depth/,
+ggi_graphtype <parameter/gt/,
 int <parameter/flags/
 </paramdef>
 </funcprototype>
@@ -68,17 +68,17 @@ automatically.  See the storage type definitions in the LibGAlloc
 documentation for full a list of values and their meanings for this field.
 </para>
 <para>
-The parameter <parameter/depth/ chooses the bit depth of the buffer 
-(currently only the value 8 is supported in this field.)  The parameter 
-<parameter/flags/ contains any combination of the following flags:
-BUF_DISPOSE, BUF_BLEND_ALT, BUF_CMP_GT, BUF_CMP_LT (or alternatively
-BUF_CMP_GTE, BUF_CMP_LTE), BUF_CMP_SIGNED.  The meaning of these flags 
-is described in the documentation for <function/ggiBufSetGCFlags/.  The 
-values BUF_DISPOSE &lt;&lt; BUF_TOGGLE_SHIFT and 
-BUF_BLEND_ALT &lt;&lt; BUF_TOGGLE_SHIFT may also be used to ensure that 
-these flags may be turned on or off with <function/ggiBufSetGCFlags/.
-Otherwise, you may be restricted to only operating in the modes
-represented by their presence/nonpresence.
+The parameter <parameter/gt/ chooses the bit depth of the buffer and
+specifies whether the buffer contains greyscale or RGB data, as per
+a normal LibGGI graphtype.  The parameter <parameter/flags/ can contain 
+contains any combination of the following flags: BUF_DISPOSE, BUF_PUTGET, 
+BUF_BLEND_ALT, BUF_CMP_GT, BUF_CMP_LT (or alternatively BUF_CMP_GTE, 
+BUF_CMP_LTE), BUF_CMP_SIGNED.  The meaning of these flags is described in 
+the documentation for <function/ggiBufSetGCFlags/.  The value 
+BUF_DISPOSE &lt;&lt; BUF_TOGGLE_SHIFT may also be used to ensure that 
+these flags may be turned on or off with <function/ggiBufSetGCFlags/.  
+Otherwise, you may be restricted to only operating in the modes represented 
+by their presence/nonpresence.
 </para>
 
 <para>
@@ -94,26 +94,30 @@ in the LibGAlloc documentation for full a list of values and their
 meanings for this field.
 </para>
 <para>
-The parameter <parameter/depth/ chooses the bit depth of the buffer 
-(currently only the value 8 is supported in this field.)  The parameter 
-<parameter/flags/ can contain any combination of the following flag values:
-BUF_DISPOSE, BUF_BLEND_ALT, BUF_BLEND_SRC_PREMULT, BUF_BLEND_DST_PREMULT,
-BUF_BLEND_OVER (BUF_BLEND_SRC_OVER), BUF_BLEND_UNDER (BUF_BLEND_DST_OVER),
-BUF_BLEND_SRC_IN, BUF_BLEND_DST_IN, BUF_BLEND_SRC_OUT, BUF_BLEND_DST_OUT,
-BUF_BLEND_TOP (BUF_BLEND_SRC_TOP), BUF_BLEND_BOTTOM (BUF_BLEND_DST_TOP),
-BUF_BLEND_XOR, BUF_BLEND_PLUS, BUF_BLEND_POSTDIV.  The meaning of these
-flags is described in the documentation for <function/ggiBufSetGCFlags/.
-These flags, except for BUF_BLEND_SRC_PREMULT and BUF_BLEND_DST_PREMULT, 
-may also be shifted left by BUF_TOGGLE_SHIFT bits to ensure that 
-they may be turned on or off with <function/ggiBufSetGCFlags/,
-though certain combinations of flags do ensure this implicitly where it
-makes sense.
+The parameter <parameter/gt/ chooses the bit depth of the buffer and
+specifies whether the buffer contains greyscale or RGB data, as per
+a normal LibGGI graphtype.  The parameter <parameter/flags/ can contain 
+any combination of the following flag values:
+BUF_DISPOSE, BUF_PUTGET, BUF_BLEND_ALT, BUF_BLEND_SRC_PREMULT, 
+BUF_BLEND_DST_PREMULT, BUF_BLEND_OVER (BUF_BLEND_SRC_OVER), BUF_BLEND_UNDER 
+(BUF_BLEND_DST_OVER), BUF_BLEND_SRC_IN, BUF_BLEND_DST_IN, BUF_BLEND_SRC_OUT, 
+BUF_BLEND_DST_OUT, BUF_BLEND_TOP (BUF_BLEND_SRC_TOP), BUF_BLEND_BOTTOM 
+(BUF_BLEND_DST_TOP), BUF_BLEND_XOR, BUF_BLEND_PLUS, BUF_BLEND_POSTDIV.  
+The meaning of these flags is described in the documentation for 
+<function/ggiBufSetGCFlags/.
+<para>
+These flags, except for BUF_BLEND_ALT, BUF_PUTGET, BUF_BLEND_SRC_PREMULT 
+and BUF_BLEND_DST_PREMULT, may also be shifted left by BUF_TOGGLE_SHIFT 
+bits to ensure that they may be turned on or off with 
+<function/ggiBufSetGCFlags/, though certain combinations of flags do ensure 
+this implicitly where it makes sense.
 </para>
 <para>
 Note that hardware acceleration for alpha side-buffers is rare, and
-what you probably really want is to negotiate an alpha channel-buffer 
-along with the video mode.  ggiBufCladVis will activate such channel-buffers 
-implicitly.
+unless you want to use blends that are not usually found implemented in
+hardware, what you probably really want is to negotiate an alpha 
+channel-buffer along with the video mode.  ggiBufCladVis will activate 
+such channel-buffers implicitly.
 </para>
 
 <para>
@@ -150,7 +154,8 @@ NULL will be returned.
 <example>
 <title>Activate an emulated 8-bit Z buffer for the main framebuffer</title>
 <programlisting>
-zbuf = ggiBufCreateZ(vis, NULL, GA_STORAGE_SWAP, 8, 0);
+zbuf = ggiBufCreateZ(vis, NULL, GA_STORAGE_SWAP, 
+		     GT_CONSTRUCT(8, GT_GRAYSCALE, 8), GT_CMP_LTE);
 if(zbuf == NULL) {
         <replaceable>/* We cannot get a Z */</replaceable>
 }
@@ -215,7 +220,7 @@ ggiGA_resource_handle *<parameter/handle/
 ggi_visual_t <parameter/vis/,
 ggiGA_resource_list *<parameter/reqlist/,
 enum ggiGA_storage_type <parameter/sneed/,
-int <parameter/depth/,
+ggi_graphtype <parameter/gt/,
 enum ggiBuf_flags <parameter/flags/,
 ggiGA_resource_handle <parameter/tothis/,
 ggiGA_resource_handle *<parameter/handle/
@@ -228,7 +233,7 @@ ggiGA_resource_handle *<parameter/handle/
 ggi_visual_t <parameter/vis/,
 ggiGA_resource_list *<parameter/reqlist/,
 enum ggiGA_storage_type <parameter/sneed/,
-int <parameter/depth/,
+ggi_graphtype <parameter/gt/,
 enum ggiBuf_flags <parameter/flags/,
 ggiGA_resource_handle <parameter/tothis/,
 ggiGA_resource_handle *<parameter/handle/
@@ -282,15 +287,15 @@ to use; see the storage type definitions in the LibGAlloc documentation
 for full a list of values and their meanings for this field.
 </para>
 <para>
-The parameter <parameter/depth/ chooses the bit depth of the buffer 
-(currently only the value 8 is supported in this field.) The parameter
-<parameter/flags/ contains any combination of the following flags:
-BUF_DISPOSE, BUF_BLEND_ALT, BUF_CMP_GT, BUF_CMP_LT (or alternatively
-BUF_CMP_GTE, BUF_CMP_LTE), BUF_CMP_SIGNED.  The meaning of these flags 
-is described in the documentation for <function/ggiBufSetGCFlags/.  The 
-values BUF_DISPOSE &lt;&lt; BUF_TOGGLE_SHIFT and 
-BUF_BLEND_ALT &lt;&lt; BUF_TOGGLE_SHIFT may also be used to ensure that 
-these flags may be turned on or off with <function/ggiBufSetGCFlags/.
+The parameter <parameter/gt/ chooses the bit depth of the buffer and
+specifies whether the buffer contains greyscale or RGB data, as per
+a normal LibGGI graphtype.  The parameter <parameter/flags/ can contain 
+any combination of the following flags: BUF_DISPOSE, BUF_PUTGET, 
+BUF_BLEND_ALT, BUF_CMP_GT, BUF_CMP_LT (or alternatively BUF_CMP_GTE, 
+BUF_CMP_LTE), BUF_CMP_SIGNED.  The meaning of these flags is described in 
+the documentation for <function/ggiBufSetGCFlags/.  The value 
+BUF_DISPOSE &lt;&lt; BUF_TOGGLE_SHIFT may also be used to ensure that 
+this flags may be turned on or off with <function/ggiBufSetGCFlags/.  
 Otherwise, the returned resource may be restricted to only operating in 
 the modes represented by their presence/nonpresence.
 </para>
@@ -303,20 +308,20 @@ the Z buffer is to use; see the storage type definitions in the LibGAlloc
 documentation for full a list of values and their meanings for this field.
 </para>
 <para>
-The parameter <parameter/depth/ chooses the bit depth of the buffer 
-(currently only the value 8 is supported in this field.)  The parameter 
-<parameter/flags/ can contain any combination of the following flag values:
-BUF_DISPOSE, BUF_BLEND_ALT, BUF_BLEND_SRC_PREMULT, BUF_BLEND_DST_PREMULT,
-BUF_BLEND_OVER (BUF_BLEND_SRC_OVER), BUF_BLEND_UNDER (BUF_BLEND_DST_OVER),
-BUF_BLEND_SRC_IN, BUF_BLEND_DST_IN, BUF_BLEND_SRC_OUT, BUF_BLEND_DST_OUT,
-BUF_BLEND_TOP (BUF_BLEND_SRC_TOP), BUF_BLEND_BOTTOM (BUF_BLEND_DST_TOP),
-BUF_BLEND_XOR, BUF_BLEND_PLUS, BUF_BLEND_POSTDIV.  The meaning of these
-flags is described in the documentation for <function/ggiBufSetGCFlags/.
-These flags, except for BUF_BLEND_SRC_PREMULT and BUF_BLEND_DST_PREMULT, 
-may also be shifted left by BUF_TOGGLE_SHIFT bits to ensure that 
-they may be turned on or off with <function/ggiBufSetGCFlags/,
-though certain combinations of flags do ensure this implicitly where it
-makes sense.
+The parameter <parameter/gt/ chooses the bit depth of the buffer and
+specifies whether the buffer contains greyscale or RGB data, as per
+a normal LibGGI graphtype.  The parameter <parameter/flags/ can contain 
+any combination of the following flag values: BUF_DISPOSE, BUF_PUTGET, 
+BUF_BLEND_ALT, BUF_BLEND_SRC_PREMULT, BUF_BLEND_DST_PREMULT, BUF_BLEND_OVER 
+(BUF_BLEND_SRC_OVER), BUF_BLEND_UNDER (BUF_BLEND_DST_OVER), BUF_BLEND_SRC_IN, 
+BUF_BLEND_DST_IN, BUF_BLEND_SRC_OUT, BUF_BLEND_DST_OUT, BUF_BLEND_TOP 
+(BUF_BLEND_SRC_TOP), BUF_BLEND_BOTTOM (BUF_BLEND_DST_TOP), BUF_BLEND_XOR, 
+BUF_BLEND_PLUS, BUF_BLEND_POSTDIV.  The meaning of these flags is described 
+in the documentation for <function/ggiBufSetGCFlags/.  These flags, except for 
+BUF_BLEND_ALT, BUF_PUTGET, BUF_BLEND_SRC_PREMULT and BUF_BLEND_DST_PREMULT, 
+may also be shifted left by BUF_TOGGLE_SHIFT bits to ensure that they may 
+be turned on or off with <function/ggiBufSetGCFlags/, though certain 
+combinations of flags do ensure this implicitly where it makes sense.
 </para>
 <para>
 Note that hardware acceleration for alpha side-buffers is rare, and
@@ -326,7 +331,7 @@ channel-buffers implicitly.
 </para>
 
 <para>
-<function/ggiBufAddSwatch/ attaches a request for an swatch buffer
+<function/ggiBufAddSwatch/ attaches a request for a swatch buffer
 suitable for use with the resource referenced by <parameter/tothis/.  
 A swatch is a dimensionless area full of pixels in the same pixel 
 format as the buffer it was created for; the numpixels parameter 
@@ -433,7 +438,7 @@ ggiBuf_t *<parameter/bufs/
 
 <para>
 <function/ggiBufTie/ creates a ggiBuf_t object from an approved
-resource handle.  For normal use, <parameter/narg/ will be 0 and 
+LibGAlloc resource handle.  For normal use, <parameter/narg/ will be 0 and 
 <parameter/args/ will be NULL.  If the <parameter/narg/ parameter 
 is not 0 and the <parameter/args/ parameter is not NULL, 
 the <parameter/args/ parameter should be passed a char ** pointer 
@@ -473,12 +478,17 @@ experienced LibGGI programmers, they are provided as part of the formal API.
 <function/ggiBufCladVis/ causes <parameter/nbuf/ ancillary buffers who's 
 handles are stored in the array pointed to by the parameter <parameter/bufs/
 to be used by the visual <parameter/vis/ to provide additional channels, 
-e.g. alpha or Z.  In addition, it also activates any special purpose 
-channels which aready exist in the visual's pixel format.  After a visual 
-has been clad, any drawing operations performed on the visual are subject 
-to the effects of these ancilary buffers.  The behavior of calling 
-<function/ggiBufCladVis/ on a visual which has already been clad is 
-currently undefined.
+e.g. alpha or Z.  After a visual has been clad, any drawing operations 
+performed on the visual are subject to the effects of these ancilary 
+buffers.  The behavior of calling <function/ggiBufCladVis/ on a visual 
+which has already been clad is currently undefined.
+</para>
+In addition, <function/ggiBufCladVis/ also activates any special purpose 
+channels which aready exist in the visual's pixel format.  If it is desired
+to access these channels using a ggiBuf_t object (which is usually the
+case) then the caller may provide additional NULL values in the array
+<paramter/bufs/, and ggiBuf_t objects will be created and pointers to
+them will be returned therein.
 </para>
 
 </refsect1>
@@ -505,10 +515,10 @@ res_z = ggiGAHandle(vis, reslist, reqlist, res_z); /* Get approved handle */
 zbuf = ggiBufTie(res_z, 0, NULL);
 ggiCladVis(vis, 1, &amp;zbuf);
 ggiGCSetForeground(vis, white);
-ggiBufSetGCForeground(zbuf, 200);
+ggiBufSetGCForeground(zbuf, 20);
 ggiDrawBox(vis, 40, 10, 50, 50);
 ggiGCSetForeground(vis, green);
-ggiBufSetGCForeground(zbuf, 20);
+ggiBufSetGCForeground(zbuf, 200);
 ggiDrawBox(vis, 50, 20, 50, 50);
 </programlisting>
 </example>

@@ -121,8 +121,10 @@ int main(void)
 
 
 	/* Try the API functions */
-	a = ggiBufCreateAlpha(vis, NULL, GA_STORAGE_SWAP, 8, 0);
-	z = ggiBufCreateZ(vis, NULL, GA_STORAGE_SWAP, 8, 0);
+	a = ggiBufCreateAlpha(vis, NULL, GA_STORAGE_SWAP, 
+			      GT_CONSTRUCT(8, GT_GREYSCALE, 8), 0);
+	z = ggiBufCreateZ(vis, NULL, GA_STORAGE_SWAP,
+			      GT_CONSTRUCT(8, GT_GREYSCALE, 8), BUF_CMP_LTE);
 
 	bufbunch[0] = z;
 	bufbunch[1] = a;
