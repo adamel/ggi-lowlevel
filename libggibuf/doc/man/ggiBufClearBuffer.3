@@ -1,0 +1,99 @@
+.TH "ggiBufClearBuffer" 3 GGI
+.SH NAME
+\fBggiBufClearBuffer\fR, \fBggiBufBuf2Mem\fR, \fBggiBufMem2Buf\fR, \fBggiBufBuf2Buf\fR, \fBggiBufConst2Buf\fR, \fBggiBufGetValue\fR, \fBggiBufPutValue\fR : Methods for raw access to buffer data
+.SH SYNOPSIS
+.nb
+#include <ggi/buf.h>
+
+int ggiBufClearBuffer(ggiBuf_t buf);
+
+int ggiBufBuf2Mem(ggiBuf_t src, size_t xoffset, size_t yoffset, size_t stride,
+                  void *membuf, size_t deststride,
+                  size_t linewidth, size_t numlines);
+
+int ggiBufMem2Buf(ggiBuf_t dest, size_t xoffset, size_t yoffset, size_t stride,
+                  void *membuf, size_t srcstride,
+                  size_t linewidth, size_t numlines);
+
+int ggiBufBuf2Buf(ggiBuf_t dest, size_t xoffset, size_t yoffset, size_t stride,
+                  ggiBuf_t src, size_t srcxoffset, size_t srcyoffset, 
+                  size_t srcstride,
+                  size_t linewidth, size_t numlines);
+
+int ggiBufConst2Buf(ggiBuf_t dest, size_t xoffset, size_t yoffset, 
+                    size_t stride,
+                    ggi_bufval val, size_t linewidth, size_t numlines);
+
+int ggiBufGetValue(ggiBuf_t buf, size_t xoffset, size_t yoffset,
+                   size_t stride, ggi_bufval *val);
+
+int ggiBufPutValue(ggiBuf_t buf, size_t xoffset, size_t yoffset,
+                   size_t stride, ggi_bufval val);
+.fi
+.SH DESCRIPTION
+\fBggiBufPutValue\fR and \fBggiBufGetValue\fR set or retrieve a single value
+from the data inside a buffer.  The value is taken from or stored in
+the parameter named \fBval\fR, respectively.
+
+\fBggiBufConst2Buf\fR fills data locations inside the buffer with the
+constant value given in the parameter \fBmem\fR.  \fBggiBufClear\fR fills
+the entire buffer with the default background value of the buffer.
+
+\fBggiBufMem2Buf\fR and \fBggiBufBuf2Mem\fR set or retrieve values from the
+data inside the buffer.  The values are taken from or stored to the
+memory area pointed to by the parameter named \fBmembuf\fR.  After each
+line of data is transferred, \fBmemstride\fR \fIbytes\fR are skipped in the
+memory area.
+
+\fBggiBuf2Buf\fR moves values from one buffer to another.
+
+In all functions, the parameter \fBsrc\fR, if present, designates the
+buffer from which to take data and the parameter \fBdest\fR, if
+present, designates the buffer into which to store data.
+
+In all functions, the parameter \fBstride\fR (and \fBsrcstride\fR, if
+present) represent the number of values between two consecutive
+\fIlines\fR of the buffer.  However, if the value 0 is given, the default
+stride stored in the \fBggiBuf_t\fR is used.
+
+In all functions, the \fBxoffset\fR, \fByoffset\fR parameters (and
+\fBsrcxoffset\fR, \fBsrcyoffset\fR, if present) give the number of
+values from the start of the buffer to skip before beginning to access
+the data.  The first data item accessed is the value at offset
+\fByoffset\fR * \fBstride\fR + \fBxoffset\fR (or \fBsrcyoffset\fR *
+\fBsrcstride\fR + \fBsrcyoffset\fR).
+.SH RETURN VALUE
+The functions return zero or a positive value on success, or a
+negative value on failure.  The positive value will contain bitflags:
+\fBBUF_ACCESSFUNC_UNNEEDED\fR, designates that there is no special
+access method or non-trivial data layout involved in accessing the
+data inside the buffer, and as such the user may proceed to access the
+contents of the buffer directly through the pointers provided in the
+object as if it were normal system RAM, provided \fBggiFlush\fR has been
+called to clear any pending drawing functions which may also be
+accessing the data.  The positive value \fBBUF_ACCESSFUNC_NOFLUSH\fR
+means that it is not necessary to call \fBggiFlush\fR before accessing the
+data.
+.SH HELPER MACROS
+The following macros can be used if the buffer is 1D:
+
+.nb
+#define ggiBufBuf2Mem1D(src, offset, dest, linewidth)           \
+         ggiBufBuf2Mem(src, offset, 0, 0, dest, 0, linewidth, 0);
+
+#define ggiBufMem2Buf1D(dest, offset, membuf, linewidth)        \
+        ggiBufMem2Buf(dest, offset, 0, 0, membuf, 0, linewidth, 0);
+
+#define ggiBufBuf2Buf1D(dest, offset, src, srcoffset, srcstride, linewidth)  \
+        ggiBufBuf2Buf(dest, offset, 0, 0, src, srcoffset, 0,    \
+                      0, srcstride, linewidth, 0);
+
+#define ggiBufConst2Buf1D(dest, offset, val, linewidth)         \
+        ggiBufConst2Buf(dest, offset, 0, 0, val, linewidth, 0);
+
+#define ggiBufGetValue1D(buf, offset, val)      \
+        ggiBufGetValue(buf, offset, 0, 0, val);
+
+#define ggiBufPutValue1D(buf, offset, val)      \
+        ggiBufPutValue(buf, offset, 0, 0, val);
+.fi

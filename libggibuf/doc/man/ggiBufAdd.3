@@ -1,0 +1,34 @@
+.TH "ggiBufAdd" 3 GGI
+.SH NAME
+\fBggiBufAdd\fR : Add a request for an ancillary buffer to a LibGAlloc request list
+.SH SYNOPSIS
+.nb
+#include <ggi/buf.h>
+
+int ggiBufAdd(ggi_visual_t vis, 
+              ggiGA_resource_list *reqlist,
+              enum ggiGA_resource_type subtype,
+              struct ggiGA_resource_props *props,
+              enum ggiBuf_flags flags,
+              ggiGA_resource_handle tothis,
+              ggiGA_resource_handle *handle);
+.fi
+.SH DESCRIPTION
+The \fBggiBufAdd\fR function is LibBuf's interface to LibGAlloc.
+Currently support for these functions is sporadic; it will be
+completed in a later stage of LibBuf's development.
+
+The parameter \fBreqlist\fR refers to a LibGAlloc request list, and a
+handle to the newly added request is returned in the parameter
+\fBhandle\fR.
+
+\fBggiBufAdd\fR attaches a request for an ancilary buffer defined
+by the properties in \fBprops\fR.  The parameter \fBsubtype\fR
+designates the type of ancillary buffer desired.  See the LibGAlloc 
+documentation for a list of buffer types and the meanings of the properties 
+structure.  The parameter \fBflags\fR is placed in the \fB.flags\fR
+member of an auto-generated carb resource.  This function is provided 
+for advanced users who are familiar with LibGAlloc.
+.SH RETURN VALUE
+\fBggiBufAdd\fR returns \fB0\fR on success, or a negative value if an error
+occurred.

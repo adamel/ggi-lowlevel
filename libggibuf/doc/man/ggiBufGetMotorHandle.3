@@ -1,0 +1,22 @@
+.TH "ggiBufGetMotorHandle" 3 GGI
+.SH NAME
+\fBggiBufGetMotorHandle\fR, \fBggiBufGetTankHandle\fR, \fBggiBufGetCarbHandle\fR, \fBggiBufClearMotorProperties\fR, \fBggiBufClearCarbProperties\fR, \fBggiBufClearTankProperties\fR : LibGGIBuf Access to GAlloc resources
+.SH SYNOPSIS
+.nb
+#include <ggi/buf.h>
+
+ggiGA_resource_handle ggiBufGetMotorHandle(ggiBuf_t buf);
+
+ggiGA_resource_handle ggiBufGetTankHandle(ggiBuf_t buf);
+
+ggiGA_resource_handle ggiBufGetCarbHandle(ggiBuf_t buf);
+
+
+int ggiBufClearMotorProperties(struct ggiGA_resource_props *prop);
+
+int ggiBufClearCarbProperties(struct ggiGA_resource_props *prop);
+
+int ggiBufClearTankProperties(struct ggiGA_resource_props *prop);
+.fi
+.SH DESCRIPTION
+TODO

@@ -1,0 +1,49 @@
+.TH "ggiBufInit" 3 GGI
+.SH NAME
+\fBggiBufInit\fR, \fBggiBufExit\fR : Initialize LibGGIBuf extension
+.SH SYNOPSIS
+.nb
+#include <ggi/buf.h>
+
+int ggiBufInit(void);
+
+int ggiBufExit(void);
+.fi
+.SH DESCRIPTION
+\fBggiBufInit\fR initializes the library. This function must be called
+before using other LibGGIBuf functions; otherwise the results will be
+undefined.
+
+\fBggiBufExit\fR uninitializes the library (after being initialized by
+\fBggiBufInit\fR) and automatically cleans up if necessary.  This should
+be called after an application is finished with the library.  If any
+LibBuf functions are called after the library has been uninitialized,
+the results will be undefined.
+
+\fBggiBufInit\fR allows multiple invocations.  A reference count is
+maintained, and to completely uninitialize the library, \fBggiBufExit\fR
+must be called as many times as \fBggiBufInit\fR has been called
+beforehand.
+.SH RETURN VALUE
+\fBggiBufInit\fR returns \fB0\fR for OK, otherwise an error code.
+
+\fBggiBufExit\fR returns:
+.TP
+\fB0\fR
+after successfully cleaning up,
+
+.TP
+\fB>0\fR
+the number of \fIopen\fR \fBggiBufInit\fR calls, if there has been
+more than one call to \fBggiBufInit\fR.  As \fBggiBufInit\fR and
+\fBggiBufExit\fR must be used in properly nested pairs, e.g. the
+first \fBggiBufExit\fR after two \fBggiBufInit\fRs will return 1.
+
+.TP
+\fB<0\fR
+error, especially if more \fBggiBufExit\fR calls have been done
+than \fBggiBufInit\fR calls.
+
+.PP
+.SH SEE ALSO
+\fBggiBufAttach(3)\fR

@@ -1,0 +1,53 @@
+.TH "libggibuf" 7 GGI
+.SH NAME
+\fBlibggibuf\fR : An extension to LibGGI handling auxiliary buffers
+.SH DESCRIPTION
+LibGGIBuf is an extension to LibGGI which adds functionality
+pertaining to ancilary buffers, e.g. Alpha and Z buffers.  LibGGI is a
+graphics library developed by the GGI Project.
+
+In addition to providing some internal support infrastructurefor other
+extensions which use ancilary buffers, LibBuf can overload a normal
+LibGGI visual such that normal LibGGI drawing operations can do things
+like perform Alpha blends and Z clipping.
+
+LibGGIBuf supports acceleration of graphics primitives where possible,
+but also provides a fallback mechanism which provides emulation on all
+supported LibGGI visuals.
+.SH ENVIRONMENT VARIABLES
+The following outlines the environment variables, intended for the user,
+which affect the behaviour of LibGGIBuf:
+.TP
+\fBBUF_DEBUG\fR
+The debugging level for LibGGIBuf:
+.RS
+.IP \(bu 4
+0 or unset : debug output is off; debugging is off
+.IP \(bu 4
+255 : all debug output is on
+.PP
+You may also bitwise-or any of the following together:
+.IP \(bu 4
+2 : debug core
+.IP \(bu 4
+4 : debug mode setting
+.IP \(bu 4
+8 : debug color handling
+.IP \(bu 4
+16 : debug drawing
+.IP \(bu 4
+32 : misc debugging output
+.IP \(bu 4
+64 : debug dynamic library handling
+.PP
+The debugging output can be quite verbose and in most cases you
+should redirect stderr so that it does not interfere with your
+program's output.
+
+.RE
+.TP
+\fBBUF_DEBUGSYNC\fR
+Turn on synchronous debugging output, flushing the output buffers
+before returning from \fBGGIDPRINT\fR calls.
+
+.PP

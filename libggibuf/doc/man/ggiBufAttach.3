@@ -1,0 +1,42 @@
+.TH "ggiBufAttach" 3 GGI
+.SH NAME
+\fBggiBufAttach\fR, \fBggiBufDetach\fR : Enable the LibGGIBuf API on a LibGGI visual
+.SH SYNOPSIS
+.nb
+#include <ggi/buf.h>
+
+int ggiBufAttach(ggi_visual_t vis, ggiGA_resource_list *reqlist);
+
+int ggiBufDetach(ggi_visual_t vis);
+.fi
+.SH DESCRIPTION
+\fBggiBufAttach\fR extends the visual \fBvis\fR such that the LibGGIBuf API
+may be used on the visual handle.  This function must be called before
+using other LibGGIBuf functions on the visual handle.  The parameter
+\fBreslist\fR is a pointer to a LibGAlloc resource list kept by the
+application, and such an object must exist and be passed to
+\fBggiBltAttach\fR in order to use the simple-form \fBggiBufCreate*\fR
+functions.
+
+\fBggiBufDetach\fR cleans up all state associated with using the LibGGIBuf
+API on the visual \fBvis\fR.  The visual is stripped of any active
+buffers.  Note, however, that the buffers are not themselves currently
+guaranteed to be destroyed and may still exist as objects, consuming
+resources.  Behavior of these objects is at this point undefined.
+They should be destroyed before calling \fBggiBufDetach\fR.
+.SH RETURN VALUE
+Both functions return \fB0\fR for OK, otherwise an error code.
+.SH EXAMPLES
+Activate LibBuf such that the \fBggiBufCreate*\fR functions work:
+
+.nb
+ggiGA_resource_list reslist;
+reslist = NULL;
+ggiBufInit();
+ggiBufAttach(vis, &reslist);
+
+/* Do some libbuf stuff */
+
+ggiBufDetach(vis);
+ggiBufExit();
+.fi
