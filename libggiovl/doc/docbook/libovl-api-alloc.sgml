@@ -289,9 +289,9 @@ ggiGA_resource_list reqlist = NULL;
 struct ggiGA_resource_properties pm, pc, pt;
 ggiGA_resource_handle m, c, t1, t2;
 
-ggiGAOvlClearProperties(&amp;pm);
-ggiGAOvlClearProperties(&amp;pc);
-ggiGAOvlClearProperties(&amp;pt);
+ggiOvlClearMotorProperties(&amp;pm);
+ggiOvlClearCarbProperties(&amp;pc);
+ggiOvlClearTankProperties(&amp;pt);
 
 pt.size.area.x = pt.size.area.y = 64;
 
