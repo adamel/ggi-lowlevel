@@ -67,13 +67,14 @@ struct ggiBuf {
 
 	/* The rest are all per-buffer */
 	int w, h; 
+	int stride, bitdepth;
 	struct ggi_bufgc gc;
 
 	/* GA_TYPE of the resource, or 0 if a clad buffer. */
 	enum ggiGA_resource_type type; 
 	union {
-	  struct { ggiGA_resource_handle tank, motor, carb; } res;
-	  struct { ggiBuf_t *bufs; int numbufs; } clad;
+		struct { ggiGA_resource_handle tank, motor, carb; } res;
+		struct { ggiBuf_t *bufs; int numbufs; } clad;
 	} parts;
 
 	/* Convenience, to keep from having to dig into parts.res */

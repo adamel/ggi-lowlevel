@@ -46,7 +46,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  * minimalistic.
  */
 struct ggi_ll_storage {
-	int depth, stride; 
+	int bitdepth, stride; 
 	void *read, *write;
 	void *priv;		/* Usually this will point to the owning
 				 * ggiBuf_t/ggiOvl_t/ggiBlt_source_t,

@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.4 2001/10/06 04:26:39 skids Exp $
+/* $Id: funcs.c,v 1.5 2001/10/07 23:14:13 skids Exp $
 ******************************************************************************
 
    Raw storage area access default (direct memory access) implementation.
@@ -35,15 +35,15 @@ int storage_stubs_storage2mem(ggi_ll_storage_t src, size_t xoffset,
 	if (stride == 0) stride = src->stride;
 
 	xoffset += yoffset * stride;
-	if (src->depth < 8) { 
+	if (src->bitdepth < 8) { 
 #warning TODO
 		return -1;
 	}	/* if */
 
-	if ((src->depth % 8) || (src->depth > 32)) return -1;
-	xoffset *= src->depth >> 3;
-	stride  *= src->depth >> 3;
-	linewidth  *= src->depth >> 3;
+	if ((src->bitdepth % 8) || (src->bitdepth > 32)) return -1;
+	xoffset *= src->bitdepth >> 3;
+	stride  *= src->bitdepth >> 3;
+	linewidth  *= src->bitdepth >> 3;
 
 	while (numlines--) {
 		memcpy(membuf, (char *)src->read + xoffset, linewidth);
@@ -62,15 +62,15 @@ int storage_stubs_mem2storage(ggi_ll_storage_t dest, size_t xoffset,
 {
 	if (stride == 0) stride = dest->stride;
 	xoffset += yoffset * stride;
-	if (dest->depth < 8) { 
+	if (dest->bitdepth < 8) { 
 #warning TODO
 		return -1;
 	}	/* if */
 
-	if ((dest->depth % 8) || (dest->depth > 32)) return -1;
-	xoffset *= dest->depth >> 3;
-	stride  *= dest->depth >> 3;
-	linewidth  *= dest->depth >> 3;
+	if ((dest->bitdepth % 8) || (dest->bitdepth > 32)) return -1;
+	xoffset *= dest->bitdepth >> 3;
+	stride  *= dest->bitdepth >> 3;
+	linewidth  *= dest->bitdepth >> 3;
 
 	while (numlines--) {
 		memcpy((char *)dest->write + xoffset, membuf, linewidth);
@@ -95,24 +95,24 @@ int storage_stubs_storage2storage(ggi_ll_storage_t dest, size_t xoffset,
 
 	xoffset += yoffset * stride;
 
-	if (dest->depth != src->depth) return -1;
-	if (dest->depth < 8) { 
+	if (dest->bitdepth != src->bitdepth) return -1;
+	if (dest->bitdepth < 8) { 
 #warning TODO 
 		return -1;
 	}	/* if */
 
-	if ((dest->depth % 8) || (dest->depth > 32)) return -1;
+	if ((dest->bitdepth % 8) || (dest->bitdepth > 32)) return -1;
 
 	if (srcops->storage2mem == storage_stubs_storage2mem) {
 
 		/* Insider trading :-) */
 
 		srcxoffset += srcyoffset * srcstride;
-		xoffset *= dest->depth >> 3;
-		stride  *= dest->depth >> 3;
-		linewidth *= dest->depth >> 3;
-		srcxoffset *= src->depth >> 3;
-		srcstride  *= src->depth >> 3;
+		xoffset *= dest->bitdepth >> 3;
+		stride  *= dest->bitdepth >> 3;
+		linewidth *= dest->bitdepth >> 3;
+		srcxoffset *= src->bitdepth >> 3;
+		srcstride  *= src->bitdepth >> 3;
 
 		while (numlines--) {
 			memcpy((char *)dest->write + xoffset,
@@ -122,8 +122,8 @@ int storage_stubs_storage2storage(ggi_ll_storage_t dest, size_t xoffset,
 		}	/* while */
 	} else {
 		int rc;
-		xoffset *= dest->depth >> 3;
-		stride  *= dest->depth >> 3;
+		xoffset *= dest->bitdepth >> 3;
+		stride  *= dest->bitdepth >> 3;
 
 		rc = srcops->storage2mem(src, srcxoffset, srcyoffset, stride,
 					 (char *)dest->write + xoffset, 
@@ -144,7 +144,7 @@ int storage_stubs_const2storage(ggi_ll_storage_t dest, size_t xoffset,
 
 	xoffset += yoffset * stride;
 
-	switch (dest->depth) {
+	switch (dest->bitdepth) {
 	case 1:
 #warning TODO
 		break;

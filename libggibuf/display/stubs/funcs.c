@@ -92,31 +92,27 @@ ggiBuf_t BUF_Stubs_ggiBuf_tie(ggi_visual_t vis,
 
 #warning TODO: handle narg/qty or (size_t)*args/tank.buf_snap as per docs
 
-	newbuf->read =  newbuf->tank_p->sub.tank.read;
-	newbuf->write = newbuf->tank_p->sub.tank.write;
-
 	newbuf->w = newbuf->tank_p->size.area.x;
 	newbuf->h = newbuf->tank_p->size.area.y;
 	newbuf->stride = newbuf->w;
 
 #warning TODO: use props->sub.tank.db
 
-	/* depth is perhaps a bad name. */
-	newstorage->depth = GT_SIZE(props->sub.tank.gt);
+	newstorage->bitdepth = GT_SIZE(props->sub.tank.gt);
 	newbuf->storage = newstorage;
 
 	switch (newbuf->type) {
 	case GA_RT_BUFFER_ZBUFFER:
 
 		ggiBufSetGCFlags(newbuf, BUF_CMP_LTE);
-		ggiBufSetGCForeground(newbuf, (1 << newstorage->depth) - 1);
+		ggiBufSetGCForeground(newbuf, (1 << newstorage->bitdepth) - 1);
 		ggiBufSetGCBackground(newbuf, 0);
 		break;
 
 	case GA_RT_BUFFER_ABUFFER:
 
 		ggiBufSetGCFlags(newbuf, BUF_BLEND_OVER);
-		ggiBufSetGCForeground(newbuf, (1 << newstorage->depth) - 1);
+		ggiBufSetGCForeground(newbuf, (1 << newstorage->bitdepth) - 1);
 		ggiBufSetGCBackground(newbuf, 0);
 		break;
 
@@ -169,10 +165,10 @@ int BUF_Stubs_getapi(ggi_visual_t vis,int num, char *apiname ,char *arguments)
 			flags |= BUF_GETAPI_GIVE_PIXFMT;
 		}	/* if */
 		if (priv->abuf == NULL) flags |= BUF_GETAPI_ALPHA_USED;
-		else sprintf(astr, "-a%d", priv->abuf->storage->depth);
+		else sprintf(astr, "-a%d", priv->abuf->storage->bitdepth);
 	}	/* if */
 	if (priv->zbuf != NULL) {
-		sprintf(zstr, "-z%d", priv->zbuf->storage->depth);
+		sprintf(zstr, "-z%d", priv->zbuf->storage->bitdepth);
 	}	/* if */
 	if (strstr(apiname, "-stubs") == NULL) {
 		BUF_getapi_fstr(vis, fstr, flags);
@@ -180,11 +176,13 @@ int BUF_Stubs_getapi(ggi_visual_t vis,int num, char *apiname ,char *arguments)
 		if (priv->abuf == NULL) {
 			flags |= BUF_GETAPI_ALPHA_USED;
 		} else {
-			sprintf(astr, "-a%d", priv->abuf->depth);
+#warning Make sure, that bitdepth is initialized correctly
+			sprintf(astr, "-a%d", priv->abuf->bitdepth);
 		}	/* if */
 	}	/* if */
 
-	if (priv->zbuf != NULL) sprintf(zstr, "-z%d", priv->zbuf->depth);
+#warning Make sure, that bitdepth is initialized correctly
+	if (priv->zbuf != NULL) sprintf(zstr, "-z%d", priv->zbuf->bitdepth);
 	if (strstr(apiname, "-stubs") == NULL) {
 		BUF_getapi_fstr(vis, fstr, flags);
 	}	/* if */
