@@ -28,8 +28,9 @@
 #include <stdlib.h>
 
 #include "ggi-dl.h"
-#include "vgavisual.h"
-#include "../../misc.h"
+#include "misc_int.h"
+#include "misc.h"
+#include "svgamisc.h"
 
 int GGIwaitraypos(ggi_visual *vis,sint32 *x,sint32 *y)
 {
@@ -57,8 +58,8 @@ int GGIsetsplitline(ggi_visual *vis,int y)
 	if (y<0 || y>LIBGGI_MODE(vis)->visible.y) return -1;
 	if (LIBGGI_MODE(vis)->visible.y<0x100) y <<= 1;
 
-	CRTI=((struct svga_priv*)LIBGGI_PRIVATE(vis))->CRTI;
-	CRTD=((struct svga_priv*)LIBGGI_PRIVATE(vis))->CRTD;
+	CRTI=SVGAMISC_PRIV(vis)->CRTI;
+	CRTD=SVGAMISC_PRIV(vis)->CRTD;
 
 	outbCRT(y & 0xFF, CRT_LINECOMPARE);
 
@@ -75,7 +76,7 @@ int GGIsetsplitline(ggi_visual *vis,int y)
 		: inb(CRTD) & ~CR09_LINECOMPARE_B9;
 	outbCRT(foo, 0x09);
 	
-	return EOK;
+	return 0;
 }
 #endif
 

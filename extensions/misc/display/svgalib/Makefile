@@ -1,4 +1,4 @@
-# $Id: Makefile,v 1.1 1998/06/21 15:09:07 becka Exp $
+# $Id: Makefile,v 1.2 1998/06/22 21:52:57 becka Exp $
 # -----------------------------------------------------------------------------
 #
 #	Copyright (C) 1997 by The GGI Project
@@ -20,6 +20,8 @@
 SOURCES=visual.c mode.c
 
 SUBLIB=$(DIR)-misc
+
+INCS = -I../.. -I$(LIBGGI_TOPLEVEL)/display/svgalib
 
 include $(LIBGGI_TOPLEVEL)/Makerules
 
