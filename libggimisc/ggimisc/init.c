@@ -44,8 +44,8 @@
  */
 static int 	 _ggiMiscLibIsUp       = 0;
 static void	*_ggiMiscConfigHandle  = NULL;
-static char      _ggiMiscconfstub[512] = GGIMISCCONFFILE;
-static char     *_ggiMiscconffile      = _ggiMiscconfstub+GGIMISCTAGLEN;
+static char      _ggiMiscconfstub[512] = GGIMISCCONFDIR;
+static char     *_ggiMiscconfdir       = _ggiMiscconfstub+GGIMISCTAGLEN;
 
 /* Extension ID. Defaulting to -1 should make segfault on abuse more likely...
    This is exported so that sublibs can use it.
@@ -53,6 +53,21 @@ static char     *_ggiMiscconffile      = _ggiMiscconfstub+GGIMISCTAGLEN;
 EXPORTVAR ggi_extid _ggiMiscID = -1;
 
 #define SUBLIB_PREFIX   "GGIMISCdl_"
+
+
+/* 
+ * Returns the directory where global config files are kept
+ */
+
+const char *ggiMiscGetConfDir(void)
+{
+#ifdef __WIN32__
+	/* On Win32 we allow overriding of the compiled in path. */
+	const char *envdir = getenv("GGI_CONFDIR");
+	if (envdir) return envdir;
+#endif
+	return _ggiMiscconfdir;
+}
 
 
 /* Dummy function which returns -1
@@ -112,17 +127,33 @@ static int changed(ggi_visual_t vis, int whatchanged)
 int ggiMiscInit(void)
 {
 	int err;
+	const char *confdir;
+	char *conffile;
 
 	_ggiMiscLibIsUp++;
 	if (_ggiMiscLibIsUp > 1) return 0; /* Initialize only at first call. */
 
-	err = ggLoadConfig(_ggiMiscconffile, &_ggiMiscConfigHandle);
-	if (err != GGI_OK) {
-		fprintf(stderr,"LibGGIMisc: couldn't open %s\n",
-			_ggiMiscconffile);
-		_ggiMiscLibIsUp--;
-		return err;
-	}	/* if */
+	confdir = ggiMiscGetConfDir();
+	conffile = malloc(strlen(confdir) + 1 + strlen(GGIMISCCONFFILE)+1);
+	if (!conffile) {
+		fprintf(stderr, "LibGGIMisc: unable to allocate memory for config filename.\n");
+	} else {
+#ifdef HAVE_SNPRINTF
+		snprintf(conffile, strlen(confdir) + strlen(GGIMISCCONFFILE) + 2,
+			"%s/%s", confdir, GGIMISCCONFFILE);
+#else
+		sprintf(conffile, "%s/%s", confdir, GGIMISCCONFFILE);
+#endif
+		err = ggLoadConfig(conffile, &_ggiMiscConfigHandle);
+		if (err != GGI_OK) {
+			fprintf(stderr,"LibGGIMisc: couldn't open %s\n",
+				conffile);
+			_ggiMiscLibIsUp--;
+			free(conffile);
+			return err;
+		}
+		free(conffile);
+	}
 
 	_ggiMiscID = ggiExtensionRegister("GGIMISC", sizeof(ggiMiscpriv), changed);
 

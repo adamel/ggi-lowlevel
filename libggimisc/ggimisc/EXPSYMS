@@ -6,3 +6,4 @@ _ggiMiscID
 ggiSetSplitline
 ggiGetRayPos
 ggiWaitRayPos
+ggiMiscGetConfDir

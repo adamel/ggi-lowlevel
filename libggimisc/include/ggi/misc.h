@@ -37,6 +37,7 @@
 #define _GGI_GGIMISC_H
 
 #include <ggi/ggi.h>
+#include <ggi/misc-defs.h>
 
 __BEGIN_DECLS
 
@@ -45,23 +46,27 @@ __BEGIN_DECLS
 #define GGI_RP_SYNC	(1 << 29)
 #define GGI_RP_DONTCARE	(1 << 30)
 
+/* Get the master config dir
+ */
+GGIMISCAPIFUNC const char *ggiMiscGetConfDir(void);
+
 /* Extension management
  */
-int ggiMiscInit(void);
-int ggiMiscExit(void);
+GGIMISCAPIFUNC int ggiMiscInit(void);
+GGIMISCAPIFUNC int ggiMiscExit(void);
 
-int ggiMiscAttach(ggi_visual_t vis);
-int ggiMiscDetach(ggi_visual_t vis);
+GGIMISCAPIFUNC int ggiMiscAttach(ggi_visual_t vis);
+GGIMISCAPIFUNC int ggiMiscDetach(ggi_visual_t vis);
 
 
 /*-* API functions
  */
-int ggiWaitRayPos(ggi_visual_t vis, sint32 *x, sint32 *y);
-int ggiGetRayPos(ggi_visual_t vis, sint32 *x, sint32 *y);
-int ggiSetSplitline(ggi_visual_t vis, int y);
+GGIMISCAPIFUNC int ggiWaitRayPos(ggi_visual_t vis, sint32 *x, sint32 *y);
+GGIMISCAPIFUNC int ggiGetRayPos(ggi_visual_t vis, sint32 *x, sint32 *y);
+GGIMISCAPIFUNC int ggiSetSplitline(ggi_visual_t vis, int y);
 
 /*-*/
 
 __END_DECLS
 
-#endif /* _GGI_MISC_H */
+#endif /* _GGI_GGIMISC_H */
