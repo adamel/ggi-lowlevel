@@ -1,3 +1,4 @@
+AM_CFLAGS = -DDEBUG_NAMESPACE='"libggiovl:display:X"'
 INCLUDES = -I$(top_srcdir)/include $(extra_includes) $(X_CFLAGS)
 X_ovl_la_LIBADD = $(top_builddir)/ovl/libggiovl.la -lggigalloc -lgg \
 	$(X_LIBS) -lX11 -lXext -lm $(X_EXTRA_LIBS)

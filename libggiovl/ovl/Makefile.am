@@ -1,4 +1,5 @@
-INCLUDES = -DBUILDING_LIBOVL  -I$(top_srcdir)/include $(extra_includes)
+AM_CFLAGS = -DBUILDING_LIBOVL -DDEBUG_NAMESPACE='"libggiovl"'
+INCLUDES  = -I$(top_srcdir)/include $(extra_includes)
 libggiovl_la_LIBADD = -lggigalloc -lggi -lgg
 
 lib_LTLIBRARIES = libggiovl.la

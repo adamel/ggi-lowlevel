@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.16 2004/09/18 12:28:38 cegger Exp $
+/* $Id: init.c,v 1.17 2004/11/27 01:37:33 soyt Exp $
 ******************************************************************************
 
    LibOVL: extension initialization.
@@ -62,7 +62,7 @@ ggi_extid _ovlID = -1;
    We use this to reset the function pointers */
 static int dummyfunc(void)
 {
-	OVLDPRINT_CORE("dummyfunc() of LibOVL called\n");
+	DPRINT_CORE("dummyfunc() of LibOVL called\n");
 
 	return GALLOC_EUNAVAILABLE;
 }	/* dummyfunc */
@@ -94,7 +94,7 @@ static void clearfuncs(ovlpriv *priv)
 /* This function is called by LibGGI when the API-list changes */
 static int changed(ggi_visual_t vis, int whatchanged)
 {
-	OVLDPRINT_LIBS("changed(%p, 0x%x) of LibOVL called\n",
+	DPRINT_LIBS("changed(%p, 0x%x) of LibOVL called\n",
 			vis, whatchanged);
 
 	switch (whatchanged) {
@@ -143,7 +143,7 @@ int ggiOvlInit(void)
 	str = getenv("OVL_DEBUG");
 	if (str != NULL) {
 		_ovlDebug |= atoi(str) & OVLDEBUG_ALL;
-		OVLDPRINT_CORE("%s Debugging=%d\n",
+		DPRINT_CORE("%s Debugging=%d\n",
 			       OVLDEBUG_ISSYNC ? "sync" : "async",
 			       _ovlDebug);
 	}
@@ -167,7 +167,7 @@ int ggiOvlInit(void)
 	}	/* if */
 
 	if (ggiGAInit() != GGI_OK) {
-		OVLDPRINT_CORE("Failure when initializing LibGAlloc\n");
+		DPRINT_CORE("Failure when initializing LibGAlloc\n");
 		ggiOvlExit();
 		return GGI_EFATAL;
 	}	/* if */
@@ -185,13 +185,13 @@ int ggiOvlExit(void)
 	if (!_ovlLibIsUp) return -1;
 
 	if (_ovlLibIsUp > 1) {
-		OVLDPRINT_CORE("LibOVL exiting this instance.\n");
+		DPRINT_CORE("LibOVL exiting this instance.\n");
 		/* Exit only at last call */
 		_ovlLibIsUp--;
 		return 0;
 	}	/* if */
 	
-	OVLDPRINT_CORE("LibOVL exiting last instance.\n");
+	DPRINT_CORE("LibOVL exiting last instance.\n");
 	rc = ggiExtensionUnregister(_ovlID);
 	ggFreeConfig(_ovlConfigHandle);
 
@@ -209,11 +209,11 @@ int ggiOvlAttach(ggi_visual_t vis, ggiGA_resource_list *reqlist)
 {
 	int rc;
 
-	OVLDPRINT_CORE("ovlAttach(%p) called\n", vis);
+	DPRINT_CORE("ovlAttach(%p) called\n", vis);
 
 	rc = ggiExtensionAttach(vis, _ovlID);
 	if (rc < 0) {
-		OVLDPRINT_CORE("Failed to attach myself to this visual.\n");
+		DPRINT_CORE("Failed to attach myself to this visual.\n");
 		goto err0;
 	}	/* if */
 
@@ -261,13 +261,13 @@ int ggiOvlDetach(ggi_visual_t vis)
 
 	priv = LIBGGI_OVLEXT(vis)->priv;
 
-	OVLDPRINT_CORE("ovlDetach(%p) called\n", vis);
+	DPRINT_CORE("ovlDetach(%p) called\n", vis);
 
 	rc = ggiExtensionDetach(vis, _ovlID);
 	if (rc != 0) return rc;
 
 	rc = ggiGAGet(vis, &list);
-	OVL_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK);
 
 	current = list;
 	while (current != NULL) {
@@ -285,14 +285,14 @@ int ggiOvlDetach(ggi_visual_t vis)
 			type == GA_RT_VIDEO)
 		{
 			rc = ggiGARelease(vis, &list, &current);
-			OVL_ASSERT(rc == GALLOC_OK);
+			LIB_ASSERT(rc == GALLOC_OK);
 		}	/* if */
 
 		current = next;
 	}	/* while */
 
 	rc = ggiGAEmptyList(&list);
-	OVL_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK);
 
 	if (priv != NULL) {
 		free(priv);

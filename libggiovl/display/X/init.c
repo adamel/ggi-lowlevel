@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.7 2004/09/18 12:28:37 cegger Exp $
+/* $Id: init.c,v 1.8 2004/11/03 22:02:55 cegger Exp $
 ******************************************************************************
 
    OVL implementation for X target - initialization.
@@ -36,7 +36,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 {
 	struct xovl_priv *priv;
 
-	OVLDPRINT_LIBS("GGIopen(%p, %p, %s, %p, %p) called for X_ovl sublib\n",
+	DPRINT_LIBS("GGIopen(%p, %p, %s, %p, %p) called for X_ovl sublib\n",
 		vis, dlh, args ? args : "(NULL)", argptr, dlret);
 
 
@@ -71,7 +71,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
-	OVLDPRINT_LIBS("GGIclose(%p, %p) called for X_ovl sublib\n",
+	DPRINT_LIBS("GGIclose(%p, %p) called for X_ovl sublib\n",
 	       vis, dlh);
 
 #if 0
