@@ -1,16 +1,12 @@
-INCLUDES = -I$(top_srcdir)/extensions/misc/ggimisc \
-	-I$(top_srcdir)/include $(extra_includes) $(X_CFLAGS)
-X_misc_la_LIBADD = $(top_builddir)/ggi/libggi.la -lgg \
-	$(top_builddir)/extensions/misc/ggimisc/libggimisc.la \
-	$(X_LIBS) -lX11 -lXext $(X_EXTRA_LIBS)
-
-X_misc_la_LDFLAGS = $(extra_libraries) -module -no-undefined -avoid-version \
+INCLUDES = -I$(top_srcdir)/include $(extra_includes)  $(X_CFLAGS)
+x_ggimisc_la_LIBADD = $(top_builddir)/ggimisc/libggimisc.la  $(X_LIBS) -lX11 -lXext $(X_EXTRA_LIBS)
+x_ggimisc_la_LDFLAGS = $(extra_libraries) -module -no-undefined -avoid-version \
 	-export-symbols $(srcdir)/EXPSYMS
 
-sublib_LTLIBRARIES = X_misc.la
+sublib_LTLIBRARIES = x_ggimisc.la
 
-X_misc_la_SOURCES = init.c
+x_ggimisc_la_SOURCES = init.c funcs.c
 
-sublibdir = $(libdir)/ggi/display
+sublibdir = $(libdir)/ggi/ggimisc/display
 
-EXTRA_DIST = EXPSYMS
+EXTRA_DIST = EXPSYMS xggimisc.h

@@ -1,7 +1,7 @@
 /*
 ******************************************************************************
 
-   LibGGIMisc implementation for "X" target -- Initialization.
+   LibGGIMisc implementation for "X" target -- header.
 
    
   
@@ -38,58 +38,14 @@
 ******************************************************************************
 */
 
-#include "xggimisc.h"
+#include <ggi/internal/misc.h>
+#include <ggi/display/x.h>
 
-static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
-		   const char *args, void *argptr, uint32 *dlret)
-{
-	GGIDPRINT("LibGGIMisc: GGIopen(%p, %p, %s, %p, %p) called for X_GGIMisc sublib\n",
-	       vis, dlh, args ? args : "(NULL)", argptr, dlret);
+/*-* Function prototypes */
 
-	/*-* Initialize target-private data structure */
+ggiMiscfunc_WaitRayPos		GGIMISC_X_WaitRayPos;
+ggiMiscfunc_GetRayPos		GGIMISC_X_GetRayPos;
+ggiMiscfunc_SetSplitline	GGIMISC_X_SetSplitline;
 
-	/*-* Hook in target functions */
+/*-* Structure holding private data. */
 
-	/* These are not implemented for X target -- use failure drivers 
-	LIBGGI_GGIMISCEXT(vis)->waitraypos = GGIMISC_X_WaitRayPos;
-	LIBGGI_GGIMISCEXT(vis)->getraypos = GGIMISC_X_GetRayPos;
-	*/
-	LIBGGI_GGIMISCEXT(vis)->setsplitline = GGIMISC_X_SetSplitline;
-
-        /*-* Apply initial values */
-
-	*dlret = GGI_DL_EXTENSION;
-	return 0;
-}
-
-static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
-{
-	GGIDPRINT("LibGGIMisc: GGIdlclose(%p, %p) called for XGGIMisc sublib\n", vis, dlh);
-
-	/*-* Free target-private structure */
-
-
-	return 0;
-}
-
-int GGIMISCdl_x_ggimisc(int func, void **funcptr)
-{
-      switch (func) {
-      case GGIFUNC_open:
-	*funcptr = GGIopen;
-	return 0;
-      case GGIFUNC_exit:
-	*funcptr = NULL;
-	return 0;
-      case GGIFUNC_close:
-	*funcptr = GGIclose;
-	return 0;
-      default:
-	*funcptr = NULL;
-      }
-      
-      return GGI_ENOTFOUND;
-}
-
-/* This should be included by exactly _one_ file in each sublib. */
-#include <ggi/internal/ggidlinit.h>

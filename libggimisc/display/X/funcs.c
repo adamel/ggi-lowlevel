@@ -47,19 +47,22 @@
 
 #ifdef NOTDEFINED
 /* These are not (yet?) implemented. */
-int GGIMISC_X_WaitRayPos(ggi_visual *vis, sint32 *x, sint32 *y) {
+int GGIMISC_X_WaitRayPos(ggi_visual *vis, sint32 *x, sint32 *y)
+{
 	printf("Function GGIMISC_X_WaitRayPos(ggi_visual *vis, sint32 *x, sint32 *y) called.\n");
 	return(0);
-}
+}	/* GGIMISC_X_WaitRayPos */
 
 
-int GGIMISC_X_GetRayPos(ggi_visual *vis, sint32 *x, sint32 *y) {
+int GGIMISC_X_GetRayPos(ggi_visual *vis, sint32 *x, sint32 *y)
+{
 	printf("Function GGIMISC_X_GetRayPos(ggi_visual *vis, sint32 *x, sint32 *y) called.\n");
 	return(0);
-}
+}	/* GGIMISC_X_GetRayPos */
 #endif
 
-int GGIMISC_X_SetSplitline(ggi_visual *vis, int y) {
+int GGIMISC_X_SetSplitline(ggi_visual *vis, int y)
+{
         ggi_x_priv *priv;
 
 	GGIDPRINT("X setting splitline %d !\n", y);
@@ -69,13 +72,10 @@ int GGIMISC_X_SetSplitline(ggi_visual *vis, int y) {
 	priv = LIBGGI_PRIVATE(vis);
 
 	if (priv->yoff > LIBGGI_MODE(vis)->virt.y - y) {
-	  priv->yoff = LIBGGI_MODE(vis)->virt.y - y;
-	}
+		priv->yoff = LIBGGI_MODE(vis)->virt.y - y;
+	}	/* if */
 
 	priv->ysplit = y;
 
 	return(0);
-}
-
-
-
+}	/* GGIMISC_X_SetSplitline */
