@@ -30,6 +30,8 @@
 #include <ggi/internal/ovl_debug.h>
 #include <ggi/internal/galloc_ops.h>
 
+#include <string.h>
+
 /* This is a template used to create a new ggiOvl llobj. */
 static struct newovl {
 	GGI_LL_OBJ(11);
@@ -74,7 +76,7 @@ static struct newovl {
 	/* Sensible default values */
 	{ 0, 0, 0, 0 },    /* position */
 	{ 0, 0, 0, 0 },    /* lense */
-	{ 0, 0, {0}, {0}, {0} }, /* ststate.  frame 0 if no db. */
+	{ 0, 0, 0, 0, {0}, {0}, {0} }, /* ststate.  frame 0 if no db. */
 	{ LL_ROP_SOURCE, 0, LL_ADJ_USE_OWN_CLUT}, /* nontransparent, own lut */
 	{ NULL, /* pointer to visual */
 	  
