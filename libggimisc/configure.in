@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.37 2004/10/28 07:14:13 pekberg Exp $
+dnl $Id: configure.in,v 1.38 2004/11/11 14:18:11 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.59)
@@ -258,7 +258,11 @@ if test "x$use_debug" = "xyes"; then
   if test "x$ac_cv_prog_cc_g" = "xyes"; then
     CFLAGS="$CFLAGS -g"
   fi
-  if test "$ac_cv_c_compiler_gnu" = "yes"; then
+fi
+
+if test "$ac_cv_c_compiler_gnu" = "yes"; then
+    GGI_CC_CHECK4_OPTION([std=gnu99])
+
     CFLAGS="$CFLAGS -Wall -Wpointer-arith -Wsign-compare"
     CFLAGS="$CFLAGS -Wstrict-prototypes -Wswitch"
     CFLAGS="$CFLAGS -Wmissing-prototypes -Wreturn-type -Wshadow"
@@ -274,7 +278,6 @@ if test "x$use_debug" = "xyes"; then
 
     # Super advanced (only used for building releases)
     # CFLAGS="$CFLAGS -Werror"
-  fi
 fi
 
 
