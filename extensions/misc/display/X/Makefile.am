@@ -7,7 +7,7 @@ X_misc_la_LIBADD = $(top_builddir)/ggi/libggi.la -lgg \
 X_misc_la_LDFLAGS = $(extra_libraries) -module -no-undefined -avoid-version \
 	-export-symbols $(srcdir)/EXPSYMS
 
-sublib_LTLIBRARIES = X-misc.la
+sublib_LTLIBRARIES = X_misc.la
 
 X_misc_la_SOURCES = init.c
 

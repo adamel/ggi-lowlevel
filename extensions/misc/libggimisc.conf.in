@@ -3,9 +3,7 @@
 # suggest_name			library_name			versions
 # ------------			-----------------------------	--------
 # Displays
-display-KGI-misc		display/kgi-misc.@DLLEXT@
-display-kgi-misc		display/kgi-misc.@DLLEXT@
-display-suidkgi-misc		display/suidkgi-misc.@DLLEXT@
-display-X-misc			display/X-misc.@DLLEXT@
-display-x-misc			display/X-misc.@DLLEXT@
-display-svga-misc		display/svgalib-misc.@DLLEXT@
+display-kgi-misc		display/kgi_misc.@DLLEXT@
+display-suidkgi-misc		display/suidkgi_misc.@DLLEXT@
+display-x-misc			display/X_misc.@DLLEXT@
+display-svga-misc		display/svgalib_misc.@DLLEXT@

@@ -6,7 +6,7 @@ svgalib_misc_la_LIBADD = $(top_builddir)/ggi/libggi.la -lgg \
 svgalib_misc_la_LDFLAGS = $(extra_libraries) -module -no-undefined \
 	-avoid-version -export-symbols $(srcdir)/EXPSYMS
 
-sublib_LTLIBRARIES = svgalib-misc.la
+sublib_LTLIBRARIES = svgalib_misc.la
 
 svgalib_misc_la_SOURCES = mode.c visual.c
 
