@@ -1,0 +1,34 @@
+/* config.h.in.  Generated automatically from configure.in by autoheader.  */
+
+/* Define to empty if the keyword does not work.  */
+#undef const
+
+/* Define as __inline if that's what the C compiler calls it.  */
+#undef inline
+
+/* Define if you have the ANSI C header files.  */
+#undef STDC_HEADERS
+
+/* Define if the X Window System is missing or not being used.  */
+#undef X_DISPLAY_MISSING
+
+/* Tag to identify path to libblt.conf */
+#define BLTPATHTAG      FIXME_DEFINE_THIS!
+
+/* Tag plus full path to libblt.conf */
+#define BLTCONFFILE     FIXME_DEFINE_THIS!
+
+/* The length of the tag */
+#define BLTTAGLEN       FIXME_DEFINE_THIS!
+
+/* Define to use run-time debugging */
+#undef DEBUG
+
+/* Define if you have the <ggi/galloc.h> header file.  */
+#undef HAVE_GGI_GALLOC_H
+
+/* Define if you have the <ggi/ggi.h> header file.  */
+#undef HAVE_GGI_GGI_H
+
+/* Define if you have the <math.h> header file.  */
+#undef HAVE_MATH_H

@@ -1,0 +1,249 @@
+dnl $Id: configure.in,v 1.4 2000/10/28 16:31:42 marcus Exp $
+dnl Process this file with autoconf to produce a configure script.
+
+AC_PREREQ(2.13)
+
+AC_INIT(include/ggi/blt.h)
+
+dnl Put the name and version of the package here
+AM_INIT_AUTOMAKE(libblt,1.0,-)
+
+AM_MAINTAINER_MODE
+AM_DISABLE_STATIC
+
+
+dnl ========================================================================
+dnl Set some defaults
+
+PATHTAG="pAtHTAg"
+TAGLEN="7"
+blt_conffile="libblt.conf"
+
+use_debug="yes"
+
+dnl Targets
+build_x_target="auto"
+build_my_target="no"
+
+
+dnl ========================================================================
+dnl Checks for programs.
+
+dnl Check for C compiler
+AC_PROG_CC
+dnl Tell the build system that this is a well-written extension from which
+dnl it is possible to build Win32 DLLs
+AC_LIBTOOL_WIN32_DLL
+dnl Configure libtool
+AM_PROG_LIBTOOL
+dnl Check for the 'install' program
+AC_PROG_INSTALL
+
+
+dnl ========================================================================
+dnl User selectable options
+
+AC_ARG_WITH(ggi,
+[  --with-ggi=DIR          use the LibGGI installed with prefix DIR
+                           (can be used to specify location of LibGII too)],
+CFLAGS="$CFLAGS -I$withval/include"
+CPPFLAGS="$CPPFLAGS -I$withval/include"
+LDFLAGS="$LDFLAGS -L$withval/lib")
+
+AC_ARG_WITH(uninst-ggi,
+[  --with-uninst-ggi=DIR   use uninstalled copy of LibGGI found in DIR],
+absval=`(cd "$withval"; pwd)`
+CFLAGS="$CFLAGS -I$absval/include"
+CPPFLAGS="$CPPFLAGS -I$absval/include"
+LDFLAGS="$LDFLAGS -L$absval/ggi")
+
+AC_ARG_WITH(uninst-gii,
+[  --with-uninst-gii=DIR   use uninstalled copy of LibGII found in DIR],
+absval=`(cd "$withval"; pwd)`
+CFLAGS="$CFLAGS -I$absval/include"
+CPPFLAGS="$CPPFLAGS -I$absval/include"
+LDFLAGS="$LDFLAGS -L$absval/gg -L$absval/gii")
+
+AC_ARG_ENABLE(debug,
+[  --disable-debug         don't build with run-time debugging (speed freaks)],
+use_debug=$enableval)
+
+dnl TARGETS:
+
+AC_ARG_ENABLE(x,
+[  --disable-x             don't build the X target],
+build_x_target=$enableval)
+
+AC_ARG_ENABLE(my,
+[  --disable-my            don't build the my target],
+build_my_target=$enableval)
+
+dnl Support the --with-extra-libs and --with-extra-includes command line
+dnl options to 'configure'.
+GGI_EXTRA_PATHS
+
+
+dnl ========================================================================
+dnl Checks for header files.
+
+dnl Check for standard C headers
+AC_HEADER_STDC
+dnl Check for ggi/ggi.h
+AC_CHECK_HEADERS(ggi/ggi.h ggi/galloc.h math.h)
+
+
+dnl ========================================================================
+dnl Checks for typedefs, structures, and compiler characteristics.
+
+dnl Check if the compiler supports the 'const' keyword, otherwise define
+dnl 'const' to empty.
+AC_C_CONST
+dnl Check if the compiler supports inlining. If it does define 'inline' to
+dnl the apropriate keyword, otherwise define it to empty.
+AC_C_INLINE
+
+dnl Check for the extension of shared libraries (excluding the dot) and
+dnl put it in the @DLLEXT@ Makefile variable.
+GGI_DLLEXT
+
+
+dnl ========================================================================
+dnl Checks for library functions.
+
+
+dnl ========================================================================
+dnl LibGGI must be built
+
+ggi_missing_part=no
+galloc_missing_part=no
+math_missing_part=no
+
+AC_CHECK_LIB(ggi,ggiInit,foo=bar,ggi_missing_part=yes)
+AC_CHECK_LIB(galloc,ggiGAInit,foo=bar,galloc_missing_part=yes)
+AC_CHECK_LIB(m,rint,foo=bar,math_missing_part=yes)
+
+if test "$ac_cv_header_ggi_ggi_h" != "yes"; then
+  ggi_missing_part=yes
+fi
+
+if test "$ac_cv_header_ggi_galloc_h" != "yes"; then
+  galloc_missing_part=yes
+fi
+
+if test "$ac_cv_header_math_h" != "yes"; then
+  math_missing_part=yes
+fi
+
+
+dnl ========================================================================
+dnl Checks for target-specific libraries and headers
+
+DISPLAYSUBDIRS=""
+DEFAULTSUBDIRS=""
+
+dnl Use AC_PATH_XTRA if you want to build something that uses X
+if test "x$build_x_target" != "xno"; then
+  AC_PATH_XTRA
+  if test "x$no_x" = "xyes"; then
+    build_x_target="no"
+  fi
+  if test "x$math_missing_part" = "xyes"; then
+    build_x_target="no"
+  fi
+fi
+
+dnl If myheader.h was not found above we disable the "my" target.
+if test "x$ac_cv_header_myheader_h" != "xyes"; then
+  build_my_target="no"
+fi
+
+dnl Check for the function 'my_init' in the 'my' library.
+dnl If not found we disable the "my" target.
+dnl AC_CHECK_LIB(my, my_init, foo=bar, build_my_target="no")
+
+
+dnl ========================================================================
+dnl Check for targets
+
+AC_MSG_CHECKING(if we should build x        target)
+if test "x$build_x_target" = "xno"; then
+  AC_MSG_RESULT(no)
+else
+  DISPLAYSUBDIRS="$DISPLAYSUBDIRS X"
+  build_x_target="yes"
+  AC_MSG_RESULT(yes)
+fi
+
+AC_MSG_CHECKING(if we should build my       target)
+if test "x$build_my_target" = "xno"; then
+  AC_MSG_RESULT(no)
+else
+  DISPLAYSUBDIRS="$DISPLAYSUBDIRS my"
+  build_my_target="yes"
+  AC_MSG_RESULT(yes)
+fi
+
+
+dnl ========================================================================
+dnl Finally add some flags
+
+dnl _THREAD_SAFE is used instead of _REENTRANT on some systems
+CFLAGS="$CFLAGS -D_REENTRANT -D_THREAD_SAFE"
+
+if test "x$use_debug" = "xyes"; then
+  AC_DEFINE(DEBUG)
+  if test "$ac_cv_prog_gcc" = "yes"; then
+    CFLAGS="$CFLAGS -g -Wall -Wstrict-prototypes"
+  fi
+fi
+
+
+dnl ========================================================================
+dnl Write output
+
+AC_SUBST(DISPLAYSUBDIRS)
+AC_SUBST(DEFAULTSUBDIRS)
+
+dnl Bah! autoconf hasn't set prefix to it's default value yet!
+test "x$prefix" = xNONE && prefix=$ac_default_prefix
+test "x$exec_prefix" = xNONE && exec_prefix='${prefix}'
+
+eval foo="$libdir"
+eval ggi_libdir="$foo"
+eval ggi_confdir="$sysconfdir/ggi"
+
+AC_SUBST(ggi_libdir)
+AC_SUBST(ggi_confdir)
+AC_DEFINE_UNQUOTED(BLTTAGLEN,$TAGLEN)
+AC_DEFINE_UNQUOTED(BLTPATHTAG,"$PATHTAG")
+AC_DEFINE_UNQUOTED(BLTCONFFILE,"$PATHTAG$ggi_confdir/$blt_conffile")
+
+AM_CONFIG_HEADER(config.h)
+
+AC_OUTPUT(
+Makefile
+include/Makefile
+include/ggi/Makefile
+include/ggi/internal/Makefile
+blt/Makefile
+display/Makefile
+display/X/Makefile
+demos/Makefile
+doc/Makefile
+m4/Makefile
+libblt.conf
+)
+
+if test "$ggi_missing_part" = "yes"; then 
+  AC_MSG_WARN([
+LibGGI is not properly installed on the system. You need LibGGI for
+building the BLT extension. Please compile LibGGI first.
+])
+fi
+
+if test "$galloc_missing_part" = "yes"; then 
+  AC_MSG_WARN([
+LibGAlloc is not properly installed on the system. You need LibGAlloc for
+building the BLT extension. Please compile LibGAlloc first.
+])
+fi

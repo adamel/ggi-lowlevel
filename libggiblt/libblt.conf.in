@@ -1,0 +1,9 @@
+# Mapping file for suggest-strings to libraries
+.root: @ggi_libdir@/ggi/blt
+#
+# suggest_name			library_name			versions
+# ------------			------------------------	--------
+# Displays
+
+display-x-blt			display/X_blt.@DLLEXT@
+#display-xlib-blt		display/X_blt.@DLLEXT@
