@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.10 2003/04/23 05:43:01 cegger Exp $
+/* $Id: funcs.c,v 1.11 2003/11/27 19:46:11 cegger Exp $
 ******************************************************************************
 
    Raw storage area access default (direct memory access) implementation.
@@ -33,6 +33,7 @@ int storage_stubs_storage2mem(ggi_ll_ststate_t src, size_t xoffset,
 			      void *membuf, size_t memstride,
 			      size_t linewidth, size_t numlines)
 {
+	uint8 *membuf8 = (uint8 *)membuf;
 	if (stride == 0) stride = src->stride;
 
 	xoffset += yoffset * stride;
@@ -47,9 +48,9 @@ int storage_stubs_storage2mem(ggi_ll_ststate_t src, size_t xoffset,
 	linewidth  *= src->bitdepth >> 3;
 
 	while (numlines--) {
-		memcpy(membuf, (char *)src->read.addr + xoffset, linewidth);
+		memcpy(membuf8, (uint8 *)src->read.addr + xoffset, linewidth);
 		xoffset += stride;
-		(char *)membuf  += memstride;
+		membuf8  += memstride;
 	}	/* while */
 
 	return GGI_ACCESSFUNC_UNNEEDED | GGI_ACCESSFUNC_NOFLUSH;
@@ -61,6 +62,7 @@ int storage_stubs_mem2storage(ggi_ll_ststate_t dest, size_t xoffset,
 			      void *membuf, size_t memstride,
 			      size_t linewidth, size_t numlines)
 {
+	uint8 *membuf8 = (uint8 *)membuf;
 	if (stride == 0) stride = dest->stride;
 	xoffset += yoffset * stride;
 	if (dest->bitdepth < 8) { 
@@ -74,9 +76,9 @@ int storage_stubs_mem2storage(ggi_ll_ststate_t dest, size_t xoffset,
 	linewidth  *= dest->bitdepth >> 3;
 
 	while (numlines--) {
-		memcpy((char *)dest->write.addr + xoffset, membuf, linewidth);
+		memcpy((uint8 *)dest->write.addr + xoffset, membuf8, linewidth);
 		xoffset += stride;
-		(char *)membuf  += memstride;
+		membuf8  += memstride;
 	}	/* while */
 
 	return GGI_ACCESSFUNC_UNNEEDED | GGI_ACCESSFUNC_NOFLUSH;
