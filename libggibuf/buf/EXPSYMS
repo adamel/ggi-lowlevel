@@ -1,6 +1,5 @@
 _BufID
-_bufDebugState
-_bufDebugSync
+_bufDebug
 _buf_alloc_def_llobj
 _buf_free_def_llobj
 ggiBufAttach
