@@ -69,6 +69,7 @@ typedef int (BufConst2Buf)(ggiBuf_t dest, size_t xoffset,
 
 struct buf_ops {
         int 			usage;
+
 	BufBuf2Mem              *buf2mem;
 	BufMem2Buf              *mem2buf;
 	BufBuf2Buf              *buf2buf;
@@ -163,8 +164,8 @@ typedef struct Bufpriv {
 	Buffunc_ggiBuf_clad	*_clad;
 	Buffunc_ggiBufTie	*tie;
 
-	BufGetPixel		*getpixel;
-	BufPutPixel		*putpixel;
+	BufGetValue		*getpixel;
+	BufPutValue		*putpixel;
 
 
 	/*-* Other structure members */
