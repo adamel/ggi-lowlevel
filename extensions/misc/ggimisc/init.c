@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.3 1999/05/31 21:16:27 marcus Exp $
+/* $Id: init.c,v 1.4 1999/06/21 22:56:01 marcus Exp $
 ******************************************************************************
 
    Misc extension initialization.
@@ -53,7 +53,7 @@ static int changed(ggi_visual_t vis,int whatchanged)
 		case GGI_CHG_APILIST: {
 			int temp;
 			char api[256],args[256];
-			void *err;
+			int err;
 			GGIDPRINT("changed() APILIST \n");
 
 			clearfuncs(LIBGGI_MISCEXT(vis));
@@ -63,7 +63,7 @@ static int changed(ggi_visual_t vis,int whatchanged)
 					  temp, api, args);
 				err = _ggiAddDL(vis, api, args, NULL,
 						GGI_DLTYPE_EXTENSION);
-				GGIDPRINT("Loaded #%d: %s(%s) : %p\n",
+				GGIDPRINT("Loaded #%d: %s(%s) : %d\n",
 					  temp, api, args, err);
 			}
 		}

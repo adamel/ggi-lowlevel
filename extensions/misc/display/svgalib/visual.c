@@ -1,9 +1,9 @@
-/* $Id: visual.c,v 1.10 1999/05/31 21:16:27 marcus Exp $
+/* $Id: visual.c,v 1.11 1999/06/21 22:56:01 marcus Exp $
 ******************************************************************************
 
    Misc extension for LibGGI SVGAlib-target
 
-   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 1998-2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -34,10 +34,11 @@
 #endif
 
 
-int GGIdlinit(ggi_visual *vis,const char *args,void *ptr)
+static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
+		   const char *args, void *argptr, uint32 *dlret)
 {
 	LIBGGI_MISCEXT(vis)->priv = malloc(sizeof(struct svgamisc_priv));
-	if (LIBGGI_MISCEXT(vis)->priv == NULL) return GGI_DL_ERROR;
+	if (LIBGGI_MISCEXT(vis)->priv == NULL) return GGI_ENOMEM;
 
 #if defined(__linux__) && defined (WANT_DANGEROUS_SPLITLINE)
 	{
@@ -62,14 +63,35 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *ptr)
 #endif
 	LIBGGI_MISCEXT(vis)->waitraypos = GGI_svga_waitraypos;
 
-	return GGI_DL_EXTENSION;
+	*dlret = GGI_DL_EXTENSION;
+	return 0;
 }
 
-int GGIdlcleanup(ggi_visual *vis)
+static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
 	free(LIBGGI_MISCEXT(vis)->priv);
 
 	return 0;
+}
+
+
+int GGIdl_svgalib_misc(int func, void **funcptr)
+{
+	switch (func) {
+	case GGIFUNC_open:
+		*funcptr = GGIopen;
+		return 0;
+	case GGIFUNC_exit:
+		*funcptr = NULL;
+		return 0;
+	case GGIFUNC_close:
+		*funcptr = GGIclose;
+		return 0;
+	default:
+		*funcptr = NULL;
+	}
+
+	return GGI_ENOTFOUND;
 }
 
 #include <ggi/internal/ggidlinit.h>
