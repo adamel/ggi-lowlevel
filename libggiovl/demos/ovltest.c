@@ -138,7 +138,7 @@ static int do_demo(ggi_visual_t vis)
 
 
 	printf("call ggiOvlTie()...\n");
-	ovl_sprite_ptr = ggiOvlTie(reslist,
+	ovl_sprite_ptr = ggiOvlTie(vis,
 				   sprite_ptr_motor,
 				   sprite_ptr_carb,
 				   sprite_ptr_tank);
@@ -148,7 +148,7 @@ static int do_demo(ggi_visual_t vis)
 	}	/* if */
 
 	printf("call ggiOvlTie()...\n");
-	ovl_sprite_cursor = ggiOvlTie(reslist,
+	ovl_sprite_cursor = ggiOvlTie(vis,
 				      sprite_cursor_motor,
 				      sprite_cursor_carb,
 				      sprite_cursor_tank);
