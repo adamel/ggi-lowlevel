@@ -1,4 +1,4 @@
-/* $Id: ovl.h,v 1.13 2004/11/03 21:48:43 cegger Exp $
+/* $Id: ovl.h,v 1.14 2004/11/27 23:21:11 soyt Exp $
 ******************************************************************************
 
    LibOVL: extension internals
@@ -38,11 +38,7 @@
 __BEGIN_DECLS
 
 /* Exported variables */
-#ifdef BUILDING_LIBOVL
-extern ggi_extid    _ovlID;
-#else
-IMPORTVAR ggi_extid _ovlID;
-#endif
+GGIOVLAPIVAR ggi_extid _ovlID;
 
 extern struct ggi_ll_cb _ovl_defcb_pixels;
 

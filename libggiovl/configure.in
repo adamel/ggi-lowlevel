@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.26 2004/11/11 14:19:38 cegger Exp $
+dnl $Id: configure.in,v 1.27 2004/11/14 21:29:52 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.59)
@@ -48,12 +48,15 @@ AC_MSG_NOTICE([======= Running genlibtool now =======])
 
 dnl Safe confdefs.h
 cp ./confdefs.h ./conf.bak
+mv ./config.log ./conf.log
 
 $SHELL ${srcdir}/genlibtool --quiet
 
 dnl Restore confdefs.h
 if test ! -f ./confdefs.h; then
         mv ./conf.bak ./confdefs.h
+	cat ./config.log >>./conf.log
+	mv ./conf.log ./config.log
 fi
 
 AC_MSG_NOTICE([======= genlibtool finished ==========])
@@ -257,13 +260,31 @@ until test "$static_sysconfdir" = "$old_val"; do
       eval static_sysconfdir="$static_sysconfdir"
 done
 
+case "${host}" in
+ *-*-mingw*)
+	dnl Find a relative path that takes us from static_sysconfdir
+	dnl to static_libdir.
+	GGI_SYSCONF_TO_LIB
+	dnl The relative path from sysconfdir to sysconfdir is simple.
+	ggi_sysconfdir="."
+	;;
+ *)
+	dnl Usually good to use an absolute path.
+	ggi_sysconfdir_to_libdir="$static_libdir/$ggi_subdir"
+	ggi_sysconfdir="$static_sysconfdir/$ggi_subdir"
+	;;
+esac
+
 AC_SUBST(ggi_subdir)
+AC_SUBST(ggi_sysconfdir_to_libdir)
+AC_SUBST(ggi_sysconfdir)
 AC_SUBST(static_libdir)
 AC_SUBST(static_sysconfdir)
 AC_DEFINE_UNQUOTED([OVLTAGLEN],$TAGLEN, [The length of the tag])
 AC_DEFINE_UNQUOTED([OVLPATHTAG],"$PATHTAG", [Tag to identify path to $ovl_conffile])
-AC_DEFINE_UNQUOTED([OVLCONFFILE],"$PATHTAG$static_sysconfdir/$ggi_subdir/$ovl_conffile",
-		[Tag plus full path to $ovl_conffile])
+AC_DEFINE_UNQUOTED([OVLCONFFILE],"$ovl_conffile", [Name of LibOvl master config file])
+AC_DEFINE_UNQUOTED([OVLCONFDIR],"$PATHTAG$static_sysconfdir/$ggi_subdir",
+		[Tag plus path to config dir])
 
 AM_CONFIG_HEADER(config.h)
 
@@ -283,7 +304,7 @@ AC_OUTPUT
 
 if test "$galloc_missing_part" = "yes"; then 
   AC_MSG_WARN([
-LibGAlloc is not properly installed on the system. You need LibGGI for
-building the OVL extension. Please compile LibGGI first.
+LibGAlloc is not properly installed on the system. You need LibGAlloc for
+building the OVL extension. Please compile LibGAlloc first.
 ])
 fi

@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $
+/* $Id: ovl.h,v 1.19 2004/09/18 12:28:38 cegger Exp $
 ******************************************************************************
 
    LibOVL: extension API header file
@@ -34,18 +34,20 @@
 #include <ggi/ggi.h>
 #endif
 
+
 __BEGIN_DECLS
 
 #include <ggi/galloc.h>
 #include <ggi/ll.h>
+#include <ggi/ovl-defs.h>
 
 /* Extension management
  */
-int ggiOvlInit(void);
-int ggiOvlExit(void);
+GGIOVLAPIFUNC int ggiOvlInit(void);
+GGIOVLAPIFUNC int ggiOvlExit(void);
 
-int ggiOvlAttach(ggi_visual_t vis, ggiGA_resource_list *reqlist);
-int ggiOvlDetach(ggi_visual_t vis);
+GGIOVLAPIFUNC int ggiOvlAttach(ggi_visual_t vis, ggiGA_resource_list *reqlist);
+GGIOVLAPIFUNC int ggiOvlDetach(ggi_visual_t vis);
 
 
 /* Structure
@@ -105,77 +107,84 @@ enum ggiOvl_flags {
 
 /* On-the-fly beginners interface */
 
-ggiOvl_t ggiOvlCreateSprite(ggi_visual_t vis,
-			    int width, int height,
-			    enum ggiGA_resource_type subtype,
-			    enum ggiOvl_flags flags);
+GGIOVLAPIFUNC ggiOvl_t ggiOvlCreateSprite(
+	ggi_visual_t vis, int width, int height,
+	enum ggiGA_resource_type subtype, enum ggiOvl_flags flags);
 
-ggiOvl_t ggiOvlCreateWindow(ggi_visual_t vis,
-			    int width, int height,
-			    enum ggiGA_resource_type subtype,
-			    enum ggiOvl_flags flags);
+GGIOVLAPIFUNC ggiOvl_t ggiOvlCreateWindow(
+	ggi_visual_t vis, int width, int height,
+	enum ggiGA_resource_type subtype, enum ggiOvl_flags flags);
 
-ggiOvl_t ggiOvlCreateVideo(ggi_visual_t vis,
-			   int width, int height,
-			   enum ggiGA_resource_type subtype,
-			   enum ggiOvl_flags flags);
+GGIOVLAPIFUNC ggiOvl_t ggiOvlCreateVideo(
+	ggi_visual_t vis, int width, int height,
+	enum ggiGA_resource_type subtype, enum ggiOvl_flags flags);
 
-int ggiOvlClearMotorProperties (struct ggiGA_resource_props *prop);
-int ggiOvlClearCarbProperties  (struct ggiGA_resource_props *prop);
-int ggiOvlClearTankProperties  (struct ggiGA_resource_props *prop);
+GGIOVLAPIFUNC int ggiOvlClearMotorProperties(
+	struct ggiGA_resource_props *prop);
+GGIOVLAPIFUNC int ggiOvlClearCarbProperties(
+	struct ggiGA_resource_props *prop);
+GGIOVLAPIFUNC int ggiOvlClearTankProperties(
+	struct ggiGA_resource_props *prop);
 
-ggiOvl_t ggiOvlCreate(ggi_visual_t vis,
-		      struct ggiGA_resource_props *prop_motor,
-		      struct ggiGA_resource_props *prop_carb,
-		      struct ggiGA_resource_props *prop_tank,
-		      enum ggiGA_resource_type type);
+GGIOVLAPIFUNC ggiOvl_t ggiOvlCreate(
+	ggi_visual_t vis,
+	struct ggiGA_resource_props *prop_motor,
+	struct ggiGA_resource_props *prop_carb,
+	struct ggiGA_resource_props *prop_tank,
+	enum ggiGA_resource_type type);
 
 ggiOvl_t ggiOvlCreateInGroup(ggi_visual_t vis, ggiOvl_t group_leader,
 			     struct ggiGA_resource_props *prop_tank);
 
-int ggiOvlDestroyOvl(ggiOvl_t *ovl);
+GGIOVLAPIFUNC int ggiOvlDestroyOvl(ggiOvl_t *ovl);
 
 
 /* Interface for the LibGAlloc adept. */
 
-int ggiOvlAdd(ggiGA_resource_list *reqlist,
-	      struct ggiGA_resource_props *prop_motor,
-	      struct ggiGA_resource_props *prop_carb,
-	      struct ggiGA_resource_props *prop_tank,
-	      struct ggiGA_resource_props *prop_tank_cap,
-	      enum ggiGA_resource_type type,
-	      ggiGA_resource_handle *handle_motor,
-	      ggiGA_resource_handle *handle_carb,
-	      ggiGA_resource_handle *handle_tank,
-	      ggiGA_resource_handle *handle_tank_cap);
+GGIOVLAPIFUNC int ggiOvlAdd(
+	ggiGA_resource_list *reqlist,
+	struct ggiGA_resource_props *prop_motor,
+	struct ggiGA_resource_props *prop_carb,
+	struct ggiGA_resource_props *prop_tank,
+	struct ggiGA_resource_props *prop_tank_cap,
+	enum ggiGA_resource_type type,
+	ggiGA_resource_handle *handle_motor,
+	ggiGA_resource_handle *handle_carb,
+	ggiGA_resource_handle *handle_tank,
+	ggiGA_resource_handle *handle_tank_cap);
 
-int ggiOvlAdd2Group(ggiGA_resource_list *reqlist,
-		    struct ggiGA_resource_props *prop_tank,
-		    struct ggiGA_resource_props *prop_tank_cap,
-		    ggiGA_resource_handle handle_carb,
-		    ggiGA_resource_handle *handle_tank,
-		    ggiGA_resource_handle *handle_tank_cap);
+GGIOVLAPIFUNC int ggiOvlAdd2Group(
+	ggiGA_resource_list *reqlist,
+	struct ggiGA_resource_props *prop_tank,
+	struct ggiGA_resource_props *prop_tank_cap,
+	ggiGA_resource_handle handle_carb,
+	ggiGA_resource_handle *handle_tank,
+	ggiGA_resource_handle *handle_tank_cap);
 
-ggiOvl_t ggiOvlTie(ggi_visual_t vis,
-		   ggiGA_resource_handle handle_motor,
-		   ggiGA_resource_handle handle_carb,
-		   ggiGA_resource_handle handle_tank);
+GGIOVLAPIFUNC ggiOvl_t ggiOvlTie(
+	ggi_visual_t vis,
+	ggiGA_resource_handle handle_motor,
+	ggiGA_resource_handle handle_carb,
+	ggiGA_resource_handle handle_tank);
 
-int ggiOvlUntie(ggiOvl_t *ovl);
+GGIOVLAPIFUNC int ggiOvlUntie(ggiOvl_t *ovl);
 
-ggiGA_resource_handle ggiOvlGetMotorHandle	(ggiOvl_t ovl);
-ggiGA_resource_handle ggiOvlGetTankHandle	(ggiOvl_t ovl, int which);
-ggiGA_resource_handle ggiOvlGetCarbHandle	(ggiOvl_t ovl);
+GGIOVLAPIFUNC ggiGA_resource_handle ggiOvlGetMotorHandle(
+	ggiOvl_t ovl);
+ggiGA_resource_handle ggiOvlGetTankHandle(
+	ggiOvl_t ovl, int which);
+ggiGA_resource_handle ggiOvlGetCarbHandle(
+	ggiOvl_t ovl);
 
-int ggiOvlHide(ggiOvl_t ovl);
+GGIOVLAPIFUNC int ggiOvlHide(ggiOvl_t ovl);
 int ggiOvlIsHidden(ggiOvl_t ovl);
-int ggiOvlShow(ggiOvl_t ovl);
+GGIOVLAPIFUNC int ggiOvlShow(ggiOvl_t ovl);
 
 int ggiOvlSetPriority(ggiOvl_t ovl, uint32 slot, int swap);
 int ggiOvlGetPriority(ggiOvl_t ovl, uint32 *slot);
 
 int ggiOvlSetPos(ggiOvl_t ovl, long x, long y);
-int ggiOvlMove(ggiOvl_t ovl, long x, long y);
+GGIOVLAPIFUNC int ggiOvlMove(ggiOvl_t ovl, long x, long y);
 
 int ggiOvlEnable(ggiOvl_t ovl);
 int ggiOvlDisable(ggiOvl_t ovl);
@@ -197,8 +206,8 @@ int ggiOvlSetFlags(ggiOvl_t, unsigned int flags);
 /* Set the given image (vis) to the ovl-area with grabbing the image
  * from a visual at pos (x,y)
  */
-int ggiOvlSetImage(ggiOvl_t ovl, ggi_visual_t vis,
-		   long x, long y, unsigned char *alpha);
+GGIOVLAPIFUNC int ggiOvlSetImage(ggiOvl_t ovl, ggi_visual_t vis,
+				 long x, long y, unsigned char *alpha);
 
 void *ggiOvl2Buf(ggiOvl_t ovl);
 ggi_visual_t ggiOvl2Vis(ggiOvl_t ovl);
@@ -208,5 +217,3 @@ int ggiOvlLoadVis(ggiOvl_t ovl, int x, int y, int w, int h);
 __END_DECLS
 
 #endif /* _GGI_OVL_H */
-
-

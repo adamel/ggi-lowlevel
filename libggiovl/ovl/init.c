@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.17 2004/11/27 01:37:33 soyt Exp $
+/* $Id: init.c,v 1.18 2004/11/27 19:38:54 soyt Exp $
 ******************************************************************************
 
    LibOVL: extension initialization.
@@ -41,7 +41,7 @@
 static int 	 _ovlLibIsUp       = 0;
 static void	*_ovlConfigHandle  = NULL;
 static char      _ovlconfstub[512] = OVLCONFFILE;
-static char     *_ovlconffile      = _ovlconfstub+OVLTAGLEN;
+static char     *_ovlconfdir       = _ovlconfstub+OVLTAGLEN;
 
 static ggiGA_resource_list reqdummy = NULL;
 
@@ -56,6 +56,21 @@ uint32 _ovlDebug = 0;
 ggi_extid _ovlID = -1;
 
 #define SUBLIB_PREFIX	"OVLdl_"
+
+
+/* 
+ * Returns the directory where global config files are kept
+ */
+
+const char *ggiOvlGetConfDir(void)
+{
+#if defined(__WIN32__) && !defined(__CYGWIN__)
+	/* On Win32 we allow overriding of the compiled in path. */
+	const char *envdir = getenv("GGI_CONFDIR");
+	if (envdir) return envdir;
+#endif
+	return _ovlconfdir;
+}
 
 
 /* Dummy function which returns -1
@@ -130,6 +145,7 @@ int ggiOvlInit(void)
 {
 	int err;
 	char *str;
+	char *conffile;
 
 	_ovlLibIsUp++;
 	if (_ovlLibIsUp > 1) return 0; /* Initialize only at first call. */
@@ -137,24 +153,34 @@ int ggiOvlInit(void)
 	
 	str = getenv("OVL_DEBUGSYNC");
 	if (str != NULL) {
-		_ovlDebug |= OVLDEBUG_SYNC;
+		_ovlDebug |= DEBUG_SYNC;
 	}
 	
 	str = getenv("OVL_DEBUG");
 	if (str != NULL) {
-		_ovlDebug |= atoi(str) & OVLDEBUG_ALL;
+		_ovlDebug |= atoi(str) & DEBUG_ALL;
 		DPRINT_CORE("%s Debugging=%d\n",
-			       OVLDEBUG_ISSYNC ? "sync" : "async",
+			       DEBUG_ISSYNC ? "sync" : "async",
 			       _ovlDebug);
 	}
 
-	err = ggLoadConfig(_ovlconffile, &_ovlConfigHandle);
+	conffile = malloc(strlen(ggiOvlGetConfDir()) + 1
+			  + strlen(OVLCONFFILE) +1);
+	if (conffile == NULL) {
+		fprintf(stderr,"LibOVL: unable to allocate memory for config filename.\n");
+		return GGI_ENOMEM;
+	}
+	sprintf(conffile, "%s/%s",
+		ggiOvlGetConfDir(), OVLCONFFILE);
+	err = ggLoadConfig(conffile, &_ovlConfigHandle);
 	if (err != GGI_OK) {
 		fprintf(stderr,"LibOVL: couldn't open %s\n",
-			_ovlconffile);
+			conffile);
+		free(conffile);
 		_ovlLibIsUp--;
 		return err;
 	}	/* if */
+	free(conffile);
 
 	_ovlID = ggiExtensionRegister("OVL", sizeof(ovlpriv), changed);
 

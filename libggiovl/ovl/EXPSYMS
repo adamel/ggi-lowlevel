@@ -19,6 +19,6 @@ ggiOvlSetImage
 ggiOvlHide
 ggiOvlShow
 ggiOvlMove
+ggiOvlGetConfDir
 _ovlID
-_ovlDebugState
-_ovlDebugSync
+_ovlDebug
