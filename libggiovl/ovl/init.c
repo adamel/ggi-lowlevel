@@ -41,6 +41,10 @@ static void	*_ovlConfigHandle  = NULL;
 static char      _ovlconfstub[512] = OVLCONFFILE;
 static char     *_ovlconffile      = _ovlconfstub+OVLTAGLEN;
 
+static ggiGA_resource_list reqdummy = NULL;
+
+
+
 /* Extension ID. Defaulting to -1 should make segfault on abuse more likely...
  * This is exported so that sublibs can use it.
  */
@@ -188,7 +192,11 @@ int ggiOvlAttach(ggi_visual_t vis, ggiGA_resource_list *reqlist)
 		/* We are actually creating the primary instance. */
 		memset(LIBGGI_OVLEXT(vis), 0, sizeof(ovlpriv));
 		LIBGGI_OVLEXT(vis)->priv = NULL;
-		LIBGGI_OVLEXT(vis)->reqlist = reqlist;
+		if (reqlist == NULL) {
+			LIBGGI_OVLEXT(vis)->reqlist = &reqdummy;
+		} else {
+			LIBGGI_OVLEXT(vis)->reqlist = reqlist;
+		}	/* if */
 
 		/* Now fake an "API change" so the right libs get loaded */
 		changed(vis, GGI_CHG_APILIST);
