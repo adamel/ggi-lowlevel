@@ -3,9 +3,9 @@
 
    LibGGIMisc extension API header file.
 
-   Copyright (c) 2001 Brian S. Julin	bri@calyx.com
-   Copyright (c) 1999 Marcus Sundberg   marcus@ggi-project.org
    Copyright (c) 1998 Andreas Beck      becka@ggi-project.org
+   Copyright (c) 1999 Marcus Sundberg   marcus@ggi-project.org
+   Copyright (c) 2001 Brian S. Julin	bri@calyx.com
    
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -45,6 +45,7 @@ __BEGIN_DECLS
 #define GGI_RP_SYNC	(1 << 29)
 #define GGI_RP_DONTCARE	(1 << 30)
 
+
 /* Extension management
  */
 int ggiMiscInit(void);
@@ -54,13 +55,25 @@ int ggiMiscAttach(ggi_visual_t vis);
 int ggiMiscDetach(ggi_visual_t vis);
 
 
-/*-* API functions
+/* API functions -- obseleted!
+ * Note, these three functions are deprecated and are only held for 
+ * backward-compatibility. They are going to be removed for
+ * libggimisc version 3.0! New programs should consider to
+ * use the functions below. The API name change is only
+ * for clean namespace. No difference in functionality.
  */
 int ggiWaitRayPos(ggi_visual_t vis, sint32 *x, sint32 *y);
 int ggiGetRayPos(ggi_visual_t vis, sint32 *x, sint32 *y);
 int ggiSetSplitline(ggi_visual_t vis, int y);
 
-/*-*/
+
+
+/* API functions
+ */
+int ggiMiscWaitRayPos(ggi_visual_t vis, sint32 *x, sint32 *y);
+int ggiMiscGetRayPos(ggi_visual_t vis, sint32 *x, sint32 *y);
+int ggiMiscSetSplitline(ggi_visual_t vis, int y);
+
 
 __END_DECLS
 
