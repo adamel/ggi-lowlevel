@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.12 2002/11/27 09:21:47 cegger Exp $
+dnl $Id: configure.in,v 1.13 2002/11/27 21:57:11 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -30,16 +30,16 @@ build_x_target="auto"
 dnl ========================================================================
 dnl Checks for programs.
 
-dnl Check for C compiler
-AC_PROG_CC
-dnl Tell the build system that this is a well-written extension from which
-dnl it is possible to build Win32 DLLs
-AC_LIBTOOL_WIN32_DLL
-dnl Configure libtool
-AM_PROG_LIBTOOL
-dnl Check for the 'install' program
-AC_PROG_INSTALL
 
+AC_PROG_AWK
+AC_PROG_CC
+AC_PROG_CPP
+AC_PROG_INSTALL
+AC_PROG_LN_S
+AC_PROG_MAKE_SET
+
+AC_LIBTOOL_WIN32_DLL
+AM_PROG_LIBTOOL
 
 dnl ========================================================================
 dnl User selectable options
@@ -135,8 +135,11 @@ ggi_missing_part=no
 
 AC_CHECK_LIB(ggi,ggiInit,foo=bar,ggi_missing_part=yes)
 
-if test "$ac_cv_header_ggi_ggi_h" != "yes"; then
-  ggi_missing_part=yes
+if test "$ac_cv_header_ggi_ggi_h" != "yes" -o \
+        "$ggi_missing_part" = "yes" ; then
+  AC_MSG_ERROR([Either wrong include path is used or LibGGI is
+		not properly installed on the system. You need LibGGI for
+		building LibGGIMisc. Please compile LibGGI first.])
 fi
 
 
@@ -228,10 +231,6 @@ dnl Write output
 
 AC_SUBST(DISPLAYSUBDIRS)
 
-dnl Bah! autoconf hasn't set prefix to it's default value yet!
-test "x$prefix" = xNONE && prefix=$ac_default_prefix
-test "x$exec_prefix" = xNONE && exec_prefix='${prefix}'
-
 dnl Use static_* to substitute into files where values shouldn't
 dnl dynamicly change.  Makefiles need to be able to dynamicly change
 dnl paths between build and install and shouldn't use these static_*.
@@ -281,10 +280,3 @@ dist/rpm/Makefile
 dist/rpm/libggimisc.spec
 libggimisc.conf
 )
-
-if test "$ggi_missing_part" = "yes"; then 
-  AC_MSG_WARN([
-LibGGI is not properly installed on the system. You need LibGGI for
-building the LibGGIMisc extension. Please compile LibGGI first.
-])
-fi
