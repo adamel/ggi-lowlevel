@@ -81,7 +81,7 @@ int ggiOvlAddOvl(ggiGA_resource_list *reqlist,
 	}	/* if */
 
 	rc = ggiGAAdd(reqlist, prop_tank, GA_RT_CARB, handle_carb);
-	ggiGAAddStateFlag(handle_tank_cap[0], GA_STATE_SEEABOVE);
+	ggiGAAddStateFlag(handle_carb[0], GA_STATE_SEEABOVE);
 	LIB_ASSERT(rc != GALLOC_OK);
 
 	return rc;
@@ -127,7 +127,6 @@ int ggiOvlAddOvl2Group(ggiGA_resource_list *reqlist,
 	}	/* if */
 
 	rc = ggiGAAppend(handle_carb, reqlist);	
-	ggiGAAddStateFlag(handle_tank_cap[0], GA_STATE_SEEABOVE);
 	LIB_ASSERT(rc != GALLOC_OK);
 
 	return rc;
