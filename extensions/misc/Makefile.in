@@ -1,4 +1,4 @@
-# $Id: Makefile.in,v 1.3 1998/10/25 20:18:36 marcus Exp $
+# $Id: Makefile.in,v 1.4 1998/11/23 22:16:41 marcus Exp $
 
 srcdir = @srcdir@
 top_srcdir = @top_srcdir@
@@ -39,14 +39,16 @@ else
 	$(HOST_LIBGGI_RULE)
 endif
 
-$(LIBGGIMISCCONF):: templates/$(LIBGGIMISCCONF).templ
-	cat templates/$(LIBGGIMISCCONF).templ | sed -e "s|CONFDIR|$(CONFDIR)|g" -e "s|GGIDIR|$(PREFIX)/lib/ggi|g" -e "s|DLLEXT|$(DLLEXT)|g" > $(LIBGGIMISCCONF)
+all-files:: $(LIBGGIMISCCONF)
 
-install:: libggimisc.conf
+$(LIBGGIMISCCONF):: templates/$(LIBGGIMISCCONF).templ
+	cat templates/$(LIBGGIMISCCONF).templ | sed -e "s|CONFDIR|$(CONFDIR)|g" -e "s|GGIDIR|${libdir}/ggi|g" -e "s|DLLEXT|$(DLLEXT)|g" > $(LIBGGIMISCCONF)
+
+install::
 	$(MKDIRTREE) $(INST_CONFIG)
 	$(MKDIRTREE) $(INST_LIB)
 	$(MKDIRTREE) $(INST_INCLUDE)/ext
-	$(INSTALL) libggimisc.conf $(INST_CONFIG)
+	$(INSTALL) -m 0644 libggimisc.conf $(INST_CONFIG)
 	$(INSTALL) $(SHLIBGGI) $(INST_LIB)
 	ln -sf $(SHLIBGGI)  $(INST_LIB)/$(SONAME)
 	ln -sf $(SONAME) $(INST_LIB)/libggimisc.$(DLLEXT)
