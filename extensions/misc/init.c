@@ -23,7 +23,7 @@
 #define _BUILDING_LIBGGI
 
 #include <ggi/ggi.h>
-#include <ggi/libggi_ext.h>
+#include <ggi/ggi_ext.h>
 
 #include "../../include/internal.h"
 
