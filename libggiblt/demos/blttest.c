@@ -134,6 +134,7 @@ static int do_demo(ggi_visual_t vis)
 	}	/* for */
 
 	/* ...and flush the screen */
+	ggiPuts(vis,0,0,"Enter to draw, Space to toggle stretching, Esc to quit.");
 	ggiFlush(vis);
 
 
