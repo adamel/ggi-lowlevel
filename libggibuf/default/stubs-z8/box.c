@@ -1,4 +1,4 @@
-/* $Id: box.c,v 1.2 2002/09/08 03:05:46 skids Exp $
+/* $Id: box.c,v 1.3 2003/11/27 19:14:17 cegger Exp $
 ******************************************************************************
 
    Generic box drawing with 8-bit Z
@@ -73,7 +73,7 @@ int GGI_stubs_z8_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 	return 0;
 }
 
-int GGI_stubs_z8_putbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
+int GGI_stubs_z8_putbox(ggi_visual *vis, int x, int y, int w, int h, const void *buffer)
 { 
 	uint8 *src = (uint8 *) buffer;
 	int rowadd;

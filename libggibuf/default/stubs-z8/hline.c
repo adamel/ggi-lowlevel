@@ -1,4 +1,4 @@
-/* $Id: hline.c,v 1.2 2002/09/08 03:05:46 skids Exp $
+/* $Id: hline.c,v 1.3 2003/04/23 05:01:02 cegger Exp $
 ******************************************************************************
 
    Graphics library for GGI. Horizontal lines with 8-bit Z.
@@ -53,12 +53,14 @@ int GGI_stubs_z8_drawhline(ggi_visual *vis, int x, int y, int w)
 	skipping = 0;
 
 	do {
-	  int rc;
-	  bufw = w;
-	  if (bufw > MAX_STACK) bufw = MAX_STACK;
-	  w -= bufw;
-	  rc = GETZ;
-	  if (0 && (rc > 0) && (rc & GGI_ACCESSFUNC_UNNEEDED)) goto direct;
+		int rc;
+
+		bufw = w;
+		if (bufw > MAX_STACK) bufw = MAX_STACK;
+		w -= bufw;
+		rc = GETZ;
+		if (0 && (rc > 0) && (rc & GGI_ACCESSFUNC_UNNEEDED))
+			goto direct;
 	} while (0);
 
 	/* This enters one of the RUN_SPANS below, based on zflags */
@@ -151,7 +153,7 @@ int GGI_stubs_z8_drawhline_nc(ggi_visual *vis, int x, int y, int w)
 #undef DO_OP
 #undef UPDATEZ
 
-int GGI_stubs_z8_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
+int GGI_stubs_z8_puthline(ggi_visual *vis, int x, int y, int w, const void *buffer)
 {
 	return 0;
 }
