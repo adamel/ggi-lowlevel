@@ -41,13 +41,9 @@
 __BEGIN_DECLS
 
 /* Exported variables */
-#ifdef BUILDING_LIBBLT
-extern uint32     _bltDebugState;
-extern int        _bltDebugSync;
-#else
-IMPORTVAR uint32  _bltDebugState;
-IMPORTVAR int     _bltDebugSync;
-#endif
+GGIBLTAPIVAR uint32     _bltDebugState;
+GGIBLTAPIVAR int        _bltDebugSync;
+
 __END_DECLS
 
 

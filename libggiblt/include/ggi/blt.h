@@ -34,18 +34,23 @@
 #include <ggi/ggi.h>
 #endif
 
-__BEGIN_DECLS
-
 #include <ggi/galloc.h>
 #include <ggi/mmutil.h>
+#include <ggi/blt-defs.h>
+
+__BEGIN_DECLS
+
+/* Get the master config dir
+ */
+GGIBLTAPIFUNC const char *ggiBltGetConfDir(void);
 
 /* Extension management
  */
-int ggiBltInit(void);
-int ggiBltExit(void);
+GGIBLTAPIFUNC int ggiBltInit(void);
+GGIBLTAPIFUNC int ggiBltExit(void);
 
-int ggiBltAttach(ggi_visual_t vis, ggiGA_resource_list *reqlist);
-int ggiBltDetach(ggi_visual_t vis);
+GGIBLTAPIFUNC int ggiBltAttach(ggi_visual_t vis, ggiGA_resource_list *reqlist);
+GGIBLTAPIFUNC int ggiBltDetach(ggi_visual_t vis);
 
 /* Structures
  */
@@ -139,14 +144,15 @@ struct ggiBlt_source { /* Yes, this is a public, non-opaque structure. */
 
 /* LibGAlloc lazy interface */
 
-ggiBlt_t ggiBltCreate(ggi_visual_t vis, enum ggiGA_storage_type stype,
-		      int numrows, enum ggi_ll_rop rop, 
-		      enum ggiBlt_flags flags);
+GGIBLTAPIFUNC ggiBlt_t ggiBltCreate(
+	ggi_visual_t vis, enum ggiGA_storage_type stype,
+	int numrows, enum ggi_ll_rop rop, enum ggiBlt_flags flags);
 int ggiBltDestroy(ggiBlt_t *blt);
 
-ggiBlt_source_t ggiBltCreateBob(ggi_visual_t vis, ggiBlt_t forthis,
-				enum ggiGA_storage_type stype, int w, int h,
-				int qty, ggi_graphtype gt);
+GGIBLTAPIFUNC ggiBlt_source_t ggiBltCreateBob(
+	ggi_visual_t vis, ggiBlt_t forthis,
+	enum ggiGA_storage_type stype, int w, int h,
+	int qty, ggi_graphtype gt);
 int ggiReuseBob(ggiBlt_source_t bob, ggiBlt_t forthis);
 int ggiBltDestroyBob(ggiBlt_source_t *blt);
 
@@ -181,15 +187,15 @@ int ggiBltSetSourceIdx(ggiBlt_source_t bob, int idx);
 int ggiBltGetSourceIdx(ggiBlt_source_t bob, int idx);
 
 /* Blit "spreadsheet" interface */
-int ggiBltSetIdx(ggiBlt_t blt, int idx);
+GGIBLTAPIFUNC int ggiBltSetIdx(ggiBlt_t blt, int idx);
 int ggiBltGetIdx(ggiBlt_t blt, int *idx);
 int ggiBltGo(ggiBlt_t blt, int start, int numrows);
 int ggiBltAt(ggiBlt_t blt);
 
 int ggiBltPutBatchop(ggiBlt_t into, batchop_t from, int numrows);
 
-int ggiBltPutBlit(ggiBlt_t blt, ggiBlt_source_t source,
-		  long x, long y, int w, int h);
+GGIBLTAPIFUNC int ggiBltPutBlit(ggiBlt_t blt, ggiBlt_source_t source,
+				long x, long y, int w, int h);
 
 int ggiBltPutReverseBlit(ggiBlt_t blt, ggiBlt_source_t dest,
 			 long x, long y, int w, int h);

@@ -32,12 +32,15 @@
 #include <ggi/internal/blt.h>
 #include <ggi/internal/blt_debug.h>
 
+#include <ggi/gg.h> /* We use LibGG to manage config files */
+
+
 /* Static variables 
  */
 static int 	 _bltLibIsUp       = 0;
 static void	*_bltConfigHandle  = NULL;
-static char      _bltconfstub[512] = BLTCONFFILE;
-static char     *_bltconffile      = _bltconfstub+BLTTAGLEN;
+static char      _bltconfstub[512] = BLTCONFDIR;
+static char     *_bltconfdir       = _bltconfstub+BLTTAGLEN;
 
 static ggiGA_resource_list reqdummy = NULL;
 
@@ -52,6 +55,22 @@ ggi_extid _bltID = -1;
 
 
 #define SUBLIB_PREFIX	"BLTdl_"
+
+
+/* 
+ * Returns the directory where global config files are kept
+ */
+
+const char *ggiBltGetConfDir(void)
+{
+#ifdef __WIN32__
+	/* On Win32 we allow overriding of the compiled in path. */
+	const char *envdir = getenv("GGI_CONFDIR");
+	if (envdir) return envdir;
+#endif
+	return _bltconfdir;
+}
+
 
 /* Dummy function which returns -1
    We use this to reset the function pointers */
@@ -109,17 +128,40 @@ static int changed(ggi_visual_t vis, int whatchanged)
 int ggiBltInit(void)
 {
 	int err;
+	char *str;
+	char *conffile;
 
 	_bltLibIsUp++;
 	if (_bltLibIsUp > 1) return 0; /* Initialize only at first call. */
 
-	err = ggLoadConfig(_bltconffile, &_bltConfigHandle);
+	str = getenv("BLT_DEBUG");
+	if (str != NULL) {
+		_bltDebugState = atoi(str);
+		BLTDPRINT_CORE("Debugging=%d\n", _bltDebugState);
+	}	/* if */
+
+	str = getenv("BLT_DEBUGSYNC");
+	if (str != NULL) {
+		_bltDebugSync = 1;
+	}	/* if */
+
+	conffile = malloc(strlen(ggiBltGetConfDir()) + 1
+			  + strlen(BLTCONFFILE) +1);
+	if (conffile == NULL) {
+		fprintf(stderr,"LibBLT: unable to allocate memory for config filename.\n");
+		return GGI_ENOMEM;
+	}
+	sprintf(conffile, "%s/%s",
+		ggiBltGetConfDir(), BLTCONFFILE);
+	err = ggLoadConfig(conffile, &_bltConfigHandle);
 	if (err != GGI_OK) {
 		fprintf(stderr,"LibBLT: couldn't open %s\n",
-			_bltconffile);
+			conffile);
+		free(conffile);
 		_bltLibIsUp--;
 		return err;
 	}	/* if */
+	free(conffile);
 
 	_bltID = ggiExtensionRegister("BLT", sizeof(bltpriv), changed);
 
@@ -131,7 +173,13 @@ int ggiBltInit(void)
 		return _bltID;
 	}	/* if */
 
-	ggiGAInit();
+	BLTDPRINT_CORE("LibBLT Initialized.  Now Initializing LibGAlloc\n");
+
+	if (ggiGAInit() != GGI_OK) {
+		BLTDPRINT_CORE("Failure when initializing LibGAlloc\n");
+		ggiBltExit();
+		return GGI_EFATAL;
+	}
 
 	return 0;
 }	/* ggiBltInit */

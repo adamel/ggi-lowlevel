@@ -23,6 +23,11 @@
 #include <time.h>
 
 #include "config.h"
+#ifndef HAVE_RANDOM
+# define random		rand
+# define srandom	srand
+#endif
+
 #include <ggi/ggi.h>
 #include <ggi/blt.h>
 

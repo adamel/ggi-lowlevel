@@ -420,7 +420,7 @@ int ggiBltPutBatchop(ggiBlt_t into, batchop_t from, int numrows)
 int ggiBltPutBlit(ggiBlt_t blt, ggiBlt_source_t source,
 		  long x, long y, int w, int h)
 {
-	u_int32_t opcode;
+	uint32 opcode;
 	struct batchparm bp[6] = {
 	  {
 	    .parmtype =	BLT_PT_DSTX,

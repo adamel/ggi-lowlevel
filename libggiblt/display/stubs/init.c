@@ -52,6 +52,9 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 }
 
 
+EXPORTFUNC
+int BLTdl_stubs_blt(int func, void **funcptr);
+
 int BLTdl_stubs_blt(int func, void **funcptr)
 {
 	switch (func) {

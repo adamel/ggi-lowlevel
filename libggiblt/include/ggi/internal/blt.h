@@ -39,11 +39,7 @@
 __BEGIN_DECLS
 
 /* Exported variables */
-#ifdef BUILDING_LIBBLT
-extern ggi_extid    _bltID;
-#else
-IMPORTVAR ggi_extid _bltID;
-#endif
+GGIBLTAPIVAR ggi_extid _bltID;
 
 __END_DECLS
 

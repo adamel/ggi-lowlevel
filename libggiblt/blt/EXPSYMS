@@ -1,5 +1,12 @@
-ggiBltInit
-ggiBltExit
-ggiBltAttach
-ggiBltDetach
+_bltDebugState
+_bltDebugSync
 _BltID
+ggiBltAttach
+ggiBltCreate
+ggiBltCreateBob
+ggiBltDetach
+ggiBltExit
+ggiBltGetConfDir
+ggiBltInit
+ggiBltPutBlit
+ggiBltSetIdx

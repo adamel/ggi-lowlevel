@@ -27,7 +27,7 @@
 
 #include "stubsblt.h"
 
-static inline void do_switches(struct blt_stubs_row *row, u_int8_t *stack,
+static inline void do_switches(struct blt_stubs_row *row, uint8 *stack,
 			       int x, int y, int w, int *nextx);
 
 int BLT_stubs_sink_go(batchop_t src, batchop_t dest, int numrows) {
@@ -43,7 +43,7 @@ int BLT_stubs_sink_go(batchop_t src, batchop_t dest, int numrows) {
 
 	while (numrows--) {
 #warning align this.
-		u_int8_t stack[BLT_stubs_stack_pull];
+		uint8 stack[BLT_stubs_stack_pull];
 		int y;
 		(*srcidx)++;
 
@@ -71,7 +71,7 @@ int BLT_stubs_sink_go(batchop_t src, batchop_t dest, int numrows) {
 
 
 
-static inline void do_switches(struct blt_stubs_row *row, u_int8_t *stack,
+static inline void do_switches(struct blt_stubs_row *row, uint8 *stack,
 			       int x, int y, int w, int *nextx) {
 	switch (row->get1) {
 	case BLT_STUBS_GET_NIL:
