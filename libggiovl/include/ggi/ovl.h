@@ -173,6 +173,11 @@ int ggiOvlGetPriority(ggiOvl_t ovl, uint32 *slot);
 
 int ggiOvlSetPos(ggiOvl_t ovl, long x, long y);
 int ggiOvlMove(ggiOvl_t ovl, long x, long y);
+
+int ggiOvlEnable(ggiOvl_t ovl);
+int ggiOvlDisable(ggiOvl_t ovl);
+int ggiOvlIsEnabled(ggiOvl_t ovl);
+
 int ggiOvlGetPos(ggiOvl_t ovl, long *x, long *y);
 int ggiOvlSetSize(ggiOvl_t ovl, long w, long h);
 int ggiOvlGetSize(ggiOvl_t ovl, long *x, long *y);
