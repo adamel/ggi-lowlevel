@@ -144,7 +144,28 @@ ggiGA_resource_handle ggiOvlGetMotorHandle	(ggiOvl_t ovl);
 ggiGA_resource_handle ggiOvlGetCarbHandle	(ggiOvl_t ovl);
 ggiGA_resource_handle ggiOvlGetTankHandle	(ggiOvl_t ovl);
 
+int ggiOvlHide(ggiOvl_t ovl);
+int ggiOvlIsHidden(ggiOvl_t ovl);
+int ggiOvlShow(ggiOvl_t ovl);
+int ggiOvlSetPriority(ggiOvl_t ovl, int slot, int swap);
+int ggiOvlGetPriority(ggiOvl_t ovl, int *slot);
 
+<<<<<<< ovl.h
+int ggiOvlSetPos(ggiOvl_t ovl, long x, long y);
+int ggiOvlMove(ggiOvl_t ovl, long x, long y);
+int ggiOvlGetPos(ggiOvl_t ovl, long *x, long *y);
+int ggiOvlSetSize(ggiOvl_t ovl, long w, long h);
+int ggiOvlGetSize(ggiOvl_t ovl, long *x, long *y);
+int ggiOvlSetZoom(ggiOvl_t ovl, long x, long y, long w, long h);
+int ggiOvlGetZoom(ggiOvl_t ovl, long *x, long *y);
+int ggiOvlSetVals(ggiOvl_t ovl, long x, long y, long w, long h,
+		  long zx, long zy, long zw, long zh);
+
+int ggiOvlSetCoordBase(ggiOvl_t ovl, unsigned int flags, x, y, sx, sy);
+
+int ggiOvlSetFlags(ggiOvl_t, unsigned int flags);
+
+=======
 
 void *ggiOvl2Buf(ggiOvl_t ovl);
 
@@ -165,10 +186,16 @@ int ggiOvlGetPriority(ggiOvl_t ovl, uint32 *slot);
 int ggiOvlSetCoordBase(ggiOvl_t ovl, unsigned int val);
 
 
+>>>>>>> 1.12
 /* Set the given image (vis) to the ovl-area with grabbing the image
  * from a visual at pos (x,y)
  */
 int ggiOvlSetImage(ggiOvl_t ovl, ggi_visual_t vis,
+<<<<<<< ovl.h
+		   long x, long y, unsigned char *alpha);
+
+
+=======
 			long x, long y, unsigned char *alpha);
 
 
@@ -221,6 +248,7 @@ int ggiOvlIsEnabled(ggiOvl_t ovl);
 
 
 
+>>>>>>> 1.12
 __END_DECLS
 
 #endif /* _GGI_OVL_H */

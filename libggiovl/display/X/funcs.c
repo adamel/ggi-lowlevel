@@ -122,8 +122,8 @@ int OVL_X_tie(ggi_visual_t vis, ggiOvl_t ovl)
         Christoph: This should have been done before resources are checked/set
 	Probably this call is a leftover from an older implementation?
 
-	rc = ggiGATagMotorCarb(reslist, ovl->res_handle_motor, 
-			       ovl->res_handle_carb);
+	rc = ggiGAAttach2MotorGroup(reslist, ovl->res_handle_motor, 
+	ovl->res_handle_carb);
 	*/
 
 	return GALLOC_OK;
