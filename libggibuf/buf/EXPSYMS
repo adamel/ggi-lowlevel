@@ -1,7 +1,7 @@
-BufInit
-BufExit
-BufAttach
-BufDetach
+ggiBufInit
+ggiBufExit
+ggiBufAttach
+ggiBufDetach
 _BufID
 ggiBufTie
 ggiBufClad
