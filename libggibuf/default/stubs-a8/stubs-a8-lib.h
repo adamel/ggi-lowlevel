@@ -1,4 +1,4 @@
-/* $Id: stubs-a8-lib.h,v 1.4 2003/04/23 05:17:04 cegger Exp $
+/* $Id: stubs-a8-lib.h,v 1.5 2003/04/23 05:37:47 cegger Exp $
 ******************************************************************************
 
    Inlines and typedefs for stubs version of emulated alpha/z support.
@@ -572,7 +572,8 @@ static inline ggi_pixel calc_pixel(ggi_visual *vis, int x, int y,
 
 	A_COMMON_INIT;
 
-	stops->storage2mem(ststate, x, y, 0, &da, 1, 1, 1);
+	stops->storage2mem(ststate, (size_t)(x), (size_t)(y),
+			0, &da, 1, 1, 1);
 	sa = (GGI_LL_GC(abuf))->fgsrc;
 	
 	if (!(aflags & BUF_BLEND_POSTDIV)) goto switch2;
@@ -657,7 +658,8 @@ static inline ggi_pixel calc_pixel(ggi_visual *vis, int x, int y,
 
  finish:
 	if (!(aflags & BUF_DISPOSE)) {
-	  stops->mem2storage(ststate, x, y, 0, &da, 1, 1, 1);
+		stops->mem2storage(ststate, (size_t)(x), (size_t)(y),
+				0, &da, 1, 1, 1);
 	}
 	return d;
 }

@@ -1,4 +1,4 @@
-/* $Id: linear-16-a8-z8-lib.h,v 1.4 2003/04/23 05:22:18 cegger Exp $
+/* $Id: linear-16-a8-z8-lib.h,v 1.5 2003/04/23 05:39:16 cegger Exp $
 ******************************************************************************
 
    Inlines and typedefs for linear version of emulated alpha/z support.
@@ -659,7 +659,8 @@ calc_pixel(ggi_visual *vis, int x, int y,
         aststate = GGI_LL_STSTATE(abuf);
 
 #warning functioncall overhead - take out and do own indexing
-        zstops->storage2mem(zststate, x, y, 0, &z, 1, 1, 1);
+        zstops->storage2mem(zststate, (size_t)(x), (size_t)(y),
+			0, &z, 1, 1, 1);
 	defz = (GGI_LL_GC(zbuf))->fgsrc;
 
 	dstz = z;
@@ -696,7 +697,8 @@ calc_pixel(ggi_visual *vis, int x, int y,
 	if (!(aflags & BUF_BLEND_POSTDIV)) goto switch2;
 
 #warning functioncall overhead - take out and do own indexing
-        astops->storage2mem(aststate, x, y, 0, &da, 1, 1, 1);
+        astops->storage2mem(aststate, (size_t)(x), (size_t)(y),
+			0, &da, 1, 1, 1);
 	sa = (GGI_LL_GC(abuf))->fgsrc;
 
 	switch(aflags & BUF_BLENDTYPE_MASK) {
@@ -740,7 +742,8 @@ calc_pixel(ggi_visual *vis, int x, int y,
 
  switch2:
 
-        astops->storage2mem(aststate, x, y, 0, &da, 1, 1, 1);
+        astops->storage2mem(aststate, (size_t)(x), (size_t)(y),
+			0, &da, 1, 1, 1);
 	sa = (GGI_LL_GC(abuf))->fgsrc;
 
 	switch(aflags & BUF_BLENDTYPE_MASK) {
@@ -782,10 +785,12 @@ calc_pixel(ggi_visual *vis, int x, int y,
 
  finish:
 	if (!(aflags & BUF_DISPOSE)) {
-	  astops->mem2storage(aststate, x, y, 0, &da, 1, 1, 1);
+		astops->mem2storage(aststate, (size_t)(x), (size_t)(y),
+				0, &da, 1, 1, 1);
 	}
 	if (!(zflags & BUF_DISPOSE)) {
-	  zstops->mem2storage(zststate, x, y, 0, &dstz, 1, 1, 1);
+		zstops->mem2storage(zststate, (size_t)(x), (size_t)(y),
+				0, &dstz, 1, 1, 1);
 	}
 	return d;
 }
