@@ -192,7 +192,7 @@ int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags,
 	}	/* if */
 	memcpy(priv->old_opdraw, vis->opdraw, sizeof(*vis->opdraw));
 
-	fprintf(stderr, "Here\n");
+	fprintf(stderr, "%s:%s:%i: Here\n", DEBUG_INFO);
 
 	for (idx = 0; idx < numbufs; idx++) {
 	  if (bufs[idx]->type == GA_RT_BUFFER_ZBUFFER) {
@@ -207,7 +207,7 @@ int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags,
 	  }
 	}
 
-	fprintf(stderr, "Here\n");
+	fprintf(stderr, "%s:%s:%i: Here\n", DEBUG_INFO);
 
 	if ((priv->zbuf != NULL) || (priv->abuf != NULL)) {
 	  /* For now, until we have our own complete generic stubs,
@@ -221,7 +221,7 @@ int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags,
 		}
 	}
 
-	fprintf(stderr, "Here\n");
+	fprintf(stderr, "%s:%s:%i: Here\n", DEBUG_INFO);
 
 	/* Now we go get the rest of the api stack, with our special
 	 * alpha/z/pixelformat in the suggest string courtesy of
