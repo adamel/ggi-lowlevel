@@ -196,9 +196,9 @@ int ggiOvlSetPos(ggiOvl_t ovl, long x, long y)
 
 	/* Upper bounds check to snap grid */
 	if (mp->flags & GA_FLAG_STAY_IN_GRID) {
-		if (x + pos->w > mp->sub.motor.grid_size.x)
+		if (x + (signed)pos->w > mp->sub.motor.grid_size.x)
 			return -1;
-		if (y + pos->h > mp->sub.motor.grid_size.y)
+		if (y + (signed)pos->h > mp->sub.motor.grid_size.y)
 			return -1;
 	} else {
 		if (x > mp->sub.motor.grid_size.x)
