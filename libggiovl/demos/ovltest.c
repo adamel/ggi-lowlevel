@@ -29,13 +29,6 @@
 static int do_demo(ggi_visual_t vis)
 {
 	int rc;
-	ggiOvl_t ovl_sprite_ptr;
-	ggiOvl_t ovl_sprite_cursor;
-
-	ggi_color col;
-	ggi_mode *mode;
-	int width, height;
-	int inc, temp;
 	char *pr;
 
 	struct ggiGA_resource_props props_motor;
