@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.6 2004/09/18 12:18:38 cegger Exp $
+/* $Id: funcs.c,v 1.7 2004/11/27 01:19:19 soyt Exp $
 ******************************************************************************
 
    BLT implementation for X target - API functions.
@@ -53,7 +53,7 @@ int BLT_X_tie(ggiBlt_t blt, ggiGA_resource_handle handle)
 	blt->target = (void *)bob;
 
 	bob->bob = ggiGAGetPriv(handle);
-	BLT_ASSERT(bob->bob != NULL);
+	LIB_ASSERT(bob->bob != NULL);
 	if (!bob->bob) {
 		free(bob);
 		rc = GALLOC_EFAILED;
@@ -98,8 +98,8 @@ int BLT_X_setimage(ggiBlt_t blt, ggi_visual_t vis,
 
 	bob = GETBOB(blt);
 
-	BLT_ASSERT(bob != NULL);
-	BLT_ASSERT(bob->bobimage != NULL);
+	LIB_ASSERT(bob != NULL);
+	LIB_ASSERT(bob->bobimage != NULL);
 
 
 	if ((alpha != NULL) && (blt->alpha == NULL)) {

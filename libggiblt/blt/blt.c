@@ -1,4 +1,4 @@
-/* $Id: blt.c,v 1.17 2004/09/18 12:18:38 cegger Exp $
+/* $Id: blt.c,v 1.18 2004/11/27 01:19:19 soyt Exp $
 ******************************************************************************
 
    LibBLT: plain functions
@@ -111,7 +111,7 @@ ggiBlt_t ggiBltCreate(ggi_visual_t vis, enum ggiGA_storage_type stype,
 
 	/* Prime the pump -- in case no mode resource in visual yet. */
 	if (*(LIBGGI_BLTEXT(vis)->reqlist) == NULL) {
-		BLTDPRINT_CORE("Jump starting LibGAlloc\n");
+		DPRINT_CORE("Jump starting LibGAlloc\n");
 		ggiGAGet(vis, LIBGGI_BLTEXT(vis)->reqlist);
 	}       /* if */
 
@@ -119,7 +119,7 @@ ggiBlt_t ggiBltCreate(ggi_visual_t vis, enum ggiGA_storage_type stype,
 	 * and add our motor to it, save the handle.
 	 */
 	rc = ggiGAGet(vis, &reqlist);
-	BLT_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK);
 	if (rc != GALLOC_OK) return NULL;
 
 	/* Construct props for our motor and carb */
@@ -136,14 +136,14 @@ ggiBlt_t ggiBltCreate(ggi_visual_t vis, enum ggiGA_storage_type stype,
 
 	ggiBltAdd(&reqlist, props_p, rt, 2, hand_p);
 
-        BLTDPRINT_CORE("Checking global reqlist\n");
+        DPRINT_CORE("Checking global reqlist\n");
         rc = ggiGACheck(vis, reqlist, NULL);
-        BLTDPRINT("%s:%s:%i: return code of ggiGACheck(): %i\n", 
+        DPRINT("%s:%s:%i: return code of ggiGACheck(): %i\n", 
 		  DEBUG_INFO, rc);
         if (rc != GALLOC_OK) goto err0;
 
         rc = ggiGASet(vis, reqlist, &reslist);
-        BLTDPRINT("%s:%s:%i: return code of ggiGASet(): %i\n", DEBUG_INFO, rc);
+        DPRINT("%s:%s:%i: return code of ggiGASet(): %i\n", DEBUG_INFO, rc);
         if (rc != GALLOC_OK) goto err1;
 
 	/* Create the blt object -- pass the carb, tie will find the motor. */
@@ -153,29 +153,29 @@ ggiBlt_t ggiBltCreate(ggi_visual_t vis, enum ggiGA_storage_type stype,
 	if (res == NULL) goto err2;
 
         rc = ggiGAEmptyList(&reqlist);
-        BLT_ASSERT(rc == GALLOC_OK);
+        LIB_ASSERT(rc == GALLOC_OK);
 
         /* perform touch-up surgery on the reqlist */
         rc = ggiGASpliceList(LIBGGI_BLTEXT(vis)->reqlist, &reslist);
-        BLT_ASSERT(rc == GALLOC_OK);
+        LIB_ASSERT(rc == GALLOC_OK);
 
-        BLTDPRINT("%s:%s:%i: completed successfully\n", DEBUG_INFO);
+        DPRINT("%s:%s:%i: completed successfully\n", DEBUG_INFO);
         return res;
 
  err2:
-	BLTDPRINT("%s:%s:%i: err2\n", DEBUG_INFO);
+	DPRINT("%s:%s:%i: err2\n", DEBUG_INFO);
 	rc = ggiGAReleaseList(vis, &reslist, NULL);
-	BLT_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK);
  err1:
-	BLTDPRINT("%s:%s:%i: err1\n", DEBUG_INFO);
+	DPRINT("%s:%s:%i: err1\n", DEBUG_INFO);
 	rc = ggiGAEmptyList(&reslist);
-	BLT_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK);
  err0:
-	BLTDPRINT("%s:%s:%i: err0\n", DEBUG_INFO);
+	DPRINT("%s:%s:%i: err0\n", DEBUG_INFO);
 	rc = ggiGAEmptyList(&reqlist);
-	BLT_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK);
 
-	BLTDPRINT("%s:%s:%i: returning with error %i\n", DEBUG_INFO, rc);
+	DPRINT("%s:%s:%i: returning with error %i\n", DEBUG_INFO, rc);
 	return NULL;
 }	/* ggiBltCreate */
 
@@ -221,14 +221,14 @@ ggiBlt_source_t ggiBltCreateBob(ggi_visual_t vis, ggiBlt_t forthis,
 	ggiGAAddSeeabove(&reqlist, ggiGAGetProperties(forthis->def_carb_h), 
 			 GA_RT_BOB_DONTCARE, &hand_c);
 
-	BLTDPRINT_CORE("Checking global reqlist\n");
+	DPRINT_CORE("Checking global reqlist\n");
 	rc = ggiGACheck(vis, reqlist, NULL);
-	BLTDPRINT("%s:%s:%i: return code of ggiGACheck(): %i\n",
+	DPRINT("%s:%s:%i: return code of ggiGACheck(): %i\n",
 		DEBUG_INFO, rc);
 	if (rc != GALLOC_OK) goto err0;
 
 	rc = ggiGASet(vis, reqlist, &reslist);
-	BLTDPRINT("%s:%s:%i: return code of ggiGASet(): %i\n", DEBUG_INFO, rc);
+	DPRINT("%s:%s:%i: return code of ggiGASet(): %i\n", DEBUG_INFO, rc);
 	if (rc != GALLOC_OK) goto err1;
 
 	hand_t = ggiGAHandle(reslist, reqlist, hand_t);
@@ -244,29 +244,29 @@ ggiBlt_source_t ggiBltCreateBob(ggi_visual_t vis, ggiBlt_t forthis,
 	ggiBltSetSourceIdx(res, 0);
 
 	rc = ggiGAEmptyList(&reqlist);
-	BLT_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK);
 
         /* perform touch-up surgery on the reqlist */
         rc = ggiGASpliceList(LIBGGI_BLTEXT(vis)->reqlist, &reslist);
-        BLT_ASSERT(rc == GALLOC_OK);
+        LIB_ASSERT(rc == GALLOC_OK);
 
 	return (res);
 	
  err2:  
-	BLTDPRINT("%s:%s:%i: err2\n", DEBUG_INFO);
+	DPRINT("%s:%s:%i: err2\n", DEBUG_INFO);
 	/* Release the resources */
 	ggiGAReleaseList(vis, &reslist, NULL);
 	free(res);
  err1:
-	BLTDPRINT("%s:%s:%i: err1\n", DEBUG_INFO);
+	DPRINT("%s:%s:%i: err1\n", DEBUG_INFO);
 	rc = ggiGAEmptyList(&reslist);
-	BLT_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK);
  err0:
-	BLTDPRINT("%s:%s:%i: err0\n", DEBUG_INFO);
+	DPRINT("%s:%s:%i: err0\n", DEBUG_INFO);
 	rc = ggiGAEmptyList(&reqlist);
-	BLT_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK);
 
-	BLTDPRINT("%s:%s:%i: returning with error %i\n", DEBUG_INFO, rc);
+	DPRINT("%s:%s:%i: returning with error %i\n", DEBUG_INFO, rc);
 	return NULL;
 }	/* ggiBltCreateBob */
 
@@ -292,7 +292,7 @@ int ggiBltDestroyBob(ggiBlt_source_t *bob)
 /* Functions for BOB based ggiBlt_source objects */
 int ggiBltSetBobRop(ggiBlt_source_t bob, enum ggi_ll_rop rop)
 {
-	BLT_ASSERT(bob != NULL);
+	LIB_ASSERT(bob != NULL);
 
 #warning TODO error checking
 	((ggiBlt_bob_t)(bob->src1))->rop = rop;

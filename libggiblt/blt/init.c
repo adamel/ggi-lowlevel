@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.13 2004/10/27 10:10:14 pekberg Exp $
+/* $Id: init.c,v 1.14 2004/11/27 01:22:40 soyt Exp $
 ******************************************************************************
 
    LibBlt: extension initialization.
@@ -142,7 +142,7 @@ int ggiBltInit(void)
 	str = getenv("BLT_DEBUG");
 	if (str != NULL) {
 		_bltDebug |= atoi(str) & BLTDEBUG_ALL;
-		BLTDPRINT_CORE("%s Debugging=%d\n",
+		DPRINT_CORE("%s Debugging=%d\n",
 			       BLTDEBUG_ISSYNC ? "sync" : "async",
 			       _bltDebug);
 	}
@@ -175,10 +175,10 @@ int ggiBltInit(void)
 		return _bltID;
 	}	/* if */
 
-	BLTDPRINT_CORE("LibBLT Initialized.  Now Initializing LibGAlloc\n");
+	DPRINT_CORE("LibBLT Initialized.  Now Initializing LibGAlloc\n");
 
 	if (ggiGAInit() != GGI_OK) {
-		BLTDPRINT_CORE("Failure when initializing LibGAlloc\n");
+		DPRINT_CORE("Failure when initializing LibGAlloc\n");
 		ggiBltExit();
 		return GGI_EFATAL;
 	}
