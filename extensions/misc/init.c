@@ -36,14 +36,15 @@ static int changed(ggi_visual_t vis,int whatchanged)
 
 	switch(whatchanged) {
 		case GGI_CHG_APILIST:
-			{	int temp,err;
+			{	int temp;
 				char api[256],args[256];
+				void *err;
 				DPRINT("changed() APILIST \n");
 				for(temp=0;0==ggiGetAPI(vis,temp,api,args);temp++) {
 					strcat(api,"-misc");
                 	                DPRINT("Trying #%d: %s(%s)\n",temp,api,args);
-					err=(int)_ggiAddDL(vis,api,args,GGI_DLTYPE_EXTENSION);
-                	                DPRINT("Loaded #%d: %s(%s) : %d\n",temp,api,args,err);
+					err=_ggiAddDL(vis,api,args,GGI_DLTYPE_EXTENSION);
+                	                DPRINT("Loaded #%d: %s(%s) : %p\n",temp,api,args,err);
 				}
 			}
 			break;
