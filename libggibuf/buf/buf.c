@@ -47,7 +47,7 @@ static ggiGA_resource_handle _ggiBufFindRendererMotor(ggiGA_resource_list reslis
 	return res;
 }
 
-/* Checks to see if a GA_RT_RENDERER_DRAWOPS motor is already
+/* Checks to see if a GA_RT_RENDERER_DRAWOPS carb is already
  * in the compound, and returns it if found. 
  */
 static ggiGA_resource_handle _ggiBufFindRendererCarb(ggiGA_resource_handle head) {
@@ -77,6 +77,7 @@ int ggiBufAdd(ggi_visual_t vis,
 	int rc = GALLOC_OK;
 	ggiGA_resource_handle motor_h;
 	struct ggiGA_resource_props carb_p;
+	ggiGA_resource_handle tmp;
 
 	BUFDPRINT_CORE("ggiBufAdd(%p,%p,%x,%p,%x,%p,%p) called\n",
 		       vis, reqlist, fulltype, props, flags, tothis, handle);
@@ -97,8 +98,14 @@ int ggiBufAdd(ggi_visual_t vis,
 				goto notvis;
 		}	/* if */
 	}	/* if */
-
-	BUFDPRINT("Buffer resource wanted for the GA_RT_FRAME resource\n");
+	else {
+		/* TODO: Find the last mode even if it is not in service. */
+		tothis = ggiGAFindLastMode(*reqlist, NULL);
+	}
+	if (tothis == NULL) {
+	  fprintf(stderr, "Nothing to attach to. (floaters unimplemented.)\n");
+	  return GALLOC_EFAILED;
+	}
 
 	motor_h = _ggiBufFindRendererMotor(*reqlist);
 	if (motor_h == NULL) {
@@ -114,9 +121,6 @@ int ggiBufAdd(ggi_visual_t vis,
 		BUF_ASSERT(motor_h != NULL, "Failure in basic GAlloc call");
 	}	/* if */
 
-
-	BUFDPRINT("Filling out a carb from the wanted buffer flags.\n");
-
 	ggiBufClearCarbProperties(&carb_p);
 	switch (fulltype) {
 	case GA_RT_BUFFER_ABUFFER:
@@ -124,11 +128,9 @@ int ggiBufAdd(ggi_visual_t vis,
 			BUFDPRINT("Bad flags (%x) for Alpha buffer\n", flags);
 			return GALLOC_EFAILED;
 		}	/* if */
-		carb_p.sub.carb.must.rop  = ROP_ALPHA_AUX;
+		carb_p.sub.carb.must.rop  = 0;
 		carb_p.sub.carb.can.rop   = ROP_ALPHA_AUX;
-		carb_p.sub.carb.must.math = flags & BUF2GA_ALPHA_BLEND_MASK;
-		if (flags & BUF_BLEND_ALT) carb_p.sub.carb.must.math |= 
-		    (flags & BUF2GA_ALPHA_BLEND_MASK) << BUF_ALTBLEND_SHIFT;
+		carb_p.sub.carb.must.math = 0;
 		carb_p.sub.carb.can.math  = 
 		  (flags >> BUF_ALTBLEND_SHIFT) & BUF2GA_ALPHA_BLEND_MASK;
 		if (flags & BUF_BLEND_ALT) carb_p.sub.carb.can.math |= 
@@ -140,11 +142,9 @@ int ggiBufAdd(ggi_visual_t vis,
 			BUFDPRINT("Bad flags (%x) for Z buffer\n", flags);
 			return GALLOC_EFAILED;
 		}	/* if */
-		carb_p.sub.carb.must.rop  = ROP_Z;
+		carb_p.sub.carb.must.rop  = 0;
 		carb_p.sub.carb.can.rop   = ROP_Z;
-		carb_p.sub.carb.must.math = flags & BUF2GA_Z_MASK;
-		if (flags & BUF_DISPOSE) 
-		  carb_p.sub.carb.must.math |= GA_MATH_Z_DISPOSE;
+		carb_p.sub.carb.must.math = 0;
 		carb_p.sub.carb.can.math = flags & BUF2GA_Z_MASK;
 		if (flags & (BUF_DISPOSE << GA_MATH_ALTSHIFT))
 		  carb_p.sub.carb.can.math |= GA_MATH_Z_DISPOSE;
@@ -154,33 +154,29 @@ int ggiBufAdd(ggi_visual_t vis,
 		return GALLOC_ESPECIFY;
 	}	/* switch */
 
-	if (tothis != NULL) {
-		ggiGA_resource_handle tmp;
+	tmp = ggiGAFindLastSeeabove(*reqlist, tothis);
+	if (ggiGAIsCap(ggiGAGetNext(tmp))) tmp = ggiGAGetNext(tmp);
 
-		BUFDPRINT("Appending to an existing compound.\n");
-		tmp = ggiGAFindLastSeeabove(*reqlist, tothis);
-		if (ggiGAIsCap(ggiGAGetNext(tmp))) tmp = ggiGAGetNext(tmp);
-#warning also need to AddMutual if compound is in-service
-		if (ggiGAGetNext(tmp) != NULL) {
-			ggiGAAddMutualCompound(*reqlist, &tothis);
-		}	/* if */
-		tmp = _ggiBufFindRendererCarb(tothis);
-		if (tmp != NULL) {
-		  /* TODO: merge our carb_p with that carb. */
-		} else {
-			rc = ggiGAAddSeeabove(reqlist, &carb_p, GA_RT_CARB | 
-					      GA_RT_RENDERER_DRAWOPS, &tmp);
-			rc = ggiGAAttach2MotorGroup(*reqlist, motor_h, tmp);
-		}	/* if */
-		rc = ggiGAAddSeeabove(reqlist, props, fulltype, handle);
-	} else {
-		BUFDPRINT("Adding as a floater.\n");
-		rc = ggiGAAdd(reqlist, props, fulltype, handle);
-		LIB_ASSERT(rc == GALLOC_OK);
-		rc = ggiGAAddSeeabove(reqlist, &carb_p, GA_RT_CARB | 
-				      GA_RT_RENDERER_DRAWOPS, NULL);
-		LIB_ASSERT(rc == GALLOC_OK);
+	if (/* ggiGAIsActive(tothis) || */ (ggiGAGetNext(tmp) != NULL)) {
+		rc = ggiGAAddMutualCompound(*reqlist, &tothis);
+		if (rc != GALLOC_OK) {
+			fprintf(stderr, "ggiGAAddMutualCompound failed.\n");
+			return rc;
+		}
 	}	/* if */
+	tmp = _ggiBufFindRendererCarb(tothis);
+	if (tmp != NULL) {
+	  ggiGAGetProperties(tmp)->sub.carb.can.math |= 
+	    carb_p.sub.carb.can.math;
+	  ggiGAGetProperties(tmp)->sub.carb.can.rop  |= 
+	    carb_p.sub.carb.can.rop;
+	} else {
+	  rc = ggiGAAddSeeabove(reqlist, &carb_p, GA_RT_CARB | 
+				GA_RT_RENDERER_DRAWOPS, &tmp);
+	  rc = ggiGAAttach2MotorGroup(*reqlist, motor_h, tmp);
+	}	/* if */
+	rc = ggiGAAddSeeabove(reqlist, props, fulltype, handle);
+
 	return rc;
 
  notvis:
