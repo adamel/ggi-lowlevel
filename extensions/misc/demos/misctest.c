@@ -1,4 +1,4 @@
-/* $Id: misctest.c,v 1.9 1998/12/21 23:06:56 marcus Exp $
+/* $Id: misctest.c,v 1.10 1999/05/31 21:15:28 marcus Exp $
 ******************************************************************************
 
    Test program for the "misc" extension.
@@ -86,7 +86,6 @@ int main(void)
 	
 	/* Draw a bunch of lines... */
 	inc = height/66;
-	printf("inc: %d, width: %d, height: %d\n", inc, width, height);
 	for (temp = 0; temp <= (height-inc); temp += inc) {
 		ggiDrawLine(vis, 0, temp, width-1, height-temp);
 	}
