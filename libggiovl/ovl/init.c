@@ -45,6 +45,10 @@ static char     *_ovlconffile      = _ovlconfstub+OVLTAGLEN;
 static ggiGA_resource_list reqdummy = NULL;
 
 
+int _ovlDebugSync = 0;
+uint32 _ovlDebugState = 0;
+
+
 
 /* Extension ID. Defaulting to -1 should make segfault on abuse more likely...
  * This is exported so that sublibs can use it.
@@ -116,9 +120,22 @@ static int changed(ggi_visual_t vis, int whatchanged)
 int ggiOvlInit(void)
 {
 	int err;
+	char *str;
 
 	_ovlLibIsUp++;
 	if (_ovlLibIsUp > 1) return 0; /* Initialize only at first call. */
+
+	str = getenv("OVL_DEBUG");
+	if (str != NULL) {
+		_ovlDebugState = atoi(str);
+		OVLDPRINT_CORE("Debugging=%d\n", _ovlDebugState);
+	}	/* if */
+
+	str = getenv("OVL_DEBUGSYNC");
+	if (str != NULL) {
+		_ovlDebugSync = 1;
+	}	/* if */
+
 
 	err = ggLoadConfig(_ovlconffile, &_ovlConfigHandle);
 	if (err != GGI_OK) {

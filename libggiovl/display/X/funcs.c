@@ -122,8 +122,7 @@ int OVL_X_setimage(ggiOvl_t ovl, ggi_visual_t vis,
 	priv = LIBGGI_PRIVATE(ovl->vis);
 
 
-	fprintf(stderr, "libOVL:%s:%s:%i: enter\n",
-		__FILE__,__PRETTY_FUNCTION__,__LINE__);
+	OVLDPRINT("%s:%s:%i: enter\n", DEBUG_INFO);
 
 
 	switch (ovl->res_type & GA_RT_TYPE_MASK) {
@@ -153,8 +152,8 @@ int OVL_X_setimage(ggiOvl_t ovl, ggi_visual_t vis,
 			sprite = (struct xovl_Sprite *)
 					ovl->Ovltype.sprite.target;
 
-			fprintf(stderr, "sprite-size: (%i,%i)\n",
-				ovl->w, ovl->h);
+			OVLDPRINT("%s:%s:%i: sprite-size: (%i,%i)\n",
+				DEBUG_INFO, ovl->w, ovl->h);
 
 
 			for (yy = 0; yy < ovl->h; yy++) {

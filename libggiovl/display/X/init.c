@@ -33,7 +33,7 @@
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		   const char *args, void *argptr, uint32 *dlret)
 {
-	printf("LibOVL: GGIopen(%p, %p, %s, %p, %p) called for X_ovl sublib\n",
+	OVLDPRINT_LIBS("GGIopen(%p, %p, %s, %p, %p) called for X_ovl sublib\n",
 		vis, dlh, args ? args : "(NULL)", argptr, dlret);
 
 
@@ -53,12 +53,12 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 	*dlret = (GGI_DL_EXTENSION | GGI_DL_OPDISPLAY);
 	return 0;
-}
+}	/* GGIopen */
 
 
 static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
-	printf("LibOVL: GGIclose(%p, %p) called for X_ovl sublib\n",
+	OVLDPRINT_LIBS("GGIclose(%p, %p) called for X_ovl sublib\n",
 	       vis, dlh);
 
 #if 0
@@ -67,7 +67,7 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 #endif
 
 	return 0;
-}
+}	/* GGIclose */
 
 
 int OVLdl_X_ovl(int func, void **funcptr)
@@ -84,10 +84,10 @@ int OVLdl_X_ovl(int func, void **funcptr)
 		return 0;
 	default:
 		*funcptr = NULL;
-	}
+	}	/* switch */
 
 	return GGI_ENOTFOUND;
-}
+}	/* OVLdl_X_ovl */
 
 /* This should be included by exactly _one_ file in each sublib. */
 #include <ggi/internal/ggidlinit.h>
