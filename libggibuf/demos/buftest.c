@@ -67,7 +67,6 @@ int main(void)
 	if (ggiBufAttach(vis, &reqlist) < 0) {
 		ggiPanic("Unable to attach LibBuf extension to visual\n");
 	}
-
 	/* Try the API functions */
 	a = ggiBufCreateAlpha(vis, NULL, GA_STORAGE_SWAP, 8, 1);
 	z = ggiBufCreateZ(vis, NULL, GA_STORAGE_SWAP, 8, 1);
