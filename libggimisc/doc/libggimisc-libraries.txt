@@ -1,0 +1,29 @@
+LibGGIMisc libraries and utilities
+==================================
+
+
+Add-on to LibGGI for extraneous features
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 7 libggimisc
+
+
+Description
+-----------
+
+
+`LibGGIMisc` is a LibGGI extension implementing
+support for a range of hard to categorize features.
+
+
+LibGGIMisc consists of a main library (`libggimisc.so`) and a few
+(there should be more) dynamic drivers. At runtime, the library loads
+the necessary drivers taking hints from the graphics device if
+necessary.
+
+
+See Also
+--------
+
+:man:`ggiGetRayPos(3)`, :man:`ggiSetSplitline(3)`,
+:man:`ggiWaitRayPos(3)`

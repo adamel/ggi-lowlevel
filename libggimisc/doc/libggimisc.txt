@@ -3,3 +3,5 @@ LibGGIMISC Documentation
 ========================
 
 .. include:: libggimisc-functions.txt
+
+.. include:: libggimisc-libraries.txt
