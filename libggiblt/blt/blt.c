@@ -55,8 +55,11 @@ ggiBlt_t ggiBltCreateBob(ggi_visual_t vis,
 	ggiBlt_t blt;
 	int rc;
 
+
 	/* Prime the pump -- in case no mode resource in visual yet. */
-	if (*(LIBGGI_BLTEXT(vis)->reqlist) == NULL) {
+	if (((LIBGGI_BLTEXT(vis)->reqlist) == NULL)
+	   || (*(LIBGGI_BLTEXT(vis)->reqlist) == NULL))
+	{
 		ggiGAGet(vis, LIBGGI_BLTEXT(vis)->reqlist);
 	}	/* if */
 
