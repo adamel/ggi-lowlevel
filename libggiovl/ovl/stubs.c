@@ -217,6 +217,15 @@ int ggiOvlSetPos(ggiOvl_t ovl, long x, long y)
 						cb, pos, lense, priv, m, mp);
 }	/* ggiOvlSetPos */
 
+
+int ggiOvlMove(ggiOvl_t ovl, long x, long y)
+{
+#warning TODO
+
+	return 0;
+}	/* ggiOvlMove */
+
+
 int ggiOvlSetSize(ggiOvl_t ovl, long w, long h)
 {
 	ggi_ll_cb_t cb;
@@ -272,7 +281,6 @@ int ggiOvlSetPriority(ggiOvl_t ovl, uint32 slot, int swap)
 
 	return LIBGGI_OVLEXT(priv->vis)->setpriority(ovl, slot, swap, priv);
 }	/* ggiOvlSetPriority */
-
 
 
 int ggiOvlShow(ggiOvl_t ovl)
@@ -366,4 +374,16 @@ int ggiOvlSetVals(ggiOvl_t ovl, long x, long y, long w, long h,
 						 cb, pos, lense, priv, m, mp);
 
 }	/* ggiOvlSetZoom */
+
+
+int ggiOvlSetImage(ggiOvl_t ovl, ggi_visual_t vis,
+		long x, long y, unsigned char *alpha)
+{
+	ggiOvl_llpriv_t priv;
+
+	priv = OVL_LL(ovl);
+	LIB_ASSERT(priv != NULL);
+
+	return LIBGGI_OVLEXT(priv->vis)->setimage(ovl, vis, x,y, alpha);
+}	/* ggiOvlSetImage */
 
