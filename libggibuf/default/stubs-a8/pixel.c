@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.3 2001/09/21 09:49:35 cegger Exp $
+/* $Id: pixel.c,v 1.4 2001/10/06 04:26:39 skids Exp $
 ******************************************************************************
 
    Graphics library for GGI. Pixels.
@@ -35,37 +35,24 @@
 /* draw/get/put a single pixel */
 /*******************************/
 
-
-static inline ggi_pixel calc_pixel(ggi_visual *vis, int x, int y, 
-				   ggi_pixel tmp)
-{
-	/* Gutted, will backport better code from stubs-a8-z8 */
-	return 0;
-}
-
 int GGI_stubs_a8_drawpixel(ggi_visual *vis,int x,int y)
 {
-	ggi_pixel curr;
+	ggi_pixel curr, col;
 	CHECKXY(vis,x,y);
-	ggiGetGCForeground(vis, &curr);
+	ggiGetGCForeground(vis, &col);
+	LIBGGI_BUFEXT(vis)->old_opdraw->getpixel(vis, x, y, &curr);
 	return LIBGGI_BUFEXT(vis)->old_opdraw->putpixel_nc(
-	        vis, x, y, calc_pixel(vis, x, y, curr));
+	        vis, x, y, calc_pixel(vis, x, y, col, curr));
 }
 
 int GGI_stubs_a8_drawpixel_nc(ggi_visual *vis,int x,int y)
 {
-	ggi_pixel curr;
-	ggiGetGCForeground(vis, &curr);
-	return LIBGGI_BUFEXT(vis)->old_opdraw->putpixel_nc(
-	        vis, x, y, calc_pixel(vis, x, y, curr));
-}
-
-int GGI_stubs_a8_putpixel_nc(ggi_visual *vis,int x,int y,ggi_pixel col)
-{ 
-	ggi_pixel curr;
+	ggi_pixel curr, col;
+	CHECKXY(vis,x,y);
+	ggiGetGCForeground(vis, &col);
 	LIBGGI_BUFEXT(vis)->old_opdraw->getpixel(vis, x, y, &curr);
 	return LIBGGI_BUFEXT(vis)->old_opdraw->putpixel_nc(
-	        vis, x, y, calc_pixel(vis, x, y, curr));
+	        vis, x, y, calc_pixel(vis, x, y, col, curr));
 }
 
 int GGI_stubs_a8_putpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
@@ -74,5 +61,14 @@ int GGI_stubs_a8_putpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
 	CHECKXY(vis,x,y);
 	LIBGGI_BUFEXT(vis)->old_opdraw->getpixel(vis, x, y, &curr);
 	return LIBGGI_BUFEXT(vis)->old_opdraw->putpixel_nc(
-	        vis, x, y, calc_pixel(vis, x, y, curr));
+	        vis, x, y, calc_pixel(vis, x, y, col, curr));
 }
+
+int GGI_stubs_a8_putpixel_nc(ggi_visual *vis,int x,int y,ggi_pixel col)
+{ 
+	ggi_pixel curr;
+	LIBGGI_BUFEXT(vis)->old_opdraw->getpixel(vis, x, y, &curr);
+	return LIBGGI_BUFEXT(vis)->old_opdraw->putpixel_nc(
+	        vis, x, y, calc_pixel(vis, x, y, col, curr));
+}
+
