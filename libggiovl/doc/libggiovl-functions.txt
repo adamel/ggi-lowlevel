@@ -39,10 +39,10 @@ Synopsis
 Description
 -----------
 
-`ggiOvlInit` initalizes the library. This function must be called
+`ggiOvlInit` initializes the library. This function must be called
 before using other LibOvl functions; otherwise the results will be undefined.
 
-`ggiOvlExit` uninitializes the library (after being initalized by
+`ggiOvlExit` uninitializes the library (after being initialized by
 `ggiOvlInit`) and automatically cleanup if necessary.  This should be
 called after an application is finished with the library.  If any
 LibOvl functions are called after the library has been uninitialized,
