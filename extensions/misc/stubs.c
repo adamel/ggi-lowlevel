@@ -20,7 +20,7 @@
 
 #define _BUILDING_LIBGGI
 
-#include <ggi/libggi.h>
+#include <ggi/ggi.h>
 #include <ggi/libggi_ext.h>
 
 #include "../../include/internal.h"

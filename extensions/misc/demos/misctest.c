@@ -19,7 +19,7 @@
 
 #include <stdio.h>
 
-#include <ggi/libggi.h>
+#include <ggi/ggi.h>
 #include <ggi/libggi_ext.h>
 #include "../misc.h"
 
