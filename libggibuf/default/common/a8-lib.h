@@ -1,4 +1,4 @@
-/* $Id: a8-lib.h,v 1.1 2003/12/09 16:12:43 cegger Exp $
+/* $Id: a8-lib.h,v 1.2 2003/12/09 18:11:18 cegger Exp $
 ******************************************************************************
 
    Graphics library for GGI.  Handy macros and inlines for 8-bit A buffer.
@@ -42,6 +42,9 @@ static inline void docol_alpha_over_div(ggi_visual *vis,
 				     ggi_color *dst_p, uint8 *dsta_p)
 {
 	uint32_t term1, term2, term3;
+	ggi_color dst;
+
+	dst = *dst_p;
 
 	term1 = (255 - srca) * *dsta_p;
 
@@ -50,19 +53,20 @@ static inline void docol_alpha_over_div(ggi_visual *vis,
 	if (term2 == 0) return;	     /* Punt! Both transparent. */
 
 	term3 = 	             /* == 65025 * unadjusted resultant r */
-	  (uint32)dst_p->r * term1 + (uint32)srca * src.r * 255;
-	dst_p->r = term3/term2;         /* == adjusted resultant red */
+	  (uint32)dst.r * term1 + (uint32)srca * src.r * 255;
+	dst.r = term3/term2;         /* == adjusted resultant red */
 
 	term3 = 	             /* == 65025 * unadjusted resultant g */
-	  (uint32)dst_p->g * term1 + (uint32)srca * src.g * 255;
-	dst_p->g = term3/term2;         /* == adjusted resultant red */
+	  (uint32)dst.g * term1 + (uint32)srca * src.g * 255;
+	dst.g = term3/term2;         /* == adjusted resultant red */
 
 	term3 = 	             /* == 65025 * unadjusted resultant b */
-	  (uint32)dst_p->b * term1 + (uint32)srca * src.b * 255;
-	dst_p->b = term3/term2;         /* == adjusted resultant red */
+	  (uint32)dst.b * term1 + (uint32)srca * src.b * 255;
+	dst.b = term3/term2;         /* == adjusted resultant red */
 
 	*dsta_p = term2/255;
 
+	*dst_p = dst;
 }	/* docol_alpha_over_div */
 
 
@@ -71,17 +75,21 @@ static inline void docol_alpha_over(ggi_visual *vis,
 				 ggi_color *dst_p, uint8 *dsta_p)
 {
 	uint32_t term1, term2;
+	ggi_color dst;
 
+	dst = *dst_p;
 	term1 = (255 - srca) * *dsta_p;
 
 	term2 = srca * 255 + term1;  /* == 65025 * resultant alpha */
 	if (term2 == 0) return;	     /* Punt! Both transparent. */
 
-	dst_p->r = ((uint32)dst_p->r * term1 + (uint32)srca * src.r * 255)/65025;
-	dst_p->g = ((uint32)dst_p->g * term1 + (uint32)srca * src.g * 255)/65025;
-	dst_p->b = ((uint32)dst_p->b * term1 + (uint32)srca * src.b * 255)/65025;
+	dst.r = ((uint32)dst.r * term1 + (uint32)srca * src.r * 255)/65025;
+	dst.g = ((uint32)dst.g * term1 + (uint32)srca * src.g * 255)/65025;
+	dst.b = ((uint32)dst.b * term1 + (uint32)srca * src.b * 255)/65025;
 
 	*dsta_p = term2/255;
+
+	*dst_p = dst;
 }	/* docol_alpha_over */
 
 
@@ -91,7 +99,9 @@ static inline void docol_alpha_under_div(ggi_visual *vis,
 {
 	int dsta;
 	uint32_t term1, term2, term3;
+	ggi_color dst;
 
+	dst = *dst_p;
 	dsta = *dsta_p;
 
 	term1 = (255 - dsta) * srca;
@@ -100,15 +110,15 @@ static inline void docol_alpha_under_div(ggi_visual *vis,
 	if (term2 == 0) return;	     /* Punt! Both transparent. */
 
 	term3 = 	             /* == 65025 * unadjusted resultant red */
-	  (uint32)src.r * term1 + (uint32)dsta * dst_p->r * 255;
+	  (uint32)src.r * term1 + (uint32)dsta * dst.r * 255;
 	src.r = term3/term2;         /* == adjusted resultant red */
 
 	term3 = 	             /* == 65025 * unadjusted resultant red */
-	  (uint32)src.g * term1 + (uint32)dsta * dst_p->g * 255;
+	  (uint32)src.g * term1 + (uint32)dsta * dst.g * 255;
 	src.g = term3/term2;         /* == adjusted resultant red */
 
 	term3 = 	             /* == 65025 * unadjusted resultant red */
-	  (uint32)src.b * term1 + (uint32)dsta * dst_p->b * 255;
+	  (uint32)src.b * term1 + (uint32)dsta * dst.b * 255;
 	src.b = term3/term2;         /* == adjusted resultant red */
 
 	*dsta_p = term2/255;
@@ -126,6 +136,7 @@ static inline void docol_alpha_under(ggi_visual *vis,
 	ggi_color dst;
 
 	dsta = *dsta_p;
+	dst = *dst_p;
 
 	term1 = (255 - dsta) * srca;
 
@@ -150,10 +161,10 @@ static inline void docol_alpha_in_div(ggi_visual *vis,
 
 	term1 = *dsta_p * srca;	     /* == 65025 * resultant alpha */
 	if (!term1) {
-	  src.r = src.g = src.b = 0;
-	  *dsta_p = 0;
+		src.r = src.g = src.b = 0;
+		*dsta_p = 0;
 	} else {
-	  *dsta_p = term1/255;
+		*dsta_p = term1/255;
 	}
 
 	*dst_p = src;
@@ -183,6 +194,8 @@ static inline void docol_alpha_dst_in_div(ggi_visual *vis,
 	uint32 term1;
 	ggi_color dst;
 
+	dst = *dst_p;
+
 	term1 = srca * *dsta_p;	     /* == 65025 * resultant alpha */
 	if (!term1) {
 		dst.r = dst.g = dst.b = 0;
@@ -202,6 +215,8 @@ static inline void docol_alpha_dst_in(ggi_visual *vis,
 {
 	uint32 term1;
 	ggi_color dst;
+
+	dst = *dst_p;
 
 	term1 = srca * *dsta_p;	     /* == 65025 * resultant alpha */
 	dst.r = term1 * dst.r / 65025;
@@ -254,6 +269,8 @@ static inline void docol_alpha_dst_out_div(ggi_visual *vis,
 	uint32 term1;
 	ggi_color dst;
 
+	dst = *dst_p;
+
 	term1 = (255 - srca) * *dsta_p;	     /* == 65025 * resultant alpha */
 	if (!term1) {
 		dst.r = dst.g = dst.b = 0;
@@ -272,6 +289,8 @@ static inline void docol_alpha_dst_out(ggi_visual *vis,
 {
 	uint32 term1;
 	ggi_color dst;
+
+	dst = *dst_p;
 
 	term1 = (255 - srca) * *dsta_p;	     /* == 65025 * resultant alpha */
 	dst.r = term1 * dst.r / 65025;
@@ -293,6 +312,7 @@ static inline void docol_alpha_top_div(ggi_visual *vis,
 	ggi_color dst;
 
 	dsta = *dsta_p;
+	dst = *dst_p;
 
 	term1 = (255 - srca) * dsta;
 
@@ -326,6 +346,7 @@ static inline void docol_alpha_top(ggi_visual *vis,
 	ggi_color dst;
 
 	dsta = *dsta_p;
+	dst = *dst_p;
 	
 	term1 = (255 - srca) * dsta;
 	
@@ -348,8 +369,10 @@ static inline void docol_alpha_bottom_div(ggi_visual *vis,
 {
 	int dsta;
 	uint32_t term1, term2, term3;
+	ggi_color dst;
 
 	dsta = *dsta_p;
+	dst = *dst_p;
 
 	term1 = (255 - dsta) * srca;
 
@@ -357,15 +380,15 @@ static inline void docol_alpha_bottom_div(ggi_visual *vis,
 	if (term2 == 0) return;	     /* Punt! Both transparent. */
 
 	term3 = 	             /* == 65025 * unadjusted resultant red */
-	  (uint32)src.r * term1 + (uint32)dsta * dst_p->r * srca;
+	  (uint32)src.r * term1 + (uint32)dsta * dst.r * srca;
 	src.r = term3/term2;         /* == adjusted resultant red */
 
 	term3 = 	             /* == 65025 * unadjusted resultant red */
-	  (uint32)src.g * term1 + (uint32)dsta * dst_p->g * srca;
+	  (uint32)src.g * term1 + (uint32)dsta * dst.g * srca;
 	src.g = term3/term2;         /* == adjusted resultant red */
 
 	term3 = 	             /* == 65025 * unadjusted resultant red */
-	  (uint32)src.b * term1 + (uint32)dsta * dst_p->b * srca;
+	  (uint32)src.b * term1 + (uint32)dsta * dst.b * srca;
 	src.b = term3/term2;         /* == adjusted resultant red */
 
 	*dsta_p = term2/255;
@@ -380,17 +403,19 @@ static inline void docol_alpha_bottom(ggi_visual *vis,
 {
 	int dsta;
 	uint32_t term1, term2;
+	ggi_color dst;
 
 	dsta = *dsta_p;
+	dst = *dst_p;
 
 	term1 = (255 - dsta) * srca;
 
 	term2 = dsta * srca + term1;  /* == 65025 * resultant alpha */
 	if (term2 == 0) return;	     /* Punt! Both transparent. */
 
-	src.r = ((uint32)src.r * term1 + (uint32)dsta * dst_p->r * srca)/65025;
-	src.g = ((uint32)src.g * term1 + (uint32)dsta * dst_p->g * srca)/65025;
-	src.b = ((uint32)src.b * term1 + (uint32)dsta * dst_p->b * srca)/65025;
+	src.r = ((uint32)src.r * term1 + (uint32)dsta * dst.r * srca)/65025;
+	src.g = ((uint32)src.g * term1 + (uint32)dsta * dst.g * srca)/65025;
+	src.b = ((uint32)src.b * term1 + (uint32)dsta * dst.b * srca)/65025;
 
 	*dsta_p = term2/255;
 
@@ -408,6 +433,7 @@ static inline void docol_alpha_xor_div(ggi_visual *vis,
 
 	term1 = (255 - srca) * *dsta_p;
 	_dsta = (255 - *dsta_p);
+	dst = *dst_p;
 
 	term2 = srca * _dsta + term1; /* == 65025 * resultant alpha */
 	if (term2 == 0) return;	     /* Punt! Both transparent. */
@@ -440,6 +466,7 @@ static inline void docol_alpha_xor(ggi_visual *vis,
 
 	term1 = (255 - srca) * *dsta_p;
 	_dsta = (255 - *dsta_p);
+	dst = *dst_p;
 
 	term2 = srca * _dsta + term1; /* == 65025 * resultant alpha */
 	if (term2 == 0) return;	     /* Punt! Both transparent. */
@@ -464,6 +491,7 @@ static inline void docol_alpha_plus_div(ggi_visual *vis,
 
 	term1 = (255 - srca) * *dsta_p;
 	_dsta = (255 - *dsta_p);
+	dst = *dst_p;
 
 	term2 = srca * _dsta + term1; /* == 65025 * resultant alpha */
 	if (term2 == 0) return;	     /* Punt! Both transparent. */
@@ -495,6 +523,7 @@ static inline void docol_alpha_plus(ggi_visual *vis,
 
 	dsta = *dsta_p;
 	*dsta_p = dsta * srca / 65025;
+	dst = *dst_p;
 
 	dst.r = ((uint32)dst.r * dsta + (uint32)src.r * srca)/65025;
 	dst.g = ((uint32)dst.g * dsta + (uint32)src.g * srca)/65025;
