@@ -28,6 +28,8 @@
 #include <ggi/internal/blt.h>
 #include <ggi/internal/blt_debug.h>
 
+#include <string.h>
+
 /*
  *	"exported" Function prototypes
  */

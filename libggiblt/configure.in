@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.8 2002/11/27 21:38:23 cegger Exp $
+dnl $Id: configure.in,v 1.9 2002/12/16 21:34:21 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.13)
@@ -150,7 +150,7 @@ else
   AC_MSG_RESULT(yes)
 fi
 
-AC_MSG_CHECKING(if we should build x        target)
+AC_MSG_CHECKING(if we should build x          target)
 if test "x$build_x_target" = "xno"; then
   AC_MSG_RESULT(no)
 else

@@ -1,5 +1,5 @@
 INCLUDES = -DBUILDING_LIBBLT  -I$(top_srcdir)/include $(extra_includes)
-libggiblt_la_LIBADD = -lggi -lgg -lggigalloc
+libggiblt_la_LIBADD = -lggi -lgg -lggigalloc -lmmutil
 
 lib_LTLIBRARIES = libggiblt.la
 
