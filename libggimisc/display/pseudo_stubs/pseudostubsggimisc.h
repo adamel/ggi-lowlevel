@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
+/* $Id: pseudostubsggimisc.h,v 1.3 2004/11/03 19:19:04 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "pseudo_stubs" target -- header.
@@ -44,6 +44,7 @@ ggiMiscfunc_WaitRayPos   GGIMISC_pseudo_stubs_WaitRayPos;
 ggiMiscfunc_GetRayPos    GGIMISC_pseudo_stubs_GetRayPos;
 ggiMiscfunc_SetSplitline GGIMISC_pseudo_stubs_SetSplitline;
 
+#define LIBGGI_MISCPRIVATE(miscpriv)	((miscpriv)->priv)
 #define LIBGGI_GGIMISCPRIV(miscpriv) ((ggi_visual *)(miscpriv)->priv)
 
 #endif /* _GGI_DISPLAY_PSEUDO_STUBS_GGIMISC_H */
