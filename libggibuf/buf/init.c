@@ -109,7 +109,7 @@ static int changed(ggi_visual_t vis, int whatchanged)
 
 		/* We use the old getapi hook, avoiding recursion. */
 		for (i=0; priv->getapi(vis, i, api, args) == 0; i++) {
-			strcat(api,"-buf");
+			ggstrlcat(api,"-buf", sizeof(api));
 			fname = ggMatchConfig(_BufConfigHandle, api, NULL);
 			if (fname == NULL) {
 				/* No special implementation for this sublib */
