@@ -1,8 +1,9 @@
-.TH "ggiBltTie" 3 GGI
+.TH "ggiBltTie" 3 "2003-08-11" "libggiblt-current" GGI
 .SH NAME
 \fBggiBltTie\fR, \fBggiBltUnTie\fR, \fBggiBltTieBob\fR, \fBggiBltUnTieBob\fR : (Un)wrap an approved LibGAlloc resource handle in blit or bob object
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/blt.h>
 
 ggiBlt_t ggiBltTie(ggiGA_resource_handle *handles, int numhandles);
@@ -14,6 +15,7 @@ ggiBlt_t ggiBltTieBob(ggiGA_resource_handle *carb,
 
 int ggiBltUntieBob(ggiBlt_source_t *bob);
 .fi
+
 .SH DESCRIPTION
 \fBggiBltTie\fR creates a \fBggiBlt_t\fR object from a set of approved
 LibGAlloc resource handles, passed via the parameter \fBhandles\fR in

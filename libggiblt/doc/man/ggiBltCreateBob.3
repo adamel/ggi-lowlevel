@@ -1,8 +1,9 @@
-.TH "ggiBltCreateBob" 3 GGI
+.TH "ggiBltCreateBob" 3 "2003-08-11" "libggiblt-current" GGI
 .SH NAME
 \fBggiBltCreateBob\fR, \fBggiBltReuseBob\fR, \fBggiBltDestroyBob\fR : Allocate and activate a blit source on-the-fly
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/blt.h>
 
 ggiBlt_source_t ggiBltCreateBob(ggi_visual_t vis, ggiBlt_t forthis,
@@ -13,6 +14,7 @@ int ggiReuseBob(ggiBlt_source_t bob, ggiBlt_t forthis);
 
 int ggiBltDestroyBob(ggiBlt_source_t *blt);
 .fi
+
 .SH DESCRIPTION
 \fBggiBltCreateBob\fR allocates and creates a pixel data buffer, also
 known as a \fIBOB\fR, for use as a source in blitting operations.  The
@@ -59,10 +61,12 @@ error code on failure.
 Create a 50x50 16bpp BOB for one blit and reuse it with a second blit:
 
 .nb
+.nf
 bob = ggiBltCreateBob(vis, blt1, GA_STORAGE_DONTCARE, 50, 50, 1, GT_16BIT);
 if (ggiReuseBob(bob, blt2)) {
       /* This BOB is incompatible with blt2 */
 }
 .fi
+
 .SH SEE ALSO
 \fBggiBltSetSourceIdx(3)\fR

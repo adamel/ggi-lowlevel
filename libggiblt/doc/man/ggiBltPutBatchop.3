@@ -1,8 +1,9 @@
-.TH "ggiBltPutBatchop" 3 GGI
+.TH "ggiBltPutBatchop" 3 "2003-08-11" "libggiblt-current" GGI
 .SH NAME
 \fBggiBltPutBatchop\fR, \fBggiBltPutBlit\fR, \fBggiBltPutReverseBlit\fR, \fBggiBltPutStretchBlit\fR, \fBggiBltPutZBlit\fR, \fBggiBltPutABlit\fR, \fBggiBltAlterBobIdx\fR, \fBggiBltAlterCoord\fR, \fBggiBltAlterBox\fR, \fBggiBltAlterStretchBox\fR, \fBggiBltAlterZ\fR, \fBggiBltAlterA\fR : Load or alter precompiled commands in a blit
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/blt.h>
 
 int ggiBltPutBatchop(ggiBlt_t into, batchop_t from, int numrows);
@@ -38,6 +39,7 @@ int ggiBltAlterZ(ggiBlt_t blt, int *ztl, int *zbr, int numrows);
 
 int ggiBltAlterA(ggiBlt_t blt, int *atl, int *abr, int numrows);
 .fi
+
 .SH DESCRIPTION
 \fBggiBltPutBatchop\fR loads values from a libmmutils batchop structure
 into a blit.  It is for advanced users, and the exact standards for
@@ -148,6 +150,7 @@ failure.
 Make a bunch of objects dance around the screen:
 
 .nb
+.nf
 ggiBltSetIdx(blt, 0);
 
 for (i = 0; i < numobjects; i++) {
@@ -165,3 +168,4 @@ while (i++ < 3000) {
       usleep(100);
 }
 .fi
+

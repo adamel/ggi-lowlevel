@@ -1,8 +1,9 @@
-.TH "ggiBltCreate" 3 GGI
+.TH "ggiBltCreate" 3 "2003-08-11" "libggiblt-current" GGI
 .SH NAME
 \fBggiBltCreate\fR, \fBggiBltDestroy\fR : Allocate and activate a blit on-the-fly
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/blt.h>
 
 ggiBlt_t ggiBltCreate(ggi_visual_t vis, enum ggiGA_storage_type stype,
@@ -11,6 +12,7 @@ ggiBlt_t ggiBltCreate(ggi_visual_t vis, enum ggiGA_storage_type stype,
 
 int ggiBltDestroy(ggiBlt_t *blt);
 .fi
+
 .SH DESCRIPTION
 \fBggiBltCreate\fR allocates and creates a \fIblit\fR.  LibGGIBlt's definition,
 of a \fIblit\fR is a set of operations that can be prepared, stored, and then 
@@ -42,7 +44,7 @@ be supported by the blit (this term \fIrop\fR is used loosely in LibGGIBlt
 to cover various operations like color keying and alpha blends in
 addition to traditional boolean raster operations.)  See the LibGAlloc
 documentation for a full list of values and their meanings for this
-feild.
+field.
 
 The parameter \fBflags\fR determines some behavioral charactersistics
 of the blit when operations or graphics context are altered.  It may
@@ -89,10 +91,12 @@ code on failure.
 Create a 50-operation blit with a few boolean rops available:
 
 .nb
+.nf
 blt = ggiBltCreate(vis, GA_STORAGE_SWAP, ROP_NOR | ROP_XOR | ROP_AND, 0, 0);
 if (blt == NULL) {
       /* We cannot get this blt */
   }
 .fi
+
 .SH SEE ALSO
 \fBggiBltCreateBob(3)\fR

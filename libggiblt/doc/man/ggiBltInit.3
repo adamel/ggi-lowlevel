@@ -1,8 +1,9 @@
-.TH "ggiBltInit" 3 GGI
+.TH "ggiBltInit" 3 "2003-08-11" "libggiblt-current" GGI
 .SH NAME
 \fBggiBltInit\fR, \fBggiBltExit\fR, \fBggiBltAttach\fR, \fBggiBltDetach\fR : Extension management
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/blt.h>
 
 int ggiBltInit(void);
@@ -13,6 +14,7 @@ int ggiBltAttach(ggi_visual_t vis, ggiGA_resource_list *reqlist);
 
 int ggiBltDetach(ggi_visual_t vis);
 .fi
+
 .SH DESCRIPTION
 \fBggiBltInit\fR initializes the library. This function must be called
 before using other LibGGIBlt functions; otherwise the results will be
@@ -64,6 +66,7 @@ than \fBggiBltInit\fR calls.
 Activate LibGGIBlt such that the ggiBltCreate* functions work:
 
 .nb
+.nf
 ggiGA_resource_list reslist;
 reslist = NULL;
 ggiBltInit();
@@ -74,3 +77,4 @@ ggiBltAttach(vis, &reslist);
 ggiBltDetach(vis);
 ggiBltExit();
 .fi
+

@@ -1,8 +1,9 @@
-.TH "ggiBltSetBobBobFlags" 3 GGI
+.TH "ggiBltSetBobBobFlags" 3 "2003-08-11" "libggiblt-current" GGI
 .SH NAME
 \fBggiBltSetBobBobFlags\fR, \fBggiBltGetBobBobFlags\fR, \fBggiBltSetBobRop\fR, \fBggiBltGetBobRop\fR, \fBggiBltSetBobKeyValue\fR, \fBggiBltGetBobKeyValue\fR, \fBggiBltSetBobKeyMask\fR, \fBggiBltGetBobKeyMask\fR : Set or get the flags and ROP behavior of a BOB
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/blt.h>
 
 int ggiBltSetBobRop(ggiBlt_source_t bob, enum ggi_ll_rop rop);
@@ -21,6 +22,7 @@ int ggiBltSetBobFlags(ggiBlt_source_t bob, enum ggiBlt_bob_flags flags);
 
 int ggiBltGetBobFlags(ggiBlt_source_t bob, enum ggiBlt_bob_flags *flags);
 .fi
+
 .SH DESCRIPTION
 \fBggiBltSetBobFlags\fR and \fBggiBltGetBobFlags\fR set and read,
 respectively, the current special flags of a BOB.  Presently the only

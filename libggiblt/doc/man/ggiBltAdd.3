@@ -1,8 +1,9 @@
-.TH "ggiBltAdd" 3 GGI
+.TH "ggiBltAdd" 3 "2003-08-11" "libggiblt-current" GGI
 .SH NAME
 \fBggiBltAdd\fR : Add a request for a blit and BOBs to a LibGAlloc request list
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/blt.h>
 
 int ggiBltAdd(ggiGA_resource_list *reqlist,
@@ -11,6 +12,7 @@ int ggiBltAdd(ggiGA_resource_list *reqlist,
               int numresources,
               ggiGA_resource_handle **handles);
 .fi
+
 .SH DESCRIPTION
 The \fBggiBltAdd\fR functions are LibGGIBlt's interface to LibGAlloc.
 Currently support for these functions is sporadic; it will be
