@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.8 2004/10/27 10:10:24 pekberg Exp $
+/* $Id$
 ******************************************************************************
 
    LibGGIMisc extension API header file.
@@ -75,7 +75,7 @@ const char *ggiMiscGetConfDir(void)
 static int dummyfunc(void)
 {
 	GGIDPRINT("LibGGIMisc: dummyfunc() of LibGGIMisc called\n");
-	return -1;
+	return GGI_ENOFUNC;
 }	/* dummyfunc */
 
 
@@ -175,7 +175,7 @@ int ggiMiscExit(void)
 {
 	int rc;
     
-	if (!_ggiMiscLibIsUp) return -1;
+	if (!_ggiMiscLibIsUp) return GGI_ENOTALLOC;
 
 	if (_ggiMiscLibIsUp > 1) {
 		/* Exit only at last call */
