@@ -163,6 +163,8 @@ static void copybox(ggi_visual_t vis, ggiBuf_t a)
 		count += i;
 	}
 
+#undef RUNTIME
+
   copybox_end:
 	printf("CopyBox(): %d boxes\n", count);
 
@@ -294,14 +296,13 @@ static void do_a8_demo(ggi_visual_t vis)
 	drawcolumn(BUF_BLEND_TOP);		i++;
 	drawcolumn(BUF_BLEND_BOTTOM);		i++;
 
+
+	copybox(vis, a);
+
 	/* Wait for any keypress. 
 	 * This is a blocking call which returns a 16 bit wide unicode
 	 * character
 	 */
-	(void) ggiGetc(vis);
-
-	copybox(vis, a);
-
 	(void) ggiGetc(vis);
 
 }	/* do_a8_demo */
