@@ -201,8 +201,8 @@ int GGIMISC_Fbdev_WaitRayPos(ggi_visual * vis, sint32 * x, sint32 * y)
 		res = ioctl(LIBGGI_FD(vis), FBIOGET_VBLANK, &raypos);
 		if (res)
 			return (GGI_EUNKNOWN);
-		if (((*x == GGI_RP_DONTCARE) || (*x < raypos.hcount)) &&
-		    ((*y == GGI_RP_DONTCARE) || (*y < raypos.vcount)))
+		if (((*x == GGI_RP_DONTCARE) || (*x < (signed)raypos.hcount)) &&
+		    ((*y == GGI_RP_DONTCARE) || (*y < (signed)raypos.vcount)))
 			return (0);
 	}
 }
