@@ -225,8 +225,11 @@ int ggiOvlDetach(ggi_visual_t vis)
 
 	printf("LibOVL: ovlDetach(%p) called\n", vis);
 
-	rc = ggiExtensionDetach(vis, _ovlID);
-	if (rc != 0) return rc;
+	if (LIBGGI_EXTAC(vis, _ovlID) > 1) {
+		rc = ggiExtensionDetach(vis, _ovlID);
+		LIB_ASSERT(rc != 0);
+		return rc;
+	}	/* if */
 
 
 	rc = ggiGAGet(vis, &list);
@@ -258,10 +261,18 @@ int ggiOvlDetach(ggi_visual_t vis)
 	rc = ggiGAEmptyList(&list);
 	LIB_ASSERT(rc == GALLOC_OK);
 
-	if (LIBGGI_OVLEXT(vis)->priv != NULL) free (LIBGGI_OVLEXT(vis)->priv);
+
+#warning TODO Fix segfault here due to missing query to libggi for times of attaches...
+
+	if (LIBGGI_OVLEXT(vis)->priv != NULL) {
+		free (LIBGGI_OVLEXT(vis)->priv);
+	}	/* if */
+
 	free (LIBGGI_OVLEXT(vis));
 
-	rc = ggiGADetach(vis);
+	ggiGADetach(vis);
+
+	rc = ggiExtensionDetach(vis, _ovlID);
 	LIB_ASSERT(rc == 0);
 
 	return rc;
