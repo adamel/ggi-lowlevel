@@ -1,12 +1,14 @@
-.TH "ggiWaitRayPos" 3 GGI
+.TH "ggiWaitRayPos" 3 "2003-04-01" "libggimisc-current" GGI
 .SH NAME
 \fBggiWaitRayPos\fR : Wait for the raster to reach a point
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/misc.h>
 
 int ggiWaitRayPos(ggi_visual_t src, sint32* x, sint32* y);
 .fi
+
 .SH DESCRIPTION
 \fBggiWaitRayPos\fR will wait, as best supported by the target, until the
 raster reaches a certain point on the screen.  Actual integer

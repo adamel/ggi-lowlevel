@@ -1,12 +1,14 @@
-.TH "ggiGetRayPos" 3 GGI
+.TH "ggiGetRayPos" 3 "2003-04-01" "libggimisc-current" GGI
 .SH NAME
 \fBggiGetRayPos\fR : Find out where the raster beam is
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/misc.h>
 
 int ggiGetRayPos(ggi_visual_t vis, sint32* x, sint32* y);
 .fi
+
 .SH DESCRIPTION
 Though currently only implemented via matroxfb, this function will
 retrieve the current position of the raster beam on a display that

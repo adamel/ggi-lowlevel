@@ -1,3 +1,8 @@
-man_MANS = libggimisc.7 ggiWaitRayPos.3 ggiGetRayPos.3 ggiSetSplitline.3 
+man_MANS = \
+ ggiGetRayPos.3	\
+ ggiSetSplitline.3	\
+ ggiWaitRayPos.3	\
+ libggimisc.7	
+
 
 EXTRA_DIST = $(man_MANS)
