@@ -1,4 +1,4 @@
-AM_CFLAGS = -DBUILDING_LIBBLT -DDEBUG_NAMESPACE='"libggiblt"'
+AM_CPPFLAGS = -DBUILDING_LIBBLT -DDEBUG_NAMESPACE='"libggiblt"'
 INCLUDES  = -I$(top_srcdir)/include $(extra_includes)
 libggiblt_la_LIBADD = -lggi -lgg -lggigalloc -lmmutil
 

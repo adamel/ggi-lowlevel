@@ -1,4 +1,4 @@
-AM_CFLAGS = -DDEBUG_NAMESPACE='"libggiblt:display:X"'
+AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libggiblt.display.X"'
 INCLUDES = -I$(top_srcdir)/include $(extra_includes) $(X_CFLAGS)
 X_blt_la_LIBADD = $(top_builddir)/blt/libggiblt.la \
 	$(X_LIBS) -lX11 -lXext $(X_EXTRA_LIBS)

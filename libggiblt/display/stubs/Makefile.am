@@ -1,4 +1,4 @@
-AM_CFLAGS = -DDEBUG_NAMESPACE='"libggiblt:display:stubs"'
+AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libggiblt.display.stubs"'
 INCLUDES = -I$(top_srcdir)/include $(extra_includes)
 stubs_blt_la_LIBADD = $(top_builddir)/blt/libggiblt.la -lggi -lggigalloc
 stubs_blt_la_LDFLAGS = $(extra_libraries) -module -no-undefined -avoid-version \
