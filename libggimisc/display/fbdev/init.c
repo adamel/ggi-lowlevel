@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.4 2004/09/19 08:05:06 cegger Exp $
+/* $Id: init.c,v 1.5 2004/09/22 17:24:21 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "fbdev" target -- Initialization.
@@ -43,9 +43,11 @@
 static int GGIopen(ggi_visual * vis, struct ggi_dlhandle *dlh,
 		   const char *args, void *argptr, uint32 * dlret)
 {
+#if 0
 	GGIDPRINT
 	    ("LibGgiMisc: GGIopen(%p, %p, %s, %p, %p) called for Fbdev_GgiMisc sublib\n",
 	     vis, dlh, args ? args : "(NULL)", argptr, dlret);
+#endif
 
 	/*-* Initialize target-private data structure */
 

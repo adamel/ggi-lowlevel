@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.7 2004/09/18 11:50:01 cegger Exp $
+/* $Id: init.c,v 1.8 2004/10/27 10:10:24 pekberg Exp $
 ******************************************************************************
 
    LibGGIMisc extension API header file.
@@ -74,7 +74,9 @@ const char *ggiMiscGetConfDir(void)
    We use this to reset the function pointers */
 static int dummyfunc(void)
 {
+#if 0
 	GGIDPRINT("LibGGIMisc: dummyfunc() of LibGGIMisc called\n");
+#endif
 	return -1;
 }	/* dummyfunc */
 
@@ -91,8 +93,10 @@ static void clearfuncs(ggiMiscpriv *priv)
 /* This function is called by LibGGI when the API-list changes */
 static int changed(ggi_visual_t vis, int whatchanged)
 {
+#if 0
 	GGIDPRINT("LibGGIMisc: changed(%p, 0x%x) of LibGGIMisc called\n",
 	       vis, whatchanged);
+#endif
 
 	switch (whatchanged) {
 	case GGI_CHG_APILIST:
@@ -197,9 +201,9 @@ int ggiMiscExit(void)
 int ggiMiscAttach(ggi_visual_t vis)
 {
 	int rc;
-
+#if 0
 	GGIDPRINT("LibGGIMisc: ggiMiscAttach(%p) called\n", vis);
-
+#endif
 	rc = ggiExtensionAttach(vis, _ggiMiscID);
 	if (rc == 0) {
 		/* We are actually creating the primary instance. */
@@ -220,8 +224,9 @@ int ggiMiscAttach(ggi_visual_t vis)
  */
 int ggiMiscDetach(ggi_visual_t vis)
 {
+#if 0
 	GGIDPRINT("LibGGIMisc: ggiMiscDetach(%p) called\n", vis);
-
+#endif
 	return ggiExtensionDetach(vis, _ggiMiscID);
 }	/* ggiMiscDetach */
 

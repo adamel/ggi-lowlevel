@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
+/* $Id: funcs.c,v 1.2 2004/09/18 11:55:34 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "X" target -- API functions.
@@ -64,9 +64,9 @@ int GGIMISC_X_GetRayPos(ggi_visual *vis, sint32 *x, sint32 *y)
 int GGIMISC_X_SetSplitline(ggi_visual *vis, int y)
 {
         ggi_x_priv *priv;
-
+#if 0
 	GGIDPRINT("X setting splitline %d !\n", y);
-
+#endif
 	if (y < 0 || y > LIBGGI_MODE(vis)->visible.y) return -1;
 
 	priv = LIBGGI_PRIVATE(vis);
