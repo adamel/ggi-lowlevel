@@ -1,4 +1,4 @@
-.TH "ggiBltPutBatchop" 3 "2003-08-11" "libggiblt-current" GGI
+.TH "ggiBltPutBatchop" 3 "2004-06-05" "libggiblt-current" GGI
 .SH NAME
 \fBggiBltPutBatchop\fR, \fBggiBltPutBlit\fR, \fBggiBltPutReverseBlit\fR, \fBggiBltPutStretchBlit\fR, \fBggiBltPutZBlit\fR, \fBggiBltPutABlit\fR, \fBggiBltAlterBobIdx\fR, \fBggiBltAlterCoord\fR, \fBggiBltAlterBox\fR, \fBggiBltAlterStretchBox\fR, \fBggiBltAlterZ\fR, \fBggiBltAlterA\fR : Load or alter precompiled commands in a blit
 .SH SYNOPSIS
@@ -47,23 +47,23 @@ user-defined batchops have not been specified yet.
 
 The rest of the \fBggiBltPut*\fR functions share some common parameters
 and behaviors: all the commands load a request for a single blitting
-operation into the blit designated by the parameter \fBblt\fR.  The
+operation into the blit designated by the parameter \fIblt\fR.  The
 operation is loaded at the row index of the blit, as set by
 ggiBltSetIdx, and after the operation is added, the row index is
 incremented automatically.  Properties such as the texture index,
 color key values, and raster operation are copied from the BOB (or
-other type of LibBlt source) designated by the parameter \fBsource\fR.
+other type of LibBlt source) designated by the parameter \fIsource\fR.
 Use of the word "copied" in the last sentence is important, as
 subsequently changing these values in the BOB will not change the
 values stored in the precompiled command.
 
-Except where otherwise noted, the parameters \fBx\fR and \fBy\fR refer
+Except where otherwise noted, the parameters \fIx\fR and \fIy\fR refer
 to a coordinate on the main visual represented (as standard in GGI
 extensions) as an offset from the top left corner of the visual to
 which the blit belongs, designating the top left corner of the
 affected area on the visual, and are in the coordinate base units last
-set with \fBggiBltSetCoordbase\fR.  Contrarily, parameters \fBw\fR and
-\fBh\fR represent the dimensions of the rendered object in the units of
+set with \fBggiBltSetCoordbase\fR.  Contrarily, parameters \fIw\fR and
+\fIh\fR represent the dimensions of the rendered object in the units of
 the pixels or values as stored in the BOB's managed area, and will
 correspond to pixels on the main visual.
 
@@ -74,32 +74,32 @@ from the framebuffer rather than pushing data to the framebuffer.
 
 \fBggiBltPutStretchBlit\fR fills the row with a command that performs an
 interpolated stretching or shrinking operation.  The parameters
-\fBsw\fR and \fBsh\fR work the same as the parameters \fBw\fR and \fBh\fR
+\fIsw\fR and \fIsh\fR work the same as the parameters \fIw\fR and \fIh\fR
 do in the other functions, but do not affect the size of the rendered
-area on the visual.  The parameters \fBdw\fR and \fBdh\fR designate the
+area on the visual.  The parameters \fIdw\fR and \fIdh\fR designate the
 size of the rendered area on the visual, and are in the coordinate
 base last set with \fBggiBltSetCoordbase\fR.
 
 The function \fBggiBltPutZBlit\fR fills the row with a command that will
 perform Z-clipping on a visual which has been clad via the LibBuf
-function \fBggiBufCladVis\fR.  The source Z depth is interpolated linearly
-along both axis between the value \fBztl\fR, which represents the Z
-depth at the top left corner of the affected area, and \fBzbr\fR, which
+function \fBggiBufCladVis(3)\fR.  The source Z depth is interpolated linearly
+along both axis between the value \fIztl\fR, which represents the Z
+depth at the top left corner of the affected area, and \fIzbr\fR, which
 represents the Z depth at the bottom right corner of the affected
 area.
 
 The function \fBggiBltPutABlit\fR fills the row with a command that will
 perform A blending on a visual which has been clad via the LibBuf
-function \fBggiBufCladVis\fR.  The source alpha blend factor is
-interpolated linearly along both axis between the value \fBatl\fR,
+function \fBggiBufCladVis(3)\fR.  The source alpha blend factor is
+interpolated linearly along both axis between the value \fIatl\fR,
 which represents the alpha at the top left corner of the affected
-area, and \fBabr\fR, which represents the alpha blend factor at the
+area, and \fIabr\fR, which represents the alpha blend factor at the
 bottom right corner of the affected area.
 
 The \fBggiBltAlter*\fR allow the coordinates, sizes, texture indexes,
 Z-depths, and alpha blend factors placed into a precompiled commands
-in the blit designated by \fBblt\fR to be altered en-mass in a number
-of consecutive rows (designated by the parameter \fBnumrows\fR).  If
+in the blit designated by \fIblt\fR to be altered en-mass in a number
+of consecutive rows (designated by the parameter \fInumrows\fR).  If
 the values being altered are not pertinant to a given row (e.g.
 ggiBltAlterA is attempts to alter a row which does not contain a
 command that performs alpha blending) they are silently ignored for
@@ -109,25 +109,25 @@ that row.
 the precompiled command contained in each specified row by the BOB or
 other LibBlt source which was originally used to create the command,
 changing the indexes to the values stored in the array designated by
-the parameter \fBbobidx\fR.
+the parameter \fIbobidx\fR.
 
 \fBggiBltAlterCoord\fR alters the x,y coordinates of the top left corner
 of the affected area on the visual.  x coordinates are loaded from the
-array designated by the parameter \fBx\fR, and y coordinates are loaded
-from the array designated by the parameter \fBy\fR.  The values loaded
+array designated by the parameter \fIx\fR, and y coordinates are loaded
+from the array designated by the parameter \fIy\fR.  The values loaded
 are interperated as described above, which means that they use
 coordinate base units as set via the most recent call to
 \fBggiBltSetCoordBase\fR, not the coordinate base units which were in
 effect when the precompiled command was originally added to the row.
 
 \fBggiBltAlterBox\fR functions the same as \fBggiBltAlterCoord\fR, with the
-additional parameters \fBw\fR and \fBh\fR, which designate arrays from
+additional parameters \fIw\fR and \fIh\fR, which designate arrays from
 which to load new values for the width and height of the texture to be
 copied, as described above.
 
 \fBggiBltAlterStretchBox\fR functions the same as \fBggiBltAlterBox\fR, except
-that the parameters \fBsw\fR and \fBsh\fR take the place of \fBx\fR and
-\fBy\fR, and with the additional parameters \fBdw\fR and \fBdh\fR, which
+that the parameters \fIsw\fR and \fIsh\fR take the place of \fIx\fR and
+\fIy\fR, and with the additional parameters \fIdw\fR and \fIdh\fR, which
 designate arrays from which to load new values for the width and
 height of the affected area on the visual, using the coordinate base
 units as set via the most recent call to \fBggiBltSetCoordBase\fR, not the
@@ -136,13 +136,13 @@ command was originally added to the row.
 
 The function \fBggiBltAlterA\fR alters top left and bottom right source Z
 depths originally created by \fBggiBltPutZBlit\fR, using the values stored
-in the arrays designated by the parameters \fBatl\fR and \fBabr\fR,
+in the arrays designated by the parameters \fIatl\fR and \fIabr\fR,
 respectively.
 
 The function \fBggiBltAlterA\fR alters top left and bottom right source
 alpha values originally created by \fBggiBltPutABlit\fR, using the values
-stored in the arrays designated by the parameters \fBztl\fR and
-\fBzbr\fR, respectively.
+stored in the arrays designated by the parameters \fIztl\fR and
+\fIzbr\fR, respectively.
 .SH RETURN VALUE
 All functions return \fB0\fR (GGI_OK) for OK or a negative value on
 failure.

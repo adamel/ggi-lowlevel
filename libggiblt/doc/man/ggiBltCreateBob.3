@@ -1,4 +1,4 @@
-.TH "ggiBltCreateBob" 3 "2003-08-11" "libggiblt-current" GGI
+.TH "ggiBltCreateBob" 3 "2004-06-05" "libggiblt-current" GGI
 .SH NAME
 \fBggiBltCreateBob\fR, \fBggiBltReuseBob\fR, \fBggiBltDestroyBob\fR : Allocate and activate a blit source on-the-fly
 .SH SYNOPSIS
@@ -18,34 +18,34 @@ int ggiBltDestroyBob(ggiBlt_source_t *blt);
 .SH DESCRIPTION
 \fBggiBltCreateBob\fR allocates and creates a pixel data buffer, also
 known as a \fIBOB\fR, for use as a source in blitting operations.  The
-parameter \fBforthis\fR designates a blit for which the \fIBOB\fR is to be
+parameter \fIforthis\fR designates a blit for which the \fIBOB\fR is to be
 created.
 
-The parameter \fBstype\fR designates the type of storage which the blit
-will use to store the pixel data, for example, \fBGA_STORAGE_SWAP\fR
-will get normal system memory, and \fBGA_STORAGE_TRANSFER |
-GA_STORAGE_RAM\fR will get AGP RAM, DMA-capable RAM, or an otherwise
+The parameter \fIstype\fR designates the type of storage which the blit
+will use to store the pixel data, for example, \fB'GA_STORAGE_SWAP'\fR
+will get normal system memory, and \fB'GA_STORAGE_TRANSFER |
+GA_STORAGE_RAM'\fR will get AGP RAM, DMA-capable RAM, or an otherwise
 shared application/target-driver area, and thus will transfer the data
 it contains to the target in the most efficient manner possible.
-\fBGA_STORAGE_DONTCARE\fR will pick the most preferred available storage
+\fB'GA_STORAGE_DONTCARE'\fR will pick the most preferred available storage
 type for the pixel data.  See the storage type definitions in the
 LibGAlloc documentation for a full list of values and their meanings
 for this field.
 
-The parameters \fBw\fR and \fBh\fR specify the width and height in
-pixels of the BOB data.  The parameter \fBqty\fR, if set > 1, requests
+The parameters \fIw\fR and \fIh\fR specify the width and height in
+pixels of the BOB data.  The parameter \fIqty\fR, if set > 1, requests
 multiple identical data areas be created, which can then be selected
-via the function \fBggiBltSetSourceIdx\fR, and thus managed by the same
-\fBggiBlt_source_t\fR object.  The parameter \fBgt\fR chooses the bit-depth
+via the function \fBggiBltSetSourceIdx(3)\fR, and thus managed by the same
+\fBggiBlt_source_t\fR object.  The parameter \fIgt\fR chooses the bit-depth
 and color scheme of the BOB as per a normal ggi_graphtype.
 
 \fBggiBltReUseBob\fR checks to see if a BOB may be used with a blit for
-which it was not originally created.  The parameter \fBforthis\fR
+which it was not originally created.  The parameter \fIforthis\fR
 designates an additional blit for which the BOB should be approved for
 use.
 
 \fBggiBltDestroyBob\fR releases all resources related to the given BOB and
-sets the proferred handle to \fBNULL\fR.
+sets the proferred handle to \fB'NULL'\fR.
 .SH RETURN VALUE
 \fBggiBltCreateBob\fR will return a \fBggiBlt_source_t\fR if the blit was 
 successfully allocated and activated, with the \fBsrc1\fR pointer inside the 

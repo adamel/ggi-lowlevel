@@ -1,4 +1,4 @@
-.TH "ggiBltTie" 3 "2003-08-11" "libggiblt-current" GGI
+.TH "ggiBltTie" 3 "2004-06-05" "libggiblt-current" GGI
 .SH NAME
 \fBggiBltTie\fR, \fBggiBltUnTie\fR, \fBggiBltTieBob\fR, \fBggiBltUnTieBob\fR : (Un)wrap an approved LibGAlloc resource handle in blit or bob object
 .SH SYNOPSIS
@@ -18,23 +18,23 @@ int ggiBltUntieBob(ggiBlt_source_t *bob);
 
 .SH DESCRIPTION
 \fBggiBltTie\fR creates a \fBggiBlt_t\fR object from a set of approved
-LibGAlloc resource handles, passed via the parameter \fBhandles\fR in
-array form.  The parameter \fBnumhandles\fR designates the number of
+LibGAlloc resource handles, passed via the parameter \fIhandles\fR in
+array form.  The parameter \fInumhandles\fR designates the number of
 handles in the array.
 
 \fBggiBltUnTie\fR destroys a \fBggiBlt_t\fR object, but does not release
 resources allocated via LibGAlloc.  To entirely release all resources,
-use the function \fBggiBltDestroy\fR.
+use the function \fBggiBltDestroy(3)\fR.
 
 \fBggiBltTieBob\fR creates a \fBggiBlt_source_t\fR object from a set of
 approved LibGAlloc resource handles, passed via the parameters
-\fBcarb\fR and \fBtank\fR.  The structure returned contains a private
+\fIcarb\fR and \fItank\fR.  The structure returned contains a private
 LibGGIBlt structure stored in the \fBsrc1\fR member, which must not be
 altered.
 
 \fBggiBltUnTieBob\fR destroys a \fBggiBlt_source_t\fR object, but does not
 release resources allocated via LibGAlloc.  To entirely release all
-resources, use the function \fBggiBltDestroyBob\fR.
+resources, use the function \fBggiBltDestroyBob(3)\fR.
 .SH RETURN VALUE
 \fBggiBltTie\fR returns a newly allocated ggiBlt_t object.
 
@@ -46,6 +46,6 @@ must not be altered.
 
 Functions \fBggiBltUntie\fR and \fBggiBltUntieBob\fR return \fB0\fR (GGI_OK) if
 successful, or a negative error code on failure, and set the proferred
-handle to \fBNULL\fR.
+handle to \fB'NULL'\fR.
 .SH SEE ALSO
 \fBggiBltCreate(3)\fR, \fBggiBltCreateBob(3)\fR, \fBggiBltAdd(3)\fR
