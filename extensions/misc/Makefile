@@ -1,4 +1,4 @@
-# $Id: Makefile,v 1.2 1998/06/23 18:40:41 marcus Exp $
+# $Id: Makefile,v 1.3 1998/07/01 00:44:59 becka Exp $
 # -----------------------------------------------------------------------------
 #
 #	Copyright (C) 1997 by The GGI Project
@@ -37,14 +37,6 @@ include $(CONFLEVEL)/rules/defs
 
 MFLAGS += GGILIBS=$(GGILIBS)
 
-# make config the default target if no configuration file exists
-
-ifeq ($(LIBGGI_TOPLEVEL)/.config,$(wildcard $(LIBGGI_TOPLEVEL)/.config))
-include $(LIBGGI_TOPLEVEL)/.config
-else
-default-target: config
-endif
-
 include $(LIBGGI_TOPLEVEL)/Makerules
 
 ifeq ($(OS),OSF1)
@@ -64,28 +56,14 @@ else
 endif
 
 libggimisc.conf:: templates/libggimisc.conf.templ
-	cat templates/libggi.conf.templ | sed -e "s|CONFDIR|$(CONFDIR)|g" -e "s|GGIDIR|$(PREFIX)/lib/ggi|g" -e "s|DLLEXT|$(DLLEXT)|g" > libggimisc.conf             
+	cat templates/libggimisc.conf.templ | sed -e "s|CONFDIR|$(CONFDIR)|g" -e "s|GGIDIR|$(PREFIX)/lib/ggi|g" -e "s|DLLEXT|$(DLLEXT)|g" > libggimisc.conf
 
 install:: libggimisc.conf
 	$(MKDIR) $(INST_CONFIG)
 	$(MKDIR) $(INST_LIB)
-	$(MKDIR) $(INST_INCLUDE)
 	$(MKDIR) $(INST_INCLUDE)/ext
-ifeq ($(OS),IRIX)
-	install -F $(INST_LIB) $(SHLIBGGI)
+	$(INSTALL) libggimisc.conf $(INST_CONFIG)
+	$(INSTALL) $(SHLIBGGI) $(INST_LIB)
 	ln -sf $(SHLIBGGI)  $(INST_LIB)/$(SONAME)
 	ln -sf $(SONAME) $(INST_LIB)/libggimisc.$(DLLEXT)
-	cp -f misc.h $(INST_INCLUDE)/ext
-	chmod 644 $(INST_INCLUDE)/ext/misc.h
-	ln -sf $(INST_LIB)/ggi /usr/lib$(_IRIX_ARCH)/ggi
-	ln -sf $(INST_LIB)/libggimisc.$(DLLEXT) /usr/lib$(_IRIX_ARCH)/libggimisc.$(DLLEXT)
-	ln -sf $(INST_LIB)/libggimisc.$(DLLEXT).$(SOMAJOR) /usr/lib$(_IRIX_ARCH)/libggimisc.$(DLLEXT).$(SOMAJOR)
-	ln -sf $(INST_LIB)/libggimisc.$(DLLEXT).$(SOMAJOR).$(SOMINOR) /usr/lib$(_IRIX_ARCH)/libggimisc.$(DLLEXT).$(SOMAJOR).$(SOMINOR)
-else
-	install libggimisc.conf $(INST_CONFIG)
-	install $(SHLIBGGI) $(INST_LIB)
-	ln -sf $(SHLIBGGI)  $(INST_LIB)/$(SONAME)
-	ln -sf $(SONAME) $(INST_LIB)/libggimisc.$(DLLEXT)
-	install -m 0644 misc.h $(INST_INCLUDE)/ext/
-endif
-
+	$(INSTALL) -m 0644 misc.h $(INST_INCLUDE)/ext
