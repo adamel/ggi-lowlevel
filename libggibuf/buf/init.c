@@ -215,7 +215,7 @@ int ggiBufAttach(ggi_visual_t vis, ggiGA_resource_list *reqlist)
 		/* We are actually creating the primary instance. */
 		memset(LIBGGI_BUFEXT(vis), 0, sizeof(bufpriv));
 		LIBGGI_BUFEXT(vis)->priv = NULL;
-	
+
 		/*-* Apply initial values */
 		LIBGGI_BUFEXT(vis)->is_clad = 0;
 		LIBGGI_BUFEXT(vis)->old_opdraw = NULL;

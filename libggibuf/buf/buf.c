@@ -261,9 +261,9 @@ ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis,
 	if (rc != GALLOC_OK) goto err1;
 
 	/* Get the handle of the filled-out resource. */
-        res_h = ggiGAHandle(reslist, reqlist, req_h);
-        LIB_ASSERT(res_h != NULL);
-        if (res_h == NULL) goto err1;
+	res_h = ggiGAHandle(reslist, reqlist, req_h);
+	LIB_ASSERT(res_h != NULL);
+	if (res_h == NULL) goto err1;
 	
 	LIB_ASSERT(ggiGAFindCompoundHead(reslist, res_h) != NULL);
 	LIB_ASSERT(_ggiBufFindRendererCarb(ggiGAFindCompoundHead(reslist, res_h)) != NULL);
