@@ -295,12 +295,14 @@ ggiGA_resource_handle ggiOvlGetMotorHandle(ggiOvl_t ovl)
 	return ovl->res_handle_motor;
 }	/* ggiOvlGetMotorHandle */
 
+
 ggiGA_resource_handle ggiOvlGetTankHandle(ggiOvl_t ovl)
 {
 	if (ovl == NULL) return NULL;
 
 	return ovl->res_handle_tank;
 }	/* ggiOvlGetTankHandle */
+
 
 ggiGA_resource_handle ggiOvlGetCarbHandle(ggiOvl_t ovl)
 {
@@ -330,10 +332,12 @@ int ggiOvlSetCoordBase(ggiOvl_t ovl, unsigned int val)
 int ggiOvlSetPos(ggiOvl_t ovl, long x, long y)
 {
 	struct ggiGA_resource_props *motor_props = NULL;
+
 	LIB_ASSERT(ovl != NULL);
 	LIB_ASSERT(ovl->res_handle_motor != NULL);
 
 	motor_props = ggiGAGetProperties(ovl->res_handle_motor);
+
 
 #warning convert x and y to the unit set in ovl->cb
 #warning snap x and y down to nearest snap grid.
@@ -343,12 +347,13 @@ int ggiOvlSetPos(ggiOvl_t ovl, long x, long y)
 	motor_props->sub.motor.grid_start.y = y;
 
 	return GALLOC_EFAILED;
-}	/* ggiOvlSetPos */  
+}	/* ggiOvlSetPos */
 
  
 int ggiOvlSetSize(ggiOvl_t ovl, long w, long h)
 {
 	struct ggiGA_resource_props *motor_props = NULL;
+
 	LIB_ASSERT(ovl != NULL);
 	LIB_ASSERT(ovl->res_handle_motor != NULL);
 
@@ -367,13 +372,20 @@ int ggiOvlSetSize(ggiOvl_t ovl, long w, long h)
 
 int ggiOvlScale(ggiOvl_t ovl, long x, long y)
 {
+	int rc;
+	long w, h;
+
+	rc = ggiOvlGetSize(ovl, &w, &h);
+	LIB_ASSERT(rc != GALLOC_OK);
+	if (rc != GALLOC_OK) goto exit;
 
 #warning perform scaling here
-#warning use ggiOvlSetSize() for setting the new size
 
-	/* not implemented yet */
+	rc = ggiOvlSetSize(ovl, w, h);
+	LIB_ASSERT(rc != GALLOC_OK);
 
-	return GALLOC_EFAILED;
+exit:
+	return rc;
 }	/* ggiOvlScale */
 
 
