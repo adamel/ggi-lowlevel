@@ -87,19 +87,33 @@ static void copybox(ggi_visual_t vis, ggiBuf_t a)
 	int i;
 	int sx_5, sy_5;
 	int count;
-
-	ggiBufSetGCForeground(a, 128);
-	ggiBufSetGCBackground(a, 64);
+	ggi_flags saveflags;
 
 	sx_5 = mode.visible.x / 5;
 	sy_5 = mode.visible.y / 5;
 
-	ggiBufSetGCFlags(a, BUF_BLEND_OVER | BUF_BLEND_POSTDIV);
+	/* Turn on synchronous mode to make drawing visible
+	 * An alternative would be calling ggiFlush() after each
+	 * ggiCopyBox() call.
+	 */
+	saveflags = ggiGetFlags(vis);
+	ggiRemoveFlags(vis, GGIFLAG_ASYNC);
+
+	ggiBufSetGCForeground(a, 192);
+	ggiBufSetGCBackground(a, 96);
+#if 0	/* Leaving the current alpha buffer untouched gives interesting effects */
+	ggiBufClearBuffer(a);
+#endif
+	ggiBufSetGCFlags(a, BUF_PUTGET | BUF_BLEND_OVER);
+
+#define RUNTIME	30
 
 	count = 0;
 	TestStart();
-	while (TestTime() < 4) {
-		for (i=0; (i < sy_5) && (TestTime() < 4); i++) {
+	while (TestTime() < RUNTIME) {
+		ggiBufSetGCForeground(a, 192);
+		ggiBufSetGCBackground(a, 96);
+		for (i=0; (i < sy_5) && (TestTime() < RUNTIME); i++) {
 			ggiCopyBox(vis, /* from */ sx_5*2, sy_5*2, sx_5*2, sy_5*2,
 					/* to */ sx_5*2, sy_5*2 - 1);
 			if (ggiKbhit(vis)) {
@@ -108,9 +122,11 @@ static void copybox(ggi_visual_t vis, ggiBuf_t a)
 			}
 		}
 		count += i;
-		if (TestTime() >= 4) break;
+		if (TestTime() >= RUNTIME) break;
 
-		for (i=0; (i < sx_5) && (TestTime() < 4); i++) {
+		ggiBufSetGCForeground(a, 128);
+		ggiBufSetGCBackground(a, 64);
+		for (i=0; (i < sx_5) && (TestTime() < RUNTIME); i++) {
 			ggiCopyBox(vis, /* from */ sx_5, sy_5, sx_5*2, sy_5*2,
 					/* to */ sx_5 - 1, sy_5);
 			if (ggiKbhit(vis)) {
@@ -119,9 +135,11 @@ static void copybox(ggi_visual_t vis, ggiBuf_t a)
 			}
 		}
 		count += i;
-		if (TestTime() >= 4) break;
+		if (TestTime() >= RUNTIME) break;
 
-		for (i=0; (i < sx_5) && (TestTime() < 4); i++) {
+		ggiBufSetGCForeground(a, 0);
+		ggiBufSetGCBackground(a, 128);
+		for (i=0; (i < sx_5) && (TestTime() < RUNTIME); i++) {
 			ggiCopyBox(vis, /* from */ 10, sy_5*2, sx_5*2, sy_5*2,
 					/* to */ 11, sy_5*2);
 			if (ggiKbhit(vis)) {
@@ -130,9 +148,11 @@ static void copybox(ggi_visual_t vis, ggiBuf_t a)
 			}
 		}
 		count += i;
-		if (TestTime() >= 4) break;
+		if (TestTime() >= RUNTIME) break;
 
-		for (i=0; (i < sy_5) && (TestTime() < 4); i++) {
+		ggiBufSetGCForeground(a, 255);
+		ggiBufSetGCBackground(a, 0);
+		for (i=0; (i < sy_5) && (TestTime() < RUNTIME); i++) {
 			ggiCopyBox(vis, /* from */ sx_5, 0, sx_5*2, sy_5*2,
 					/* to */ sx_5, 1);
 			if (ggiKbhit(vis)) {
@@ -145,6 +165,9 @@ static void copybox(ggi_visual_t vis, ggiBuf_t a)
 
   copybox_end:
 	printf("CopyBox(): %d boxes\n", count);
+
+	/* Restore flags */
+	ggiSetFlags(vis, saveflags);
 
 	return;
 }	/* copybox */
