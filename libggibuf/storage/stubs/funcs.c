@@ -1,10 +1,9 @@
-/* $Id: funcs.c,v 1.2 2001/09/20 12:37:16 cegger Exp $
+/* $Id: funcs.c,v 1.3 2001/09/21 06:25:42 skids Exp $
 ******************************************************************************
 
-   Raw buffer storage access default implementation.
+   Raw storage area access default (direct memory access) implementation.
 
-   Copyright (C) 1997 Jason McMullan [jmcc@ggi-project.org]
-   Copyright (C) 1995 Andreas Beck [becka@ggi-project.org]
+   Copyright(C) 2001 Brian S. Julin [bri@tull.umassp.edu]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -28,10 +27,10 @@
 
 #include "storage-stubs-lib.h"
 
-int Buf_storage_stubs_BufBuf2Mem(ggiBuf_t src, size_t xoffset,
-				 size_t yoffset, size_t stride,
-				 void *membuf, size_t memstride,
-				 size_t linewidth, size_t numlines)
+int storage_stubs_storage2mem(ggi_ll_storage_t src, size_t xoffset,
+			      size_t yoffset, size_t stride,
+			      void *membuf, size_t memstride,
+			      size_t linewidth, size_t numlines)
 {
 	if (stride == 0) stride = src->stride;
 
@@ -45,6 +44,8 @@ int Buf_storage_stubs_BufBuf2Mem(ggiBuf_t src, size_t xoffset,
 	xoffset *= src->depth >> 3;
 	stride  *= src->depth >> 3;
 	linewidth  *= src->depth >> 3;
+
+	/* For now we play things safe and flush the visual. */
 	if (src->vis != NULL) ggiFlush(src->vis);
 
 	while (numlines--) {
@@ -53,14 +54,14 @@ int Buf_storage_stubs_BufBuf2Mem(ggiBuf_t src, size_t xoffset,
 		membuf  += memstride;
 	}	/* while */
 
-	return BUF_ACCESSFUNC_UNNEEDED;
-}	/* Buf_storage_stubs_BufBuf2Mem */
+	return GGI_ACCESSFUNC_UNNEEDED;
+}	/* storage_stubs_storage2mem */
 
 
-int Buf_storage_stubs_BufMem2Buf(ggiBuf_t dest, size_t xoffset,
-				 size_t yoffset, size_t stride,
-				 void *membuf, size_t memstride,
-				 size_t linewidth, size_t numlines)
+int storage_stubs_mem2storage(ggi_ll_storage_t dest, size_t xoffset,
+			      size_t yoffset, size_t stride,
+			      void *membuf, size_t memstride,
+			      size_t linewidth, size_t numlines)
 {
 	if (stride == 0) stride = dest->stride;
 	xoffset += yoffset * stride;
@@ -73,6 +74,8 @@ int Buf_storage_stubs_BufMem2Buf(ggiBuf_t dest, size_t xoffset,
 	xoffset *= dest->depth >> 3;
 	stride  *= dest->depth >> 3;
 	linewidth  *= dest->depth >> 3;
+
+	/* For now we play things safe and flush the visual. */
 	if (dest->vis != NULL) ggiFlush(dest->vis);
 
 	while (numlines--) {
@@ -81,15 +84,17 @@ int Buf_storage_stubs_BufMem2Buf(ggiBuf_t dest, size_t xoffset,
 		membuf  += memstride;
 	}	/* while */
 
-	return BUF_ACCESSFUNC_UNNEEDED;
-}	/* Buf_storage_stubs_BufMem2Buf */
+	return GGI_ACCESSFUNC_UNNEEDED;
+}	/* storage_stubs_mem2storage */
 
 
-int Buf_storage_stubs_BufBuf2Buf(ggiBuf_t dest, size_t xoffset,
-				 size_t yoffset, size_t stride,
-				 ggiBuf_t src, size_t srcxoffset,
-				 size_t srcyoffset, size_t srcstride,
-				 size_t linewidth, size_t numlines)
+int storage_stubs_storage2storage(ggi_ll_storage_t dest, size_t xoffset,
+				  size_t yoffset, size_t stride,
+				  ggi_ll_storage_t src, 
+				  ggi_ll_storage_ops_t srcops,
+				  size_t srcxoffset,
+				  size_t srcyoffset, size_t srcstride,
+				  size_t linewidth, size_t numlines)
 {
 	if (stride == 0) stride = dest->stride;
 	if (srcstride == 0) srcstride = src->stride;
@@ -104,9 +109,11 @@ int Buf_storage_stubs_BufBuf2Buf(ggiBuf_t dest, size_t xoffset,
 
 	if ((dest->depth % 8) || (dest->depth > 32)) return -1;
 
-	if (src->ops->buf2mem == Buf_storage_stubs_BufBuf2Mem) {
+	if (srcops->storage2mem == storage_stubs_storage2mem) {
 
 		/* Insider trading :-) */
+
+		/* For now we play things safe and flush the visual. */
 		if (dest->vis != NULL) ggiFlush(dest->vis);
 		if (src->vis != NULL)  ggiFlush(src->vis);
 		srcxoffset += srcyoffset * srcstride;
@@ -123,22 +130,25 @@ int Buf_storage_stubs_BufBuf2Buf(ggiBuf_t dest, size_t xoffset,
 			srcxoffset  += srcstride;
 		}	/* while */
 	} else {
+		int rc;
 		xoffset *= dest->depth >> 3;
 		stride  *= dest->depth >> 3;
 
+		/* For now we play things safe and flush the visual. */
 		if (dest->vis != NULL) ggiFlush(dest->vis);
-		src->ops->buf2mem(src, srcxoffset, srcyoffset, stride,
-				(char *)dest->write + xoffset, 
-				stride, linewidth, numlines);
+		rc = srcops->storage2mem(src, srcxoffset, srcyoffset, stride,
+					 (char *)dest->write + xoffset, 
+					 stride, linewidth, numlines);
+		if (rc <= 0) return rc;
 	}	/* if */
 
-	return BUF_ACCESSFUNC_UNNEEDED;
-}	/* Buf_storage_stubs_BufBuf2Buf */
+	return GGI_ACCESSFUNC_UNNEEDED;
+}	/* storage_stubs_storage2storage */
 
 
-int Buf_storage_stubs_BufConst2Buf(ggiBuf_t dest, size_t xoffset,
+int storage_stubs_const2storage(ggi_ll_storage_t dest, size_t xoffset,
 				size_t yoffset, size_t stride,
-				ggi_bufval val, size_t linewidth, 
+				ggi_storageval val, size_t linewidth, 
 				size_t numlines)
 {
 	if (stride == 0) stride = dest->stride;
@@ -169,7 +179,8 @@ int Buf_storage_stubs_BufConst2Buf(ggiBuf_t dest, size_t xoffset,
 		while (numlines--) {
 			yoffset = linewidth;
 			while (yoffset--) {
-				*(((u_int16_t *)dest->write + (yoffset * stride)) + xoffset) = val;
+				*(((u_int16_t *)dest->write + 
+				   (yoffset * stride)) + xoffset) = val;
 			}	/* while */
 			xoffset += stride;
 		}	/* while */
@@ -179,12 +190,13 @@ int Buf_storage_stubs_BufConst2Buf(ggiBuf_t dest, size_t xoffset,
 		while (numlines--) {
 			yoffset = linewidth;
 			while (yoffset--) {
-				*(((u_int32_t *)dest->write + (yoffset * stride)) + xoffset) = val;
+				*(((u_int32_t *)dest->write + 
+				   (yoffset * stride)) + xoffset) = val;
 			}	/* while */
 			xoffset += stride;
 		}	/* while */
 		break;
 	}	/* switch */
 
-	return BUF_ACCESSFUNC_UNNEEDED;
+	return GGI_ACCESSFUNC_UNNEEDED;
 }	/* Buf_storage_stubs_BufConst2Buf */

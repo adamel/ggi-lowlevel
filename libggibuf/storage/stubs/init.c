@@ -1,10 +1,10 @@
-/* $Id: init.c,v 1.1 2001/09/01 23:13:42 skids Exp $
+/* $Id: init.c,v 1.2 2001/09/02 22:07:20 skids Exp $
 ******************************************************************************
 
-   Graphics library for GGI.
+   Default storage area access (direct memory access) routines 
+   for LibGGI lowlevel
 
-   Copyright (C) 1995 Andreas Beck [becka@ggi-project.org]
-   Copyright (C) 1997 Jason McMullan [jmcc@ggi-project.org]
+   Copyright (c) 2001 Brian S. Julin
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -29,22 +29,22 @@
 #include "storage-stubs-lib.h"
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
-			const char *args, void *argptr, uint32 *dlret)
+		   const char *args, void *argptr, uint32 *dlret)
 {
-	struct buf_ops *ops;
+	ggi_ll_storage_ops_t ops;
 	ops = argptr;
 
-	ops->buf2mem   = Buf_storage_stubs_BufBuf2Mem;
-	ops->mem2buf   = Buf_storage_stubs_BufMem2Buf;
-	ops->buf2buf   = Buf_storage_stubs_BufBuf2Buf;
-	ops->const2buf = Buf_storage_stubs_BufConst2Buf;
+	ops->storage2mem	= storage_stubs_storage2mem;
+	ops->mem2storage	= storage_stubs_mem2storage;
+	ops->storage2storage	= storage_stubs_storage2storage;
+	ops->const2storage	= storage_stubs_const2storage;
 
 	*dlret = GGI_DL_EXTENSION;
 	return 0;
 }
 
 
-int BUFdl_storage_stubs(int func, void **funcptr)
+int STORAGEdl_storage_stubs(int func, void **funcptr)
 {
 	switch (func) {
 	case GGIFUNC_open:
@@ -62,3 +62,4 @@ int BUFdl_storage_stubs(int func, void **funcptr)
 }
 
 #include <ggi/internal/ggidlinit.h>
+

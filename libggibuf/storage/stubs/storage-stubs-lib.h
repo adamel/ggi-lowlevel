@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.1 2001/09/01 05:32:25 skids Exp $
+/* $Id: storage-stubs-lib.h,v 1.1 2001/09/01 23:14:41 skids Exp $
 ******************************************************************************
 
    Raw buffer storage access default implementation.
@@ -26,9 +26,9 @@
 ******************************************************************************
 */
 
-#include <ggi/internal/buf.h>
+#include <ggi/internal/lowlevel.h>
 
-BufBuf2Mem   Buf_storage_stubs_BufBuf2Mem;
-BufMem2Buf   Buf_storage_stubs_BufMem2Buf;
-BufBuf2Buf   Buf_storage_stubs_BufBuf2Buf;
-BufConst2Buf Buf_storage_stubs_BufConst2Buf;
+storage2mem_func	storage_stubs_storage2mem;
+mem2storage_func	storage_stubs_mem2storage;
+storage2storage_func	storage_stubs_storage2storage;
+const2storage_func	storage_stubs_const2storage;

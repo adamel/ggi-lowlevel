@@ -1,4 +1,4 @@
-/* $Id: stubs-a8-z8-lib.h,v 1.6 2001/09/21 23:08:48 skids Exp $
+/* $Id: stubs-a8-z8-lib.h,v 1.7 2001/09/22 01:09:14 skids Exp $
 ******************************************************************************
 
    Inlines and typedefs for stubs version of emulated alpha/z support.
@@ -563,7 +563,8 @@ static inline ggi_pixel calc_pixel(ggi_visual *vis, int x, int y,
 
 	zflags = zbuf->gc.flags;
 
-        zbuf->ops->buf2mem(priv->zbuf, x, y, 0, &z, 1, 1, 1);
+        zbuf->storage_ops->storage2mem(priv->zbuf->storage, x, y, 0, 
+				       &z, 1, 1, 1);
         defz = priv->zbuf->gc.fg_val;
 
 	dstz = z;
@@ -599,7 +600,8 @@ static inline ggi_pixel calc_pixel(ggi_visual *vis, int x, int y,
 	}
 	if (!(aflags & BUF_BLEND_POSTDIV)) goto switch2;
 
-        abuf->ops->buf2mem(priv->abuf, x, y, 0, &da, 1, 1, 1);
+        abuf->storage_ops->storage2mem(priv->abuf->storage, x, y, 0, 
+				       &da, 1, 1, 1);
 	sa = abuf->gc.fg_val;
 
 	switch(aflags & BUF_BLENDTYPE_MASK) {
@@ -643,7 +645,8 @@ static inline ggi_pixel calc_pixel(ggi_visual *vis, int x, int y,
 
  switch2:
 
-        abuf->ops->buf2mem(priv->abuf, x, y, 0, &da, 1, 1, 1);
+        abuf->storage_ops->storage2mem(priv->abuf->storage, x, y, 0, 
+				       &da, 1, 1, 1);
 	sa = abuf->gc.fg_val;
 
 	switch(aflags & BUF_BLENDTYPE_MASK) {
@@ -685,10 +688,12 @@ static inline ggi_pixel calc_pixel(ggi_visual *vis, int x, int y,
 
  finish:
 	if (!(aflags & BUF_DISPOSE)) {
-	  abuf->ops->mem2buf(priv->abuf, x, y, 0, &da, 1, 1, 1);
+	  abuf->storage_ops->mem2storage(priv->abuf->storage, x, y, 0, 
+					 &da, 1, 1, 1);
 	}
 	if (!(zflags & BUF_DISPOSE)) {
-	  zbuf->ops->mem2buf(priv->zbuf, x, y, 0, &dstz, 1, 1, 1);
+	  zbuf->storage_ops->mem2storage(priv->zbuf->storage, x, y, 0, 
+					 &dstz, 1, 1, 1);
 	}
 	return d;
 }

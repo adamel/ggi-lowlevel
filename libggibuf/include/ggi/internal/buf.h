@@ -26,15 +26,10 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 #ifndef _GGI_BUF_INT_H
 #define _GGI_BUF_INT_H
 
-#include <ggi/internal/internal.h>
-#include <ggi/internal/structs.h>
-#include <ggi/galloc.h>
-#include <ggi/ga_prop.h>
-#include <string.h>
+#include <ggi/internal/lowlevel.h>
 
 #define HAVE_STRUCT_BUF
 #include <ggi/buf.h>
-
 
 __BEGIN_DECLS
 /* Exported variables */
@@ -52,38 +47,6 @@ __END_DECLS
 void BUF_getapi_fstr (ggi_visual *vis, char* str, int flags);
 
 
-/* Protos for the overloadable access methods. */
-
-typedef int (BufBuf2Mem)(ggiBuf_t src, size_t xoffset,
-			 size_t yoffset, size_t stride,
-			 void *dest, size_t deststride,
-			 size_t linewidth, size_t numlines);
-
-typedef int (BufMem2Buf)(ggiBuf_t dest, size_t xoffset,
-			 size_t yoffset, size_t stride,
-			 void *membuf, size_t srcstride,
-			 size_t linewidth, size_t numlines);
-
-typedef int (BufBuf2Buf)(ggiBuf_t dest, size_t xoffset,
-			 size_t yoffset, size_t stride,
-			 ggiBuf_t src, size_t srcxoffset,
-			 size_t srcyoffset, size_t srcstride,
-			 size_t linewidth, size_t numlines);
-
-typedef int (BufConst2Buf)(ggiBuf_t dest, size_t xoffset,
-			   size_t yoffset, size_t stride,
-			   ggi_bufval val, size_t linewidth, size_t numlines);
-
-struct buf_ops {
-        int 			usage;
-
-	BufBuf2Mem              *buf2mem;
-	BufMem2Buf              *mem2buf;
-	BufBuf2Buf              *buf2buf;
-	BufConst2Buf            *const2buf;
-};
-
-
 /* One of these is to be kept in the clad visual's private area for each
  * attached buffer, and compared to the values in the object itself before 
  * drawops so the hardware state can be adjusted if needed. That part 
@@ -97,6 +60,13 @@ struct ggi_bufgc {
 
 struct ggiBuf {
 
+	/* These can be shared with other ggiBuf_t's */
+        ggi_ll_storage_t     storage;
+	ggi_ll_storage_ops_t storage_ops;  
+	ggi_directbuffer *db;      
+
+	/* The rest are all per-buffer */
+	int w, h; 
 	struct ggi_bufgc gc;
 
 	/* GA_TYPE of the resource, or 0 if a clad buffer. */
@@ -111,11 +81,6 @@ struct ggiBuf {
 
 	ggi_visual_t vis; /* Visual we were created for */
 
-	ggi_directbuffer *db;  /* Can be shared with other ggiBuf_t's */
-	struct buf_ops *ops;   /* Can be shared with other ggiBuf_t's */
-
-	int w, h, depth, stride; 
-	void *read, *write;    /* Overload .db->write and .db->read */
 };
 
 
@@ -161,7 +126,7 @@ typedef struct bufpriv {
 	ggifunc_getapi		*getapi;
 	void 			*cfghand; /* Hack for storage sublibs */
 
-	struct buf_ops def_ops;
+	struct ggi_ll_storage_ops def_ops;
 
 	/*-* Other structure members */
 	int is_clad;

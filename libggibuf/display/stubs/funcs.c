@@ -45,6 +45,7 @@ ggiBuf_t BUF_Stubs_ggiBuf_tie(ggi_visual_t vis,
 {
 	char *fname;
 	ggiBuf_t newbuf;
+	ggi_ll_storage_t newstorage;
 	struct ggiGA_resource_props *props;
 	bufpriv *priv;
 
@@ -62,17 +63,20 @@ ggiBuf_t BUF_Stubs_ggiBuf_tie(ggi_visual_t vis,
 	newbuf = calloc(1, sizeof(struct ggiBuf));
 	if (newbuf == NULL) goto err0;
 
+	newstorage = calloc(1, sizeof(struct ggi_ll_storage));
+	if (newstorage == NULL) goto err1;
+
 	/* This all needs to be cleaned up nicely */
 	if (!priv->def_ops.usage) {
 	  fname = ggMatchConfig(priv->cfghand, "storage-stubs", NULL);
-	  if (fname == NULL) goto err1;
+	  if (fname == NULL) goto err2;
 	  ggiExtensionLoadDL(vis, fname, NULL,
-			     &(priv->def_ops), "BUFdl_");
+			     &(priv->def_ops), "STORAGEdl_");
 	  free(fname);
 	}
 	priv->def_ops.usage++;
 
-	newbuf->ops = &(priv->def_ops);
+	newbuf->storage_ops = &(priv->def_ops);
 	newbuf->tank_p = ggiGAGetProperties(handle_tank);
 	newbuf->carb_p = ggiGAGetProperties(handle_carb);
 	newbuf->parts.res.tank = handle_tank;
@@ -81,36 +85,39 @@ ggiBuf_t BUF_Stubs_ggiBuf_tie(ggi_visual_t vis,
 
 	newbuf->type = ggiGAGetType(handle_tank);
 	/* TODO: handle narg/qty or (size_t)*args/tank.buf_snap as per docs */
-	newbuf->read =  newbuf->tank_p->sub.tank.read;
-	newbuf->write = newbuf->tank_p->sub.tank.write;
+	newstorage->read =  newbuf->tank_p->sub.tank.read;
+	newstorage->write = newbuf->tank_p->sub.tank.write;
 
 	newbuf->w = newbuf->tank_p->size.area.x;
 	newbuf->h = newbuf->tank_p->size.area.y;
-	newbuf->stride = newbuf->w;     /* TODO: use props->sub.tank.db */
+	newstorage->stride = newbuf->w;     /* TODO: use props->sub.tank.db */
 	/* depth is perhaps a bad name. */
-	newbuf->depth = GT_SIZE(props->sub.tank.gt);
+	newstorage->depth = GT_SIZE(props->sub.tank.gt);
+	newbuf->storage = newstorage;
 
 	switch (newbuf->type) {
 	case GA_RT_BUFFER_ZBUFFER:
 
 		ggiBufSetGCFlags(newbuf, BUF_CMP_LTE);
-		ggiBufSetGCForeground(newbuf, (1 << newbuf->depth) - 1);
+		ggiBufSetGCForeground(newbuf, (1 << newstorage->depth) - 1);
 		ggiBufSetGCBackground(newbuf, 0);
 		break;
 
 	case GA_RT_BUFFER_ABUFFER:
 
 		ggiBufSetGCFlags(newbuf, BUF_BLEND_OVER);
-		ggiBufSetGCForeground(newbuf, (1 << newbuf->depth) - 1);
+		ggiBufSetGCForeground(newbuf, (1 << newstorage->depth) - 1);
 		ggiBufSetGCBackground(newbuf, 0);
 		break;
 
 	default:
-		goto err1;
+		goto err2;
 	}	/* switch */
 
 	return(newbuf);
 
+ err2:
+	free(newstorage);
  err1:
 	free(newbuf);
  err0:
@@ -153,9 +160,10 @@ int BUF_Stubs_getapi(ggi_visual_t vis,int num, char *apiname ,char *arguments)
 		  flags |= BUF_GETAPI_GIVE_PIXFMT;
 		}
 		if (priv->abuf == NULL) flags |= BUF_GETAPI_ALPHA_USED;
-		else sprintf(astr, "-a%d", priv->abuf->depth);
+		else sprintf(astr, "-a%d", priv->abuf->storage->depth);
 	}
-	if (priv->zbuf != NULL) sprintf(zstr, "-z%d", priv->zbuf->depth);
+	if (priv->zbuf != NULL) 
+		sprintf(zstr, "-z%d", priv->zbuf->storage->depth);
 	if (strstr(apiname, "-stubs") == NULL) 
 	  BUF_getapi_fstr(vis, fstr, flags);
 

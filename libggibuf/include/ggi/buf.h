@@ -221,8 +221,8 @@ int ggiBufConst2Buf(ggiBuf_t dest, size_t xoffset, size_t yoffset,
                     ggi_bufval val, size_t linewidth, size_t numlines);
 
 /* Return values for above */
-#define BUF_ACCESSFUNC_UNNEEDED 0x1
-#define BUF_ACCESSFUNC_NOSYNC   0x3
+#define BUF_ACCESSFUNC_UNNEEDED GGI_ACCESSFUNC_UNNEEDED
+#define BUF_ACCESSFUNC_NOFLUSH  GGI_ACCESSFUNC_NOFLUSH
 
 /* User convenience macros for 1D buffers
  */
@@ -232,7 +232,7 @@ int ggiBufConst2Buf(ggiBuf_t dest, size_t xoffset, size_t yoffset,
 #define ggiBufMem2Buf1D(dest, offset, membuf, linewidth)        \
         ggiBufMem2Buf(dest, offset, 0, 0, membuf, 0, linewidth, 0);
 
-#define ggiBufBuf2Buf1D(dest, offset, src, srcoffset, srcstride, linewidth)	\
+#define ggiBufBuf2Buf1D(dest, offset, src, srcoffset, srcstride, linewidth)  \
 	ggiBufBuf2Buf(dest, offset, 0, 0, src, srcoffset, 0,    \
 			0, srcstride, linewidth, 0);
 

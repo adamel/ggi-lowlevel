@@ -155,15 +155,15 @@ offset <parameter/yoffset/ * <parameter/stride/ + <parameter/xoffset/
 
 <para>
 The functions return zero or a positive value on success, or a negative
-value on failure.  The positive value BUF_ACCESSFUNC_UNNEEDED, designates
-that there is no special access method or non-trivial data layout involved 
-in accessing the data inside the buffer, and as such the user may 
-proceed to access the contents of the buffer directly through the pointers 
-provided in the object as if it were normal system RAM, provided 
-<function/ggiFlush/ has been called to clear any pending drawing functions 
-which may also be accessing the data.  The positive value 
-BUF_ACCESSFUNC_NOSYNC means the same, but it also designates that it is 
-not necessary to call <function/ggiFlush/ before accessing the data directly.
+value on failure.  The positive value will contain bitflags: 
+BUF_ACCESSFUNC_UNNEEDED, designates that there is no special access method 
+or non-trivial data layout involved in accessing the data inside the 
+buffer, and as such the user may proceed to access the contents of the 
+buffer directly through the pointers provided in the object as if it 
+were normal system RAM, provided <function/ggiFlush/ has been called to 
+clear any pending drawing functions which may also be accessing the data.  
+The positive value BUF_ACCESSFUNC_NOFLUSH means that it is not necessary 
+to call <function/ggiFlush/ before accessing the data.
 </para>
 
 </refsect1>

@@ -1,10 +1,11 @@
-/* $Id: pixel.c,v 1.1.1.1 2001/08/29 13:01:46 skids Exp $
+/* $Id: pixel.c,v 1.2 2001/09/18 05:32:20 skids Exp $
 ******************************************************************************
 
    Graphics library for GGI. Pixels.
 
    Copyright (C) 1997 Jason McMullan [jmcc@ggi-project.org]
    Copyright (C) 1995 Andreas Beck [becka@ggi-project.org]
+   Copyright (C) 2001 Brian S. Julin [bri@tull.umassp.edu]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -37,112 +38,25 @@
 
 int GGI_lin16_z8_drawpixel(ggi_visual *vis,int x,int y)
 {
-	ggi_bufval z, defz;
-	ggiBuf_t zbuf;
-	CHECKXY(vis,x,y);
-
-	zbuf = LIBGGI_BUFEXT(vis)->zbuf;
-
-	/* this should use buffer access methods, skipped as I'm rushed */
-	z = *((uint8 *) ((uint8 *)zbuf->read + 
-			 y*zbuf->stride + x*sizeof(uint8)));
-
-	defz = LIBGGI_BUFEXT(vis)->zbuf->gc.fg_val;
-
-
-	/* should check sign/flags */
-	if (defz >= z) {
-	  *((uint16 *) ((uint8 *)LIBGGI_CURWRITE(vis)
-			+ y*LIBGGI_FB_W_STRIDE(vis)+x*sizeof(uint16)))
-	    = LIBGGI_GC_FGCOLOR(vis);
-
-	  *((uint8 *) ((uint8 *)zbuf->read + 
-		       y*zbuf->stride + x*sizeof(uint8))) =	  defz ; 
-	}
-
+	/* Gutted, will backport better code from stubs-a8-z8 */
 	return 0;
 }
 
 int GGI_lin16_z8_drawpixel_nc(ggi_visual *vis,int x,int y)
 {
-	ggi_bufval z, defz;
-	ggiBuf_t zbuf;
-
-	zbuf = LIBGGI_BUFEXT(vis)->zbuf;
-
-	/* this should use buffer access methods, skipped as I'm rushed */
-	z = *((uint8 *) ((uint8 *)zbuf->read + 
-			 y*zbuf->stride + x*sizeof(uint8)));
-
-	defz = LIBGGI_BUFEXT(vis)->zbuf->gc.fg_val;
-
-
-	/* should check sign/flags */
-	if (defz >= z) {
-	  *((uint16 *) ((uint8 *)LIBGGI_CURWRITE(vis)
-			+ y*LIBGGI_FB_W_STRIDE(vis)+x*sizeof(uint16)))
-	    = LIBGGI_GC_FGCOLOR(vis);
-
-	  *((uint8 *) ((uint8 *)zbuf->read + 
-		       y*zbuf->stride + x*sizeof(uint8))) =	  defz ; 
-
-	}
+	/* Gutted, will backport better code from stubs-a8-z8 */
 	return 0;
 }
 
 int GGI_lin16_z8_putpixel_nc(ggi_visual *vis,int x,int y,ggi_pixel col)
 { 
-	ggi_bufval z, defz;
-	ggiBuf_t zbuf;
-
-	zbuf = LIBGGI_BUFEXT(vis)->zbuf;
-
-	/* this should use buffer access methods, skipped as I'm rushed */
-	z = *((uint8 *) ((uint8 *)zbuf->read + 
-			 y*zbuf->stride + x*sizeof(uint8)));
-
-	defz = LIBGGI_BUFEXT(vis)->zbuf->gc.fg_val;
-
-
-	/* should check sign/flags */
-	if (defz >= z) {
-	*((uint16 *) ((uint8 *)LIBGGI_CURWRITE(vis)
-	   + y*LIBGGI_FB_W_STRIDE(vis)+x*sizeof(uint16)))
-		= col;
-
-	  *((uint8 *) ((uint8 *)zbuf->read + 
-		       y*zbuf->stride + x*sizeof(uint8))) =	  defz ; 
-
-	}
-
+	/* Gutted, will backport better code from stubs-a8-z8 */
 	return 0;
 }
 
 int GGI_lin16_z8_putpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
 { 
-	ggi_bufval z, defz;
-	ggiBuf_t zbuf;
-	CHECKXY(vis,x,y);
-
-	zbuf = LIBGGI_BUFEXT(vis)->zbuf;
-
-	/* this should use buffer access methods, skipped as I'm rushed */
-	z = *((uint8 *) ((uint8 *)zbuf->read + 
-			 y*zbuf->stride + x*sizeof(uint8)));
-
-	defz = LIBGGI_BUFEXT(vis)->zbuf->gc.fg_val;
-
-	/* should check sign/flags */
-	if (defz >= z) {
-	*((uint16 *) ((uint8 *)LIBGGI_CURWRITE(vis)
-	   + y*LIBGGI_FB_W_STRIDE(vis)+x*sizeof(uint16)))
-		= col;
-
-	  *((uint8 *) ((uint8 *)zbuf->read + 
-		       y*zbuf->stride + x*sizeof(uint8))) =	  defz ; 
-
-	}
-
+	/* Gutted, will backport better code from stubs-a8-z8 */
 	return 0;
 }
 

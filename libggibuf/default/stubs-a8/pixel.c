@@ -1,10 +1,11 @@
-/* $Id: pixel.c,v 1.2 2001/09/18 05:32:20 skids Exp $
+/* $Id: pixel.c,v 1.3 2001/09/21 09:49:35 cegger Exp $
 ******************************************************************************
 
    Graphics library for GGI. Pixels.
 
    Copyright (C) 1997 Jason McMullan [jmcc@ggi-project.org]
    Copyright (C) 1995 Andreas Beck [becka@ggi-project.org]
+   Copyright (C) 2001 Brian S. Julin [bri@tull.umassp.edu]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -38,45 +39,8 @@
 static inline ggi_pixel calc_pixel(ggi_visual *vis, int x, int y, 
 				   ggi_pixel tmp)
 {
-	int srca;
-	u_int32_t term1, term2, term3;
-	bufpriv *priv;
-	ggi_color src, dst;
-
-	priv = LIBGGI_BUFEXT(vis);
-
-	/* this should use buffer access methods */
-	srca = priv->abuf->gc.fg_val;
-
-	ggiUnmapPixel(vis, tmp, &src);
-	ggiGetPixel(vis, x, y, &tmp);
-	ggiUnmapPixel(vis, tmp, &dst);
-
-
-	/* Using OVER blend */
-	term1 = (255 - srca) * 
-	  *((uint8 *) ((uint8 *)priv->abuf->read + 
-		       y*priv->abuf->stride + x*sizeof(uint8)));
-	term2 = srca * 255 + term1;  /* == 65025 * resultant alpha */
-	if (term2 == 0) return tmp;  /* Punt! Both transparent. */
-
-	term3 = 	             /* == 65025 * unadjusted resultant red */
-	  (uint32)dst.r * term1 + (uint32)srca * src.r * 255;
-	dst.r = term3/term2;         /* == adjusted resultant red */
-
-	term3 = 	             /* == 65025 * unadjusted resultant green */
-	  (uint32)dst.g * term1 + (uint32)srca * src.g * 255;
-	dst.g = term3/term2;         /* == adjusted resultant green */
-
-	term3 = 	             /* == 65025 * unadjusted resultant blue */
-	  (uint32)dst.b * term1 + (uint32)srca * src.b * 255;
-	dst.b = term3/term2;         /* == adjusted resultant blue */
-
-	*((uint8 *) ((uint8 *)priv->abuf->read + 
-		     y*priv->abuf->stride + x*sizeof(uint8)))
-		= term2/255;
-
-	return(ggiMapColor(vis, &dst));
+	/* Gutted, will backport better code from stubs-a8-z8 */
+	return 0;
 }
 
 int GGI_stubs_a8_drawpixel(ggi_visual *vis,int x,int y)
