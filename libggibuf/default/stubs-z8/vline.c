@@ -1,4 +1,4 @@
-/* $Id: vline.c,v 1.2 2002/09/08 03:05:46 skids Exp $
+/* $Id: vline.c,v 1.3 2003/04/23 05:01:02 cegger Exp $
 ******************************************************************************
 
    Graphics library for GGI. Horizontal lines with 8-bit Z.
@@ -31,18 +31,21 @@
 #define MAX_STACK 2048
 
 #define GETZ \
-stops->storage2mem(ststate, y, x + skipping, 0, &z, 1, 1, bufw)
+stops->storage2mem(ststate, (size_t)(y), (size_t)(x) + skipping, \
+		0, &z, 1, 1, bufw)
 #define DO_OP \
-priv->old_opdraw->drawvline_nc(vis, y, x, skipping + bufidx - idx)
+priv->old_opdraw->drawvline_nc(vis, (size_t)(y), (size_t)(x), \
+		skipping + bufidx - idx)
 
 #define UPDATEZ \
-stops->const2storage(ststate, y, x, 0, defz, 1, skipping + bufidx - idx)
+stops->const2storage(ststate, (size_t)(y), (size_t)(x), 0, \
+		defz, 1, skipping + bufidx - idx)
 
 
 int GGI_stubs_z8_drawvline(ggi_visual *vis, int x, int y, int h)
 {
 	Z8_COMMON_DECLS;	
-	int idx, bufidx, bufw, skipping;
+	size_t idx, bufidx, bufw, skipping;
 	uint8_t z[MAX_STACK];
 	int w;
 
@@ -67,10 +70,11 @@ int GGI_stubs_z8_drawvline(ggi_visual *vis, int x, int y, int h)
 	Z_COMMON_ENTRY_SWITCH;
 
 	/* If we get here no Z rule has been selected */
-	priv->old_opdraw->drawvline_nc(vis, y, x, w + bufw);
-	stops->const2storage(ststate, y, x, 0, defz, 1, w);
+	priv->old_opdraw->drawvline_nc(vis, y, x, w + (int)(bufw));
+	stops->const2storage(ststate, (size_t)(y), (size_t)(x),
+				0, defz, 1, (size_t)(w));
 	return 0;
-	
+
 	Z_COMMON_RUN_SPANS(GETZ, DO_OP, UPDATEZ, 
 			   ==, entry_eq, skip_eq, netloop_eq);
 	return 0;
@@ -101,7 +105,7 @@ int GGI_stubs_z8_drawvline(ggi_visual *vis, int x, int y, int h)
 int GGI_stubs_z8_drawvline_nc(ggi_visual *vis, int x, int y, int h)
 {
 	Z8_COMMON_DECLS;	
-	int idx, bufidx, bufw, skipping;
+	size_t idx, bufidx, bufw, skipping;
 	uint8_t z[MAX_STACK];
 	int w = h;
 
@@ -125,7 +129,8 @@ int GGI_stubs_z8_drawvline_nc(ggi_visual *vis, int x, int y, int h)
 
 	/* If we get here no Z rule has been selected */
 	priv->old_opdraw->drawvline_nc(vis, y, x, w + bufw);
-	stops->const2storage(ststate, y, x, 0, defz, 1, w);
+	stops->const2storage(ststate, (size_t)(y), (size_t)(x), 0,
+				defz, 1, (size_t)(w));
 	return 0;
 	
 	Z_COMMON_RUN_SPANS(GETZ, DO_OP, UPDATEZ, 
