@@ -62,54 +62,59 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 #if defined(__linux__) && defined (WANT_DANGEROUS_SPLITLINE)
         {
-	  int tmp = inb(MISCr);
-	  outb(tmp, MISCw);
-	  if (tmp & MISC_COLOR_IO) { 
-	    SVGAMISC_PRIV(vis)->CRTI = CRTIc;
-	    SVGAMISC_PRIV(vis)->CRTD = CRTDc; 
-	  } else {
-	    SVGAMISC_PRIV(vis)->CRTI = CRTIm;
-	    SVGAMISC_PRIV(vis)->CRTD = CRTDm;
-	  }
+		int tmp = inb(MISCr);
+		outb(tmp, MISCw);
+		if (tmp & MISC_COLOR_IO) { 
+			SVGAMISC_PRIV(vis)->CRTI = CRTIc;
+			SVGAMISC_PRIV(vis)->CRTD = CRTDc; 
+		} else {
+			SVGAMISC_PRIV(vis)->CRTI = CRTIm;
+			SVGAMISC_PRIV(vis)->CRTD = CRTDm;
+		}	/* if */
         }
 	LIBGGI_GGIMISCEXT(vis)->setsplitline = GGIMISC_Svgalib_SetSplitline;
 #endif
 
-        /*-* Apply initial values */
+	/*-* Apply initial values */
 
 	*dlret = GGI_DL_EXTENSION;
 	return 0;
-}
+}	/* GGIopen */
+
 
 static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
-
 	/*-* Free target-private structure */
 	free(SVGALIBGGIMISC_PRIV(vis));
 
 	SVGALIBGGIMISC_PRIV(vis) = NULL;
 
 	return 0;
-}
+}	/* GGIclose */
+
 
 int GGIMISCdl_svgalib_ggimisc(int func, void **funcptr)
 {
-      switch (func) {
-      case GGIFUNC_open:
-	*funcptr = GGIopen;
-	return 0;
-      case GGIFUNC_exit:
-	*funcptr = NULL;
-	return 0;
-      case GGIFUNC_close:
-	*funcptr = GGIclose;
-	return 0;
-      default:
-	*funcptr = NULL;
-      }
-      
-      return GGI_ENOTFOUND;
-}
+	switch (func) {
+	case GGIFUNC_open:
+		*funcptr = GGIopen;
+		return 0;
+
+	case GGIFUNC_exit:
+		*funcptr = NULL;
+		return 0;
+
+	case GGIFUNC_close:
+		*funcptr = GGIclose;
+		return 0;
+
+	default:
+		*funcptr = NULL;
+	}	/* switch */
+
+	return GGI_ENOTFOUND;
+}	/* GGIMISCdl_svgalib_ggimisc */
+
 
 /* This should be included by exactly _one_ file in each sublib. */
 #include <ggi/internal/ggidlinit.h>

@@ -34,7 +34,7 @@
 ******************************************************************************
 */
 
-#include "ggimisc_int.h"
+#include <ggi/internal/misc.h>
 
 /*-* Stub function code. */
 int ggiWaitRayPos(ggi_visual_t vis, sint32 *x, sint32 *y)

@@ -37,8 +37,7 @@
 #include <stdlib.h>
 
 #include <ggi/ggi.h>
-/* Real applications should use #include <ggi/ggimisc.h> instead! */
-#include "misc.h"
+#include <ggi/misc.h>
 
 int main(void)
 {

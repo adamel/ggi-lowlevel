@@ -30,7 +30,8 @@
 ******************************************************************************
 */
 
-#include "ggimisc_int.h"
+#include <ggi/internal/misc.h>
+
 
 /*
 ******************************************************************************
@@ -74,6 +75,8 @@ struct svgalibggimisc_priv {
 	unsigned short CRTD;
 	unsigned short CRTI;
 };
+
+
 #define SVGALIBGGIMISC_PRIV(vis) ((struct svgalibggimisc_priv*) (LIBGGI_GGIMISCEXT(vis)->priv))
 
 
