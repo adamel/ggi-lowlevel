@@ -108,8 +108,6 @@ ggiBuf_t BUF_Stubs_ggiBuf_tie(ggi_visual_t vis,
 
 	case GA_RT_BUFFER_SBUFFER:
 	case GA_RT_BUFFER_TBUFFER:
-	case GA_RT_BUFFER_LSTEREO:
-	case GA_RT_BUFFER_RSTEREO:
 	case GA_RT_BUFFER_SWATCH:
 
 		ggiBufSetTestRule(newbuf, BUF_GT);
