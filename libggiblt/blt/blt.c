@@ -1,4 +1,4 @@
-/* $Id: blt.c,v 1.18 2004/11/27 01:19:19 soyt Exp $
+/* $Id: blt.c,v 1.19 2004/11/27 19:38:48 soyt Exp $
 ******************************************************************************
 
    LibBLT: plain functions
@@ -119,7 +119,7 @@ ggiBlt_t ggiBltCreate(ggi_visual_t vis, enum ggiGA_storage_type stype,
 	 * and add our motor to it, save the handle.
 	 */
 	rc = ggiGAGet(vis, &reqlist);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGAGet() failed");
 	if (rc != GALLOC_OK) return NULL;
 
 	/* Construct props for our motor and carb */
@@ -153,11 +153,11 @@ ggiBlt_t ggiBltCreate(ggi_visual_t vis, enum ggiGA_storage_type stype,
 	if (res == NULL) goto err2;
 
         rc = ggiGAEmptyList(&reqlist);
-        LIB_ASSERT(rc == GALLOC_OK);
+        LIB_ASSERT(rc == GALLOC_OK, "ggiGAEmptyList() failed");
 
         /* perform touch-up surgery on the reqlist */
         rc = ggiGASpliceList(LIBGGI_BLTEXT(vis)->reqlist, &reslist);
-        LIB_ASSERT(rc == GALLOC_OK);
+        LIB_ASSERT(rc == GALLOC_OK, "ggiGASpliceList() failed");
 
         DPRINT("%s:%s:%i: completed successfully\n", DEBUG_INFO);
         return res;
@@ -165,15 +165,15 @@ ggiBlt_t ggiBltCreate(ggi_visual_t vis, enum ggiGA_storage_type stype,
  err2:
 	DPRINT("%s:%s:%i: err2\n", DEBUG_INFO);
 	rc = ggiGAReleaseList(vis, &reslist, NULL);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGAReleaseList() failed");
  err1:
 	DPRINT("%s:%s:%i: err1\n", DEBUG_INFO);
 	rc = ggiGAEmptyList(&reslist);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGAEmptyList() failed");
  err0:
 	DPRINT("%s:%s:%i: err0\n", DEBUG_INFO);
 	rc = ggiGAEmptyList(&reqlist);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGAEmptyList() failed");
 
 	DPRINT("%s:%s:%i: returning with error %i\n", DEBUG_INFO, rc);
 	return NULL;
@@ -244,11 +244,11 @@ ggiBlt_source_t ggiBltCreateBob(ggi_visual_t vis, ggiBlt_t forthis,
 	ggiBltSetSourceIdx(res, 0);
 
 	rc = ggiGAEmptyList(&reqlist);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGAEmptyList() failed");
 
         /* perform touch-up surgery on the reqlist */
         rc = ggiGASpliceList(LIBGGI_BLTEXT(vis)->reqlist, &reslist);
-        LIB_ASSERT(rc == GALLOC_OK);
+        LIB_ASSERT(rc == GALLOC_OK, "ggiGASpliceList() failed");
 
 	return (res);
 	
@@ -260,11 +260,11 @@ ggiBlt_source_t ggiBltCreateBob(ggi_visual_t vis, ggiBlt_t forthis,
  err1:
 	DPRINT("%s:%s:%i: err1\n", DEBUG_INFO);
 	rc = ggiGAEmptyList(&reslist);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGAEmptyList() failed");
  err0:
 	DPRINT("%s:%s:%i: err0\n", DEBUG_INFO);
 	rc = ggiGAEmptyList(&reqlist);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGAEmptyList() failed");
 
 	DPRINT("%s:%s:%i: returning with error %i\n", DEBUG_INFO, rc);
 	return NULL;
@@ -292,7 +292,7 @@ int ggiBltDestroyBob(ggiBlt_source_t *bob)
 /* Functions for BOB based ggiBlt_source objects */
 int ggiBltSetBobRop(ggiBlt_source_t bob, enum ggi_ll_rop rop)
 {
-	LIB_ASSERT(bob != NULL);
+	APP_ASSERT(bob != NULL, "bob == NULL");
 
 #warning TODO error checking
 	((ggiBlt_bob_t)(bob->src1))->rop = rop;
