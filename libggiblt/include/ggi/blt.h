@@ -105,9 +105,9 @@ ggiGA_resource_handle ggiBltGetHandle(ggiBlt_t blt);
 
 /* Set the default base for the coordinates: Either pixels or dots
  */
-int ggiBltSetCoordBase(ggiBlt_t blt, enum ggiGA_coord_base cm);
+int ggiBltSetCoordBase(ggiBlt_t blt, enum ggiGA_coordbase cm);
 
-enum ggiGA_coord_base ggiBltGetCoordBase(ggiBlt_t blt);
+enum ggiGA_coordbase ggiBltGetCoordBase(ggiBlt_t blt);
 
 
 int ggiBltSetSyncMode(ggiBlt_t blt, ggi_flags sync);
@@ -153,12 +153,12 @@ int ggiBltPolyCrossBlit(ggiBlt_source_list src, size_t nmemb,
 
 int ggiBltCrossVis2Vis(ggi_visual_t src, int sx, int sy, int sw, int sh,
 		       ggi_visual_t dst, int dx, int dy, int width, int height,
-		       enum ggiGA_rop rop, enum ggiGA_coord_base cm);
+		       enum ggiGA_rop rop, enum ggiGA_coordbase cm);
 
 
 int ggiBltCrossBlit2Vis(ggiBlt_t blt, ggi_visual_t vis,
 		   int dx, int dy, int width, int height,
-		   enum ggiGA_rop rop, enum ggiGA_coord_base cm);
+		   enum ggiGA_rop rop, enum ggiGA_coordbase cm);
 
 
 int ggiBltBlit2Vis(ggiBlt_t blt, int dx, int dy, int width, int height,

@@ -130,7 +130,7 @@ exit:
 
 int fast_crossvis2vis(ggi_visual_t src, int sx, int sy, int sw, int sh,
 		      ggi_visual_t dst, int dx, int dy,
-		      enum ggiGA_coord_base cm)
+		      enum ggiGA_coordbase cm)
 {
 	if (src == NULL) return GGI_EARGINVAL;
 	if (dst == NULL) return GGI_EARGINVAL;
@@ -142,7 +142,7 @@ int fast_crossvis2vis(ggi_visual_t src, int sx, int sy, int sw, int sh,
 
 
 int fast_crossblit2vis(ggiBlt_t blt, ggi_visual_t vis,
-		       int dx, int dy, enum ggiGA_coord_base cm)
+		       int dx, int dy, enum ggiGA_coordbase cm)
 {
 	struct GA_x_bob *bob = NULL;
 	const ggi_pixel *bob_buf = NULL;
@@ -247,7 +247,7 @@ cont:
 int fast_blit2vis(ggiBlt_t blt, int dx, int dy)
 {
 	struct GA_x_bob *bob = NULL;
-	enum ggiGA_coord_base cm;
+	enum ggiGA_coordbase cm;
 
 
 	if (blt == NULL) return GGI_EARGINVAL;

@@ -112,7 +112,7 @@ static int do_demo(ggi_visual_t vis)
 	}	/* if */
 	printf("passed!\n");
 
-	ggiBltSetCoordBase(bob, GA_COORD_BASE_PIXELS);
+	ggiBltSetCoordBase(bob, GA_COORDBASE_PIXELS);
 
 
 	/* Set foreground color to white */

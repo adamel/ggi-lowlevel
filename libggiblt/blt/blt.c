@@ -160,18 +160,18 @@ ggiGA_resource_handle ggiBltGetHandle(ggiBlt_t blt)
 
 /* Set the default base for the coordinates: Either pixels or dots
  */
-int ggiBltSetCoordBase(ggiBlt_t blt, enum ggiGA_coord_base cm)
+int ggiBltSetCoordBase(ggiBlt_t blt, enum ggiGA_coordbase cm)
 {
 	if (blt == NULL) return GGI_EARGINVAL;
 
-	LIB_ASSERT(cm == GA_COORD_BASE_PIXELS || cm == GA_COORD_BASE_DOTS);
+	LIB_ASSERT(cm == GA_COORDBASE_PIXELS || cm == GA_COORDBASE_DOTS);
 	blt->cm = cm;
 
 	return GALLOC_OK;
 }	/* ggiBltSetCoordBase */
 
 
-enum ggiGA_coord_base ggiBltGetCoordBase(ggiBlt_t blt)
+enum ggiGA_coordbase ggiBltGetCoordBase(ggiBlt_t blt)
 {
 	if (blt == NULL) return GGI_EARGINVAL;
 
