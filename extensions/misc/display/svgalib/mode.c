@@ -53,11 +53,11 @@ int GGIsetsplitline(ggi_visual *vis,int y)
 	register uint8 foo;
 	unsigned short CRTI,CRTD;
 
-	if (y<0 || y>VIS_MODE(vis)->visible.y) return -1;
-	if (VIS_MODE(vis)->visible.y<0x100) y <<= 1;
+	if (y<0 || y>LIBGGI_MODE(vis)->visible.y) return -1;
+	if (LIBGGI_MODE(vis)->visible.y<0x100) y <<= 1;
 
-	CRTI=((struct svga_priv*)VIS_PRIVATE(vis))->CRTI;
-	CRTD=((struct svga_priv*)VIS_PRIVATE(vis))->CRTD;
+	CRTI=((struct svga_priv*)LIBGGI_PRIVATE(vis))->CRTI;
+	CRTD=((struct svga_priv*)LIBGGI_PRIVATE(vis))->CRTD;
 
 	outbCRT(y & 0xFF, CRT_LINECOMPARE);
 

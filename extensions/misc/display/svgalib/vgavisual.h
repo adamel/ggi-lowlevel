@@ -107,7 +107,7 @@ struct svga_priv {
 	char           isbanked;
 };
 
-#define SVGA_PRIV(vis) ((struct svga_priv*)VIS_PRIVATE(vis))
+#define SVGA_PRIV(vis) ((struct svga_priv*)LIBGGI_PRIVATE(vis))
 
 void _GGIkeyboardhandler(int scancode, int press);
 void _GGImousehandler(int button, int dx, int dy, int dz, int drx, int dry, int drz);

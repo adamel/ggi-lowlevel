@@ -122,8 +122,8 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	if (__svgalib_graph_mem == (void*) 42) {
 		ggiPanic("SVGAlib target called from the SVGAlib wrapper! Terminating.\n");
 	}
-	VIS_PRIVATE(vis)=malloc(sizeof(struct svga_priv));
-	if (VIS_PRIVATE(vis)==NULL)
+	LIBGGI_PRIVATE(vis)=malloc(sizeof(struct svga_priv));
+	if (LIBGGI_PRIVATE(vis)==NULL)
 		return GGI_DL_ERROR;
 	
 	SVGA_PRIV(vis)->nocols=0;
@@ -156,8 +156,8 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	/* Allow SVGAlib to put on signal and atexit handlers */
 	vga_setmode(TEXT);
 
-	VIS_FD(vis) = 1;
-	VIS_SELECT_FD(vis) = keyboard_init_return_fd();
+	LIBGGI_FD(vis) = 1;
+	LIBGGI_SELECT_FD(vis) = keyboard_init_return_fd();
 
 	_GGIkeystate = keyboard_getstate();
 	keyboard_clearstate();
@@ -208,8 +208,8 @@ int GGIdlcleanup(ggi_visual *vis)
 	fflush(stderr);
 	fflush(stdout);
 
-	if (VIS_PRIVATE(vis) != NULL)
-		free(VIS_PRIVATE(vis)); 
+	if (LIBGGI_PRIVATE(vis) != NULL)
+		free(LIBGGI_PRIVATE(vis)); 
 
 	return EOK;
 }
