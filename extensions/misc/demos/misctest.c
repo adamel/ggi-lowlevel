@@ -28,20 +28,30 @@ void main()
 	ggi_visual_t vis;
 	int temp;
 
-	temp=ggiInit();    printf("ggiInit  : %i\n",temp);
-	temp=ggiMiscInit();printf("MiscInit : %i\n",temp);
+	if (ggiInit() != 0) {
+		fprintf(stderr, "unable to initialize libggi, exiting.\n");
+		exit(1);
+	}
+	if (ggiMiscInit() != 0) {
+		fprintf(stderr, "unable to initialize libggi misc-extension, exiting.\n");
+		exit(1);
+	}
+	if ((vis=ggiOpen(NULL)) == NULL) {
+		fprintf(stderr,
+			"unable to open default visual, exiting.\n");
+		exit(1);
+	}
 
-	vis=ggiOpen(NULL);
-	ggiSetGraphMode(vis,640,480,640,480,GT_8BIT);
+	ggiSetGraphMode(vis,320,200,GGI_AUTO,GGI_AUTO,GGI_AUTO);
 	
 	ggiMiscAttach(vis);
 
-	ggiSetGCForeground(vis,1);
+	ggiSetGCForeground(vis,0xffffffff);
 
-	for(temp=0;temp<480;temp+=3) 
-		ggiDrawLine(vis,0,temp,639,479-temp);
+	for(temp=0;temp<200;temp+=3) 
+		ggiDrawLine(vis,0,temp,319,199-temp);
 
-	for(temp=0;temp<490;temp++) 
+	for(temp=0;temp<200;temp++) 
 	{ 
 		ggiSetSplitline(vis,temp);
 	}
