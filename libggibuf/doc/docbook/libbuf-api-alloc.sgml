@@ -105,6 +105,8 @@ BUF_BLEND_DST_OUT, BUF_BLEND_TOP (BUF_BLEND_SRC_TOP), BUF_BLEND_BOTTOM
 (BUF_BLEND_DST_TOP), BUF_BLEND_XOR, BUF_BLEND_PLUS, BUF_BLEND_POSTDIV.  
 The meaning of these flags is described in the documentation for 
 <function/ggiBufSetGCFlags/.
+</para>
+
 <para>
 These flags, except for BUF_BLEND_ALT, BUF_PUTGET, BUF_BLEND_SRC_PREMULT 
 and BUF_BLEND_DST_PREMULT, may also be shifted left by BUF_TOGGLE_SHIFT 
@@ -112,6 +114,7 @@ bits to ensure that they may be turned on or off with
 <function/ggiBufSetGCFlags/, though certain combinations of flags do ensure 
 this implicitly where it makes sense.
 </para>
+
 <para>
 Note that hardware acceleration for alpha side-buffers is rare, and
 unless you want to use blends that are not usually found implemented in
@@ -483,11 +486,13 @@ performed on the visual are subject to the effects of these ancilary
 buffers.  The behavior of calling <function/ggiBufCladVis/ on a visual 
 which has already been clad is currently undefined.
 </para>
+
+<para>
 In addition, <function/ggiBufCladVis/ also activates any special purpose 
 channels which aready exist in the visual's pixel format.  If it is desired
 to access these channels using a ggiBuf_t object (which is usually the
 case) then the caller may provide additional NULL values in the array
-<paramter/bufs/, and ggiBuf_t objects will be created and pointers to
+<parameter/bufs/, and ggiBuf_t objects will be created and pointers to
 them will be returned therein.
 </para>
 

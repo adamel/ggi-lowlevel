@@ -87,6 +87,7 @@ destination alpha or Z value, and is instead thrown away.
 </para></listitem>
 </varlistentry>
 
+<varlistentry>
 <term>BUF_PUTGET</term>
 <listitem><para>
 Designates that the channel is valid as both source and destination
@@ -102,6 +103,8 @@ however, using it as such must only be done when it is known that the
 channels are in-pixel, because otherwise it has no affect on get/put 
 operations.
 </para></listitem>
+</varlistentry>
+
 
 </variablelist>
 <para>
