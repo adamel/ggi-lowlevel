@@ -1,4 +1,4 @@
-/* $Id: ggimisctest.c,v 1.6 2004/09/18 11:49:00 cegger Exp $
+/* $Id: ggimisctest.c,v 1.7 2005/01/26 11:09:03 pekberg Exp $
 ******************************************************************************
 
    Demo of the LibGGIMisc extension.
@@ -183,9 +183,11 @@ int main(void)
 	  if (cy > height - incy) {
 	    cy = 0; 
 	    cx += inc;
+	    ggiFlush(vis);
 	  }
 	  ggUSleep(100);
         }
+        ggiGetc(vis);
 	free(str);
 
 	/* Detach the LibGGIMisc extension from visual */
