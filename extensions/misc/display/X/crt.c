@@ -1,11 +1,9 @@
-/* 
+/* $Id:$
+******************************************************************************
+
    Graphics library for GGI. CRT specifics
 
-   Copyright (C) 1998 Andreas Beck - becka@ggi-project.org
-
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
+   Copyright (C) 1998 Andreas Beck	[becka@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -23,6 +21,8 @@
    THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
    IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
    CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+******************************************************************************
 */
 
 #include <stdio.h>
@@ -30,7 +30,7 @@
 
 #include <ggi/internal/ggi-dl.h>
 #include "misc_int.h"
-#include "../display/X/Xvisual.h"
+#include <ggi/display/x.h>
 
 int GGIwaitraypos(ggi_visual *vis,sint32 *x,sint32 *y)
 {

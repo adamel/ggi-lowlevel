@@ -1,5 +1,4 @@
-INCLUDES = -I${top_srcdir}/include -I${top_srcdir}/extensions/misc/ggimisc \
-	-I${top_srcdir}/display/svgalib
+INCLUDES = -I${top_srcdir}/include -I${top_srcdir}/extensions/misc/ggimisc 
 svgalib_misc_la_LIBADD = ${top_builddir}/ggi/libggi.la \
 	../../ggimisc/libggimisc.la -lvga
 LDFLAGS = -sublib -export-symbols ${srcdir}/EXPSYMS

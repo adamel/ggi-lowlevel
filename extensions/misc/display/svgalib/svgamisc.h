@@ -1,8 +1,10 @@
-/* 
- * Misc extension for LibGGI SVGAlib-target
- * 
- * Copyright (C) 1998 Marcus Sundberg [marcus@ggi-project.org]
- * 
+/* $Id:$
+******************************************************************************
+
+   Misc extension for LibGGI SVGAlib-target
+
+   Copyright (C) 1998 Marcus Sundberg	[marcus@ggi-project.org]
+ 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
    to deal in the Software without restriction, including without limitation
@@ -19,14 +21,20 @@
    THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
    IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
    CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
- * 
+
+******************************************************************************
 */ 
 
+#ifndef _GGI_SVGAMISC_H
+#define _GGI_SVGAMISC_H
+
+#include <ggi/display/svgalib.h>
+
 /*
- * ------------------------------------------------------------------------
- * Things you might want to change.
- * ------------------------------------------------------------------------
- */ 
+******************************************************************************
+   Things you might want to change.
+******************************************************************************
+*/ 
 
 /* Splitline support.
    This is experimental and not guaranteed to work on all
@@ -47,13 +55,16 @@
 */
 
 /*
- * ------------------------------------------------------------------------
- * Do not change anything below this line.
- * ------------------------------------------------------------------------
- */ 
+******************************************************************************
+   Do not change anything below this line.
+******************************************************************************
+*/
 
 struct svgamisc_priv
 {
 	unsigned short CRTI,CRTD;
 };
-#define SVGAMISC_PRIV(vis) ((struct svgamisc_priv*)(LIBGGI_MISCEXT(vis)->private))
+#define SVGAMISC_PRIV(vis) ((struct svgamisc_priv*) \
+	(LIBGGI_MISCEXT(vis)->private))
+
+#endif /* _GGI_SVGAMISC_H */
