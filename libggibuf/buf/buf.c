@@ -89,21 +89,15 @@ int ggiBufAdd(ggi_visual_t vis,
 	if (tothis != NULL) {
 		tothis = ggiGAFindCompoundHead(*reqlist, tothis);
 		if (tothis == NULL) return GGI_EARGINVAL;
-		if (ggiGAGetType(tothis) != GA_RT_FRAME) {
-			if((fulltype != GA_RT_BUFFER_ZBUFFER) &&
-			   (fulltype != GA_RT_BUFFER_ABUFFER)) 
-				goto notvis;
-			if ((ggiGAGetType(tothis) != GA_RT_BUFFER_ZBUFFER) &&
-			    (ggiGAGetType(tothis) != GA_RT_BUFFER_ABUFFER))
-				goto notvis;
-		}	/* if */
+		/* TODO: support for "floaters" */
+		if (ggiGAGetType(tothis) != GA_RT_FRAME) goto notvis;
 	}	/* if */
 	else {
 		/* TODO: Find the last mode even if it is not in service. */
 		tothis = ggiGAFindLastMode(*reqlist, NULL);
 	}
 	if (tothis == NULL) {
-	  fprintf(stderr, "Nothing to attach to. (floaters unimplemented.)\n");
+	  fprintf(stderr, "Nothing to attach to (floaters unimplemented.)\n");
 	  return GALLOC_EFAILED;
 	}
 
@@ -120,6 +114,15 @@ int ggiBufAdd(ggi_visual_t vis,
 		if (rc != GALLOC_OK) return GALLOC_EFAILED;
 		BUF_ASSERT(motor_h != NULL, "Failure in basic GAlloc call");
 	}	/* if */
+
+	fprintf(stderr, "motor = %p\n", motor_h);
+	fprintf(stderr, "tothis = %p\n", tothis);
+	do {
+          char *foo = NULL;
+          ggiGAanprintf(vis, *reqlist, 9000, "", &foo);
+          fprintf(stderr, "reqlist1 = \n%s\n", foo);
+          free(foo);
+        } while (0);
 
 	ggiBufClearCarbProperties(&carb_p);
 	switch (fulltype) {
@@ -157,7 +160,25 @@ int ggiBufAdd(ggi_visual_t vis,
 	tmp = ggiGAFindLastSeeabove(*reqlist, tothis);
 	if (ggiGAIsCap(ggiGAGetNext(tmp))) tmp = ggiGAGetNext(tmp);
 
-	if (/* ggiGAIsActive(tothis) || */ (ggiGAGetNext(tmp) != NULL)) {
+	if ((ggiGAGetNext(tmp) != NULL)) {
+		ggiGA_resource_handle tmp2;
+
+		fprintf(stderr, "tothis = %p\n", tothis);
+		fprintf(stderr, "tmp = %p\n", tmp);
+	do {
+          char *foo = NULL;
+          ggiGAanprintf(vis, *reqlist, 9000, "", &foo);
+          fprintf(stderr, "reqlist2 = \n%s\n", foo);
+          free(foo);
+        } while (0);
+		/* Make sure all tanks have a tag group. */
+		tmp2 = tothis;
+		do {
+			if (ggiGAIsTank(tmp2) && !ggiGAIsCap(tmp2))
+				ggiGASetAutoTag(*reqlist, tmp2);
+			if (tmp == tothis) break;
+			tmp2 = ggiGAGetNext(tmp2);
+		} while (tmp2 != tmp);
 		rc = ggiGAAddMutualCompound(*reqlist, &tothis);
 		if (rc != GALLOC_OK) {
 			fprintf(stderr, "ggiGAAddMutualCompound failed.\n");
@@ -166,14 +187,14 @@ int ggiBufAdd(ggi_visual_t vis,
 	}	/* if */
 	tmp = _ggiBufFindRendererCarb(tothis);
 	if (tmp != NULL) {
-	  ggiGAGetProperties(tmp)->sub.carb.can.math |= 
-	    carb_p.sub.carb.can.math;
-	  ggiGAGetProperties(tmp)->sub.carb.can.rop  |= 
-	    carb_p.sub.carb.can.rop;
+		ggiGAGetProperties(tmp)->sub.carb.can.math |= 
+		  carb_p.sub.carb.can.math;
+		ggiGAGetProperties(tmp)->sub.carb.can.rop  |= 
+		  carb_p.sub.carb.can.rop;
 	} else {
-	  rc = ggiGAAddSeeabove(reqlist, &carb_p, GA_RT_CARB | 
-				GA_RT_RENDERER_DRAWOPS, &tmp);
-	  rc = ggiGAAttach2MotorGroup(*reqlist, motor_h, tmp);
+		rc = ggiGAAddSeeabove(reqlist, &carb_p, GA_RT_CARB | 
+				      GA_RT_RENDERER_DRAWOPS, &tmp);
+		rc = ggiGATagOnto(*reqlist, motor_h, tmp);
 	}	/* if */
 	rc = ggiGAAddSeeabove(reqlist, props, fulltype, handle);
 
@@ -204,18 +225,27 @@ ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis,
 
 	/* Prime the pump -- in case no mode resource in visual yet. */
 	if (*(LIBGGI_BUFEXT(vis)->reqlist) == NULL) {
-		BUFDPRINT_CORE("Jump starting LibGAlloc\n");
+		BUFDPRINT_CORE("Jump starting LibGAlloc (reqlist %p)\n", 
+			       *(LIBGGI_BUFEXT(vis)->reqlist));
 		ggiGAGet(vis, LIBGGI_BUFEXT(vis)->reqlist);
 	}	/* if */
 
 	/* Copy the current resource list into the local reqlist,
-	 * and add our sprite to it, save the handle.
+	 * and add our buffer to it.
 	 */
 	rc = ggiGAGet(vis, &reqlist);
 	LIB_ASSERT(rc == GALLOC_OK);
 	if (rc != GALLOC_OK) return NULL;
 
 	BUFDPRINT_CORE("Adding resource to global reqlist\n");
+
+	do {
+          char *foo = NULL;
+          ggiGAanprintf(vis, reqlist, 9000, "", &foo);
+          fprintf(stderr, "preadd reqlist = \n%s\n", foo);
+          free(foo);
+        } while (0);
+
 	if (forthis == NULL) {
 		rc = ggiBufAdd(vis, &reqlist, fulltype, props, flags, 
 			       NULL, &req_h);
@@ -224,18 +254,26 @@ ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis,
 		rc = ggiBufAdd(vis, &reqlist, fulltype, props, flags,
 			       forthis->parts.res.tank, &req_h);
 	}	/* if */
-	BUFDPRINT("%s:%s:%i: return code of ggiBufAdd(): %i\n", DEBUG_INFO, rc);
+
 	LIB_ASSERT(rc == GALLOC_OK);
 	if (rc != GALLOC_OK) goto err0;
 
-	BUFDPRINT_CORE("Checking global reqlist\n");
+	BUFDPRINT_CORE("Checking resources.\n");
 	rc = ggiGACheck(vis, reqlist, NULL);
-	BUFDPRINT("%s:%s:%i: return code of ggiGACheck(): %i\n", DEBUG_INFO, rc);
+	BUFDPRINT("%s:%s:%i: ggiGACheck() returns: %i\n", DEBUG_INFO, rc);
 	if (rc != GALLOC_OK) goto err0;
 
+	BUFDPRINT_CORE("Allocating resources.\n");
 	rc = ggiGASet(vis, reqlist, &reslist);
-	BUFDPRINT("%s:%s:%i: return code of ggiGASet(): %i\n", DEBUG_INFO, rc);
+	BUFDPRINT("%s:%s:%i: ggiGASet() returns: %i\n", DEBUG_INFO, rc);
 	if (rc != GALLOC_OK) goto err1;
+
+	do {
+          char *foo = NULL;
+          ggiGAanprintf(vis, reslist, 9000, "", &foo);
+          fprintf(stderr, "postset reslist = \n%s\n", foo);
+          free(foo);
+        } while (0);
 
 	/* Get the handle of the filled-out resource. */
         res_h = ggiGAHandle(reslist, reqlist, req_h);
@@ -258,6 +296,13 @@ ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis,
 	/* perform touch-up surgery on the reqlist */
 	rc = ggiGASpliceList(LIBGGI_BUFEXT(vis)->reqlist, &reslist);
 	LIB_ASSERT(rc == GALLOC_OK);
+
+	do {
+          char *foo = NULL;
+          ggiGAanprintf(vis, *(LIBGGI_BUFEXT(vis)->reqlist), 9000, "", &foo);
+          fprintf(stderr, "postsplice reqlist = \n%s\n", foo);
+          free(foo);
+        } while (0);
 
 	BUFDPRINT("%s:%s:%i: completed successfully\n", DEBUG_INFO);
 	return buf;
