@@ -29,6 +29,7 @@
 #include <string.h>
 
 #include <ggi/internal/blt.h>
+#include <ggi/internal/blt_debug.h>
 
 #include <ggi/gg.h> /* We use LibGG to manage config files */
 

@@ -26,7 +26,7 @@
 */
 
 #include <ggi/internal/blt.h>
-
+#include <ggi/internal/blt_debug.h>
 #include <ggi/display/x_galloc.h>
 
 

@@ -211,7 +211,7 @@ cleanup:
 	printf("%s:%i: Check-Point D\n",
 			__FILE__,__LINE__);
 
-#if 0
+#if 1
 	rc = ggiGAReleaseList(vis, &reqlist);
 	printf("ret-value from ggiGAReleaseList: %i\n", rc);
 	printf("reqlist.....\n");

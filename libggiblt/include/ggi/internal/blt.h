@@ -30,7 +30,7 @@
 
 #include <ggi/internal/internal.h>
 #include <ggi/galloc.h>
-#include <ggi/internal/blt_debug.h>
+
 
 #define HAVE_STRUCT_BLT
 #include <ggi/blt.h>
