@@ -59,7 +59,7 @@ int ggiOvlAdd(ggiGA_resource_list *reqlist,
 		return GALLOC_ESPECIFY;
 	}	/* if */
 
-	rc = ggiGAAdd(reqlist, prop_motor, GA_RT_MOTOR, handle_motor);
+	rc = ggiGAAdd(reqlist, prop_motor, (GA_RT_MOTOR | type), handle_motor);
 	LIB_ASSERT(rc == GALLOC_OK);
 
 	rc = ggiGAAdd(reqlist, prop_tank, type, handle_tank);
@@ -77,7 +77,7 @@ int ggiOvlAdd(ggiGA_resource_list *reqlist,
 		}	/* if */
 	}	/* if */
 
-	rc = ggiGAAdd(reqlist, prop_tank, GA_RT_CARB, handle_carb);
+	rc = ggiGAAdd(reqlist, prop_tank, (GA_RT_CARB | type), handle_carb);
 	ggiGAAddStateFlag(handle_carb[0], GA_STATE_SEEABOVE);
 	LIB_ASSERT(rc == GALLOC_OK);
 
@@ -246,7 +246,7 @@ ggiOvl_t ggiOvlCreate(ggi_visual_t vis,
 	LIB_ASSERT(rc == GALLOC_OK);
 
 	return NULL;
-}	/* ggiOvlCreate\ */
+}	/* ggiOvlCreate */
 
 
 
