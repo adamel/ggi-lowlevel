@@ -1,4 +1,4 @@
-/* $Id: copybox.c,v 1.10 2003/12/13 20:05:28 cegger Exp $
+/* $Id: copybox.c,v 1.11 2003/12/15 09:54:22 agraef Exp $
 ******************************************************************************
 
    Graphics library for GGI.
@@ -38,7 +38,7 @@ GGI_stubs_a8_copybox(ggi_visual * vis, int sx, int sy, int w, int h,
     void *spix = NULL, *dpix = NULL;
     ggi_color *scol = NULL, *dcol = NULL;
     uint8 sa1, *sa = NULL, *da = NULL;
-    int x, y;
+    int y;
     bufpriv *priv = LIBGGI_BUFEXT(vis);
     ggiBuf_t abuf = priv->abuf;
     ggi_ll_stops_t stops = GGI_LL_STOPS(abuf);

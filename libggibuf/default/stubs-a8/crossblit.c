@@ -1,4 +1,4 @@
-/* $Id: crossblit.c,v 1.10 2003/12/13 08:56:15 agraef Exp $
+/* $Id: crossblit.c,v 1.11 2003/12/15 09:54:22 agraef Exp $
 ******************************************************************************
 
    Graphics library for GGI.
@@ -38,7 +38,7 @@ GGI_stubs_a8_crossblit(ggi_visual * src, int sx, int sy, int w, int h,
     void *spix = NULL, *dpix = NULL;
     ggi_color *scol = NULL, *dcol = NULL;
     uint8 sa1, *sa = NULL, *da = NULL;
-    int x, y;
+    int y;
     bufpriv *spriv = LIBGGI_EXT_CHECK(src, _BufID), *dpriv =
 	LIBGGI_BUFEXT(dst);
     ggiBuf_t sabuf = spriv ? spriv->abuf : NULL, dabuf = dpriv->abuf;
