@@ -1,4 +1,4 @@
-/* $Id: misctest.c,v 1.6 1998/11/19 01:06:30 marcus Exp $
+/* $Id: misctest.c,v 1.7 1998/12/09 04:27:28 marcus Exp $
 ******************************************************************************
 
    Test program for the "misc" extension.
@@ -30,46 +30,82 @@
 
 #include <ggi/ggi.h>
 #include <ggi/ggi_ext.h>
+
+/* Real applications should use #include <ggi/misc.h> instead! */
 #include "misc.h"
 
 int main(void)
 {
 	ggi_visual_t vis;
-	int temp;
+	ggi_color col;
+	ggi_mode mode;
+	int temp, inc, width, height;
 
+	/* Initialize LibGGI */
 	if (ggiInit() != 0) {
-		fprintf(stderr, "unable to initialize libggi, exiting.\n");
+		fprintf(stderr, "Unable to initialize LibGGI\n");
 		exit(1);
 	}
-	if (ggiMiscInit() != 0) {
-		fprintf(stderr, "unable to initialize libggi misc-extension, exiting.\n");
-		exit(1);
-	}
-	if ((vis=ggiOpen(NULL)) == NULL) {
-		fprintf(stderr,
-			"unable to open default visual, exiting.\n");
-		exit(1);
-	}
-
-	ggiSetGraphMode(vis,320,200,GGI_AUTO,GGI_AUTO,GGI_AUTO);
 	
-	ggiMiscAttach(vis);
-
-	ggiSetGCForeground(vis,0xffffffff);
-
-	for(temp=0;temp<200;temp+=3) 
-		ggiDrawLine(vis,0,temp,319,199-temp);
-
-	for(temp=0;temp<200;temp++) 
-	{ 
-		ggiSetSplitline(vis,temp);
+	/* Initialize misc extension */
+	if (ggiMiscInit() != 0) {
+		ggiPanic("Unable to initialize LibGGI misc extension\n");
 	}
 
+	/* Open the default visual */
+	if ((vis = ggiOpen(NULL)) == NULL) {
+		ggiPanic("Unable to open default visual\n");
+	}
+	
+	/* Turn on asynchronous mode (which should always be used) */
+	ggiSetFlags(vis, GGIFLAG_ASYNC);
+	
+	/* Set the default mode */
+	if (ggiSimpleSetMode(vis, GGI_AUTO, GGI_AUTO, GGI_AUTO, GT_AUTO) < 0) {
+		ggiPanic("Unable to set default mode\n");
+	}
+	
+	/* Attach the misc extension to the visual */
+	if (ggiMiscAttach(vis) < 0) {
+		ggiPanic("Unable to attach misc extension to visual\n");
+	}
+
+	/* Set foreground color to white */
+	col.r = 0xffff;
+	col.g = 0xffff;
+	col.b = 0xffff;
+	ggiSetGCForeground(vis, ggiMapColor(vis, &col));
+
+	/* Check what mode we actually got */
+	ggiGetMode(vis, &mode);
+	width = mode.visible.x;
+	height = mode.visible.y;
+	
+	/* Draw a bunch of lines... */
+	inc = height/66;
+	for (temp = 0; temp <= (height-inc); temp += inc) {
+		ggiDrawLine(vis, 0, temp, width-1, height-temp);
+	}
+
+	/* ...and flush the screen */
+	ggiFlush(vis);
+
+	/* Now test the splitline feature */
+	for (temp = 0; temp < height; temp++) { 
+		ggiSetSplitline(vis, temp);
+		ggiFlush(vis);
+	}
+	
+	/* Detach extension from visual */
 	ggiMiscDetach(vis);
 
+	/* Close visual */
 	ggiClose(vis);
 
+	/* Deinitialize misc extension */
 	ggiMiscExit();
+
+	/* Deinitialize LibGGI */
 	ggiExit();
 
 	return 0;
