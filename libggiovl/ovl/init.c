@@ -223,14 +223,15 @@ int ggiOvlDetach(ggi_visual_t vis)
 
 	int type;
 
+	void *priv = NULL;
+
+
+	priv = LIBGGI_OVLEXT(vis)->priv;
+
 	printf("LibOVL: ovlDetach(%p) called\n", vis);
 
-	if (LIBGGI_EXTAC(vis, _ovlID) > 1) {
-		rc = ggiExtensionDetach(vis, _ovlID);
-		LIB_ASSERT(rc != 0);
-		return rc;
-	}	/* if */
-
+	rc = ggiExtensionDetach(vis, _ovlID);
+	if (rc != 0) return rc;
 
 	rc = ggiGAGet(vis, &list);
 	LIB_ASSERT(rc == GALLOC_OK);
@@ -261,16 +262,11 @@ int ggiOvlDetach(ggi_visual_t vis)
 	rc = ggiGAEmptyList(&list);
 	LIB_ASSERT(rc == GALLOC_OK);
 
-	if (LIBGGI_OVLEXT(vis)->priv != NULL) {
-		free (LIBGGI_OVLEXT(vis)->priv);
+	if (priv != NULL) {
+		free(priv);
 	}	/* if */
 
-	free (LIBGGI_OVLEXT(vis));
-
 	ggiGADetach(vis);
-
-	rc = ggiExtensionDetach(vis, _ovlID);
-	LIB_ASSERT(rc == 0);
 
 	return rc;
 }	/* ggiOvlDetach */
