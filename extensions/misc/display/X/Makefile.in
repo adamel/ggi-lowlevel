@@ -78,8 +78,8 @@ THREADLIBS = @THREADLIBS@
 VERSION = @VERSION@
 dynload_libs = @dynload_libs@
 extra_includes = @extra_includes@
+extra_libraries = @extra_libraries@
 ggi_confdir = @ggi_confdir@
-ggi_conffile = @ggi_conffile@
 sublib_libs = @sublib_libs@
 
 INCLUDES = -I${top_srcdir}/include \
