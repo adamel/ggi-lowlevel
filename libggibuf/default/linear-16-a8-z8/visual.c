@@ -1,4 +1,4 @@
-/* $Id: visual.c,v 1.3 2001/09/20 01:11:02 skids Exp $
+/* $Id: visual.c,v 1.1 2001/10/13 11:01:44 thayne Exp $
 ******************************************************************************
 
    Graphics library for GGI.
@@ -79,6 +79,8 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 }
 
 
+int GGIdl_linear_16_a8_z8(int func, void **funcptr);
+
 int GGIdl_linear_16_a8_z8(int func, void **funcptr)
 {
 	switch (func) {
@@ -98,6 +100,8 @@ int GGIdl_linear_16_a8_z8(int func, void **funcptr)
 
 
 #warning GGIdl_linear_r5g6b5_a8_z8() should be removed once things are fixed - also in EXPSYMS
+int GGIdl_linear_r5g6b5_a8_z8(int func, void **funcptr);
+
 int GGIdl_linear_r5g6b5_a8_z8(int func, void **funcptr)
 {
 	switch (func) {
