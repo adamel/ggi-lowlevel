@@ -92,7 +92,17 @@ struct ggi_bufgc {
 
 struct ggiBuf {
 	struct ggiGA_resource_props *props;
+
+#ifdef USE_LIBGALLOC
+	ggiGA_resource_handle res_handle_tank, req_handle_tank;
+
+	ggiGA_resource_handle res_handle_motor, req_handle_motor;
+	ggiGA_resource_handle res_handle_carb, req_handle_carb;
+
+#else
 	ggiGA_resource_handle res_handle, req_handle;
+
+#endif
 
 
 	/* We need this, because we can't access directly into

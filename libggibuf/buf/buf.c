@@ -607,6 +607,36 @@ int ggiBufDestroyBuffer(ggiBuf_t *buf)
 }	/* ggiBufDestroyBuffer */
 
 
+#ifdef USE_LIBGALLOC
+
+ggiGA_resource_handle ggiBufGetMotorHandle(ggiBuf_t buf)
+{
+	LIB_ASSERT(buf != NULL);
+	if (buf == NULL) return NULL;
+
+	retrun buf->res_handle_motor;
+}	/* ggiBufGetMotorHandle */
+
+
+ggiGA_resource_handle ggiBufGetTankHandle(ggiBuf_t buf)
+{
+	LIB_ASSERT(buf != NULL);
+	if (buf == NULL) return NULL;
+
+	retrun buf->res_handle_tank;
+}	/* ggiBufGetTankHandle */
+
+
+ggiGA_resource_handle ggiBufGetCarbHandle(ggiBuf_t buf)
+{
+	LIB_ASSERT(buf != NULL);
+	if (buf == NULL) return NULL;
+
+	retrun buf->res_handle_carb;
+}	/* ggiBufGetCarbHandle */
+
+#else
+
 
 ggiGA_resource_handle ggiBufGetHandle(ggiBuf_t buf)
 {
@@ -614,3 +644,47 @@ ggiGA_resource_handle ggiBufGetHandle(ggiBuf_t buf)
 
 	return buf->res_handle;
 }	/* ggiBufGetHandle */
+
+#endif
+
+
+
+#ifdef USE_LIBGALLOC
+
+/* Fills properties with useful default values */
+int ggiBufClearMotorProperties(struct ggiGA_resource_props *prop)
+{
+	int rc = GALLOC_OK;
+	LIB_ASSERT(prop != NULL);
+
+	rc = ggiGAClearMotorProperties(prop);
+	LIB_ASSERT(rc != GALLOC_OK);
+
+	return rc;
+}	/* ggiBufClearMotorProperties */
+
+
+int ggiBufClearCarbProperties(struct ggiGA_resource_props *prop)
+{
+	int rc = GALLOC_OK;
+	LIB_ASSERT(prop != NULL);
+
+	rc = ggiGAClearCarbProperties(prop);
+	LIB_ASSERT(rc != GALLOC_OK);
+
+	return rc;
+}	/* ggiBufClearCarbProperties */
+
+
+int ggiBufClearTankProperties(struct ggiGA_resource_props *prop)
+{
+	int rc = GALLOC_OK;
+	LIB_ASSERT(prop != NULL);
+
+	rc = ggiGAClearTankProperties(prop);
+	LIB_ASSERT(rc != GALLOC_OK);
+
+	return rc;
+}	/* ggiBufTankProperties */
+
+#endif

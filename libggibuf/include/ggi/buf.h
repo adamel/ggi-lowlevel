@@ -132,8 +132,28 @@ ggiBuf_t ggiBufTie(ggi_visual_t vis, ggiGA_resource_handle handle_tank);
 
 int ggiBufUntie(ggiBuf_t *buf);
 
-ggiGA_resource_handle ggiBufGetHandle(ggiBuf_t buf);
+#ifdef USE_LIBGALLOC
 
+ggiGA_resource_handle ggiBufGetMotorHandle(ggiBuf_t buf);
+ggiGA_resource_handle ggiBufGetTankHandle(ggiBuf_t buf);
+ggiGA_resource_handle ggiBufGetCarbHandle(ggiBuf_t buf);
+
+#else
+
+ggiGA_resource_handle ggiBufGetMotorHandle(ggiBuf_t buf);
+
+#endif
+
+
+
+#ifdef USE_LIBGALLOC
+
+/* Fills properties with useful default values */
+int ggiBufClearMotorProperties(struct ggiGA_resource_props *prop);
+int ggiBufClearCarbProperties(struct ggiGA_resource_props *prop);
+int ggiBufClearTankProperties(struct ggiGA_resource_props *prop);
+
+#endif
 
 
 
