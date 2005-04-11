@@ -26,7 +26,7 @@ int ggiBltGetBobFlags(ggiBlt_source_t bob, enum ggiBlt_bob_flags *flags);
 .SH DESCRIPTION
 \fBggiBltSetBobFlags\fR and \fBggiBltGetBobFlags\fR set and read,
 respectively, the current special flags of a BOB.  Presently the only
-flag value defined is \fB'BLT_BOBFLAGS_KEYNOT'\fR, which alters the sense
+flag value defined is \f(CWBLT_BOBFLAGS_KEYNOT\fR, which alters the sense
 of the destination color keying comparison (see below).
 
 \fBggiBltSetBobRop\fR and \fBggiBltGetBobRop\fR set and read, respectively,
@@ -38,7 +38,7 @@ respectively, the pixel value imparted as a destination \fIcolor key\fR to
 a blit operation when a BOB is placed into a Blt with one of the
 \fBggiBltPut*\fR functions.  The blit only alters pixels in the
 destination which previously contain this value, unless the key mask
-(see below) is non-zero or the \fB'BLT_BOBFLAGS_KEYNOT'\fR bit is set, the
+(see below) is non-zero or the \f(CWBLT_BOBFLAGS_KEYNOT\fR bit is set, the
 latter of which reverses the behavior, altering all pixels except
 those that previously contain this value.
 
