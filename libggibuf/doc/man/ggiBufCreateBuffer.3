@@ -22,7 +22,7 @@ ggiBuf_t ggiBufCreateAlpha(ggi_visual_t vis, ggiBuf_t forthis,
 
 .SH DESCRIPTION
 \fBggiBufCreateZ\fR allocates and creates a Z buffer suitable for use with
-the buffer referenced by \fIforthis\fR.  If \fIforthis\fR is \fB'NULL'\fR, a Z
+the buffer referenced by \fIforthis\fR.  If \fIforthis\fR is \f(CWNULL\fR, a Z
 buffer for the main framebuffer of \fIvis\fR is created.  The parameter
 \fIstype\fR designates the type of storage which the Z buffer is to
 use, for example, \fBGA_STORAGE_SWAP\fR will get normal system memory, and
@@ -38,15 +38,15 @@ contains any combination of the following flags: \fBBUF_DISPOSE\fR,
 \fBBUF_PUTGET\fR, \fBBUF_BLEND_ALT\fR, \fBBUF_CMP_GT\fR, \fBBUF_CMP_LT\fR (or
 alternatively \fBBUF_CMP_GTE\fR, \fBBUF_CMP_LTE\fR), \fBBUF_CMP_SIGNED\fR.  The
 meaning of these flags is described in the documentation for
-\fBggiBufSetGCFlags(3)\fR.  The value \fB'BUF_DISPOSE <<
-BUF_TOGGLE_SHIFT'\fR may also be used to ensure that these flags may be
+\f(CWggiBufSetGCFlags(3)\fR.  The value \f(CWBUF_DISPOSE <<
+BUF_TOGGLE_SHIFT\fR may also be used to ensure that these flags may be
 turned on or off with \fBggiBufSetGCFlags(3)\fR.  Otherwise, you may be
 restricted to only operating in the modes represented by their
 presence`nonpresence.
 
 \fBggiBufCreateAlpha\fR allocates and creates a Alpha side-buffer suitable
 for use with the buffer referenced by \fIforthis\fR.  If \fIforthis\fR
-is \fB'NULL'\fR, an Alpha buffer for the main framebuffer of \fIvis\fR is
+is \f(CWNULL\fR, an Alpha buffer for the main framebuffer of \fIvis\fR is
 created.  The parameter \fIstype\fR designates the type of storage
 which the Alpha buffer is to use, for example, \fBGA_STORAGE_SWAP\fR will
 get normal system memory, and \fBGA_STORAGE_VRAM\fR will get video board
@@ -66,7 +66,7 @@ combination of the following flag values: \fBBUF_DISPOSE\fR, \fBBUF_PUTGET\fR,
 (\fBBUF_BLEND_SRC_TOP\fR), \fBBUF_BLEND_BOTTOM\fR (\fBBUF_BLEND_DST_TOP\fR),
 \fBBUF_BLEND_XOR\fR, \fBBUF_BLEND_PLUS\fR, \fBBUF_BLEND_POSTDIV\fR.  The meaning
 of these flags is described in the documentation for
-\fBggiBufSetGCFlags(3)\fR.
+\f(CWggiBufSetGCFlags(3)\fR.
 
 These flags, except for \fBBUF_BLEND_ALT\fR, \fBBUF_PUTGET\fR,
 \fBBUF_BLEND_SRC_PREMULT\fR and \fBBUF_BLEND_DST_PREMULT\fR, may also be
@@ -77,7 +77,7 @@ of flags do ensure this implicitly where it makes sense.
 Note that hardware acceleration for alpha side-buffers is rare, and
 unless you want to use blends that are not usually found implemented
 in hardware, what you probably really want is to negotiate an alpha
-channel-buffer along with the video mode.  \fBggiBufCladVis(3)\fR 
+channel-buffer along with the video mode.  \f(CWggiBufCladVis(3)\fR 
 will activate such channel-buffers implicitly.
 .RS
 \fBNote:\fR
@@ -99,7 +99,7 @@ their meanings for this field.
 .RE
 .SH RETURN VALUE
 For all three functions a \fBggiBuf_t\fR object handle will be returned if
-the buffer was successfully allocated and activated.  On error, \fB'NULL'\fR
+the buffer was successfully allocated and activated.  On error, \f(CWNULL\fR
 will be returned.
 .SH EXAMPLES
 Activate an emulated 8-bit Z buffer for the main framebuffer:
@@ -117,4 +117,4 @@ else {
 .fi
 
 .SH SEE ALSO
-\fBggiBufClad(3)\fR, \fBggiBufCladVis(3)\fR
+\f(CWggiBufClad(3)\fR, \f(CWggiBufCladVis(3)\fR

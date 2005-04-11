@@ -59,11 +59,11 @@ clad is currently undefined.
 In addition, \fBggiBufCladVis\fR also activates any special purpose
 channels which aready exist in the visual's pixel format.  If it is
 desired to access these channels using a ggiBuf_t object (which is
-usually the case) then the caller may provide additional \fB'NULL'\fR
+usually the case) then the caller may provide additional \f(CWNULL\fR
 values in the array \fIbufs\fR, and ggiBuf_t objects will be created
 and pointers to them will be returned therein.
 .SH RETURN VALUE
-\fBggiBufTie\fR returns a newly allocated ggiBuf_t object, or \fB'NULL'\fR on
+\fBggiBufTie\fR returns a newly allocated ggiBuf_t object, or \f(CWNULL\fR on
 failure.  \fBggiBufClad\fR and \fBggiBufCladVis\fR return zero on success or a
 negative value on failure.
 .SH EXAMPLE
