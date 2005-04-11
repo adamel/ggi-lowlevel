@@ -1,3 +1,5 @@
+MAINTAINERCLEANFILES = Makefile.in
+
 man_MANS = \
            ggiGetRayPos.3 \
            ggiWaitRayPos.3 \
