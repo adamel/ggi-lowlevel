@@ -35,39 +35,39 @@ ggiOvl_t ggiOvlCreateInGroup(ggi_visual_t vis, ggiOvl_t group_leader,
 .SH DESCRIPTION
 \fBggiOvlCreateSprite\fR allocates and creates a Sprite object for use on
 the given visual.  The parameter subtype allows choosing a particular
-type of sprite: \fB'GA_RT_SPRITE_POINTER'\fR will find hardware mouse
-cursors, \fB'GA_RT_SPRITE_CURSOR'\fR will find hardware text cursors,
-\fB'GA_RT_SPRITE_SPRITE` will find a true sprite, if one exists, before
+type of sprite: \f(CWGA_RT_SPRITE_POINTER\fR will find hardware mouse
+cursors, \f(CWGA_RT_SPRITE_CURSOR\fR will find hardware text cursors,
+\f(CWGA_RT_SPRITE_SPRITE` will find a true sprite, if one exists, before
 trying one of the former two resources.  The value zero, or the value
-``GA_RT_SPRITE_DONTCARE'\fR, will get any sprite available regardless of
-it's type.  For resources of subtype \fB'GA_RT_SPRITE_POINTER'\fR, the
-flag value \fB'OVL_FLAGS_AUTOTRACK'\fR designates that the target has the
+``GA_RT_SPRITE_DONTCARE\fR, will get any sprite available regardless of
+it's type.  For resources of subtype \f(CWGA_RT_SPRITE_POINTER\fR, the
+flag value \f(CWOVL_FLAGS_AUTOTRACK\fR designates that the target has the
 ability to automatically move the mouse cursor based on user input,
 transparently for the LibGII input handler.  Some targets, in fact, must
 always do so, and in those cases ggiOvlCreateSprite will fail unless
-the flag value \fB'OVL_FLAGS_AUTOTRACK'\fR is set.
+the flag value \f(CWOVL_FLAGS_AUTOTRACK\fR is set.
 
 \fBggiOvlCreateVideo\fR allocates and creates a video overlay area for use
 on the given visual.  The video overlay may or may not require the use
 of video card RAM, depending on the display subsystem.  If it does,
 the RAM is set aside for use by this resource.  The parameter subtype
 allows choosing a particular type of video overlay.  Currently there
-is only one type implemented, \fB'GA_RT_VIDEO_MOTION'\fR.  The value zero,
-or the value \fB'GA_RT_VIDEO_DONTCARE'\fR will get any video overlay
+is only one type implemented, \f(CWGA_RT_VIDEO_MOTION\fR.  The value zero,
+or the value \f(CWGA_RT_VIDEO_DONTCARE\fR will get any video overlay
 available regardless of its type, which is of dubious usefulness since
 video overlay windows vary widely in their application.
 
 \fBggiOvlCreateWindow\fR allocates and creates a viewport or other area
 which provides hardware translation of pixel format or pixel layout.
 The parameter subtype allows choosing a particular type of window:
-\fB'GA_RT_WINDOW_YUV'\fR will find overlays which allow you to store
+\f(CWGA_RT_WINDOW_YUV\fR will find overlays which allow you to store
 pixels in a certain screen area in untranslated YUV colorspace, yet
-still display them normally to the user; \fB'GA_RT_WINDOW_MMU'\fR will
+still display them normally to the user; \f(CWGA_RT_WINDOW_MMU\fR will
 create a memory translation overlay, which allows you to access a
 sub-area of the framebuffer as if it were its own framebuffer, with
 memory layout translated by the display subsystem (think of this as a
 directbuffer for display-sub.)  The value zero, or the value
-\fB'GA_RT_WINDOW_DONTCARE'\fR, will get any overlay window available
+\f(CWGA_RT_WINDOW_DONTCARE\fR, will get any overlay window available
 regardless of its type, which is of dubious utility since overlay
 windows vary widely in their application.
 

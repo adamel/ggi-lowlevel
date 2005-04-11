@@ -41,7 +41,7 @@ will be moved to a slot with a negative number thus causing it to be
 hidden.  Values other than one or zero for the parameter \fIswap\fR are
 reserved for future use.
 
-For \fBggiOvlSetPriority\fR, the special slot value of \fB'OVL_SLOT_FIND'\fR
+For \fBggiOvlSetPriority\fR, the special slot value of \f(CWOVL_SLOT_FIND\fR
 will look for an unoccupied slot in the priority group, starting at
 the highest priority, and if found, will put ovl in that slot.
 Otherwise, the ovl will be left in its current slot and
@@ -51,4 +51,4 @@ Except for \fBggiOvlIsHidden\fR, the return value for which is described
 above, all functions return zero on success or a negative value on
 failure.
 .SH SEE ALSO
-\fBggiOvlMove(3)\fR
+\f(CWggiOvlMove(3)\fR

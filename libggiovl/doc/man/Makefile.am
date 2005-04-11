@@ -1,3 +1,5 @@
+MAINTAINERCLEANFILES = Makefile.in
+
 man_MANS = \
            ggiOvlInit.3 \
            ggiOvlExit.3 \

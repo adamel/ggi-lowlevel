@@ -35,8 +35,8 @@ request.
 graphics overlay than doing so by hand with LibGAlloc functions.  The
 parameters prop_motor and prop_tank are used to create a motor and
 tank resource, respectively, for the overlay.  The parameter
-\fIprop_tank_cap\fR, if not \fB'NULL'\fR, creates a cap resource for the
-added tank, to prevent any \fB'GGI_AUTO'\fRs contained therein from
+\fIprop_tank_cap\fR, if not \f(CWNULL\fR, creates a cap resource for the
+added tank, to prevent any \f(CWGGI_AUTO\fRs contained therein from
 absorbing excessive graphics resources.  The parameter prop_carb
 creates a carb resource which is then attached as appropriate to the
 motor and to the tank, thus fully defining the resource.  All
@@ -81,4 +81,4 @@ ggiOvlAdd2Group(vis, reqlist, &pt, NULL, c, &t2, NULL);
 .fi
 
 .SH SEE ALSO
-\fBggiOvlCreate(3)\fR, \fBggiOvlAdd(3)\fR
+\f(CWggiOvlCreate(3)\fR, \f(CWggiOvlAdd(3)\fR

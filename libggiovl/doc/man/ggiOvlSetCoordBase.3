@@ -20,19 +20,19 @@ a previous call to this function.
 The parameter units decides the units that will be passed from this
 point forward to LibOvl functions such as ggiOvlSetPos and
 ggiOvlSetSize.  It may contain any of the following self-descriptive
-values: \fB'LL_COORDBASE_PIXEL'\fR, \fB'LL_COORDBASE_DOT'\fR,
-\fB'LL_COORDBASE_MILLIMETER'\fR, \fB'LL_COORDBASE_MICROMETER'\fR,
-\fB'LL_COORDBASE_1_64_INCH'\fR.
+values: \f(CWLL_COORDBASE_PIXEL\fR, \f(CWLL_COORDBASE_DOT\fR,
+\f(CWLL_COORDBASE_MILLIMETER\fR, \f(CWLL_COORDBASE_MICROMETER\fR,
+\f(CWLL_COORDBASE_1_64_INCH\fR.
 
 These values may be combined with a few bit flags:
 .TP
-\fB'LL_COORDBASE_RESET'\fR
+\f(CWLL_COORDBASE_RESET\fR
 causes the parameters in the current call to be interperated as
 though the resource was newly initialized, e.g.  no offsets are
 applied, and the units are in pixels.
 
 .TP
-\fB'LL_COORDBASE_SUBUNIT'\fR
+\f(CWLL_COORDBASE_SUBUNIT\fR
 alters the scale to match any underlying natural unit which the
 resource has as defined in the LibGAlloc resource properties of
 ovl's motor resource.  This is only useful to deal with some very
@@ -63,4 +63,4 @@ for (i = 0; i < 500; i++) {
 .fi
 
 .SH SEE ALSO
-\fBggiOvlSetFlags(3)\fR
+\f(CWggiOvlSetFlags(3)\fR
