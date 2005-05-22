@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.4 2005/05/22 08:10:33 cegger Exp $
+/* $Id: init.c,v 1.5 2005/05/22 08:13:11 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "svgalib" target -- Initialization.
@@ -48,10 +48,15 @@
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		   const char *args, void *argptr, uint32 *dlret)
 {
+	struct svgalibggimisc_priv *priv;
 
 	/*-* Initialize target-private data structure */
-	SVGALIBGGIMISC_PRIV(vis) = malloc(sizeof(struct svgalibggimisc_priv));
-	if (SVGALIBGGIMISC_PRIV(vis) == NULL) return GGI_DL_ERROR;
+	priv = malloc(sizeof(struct svgalibggimisc_priv));
+	if (priv == NULL) {
+		*dlret = GGI_DL_ERROR;
+		return GGI_ENOMEM;
+	}
+	LIBGGI_GGIMISCEXT(vis)->priv = priv;
 
 	/*-* Hook in target functions */
 
@@ -88,7 +93,7 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 	/*-* Free target-private structure */
 	free(SVGALIBGGIMISC_PRIV(vis));
 
-	SVGALIBGGIMISC_PRIV(vis) = NULL;
+	LIBGGI_GGIMISCEXT(vis)->priv = NULL;
 
 	return 0;
 }	/* GGIclose */
@@ -100,7 +105,7 @@ int GGIMISCdl_svgalib_ggimisc(int func, void **funcptr)
 {
 	switch (func) {
 	case GGIFUNC_open:
-		*funcptr = GGIopen;
+		*funcptr = (void *)GGIopen;
 		return 0;
 
 	case GGIFUNC_exit:
@@ -108,7 +113,7 @@ int GGIMISCdl_svgalib_ggimisc(int func, void **funcptr)
 		return 0;
 
 	case GGIFUNC_close:
-		*funcptr = GGIclose;
+		*funcptr = (void *)GGIclose;
 		return 0;
 
 	default:
