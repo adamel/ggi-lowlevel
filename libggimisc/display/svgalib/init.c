@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
+/* $Id: init.c,v 1.3 2004/09/18 11:55:36 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "svgalib" target -- Initialization.
@@ -31,6 +31,7 @@
 ******************************************************************************
 */
 
+#include "config.h"
 #include "svgalibggimisc.h"
 
 #if defined(__linux__) && defined (WANT_DANGEROUS_SPLITLINE)

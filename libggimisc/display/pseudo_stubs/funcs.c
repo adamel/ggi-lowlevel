@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
+/* $Id: funcs.c,v 1.2 2004/09/18 11:55:35 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "pseudo_stubs" target -- API functions.
@@ -30,6 +30,7 @@
 ******************************************************************************
 */
 
+#include "config.h"
 #include "pseudostubsggimisc.h"
 
 /* _All_ non-local (ie not declared 'static') functions and variables _must_
