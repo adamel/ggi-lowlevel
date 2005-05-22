@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.3 2004/09/18 11:55:36 cegger Exp $
+/* $Id: init.c,v 1.4 2005/05/22 08:10:33 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "svgalib" target -- Initialization.
@@ -93,6 +93,8 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 	return 0;
 }	/* GGIclose */
 
+
+int GGIMISCdl_svgalib_ggimisc(int func, void **funcptr);
 
 int GGIMISCdl_svgalib_ggimisc(int func, void **funcptr)
 {
