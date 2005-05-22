@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.5 2004/01/25 15:21:27 cegger Exp $
+/* $Id: init.c,v 1.6 2004/09/08 00:00:18 pekberg Exp $
 ******************************************************************************
 
    Default storage area access (direct memory access) routines 
@@ -26,6 +26,7 @@
 ******************************************************************************
 */
 
+#include "config.h"
 #include <ggi/internal/ggi-dl.h>
 #include "storage-stubs-lib.h"
 
