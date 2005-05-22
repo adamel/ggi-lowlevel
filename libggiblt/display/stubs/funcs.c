@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
+/* $Id: funcs.c,v 1.3 2004/09/18 12:18:39 cegger Exp $
 ******************************************************************************
 
    Fallback stubs BLT implementation - API functions.
@@ -72,11 +72,11 @@ ggiBlt_t BLT_stubs_tie(ggiGA_resource_handle *handles, int numhandles)
 	free(res);
 	return NULL;
 
-};	/* BLT_stubs_tie */
+}	/* BLT_stubs_tie */
 
 int BLT_stubs_untie(ggiBlt_t *blt) {
 #warning TODO
   return -1;
-};	/* BLT_stubs_untie */
+}	/* BLT_stubs_untie */
 
 
