@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.15 2004/11/27 19:38:48 soyt Exp $
+/* $Id: init.c,v 1.16 2004/12/14 07:51:38 cegger Exp $
 ******************************************************************************
 
    LibBlt: extension initialization.
@@ -75,7 +75,7 @@ const char *ggiBltGetConfDir(void)
    We use this to reset the function pointers */
 static int dummyfunc(void)
 {
-	printf("LibBLT: dummyfunc() of LibBLT called\n");
+	DPRINT("LibBLT: dummyfunc() of LibBLT called\n");
 
 	return GALLOC_EUNAVAILABLE;
 }	/* dummyfunc */
@@ -92,8 +92,8 @@ static void clearfuncs(bltpriv *priv)
 /* This function is called by LibGGI when the API-list changes */
 static int changed(ggi_visual_t vis, int whatchanged)
 {
-	printf("LibBLT: changed(%p, 0x%x) of LibBLT called\n",
-	       vis, whatchanged);
+	DPRINT("LibBLT: changed(%p, 0x%x) of LibBLT called\n",
+	       (void *)vis, whatchanged);
 
 	switch (whatchanged) {
 	case GGI_CHG_APILIST: {
@@ -218,7 +218,7 @@ int ggiBltAttach(ggi_visual_t vis, ggiGA_resource_list *reqlist)
 {
 	int rc;
 
-	printf("LibBLT: ggiBltAttach(%p) called\n", vis);
+	DPRINT("LibBLT: ggiBltAttach(%p) called\n", (void *)vis);
 
 	rc = ggiExtensionAttach(vis, _bltID);
 	if (rc < 0) {
@@ -262,7 +262,7 @@ int ggiBltDetach(ggi_visual_t vis)
 	void *priv;
 	priv = LIBGGI_BLTEXT(vis)->priv;
 
-	printf("LibBlt: ggiBltDetach(%p) called\n", vis);
+	DPRINT("LibBlt: ggiBltDetach(%p) called\n", (void *)vis);
 
 	rc = ggiExtensionDetach(vis, _bltID);
 	if (rc != 0) return rc;	
