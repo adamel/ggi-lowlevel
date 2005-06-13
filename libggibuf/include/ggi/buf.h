@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $
+/* $Id: buf.h,v 1.20 2004/09/18 12:25:05 cegger Exp $
 ******************************************************************************
 
    LibBuf extension API header file.
@@ -97,7 +97,9 @@ enum ggiBuf_flags {
 
 	BUF_PUTGET		= 0x10000000,
 	BUF_BLEND_SRC_PREMULT	= 0x40000000,
-	BUF_BLEND_DST_PREMULT	= 0x80000000,
+	/* ISO C limits enum to int */
+#define	BUF_BLEND_DST_PREMULT	  0x80000000
+
 	BUF_CMP_UNSIGNED	= 0x00000000,
 	BUF_CMP_SIGNED		= 0x20000000,
 	BUF_CMP_GT		= 0x00002000,
