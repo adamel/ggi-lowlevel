@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.6 2004/10/31 18:20:31 cegger Exp $
+/* $Id: init.c,v 1.7 2004/11/27 19:38:52 soyt Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "fbdev" target -- Initialization.
@@ -68,7 +68,7 @@ static int GGIclose(ggi_visual * vis, struct ggi_dlhandle *dlh)
 {
 	printf
 	    ("LibGgiMisc: GGIdlclose(%p, %p) called for FbdevGgiMisc sublib\n",
-	     vis, dlh);
+	     (void *)vis, (void *)dlh);
 
 	/*-* Free target-private structure */
 
