@@ -1,4 +1,4 @@
-/* $Id: ggimisctest.c,v 1.7 2005/01/26 11:09:03 pekberg Exp $
+/* $Id: ggimisctest.c,v 1.8 2005/01/27 08:56:53 pekberg Exp $
 ******************************************************************************
 
    Demo of the LibGGIMisc extension.
@@ -126,7 +126,7 @@ int main(void)
 	inc *= 36;
 	str = calloc(46, sizeof(char));
         while (cx < width - inc) {
-	  char *strx, *stry;
+	  const char *strx, *stry;
 	  if (ggiGetRayPos(vis, &x, &y)) {
 	    printf("GetRayPos Failed.  Won't run WaitRayPos tests.\n");
 	    break;
