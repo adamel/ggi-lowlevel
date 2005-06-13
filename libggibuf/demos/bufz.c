@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $
+/* $Id: bufz.c,v 1.4 2004/09/18 12:25:03 cegger Exp $
 ******************************************************************************
 
    Demo of the LibBuf extension.
@@ -36,7 +36,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 static void drawthings (ggi_visual_t vis, ggiBuf_t z,
 		 int x, int y, int w, int h, ggi_bufval bgval, double phase,
-		 char *title)
+		 const char *title)
 {
 	int i;
 	ggi_color c;

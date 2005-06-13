@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $
+/* $Id: bufalpha.c,v 1.5 2004/09/18 12:25:03 cegger Exp $
 ******************************************************************************
 
    Demo of the LibBuf extension.
@@ -45,7 +45,7 @@ ggi_mode mode;
 
 static void drawsquares(ggi_visual_t vis, ggiBuf_t a, 
 		int x, int y, int w, int h,
-		char *title)
+		const char *title)
 {
 	ggi_color c;
 
