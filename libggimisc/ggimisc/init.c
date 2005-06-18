@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.10 2004/11/14 23:10:56 cegger Exp $
+/* $Id: init.c,v 1.11 2004/11/27 19:38:53 soyt Exp $
 ******************************************************************************
 
    LibGGIMisc extension API header file.
@@ -38,6 +38,7 @@
 #include "config.h"
 #include <ggi/internal/misc.h>
 #include <ggi/gg.h> /* We use LibGG to manage config files */
+#include <ggi/internal/gg_replace.h>	/* for snprintf() */
 
 
 /* Static variables 
@@ -142,12 +143,9 @@ int ggiMiscInit(void)
 	if (!conffile) {
 		fprintf(stderr, "LibGGIMisc: unable to allocate memory for config filename.\n");
 	} else {
-#ifdef HAVE_SNPRINTF
+
 		snprintf(conffile, strlen(confdir) + strlen(GGIMISCCONFFILE) + 2,
 			"%s/%s", confdir, GGIMISCCONFFILE);
-#else
-		sprintf(conffile, "%s/%s", confdir, GGIMISCCONFFILE);
-#endif
 		err = ggLoadConfig(conffile, &_ggiMiscConfigHandle);
 		if (err != GGI_OK) {
 			fprintf(stderr,"LibGGIMisc: couldn't open %s\n",

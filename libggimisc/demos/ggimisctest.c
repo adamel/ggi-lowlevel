@@ -1,4 +1,4 @@
-/* $Id: ggimisctest.c,v 1.8 2005/01/27 08:56:53 pekberg Exp $
+/* $Id: ggimisctest.c,v 1.9 2005/06/13 09:17:29 cegger Exp $
 ******************************************************************************
 
    Demo of the LibGGIMisc extension.
@@ -41,6 +41,8 @@
 #include <ggi/gg.h>
 #include <ggi/ggi.h>
 #include <ggi/misc.h>
+#include <ggi/internal/gg_replace.h>	/* for snprintf() */
+
 
 int main(void)
 {
@@ -163,21 +165,14 @@ int main(void)
 	  default:
 	    stry = NULL;
 	  }
-#ifdef HAVE_SNPRINTF
+
 	  if (strx != NULL) {
 	    if (stry != NULL) snprintf(str, 45, "RayPos %s, %s", strx, stry);
 	    else snprintf(str, 45, "RayPos %s, %13d", strx, y);
 	  }
 	  else if (stry != NULL) snprintf(str, 45, "RayPos %13d, %s", x, stry);
 	  else snprintf(str, 45, "RayPos %13d, %13d", x, y);
-#else
-	  if (strx != NULL) {
-	    if (stry != NULL) sprintf(str, "RayPos %s, %s", strx, stry);
-	    else sprintf(str, "RayPos %s, %13d", strx, y);
-	  }
-	  else if (stry != NULL) sprintf(str, "RayPos %13d, %s", x, stry);
-	  else sprintf(str, "RayPos %13d, %13d", x, y);
-#endif
+
 	  ggiPuts(vis, cx, cy, str);
 	  cy += incy;
 	  if (cy > height - incy) {
