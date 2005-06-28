@@ -5,6 +5,6 @@ SUBDIRS = include buf display default storage demos doc m4
 ggiconfdatadir = $(sysconfdir)/$(ggi_subdir)
 ggiconfdata_DATA = libggibuf.conf
 
-DISTCLEANFILES = libggibuf.conf
+DISTCLEANFILES = libggibuf.conf genlibtool.cache
 
 EXTRA_DIST = autogen.sh checkversion.sh
