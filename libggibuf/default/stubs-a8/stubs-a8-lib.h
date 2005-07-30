@@ -1,4 +1,4 @@
-/* $Id: stubs-a8-lib.h,v 1.15 2003/12/15 09:54:22 agraef Exp $
+/* $Id: stubs-a8-lib.h,v 1.16 2004/01/25 14:52:50 cegger Exp $
 ******************************************************************************
 
    Inlines and typedefs for stubs version of emulated alpha/z support.
@@ -53,7 +53,7 @@ static inline ggi_pixel calc_pixel(ggi_visual * vis, int x, int y,
 				   ggi_pixel s, ggi_pixel d)
 {
 	A8_COMMON_DECLS;
-	uint8 sa, da;
+	uint8_t sa, da;
 
 	A_COMMON_INIT;
 
@@ -164,7 +164,7 @@ static inline size_t pack_size(ggi_visual * vis, int n)
 
 static inline void blend1(ggi_visual * vis, enum ggiBuf_flags aflags,
 			  ggi_color * scol, ggi_color * dcol,
-			  uint8 sa, uint8 * da, int w)
+			  uint8_t sa, uint8_t * da, int w)
 {
     int x;
     if (aflags & BUF_BLEND_POSTDIV)
@@ -269,7 +269,7 @@ static inline void blend1(ggi_visual * vis, enum ggiBuf_flags aflags,
 
 static inline void blend(ggi_visual * vis, enum ggiBuf_flags aflags,
 			 ggi_color * scol, ggi_color * dcol,
-			 uint8 * sa, uint8 * da, int w)
+			 uint8_t * sa, uint8_t * da, int w)
 {
     int x;
     if (aflags & BUF_BLEND_POSTDIV)

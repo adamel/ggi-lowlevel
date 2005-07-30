@@ -1,4 +1,4 @@
-/* $Id: crossblit.c,v 1.13 2004/01/25 14:26:35 cegger Exp $
+/* $Id: crossblit.c,v 1.14 2004/01/25 15:15:37 cegger Exp $
 ******************************************************************************
 
    Graphics library for GGI.
@@ -37,7 +37,7 @@ GGI_stubs_a8_crossblit(ggi_visual * src, int sx, int sy, int w, int h,
 {
 	void *spix = NULL, *dpix = NULL;
 	ggi_color *scol = NULL, *dcol = NULL;
-	uint8 sa1, *sa = NULL, *da = NULL;
+	uint8_t sa1, *sa = NULL, *da = NULL;
 	int y;
 	bufpriv *spriv = LIBGGI_EXT_CHECK(src, _BufID), *dpriv =
 	    LIBGGI_BUFEXT(dst);

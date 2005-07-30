@@ -1,4 +1,4 @@
-/* $Id: copybox.c,v 1.1.1.1 2001/05/12 23:01:39 cegger Exp $
+/* $Id: copybox.c,v 1.1 2001/10/13 11:01:44 thayne Exp $
 ******************************************************************************
 
    LibGGI linear 16 - copybox
@@ -36,7 +36,7 @@ GGI_linear_16_a8_z8_copybox(ggi_visual *vis,
                             int w, int h,
                             int nx, int ny)
 {
-	uint16 *src, *dest;
+	uint16_t *src, *dest;
 	int pixperline, stridenext;
 	int line, linefirst, linelast, linenext;
 	int pixel, pixelfirst, pixellast, pixelnext;
@@ -68,8 +68,8 @@ GGI_linear_16_a8_z8_copybox(ggi_visual *vis,
 		pixelnext  = -1;
 	}
 
-	src  = (uint16 *)LIBGGI_CURREAD(vis)  + (y  + linefirst) * pixperline;
-	dest = (uint16 *)LIBGGI_CURWRITE(vis) + (ny + linefirst) * pixperline;
+	src  = (uint16_t *)LIBGGI_CURREAD(vis)  + (y  + linefirst) * pixperline;
+	dest = (uint16_t *)LIBGGI_CURWRITE(vis) + (ny + linefirst) * pixperline;
 
 #warning Im sure this isnt correct because it doesnt consider src alpha
 #warning highly inefficient becasue I dont know how to access the A and Z buffs directly

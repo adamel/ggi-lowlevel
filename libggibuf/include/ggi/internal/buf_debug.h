@@ -1,4 +1,4 @@
-/* $Id: buf_debug.h,v 1.7 2004/11/27 23:21:10 soyt Exp $
+/* $Id: buf_debug.h,v 1.8 2005/01/05 13:44:16 soyt Exp $
 ******************************************************************************
 
    BUF debugging macros
@@ -44,7 +44,7 @@
 
 __BEGIN_DECLS
 
-GGIBUFAPIVAR uint32   _bufDebug;
+GGIBUFAPIVAR uint32_t   _bufDebug;
 
 static inline void DPRINT(const char *form,...)        { DPRINTIF(_bufDebug,DEBUG_ALL);    }
 static inline void DPRINT_CORE(const char *form,...)   { DPRINTIF(_bufDebug,DEBUG_CORE);   }

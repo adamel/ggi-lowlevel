@@ -1,4 +1,4 @@
-/* $Id: linear-16-a8-z8-lib.h,v 1.6 2003/11/27 19:28:12 cegger Exp $
+/* $Id: linear-16-a8-z8-lib.h,v 1.7 2003/12/09 18:41:50 cegger Exp $
 ******************************************************************************
 
    Inlines and typedefs for linear version of emulated alpha/z support.
@@ -86,7 +86,7 @@ calc_pixel(ggi_visual *vis, int x, int y,
            ggi_pixel s, ggi_pixel d)
 {
 	bufpriv *priv;
-	uint8 z, defz, sa, da, dstz;
+	uint8_t z, defz, sa, da, dstz;
 	enum ggiBuf_flags aflags, zflags;
 	ggiBuf_t zbuf, abuf;
         ggi_ll_stops_t   zstops, astops;

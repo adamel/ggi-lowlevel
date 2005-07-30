@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.6 2004/09/08 00:00:18 pekberg Exp $
+/* $Id: init.c,v 1.7 2005/05/22 09:26:26 cegger Exp $
 ******************************************************************************
 
    Default storage area access (direct memory access) routines 
@@ -32,7 +32,7 @@
 
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
-		   const char *args, void *argptr, uint32 *dlret)
+		   const char *args, void *argptr, uint32_t *dlret)
 {
 	ggi_ll_stops_t ops;
 	ops = argptr;

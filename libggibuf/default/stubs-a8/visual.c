@@ -1,4 +1,4 @@
-/* $Id: visual.c,v 1.4 2003/12/12 20:25:20 cegger Exp $
+/* $Id: visual.c,v 1.5 2004/09/08 00:00:16 pekberg Exp $
 ******************************************************************************
 
    Graphics library for GGI.
@@ -29,7 +29,7 @@
 #include "stubs-a8-lib.h"
 
 static int GGIopen(ggi_visual * vis, struct ggi_dlhandle *dlh,
-		   const char *args, void *argptr, uint32 * dlret)
+		   const char *args, void *argptr, uint32_t * dlret)
 {
 	/* Frame handling
 	 */

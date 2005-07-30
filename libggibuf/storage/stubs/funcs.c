@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.11 2003/11/27 19:46:11 cegger Exp $
+/* $Id: funcs.c,v 1.12 2004/11/03 20:50:41 cegger Exp $
 ******************************************************************************
 
    Raw storage area access default (direct memory access) implementation.
@@ -33,7 +33,7 @@ int storage_stubs_storage2mem(ggi_ll_ststate_t src, size_t xoffset,
 			      void *membuf, size_t memstride,
 			      size_t linewidth, size_t numlines)
 {
-	uint8 *membuf8 = (uint8 *)membuf;
+	uint8_t *membuf8 = (uint8_t *)membuf;
 	if (stride == 0) stride = src->stride;
 
 	xoffset += yoffset * stride;
@@ -48,7 +48,7 @@ int storage_stubs_storage2mem(ggi_ll_ststate_t src, size_t xoffset,
 	linewidth  *= src->bitdepth >> 3;
 
 	while (numlines--) {
-		memcpy(membuf8, (uint8 *)src->read.addr + xoffset, linewidth);
+		memcpy(membuf8, (uint8_t *)src->read.addr + xoffset, linewidth);
 		xoffset += stride;
 		membuf8  += memstride;
 	}	/* while */
@@ -62,7 +62,7 @@ int storage_stubs_mem2storage(ggi_ll_ststate_t dest, size_t xoffset,
 			      void *membuf, size_t memstride,
 			      size_t linewidth, size_t numlines)
 {
-	uint8 *membuf8 = (uint8 *)membuf;
+	uint8_t *membuf8 = (uint8_t *)membuf;
 	if (stride == 0) stride = dest->stride;
 	xoffset += yoffset * stride;
 	if (dest->bitdepth < 8) { 
@@ -76,7 +76,7 @@ int storage_stubs_mem2storage(ggi_ll_ststate_t dest, size_t xoffset,
 	linewidth  *= dest->bitdepth >> 3;
 
 	while (numlines--) {
-		memcpy((uint8 *)dest->write.addr + xoffset, membuf8, linewidth);
+		memcpy((uint8_t *)dest->write.addr + xoffset, membuf8, linewidth);
 		xoffset += stride;
 		membuf8  += memstride;
 	}	/* while */

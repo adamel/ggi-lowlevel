@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.24 2004/11/27 19:38:50 soyt Exp $
+/* $Id: init.c,v 1.25 2004/12/10 13:11:35 cegger Exp $
 ******************************************************************************
 
    LibBuf extension API header file.
@@ -42,7 +42,7 @@ static char     *_Bufconfdir       = _Bufconfstub+BUFTAGLEN;
 
 static ggiGA_resource_list reqdummy = NULL;
 
-uint32 _bufDebug = 0;
+uint32_t _bufDebug = 0;
 
 
 

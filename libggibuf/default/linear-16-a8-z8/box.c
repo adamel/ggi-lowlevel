@@ -1,4 +1,4 @@
-/* $Id: box.c,v 1.2 2002/11/27 01:54:11 cegger Exp $
+/* $Id: box.c,v 1.3 2004/12/10 21:22:18 cegger Exp $
 ******************************************************************************
 
    Graphics library for GGI. Boxes.
@@ -35,8 +35,8 @@ GGI_linear_16_a8_z8_drawbox(ggi_visual *vis,
                             int x, int y,
                             int w, int h)
 {
-	uint16 *dest;
-	uint16 color;
+	uint16_t *dest;
+	uint16_t color;
 	int pixperline, xcount, xend, yend;
 
 	LIBGGICLIP_XYWH(vis, x, y, w, h);
@@ -47,7 +47,7 @@ GGI_linear_16_a8_z8_drawbox(ggi_visual *vis,
 	pixperline = LIBGGI_FB_W_STRIDE(vis) / 2;
 
 #warning dont use calc_pixel - faster to use offsets to access alpha buf
-	for (dest = (uint16*)LIBGGI_CURWRITE(vis) + y * pixperline, yend = y + h;
+	for (dest = (uint16_t*)LIBGGI_CURWRITE(vis) + y * pixperline, yend = y + h;
 			 y != yend;
 			 dest += pixperline, y++) {
 		for (xcount = x, xend = x + w; xcount != xend; xcount++) {
@@ -66,9 +66,9 @@ GGI_linear_16_a8_z8_putbox(ggi_visual *vis,
                            int w, int h,
                            const void *buffer)
 {
-	uint16 *src = buffer;
+	uint16_t *src = buffer;
 	int srcwidth = w;
-	uint16 *dest;
+	uint16_t *dest;
 	int pixperline, xcount, xend, yend;
 
 	LIBGGICLIP_PUTBOX(vis,x,y,w,h,src,srcwidth, *1);
@@ -77,7 +77,7 @@ GGI_linear_16_a8_z8_putbox(ggi_visual *vis,
 	pixperline = LIBGGI_FB_W_STRIDE(vis) / 2;
 
 #warning dont use calc_pixel - faster to use offsets to access alpha buf
-	for (dest = (uint16*)LIBGGI_CURWRITE(vis) + y * pixperline, yend = y + h;
+	for (dest = (uint16_t*)LIBGGI_CURWRITE(vis) + y * pixperline, yend = y + h;
 			 y != yend;
 			 dest += pixperline, src += srcwidth, y++) {
 		for (xcount = x, xend = x + w; xcount != xend; xcount++) {

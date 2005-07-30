@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.2 2001/09/18 05:32:20 skids Exp $
+/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $
 ******************************************************************************
 
    Graphics library for GGI. Pixels.
@@ -62,8 +62,8 @@ int GGI_lin16_z8_putpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
 
 int GGI_lin16_z8_getpixel(ggi_visual *vis,int x,int y,ggi_pixel *pixel)
 { 
-	*pixel = *((uint16 *) ((uint8 *)LIBGGI_CURREAD(vis)
-	   + y*LIBGGI_FB_R_STRIDE(vis)+x*sizeof(uint16)));
+	*pixel = *((uint16_t *) ((uint8_t *)LIBGGI_CURREAD(vis)
+	   + y*LIBGGI_FB_R_STRIDE(vis)+x*sizeof(uint16_t)));
 	
 	return 0;
 }

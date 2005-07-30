@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.3 2001/09/21 06:25:42 skids Exp $
+/* $Id: pixel.c,v 1.1 2001/10/13 11:01:44 thayne Exp $
 ******************************************************************************
 
    Graphics library for GGI. Pixels.
@@ -38,20 +38,20 @@ int GGI_linear_16_a8_z8_drawpixel(ggi_visual *vis, int x, int y)
 {
 	CHECKXY(vis,x,y);
 
-	*(((uint16 *)LIBGGI_CURWRITE(vis))+y*LIBGGI_FB_W_STRIDE(vis)/2+x) =
+	*(((uint16_t *)LIBGGI_CURWRITE(vis))+y*LIBGGI_FB_W_STRIDE(vis)/2+x) =
 		calc_pixel(vis, x, y,
 		           LIBGGI_GC_FGCOLOR(vis),
-		           *(((uint16 *)LIBGGI_CURWRITE(vis))+y*LIBGGI_FB_W_STRIDE(vis)/2+x));
+		           *(((uint16_t *)LIBGGI_CURWRITE(vis))+y*LIBGGI_FB_W_STRIDE(vis)/2+x));
 	return 0;
 }
 
 
 int GGI_linear_16_a8_z8_drawpixel_nc(ggi_visual *vis, int x, int y)
 {
-	*(((uint16 *)LIBGGI_CURWRITE(vis))+y*LIBGGI_FB_W_STRIDE(vis)/2+x) =
+	*(((uint16_t *)LIBGGI_CURWRITE(vis))+y*LIBGGI_FB_W_STRIDE(vis)/2+x) =
 		calc_pixel(vis, x, y,
 		           LIBGGI_GC_FGCOLOR(vis),
-		           *(((uint16 *)LIBGGI_CURWRITE(vis))+y*LIBGGI_FB_W_STRIDE(vis)/2+x));
+		           *(((uint16_t *)LIBGGI_CURWRITE(vis))+y*LIBGGI_FB_W_STRIDE(vis)/2+x));
 	return 0;
 }
 
@@ -60,17 +60,17 @@ int GGI_linear_16_a8_z8_putpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
 { 
 	CHECKXY(vis,x,y);
 
-	*(((uint16 *)LIBGGI_CURWRITE(vis))+y*LIBGGI_FB_W_STRIDE(vis)/2+x) =
+	*(((uint16_t *)LIBGGI_CURWRITE(vis))+y*LIBGGI_FB_W_STRIDE(vis)/2+x) =
 		calc_pixel(vis, x, y, col,
-		           *(((uint16 *)LIBGGI_CURWRITE(vis))+y*LIBGGI_FB_W_STRIDE(vis)/2+x));
+		           *(((uint16_t *)LIBGGI_CURWRITE(vis))+y*LIBGGI_FB_W_STRIDE(vis)/2+x));
 	return 0;
 }
 
 
 int GGI_linear_16_a8_z8_putpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel col)
 { 
-	*(((uint16 *)LIBGGI_CURWRITE(vis))+y*LIBGGI_FB_W_STRIDE(vis)/2+x) =
+	*(((uint16_t *)LIBGGI_CURWRITE(vis))+y*LIBGGI_FB_W_STRIDE(vis)/2+x) =
 		calc_pixel(vis, x, y, col,
-		           *(((uint16 *)LIBGGI_CURWRITE(vis))+y*LIBGGI_FB_W_STRIDE(vis)/2+x));
+		           *(((uint16_t *)LIBGGI_CURWRITE(vis))+y*LIBGGI_FB_W_STRIDE(vis)/2+x));
 	return 0;
 }

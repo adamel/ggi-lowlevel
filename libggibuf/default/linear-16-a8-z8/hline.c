@@ -1,4 +1,4 @@
-/* $Id: hline.c,v 1.4 2004/12/10 21:22:18 cegger Exp $
+/* $Id: hline.c,v 1.5 2005/06/13 08:49:49 cegger Exp $
 ******************************************************************************
 
    Graphics library for GGI. Horizontal lines.
@@ -34,15 +34,15 @@
 static inline void
 do_drawhline(ggi_visual *vis, int x, int y, int w)
 {
-	uint16 *dest;
-	uint16 color = LIBGGI_GC_FGCOLOR(vis);
+	uint16_t *dest;
+	uint16_t color = LIBGGI_GC_FGCOLOR(vis);
 	int pixperline, xcount, xend;
 
 	PREPARE_FB(vis);
 
 	pixperline = LIBGGI_FB_W_STRIDE(vis) / 2;
 
-	dest = (uint16*)LIBGGI_CURWRITE(vis) + y * pixperline;
+	dest = (uint16_t*)LIBGGI_CURWRITE(vis) + y * pixperline;
 
 	for (xend = x + w; x != xend; x++) {
 		dest[xcount] = calc_pixel(vis, xcount, y, color, dest[xcount]);
@@ -74,13 +74,13 @@ GGI_linear_16_a8_z8_drawhline_nc(ggi_visual *vis, int x, int y, int w)
 int
 GGI_linear_16_a8_z8_puthline(ggi_visual *vis, int x, int y, int w, const void *buffer)
 {
-	const uint16 *buf16 = (const uint16 *)buffer;
-	uint8  *mem;
+	const uint16_t *buf16 = (const uint16_t *)buffer;
+	uint8_t  *mem;
 
 	LIBGGICLIP_XYW_BUFMOD(vis, x, y, w, buf16, *1);
 	PREPARE_FB(vis);
 
-	mem = (uint8 *)LIBGGI_CURWRITE(vis) + y*LIBGGI_FB_W_STRIDE(vis) + x*2;
+	mem = (uint8_t *)LIBGGI_CURWRITE(vis) + y*LIBGGI_FB_W_STRIDE(vis) + x*2;
 	memcpy(mem, buf16, (size_t)(w)*2);
 
 	return 0;
@@ -91,11 +91,11 @@ GGI_linear_16_a8_z8_puthline(ggi_visual *vis, int x, int y, int w, const void *b
 int
 GGI_linear_16_a8_z8_gethline(ggi_visual *vis, int x, int y, int w, void *buffer)
 { 
-	uint8 *mem;
+	uint8_t *mem;
 
 	PREPARE_FB(vis);
 
-	mem = (uint8 *)LIBGGI_CURREAD(vis) + y*LIBGGI_FB_R_STRIDE(vis) + x*2;
+	mem = (uint8_t *)LIBGGI_CURREAD(vis) + y*LIBGGI_FB_R_STRIDE(vis) + x*2;
 	memcpy(buffer, mem, (size_t)(w)*2);
 
 	return 0;

@@ -1,4 +1,4 @@
-/* $Id: stubs-a8-z8-lib.h,v 1.12 2003/11/27 19:23:33 cegger Exp $
+/* $Id: stubs-a8-z8-lib.h,v 1.13 2003/12/09 18:32:43 cegger Exp $
 ******************************************************************************
 
    Inlines and typedefs for stubs version of emulated alpha/z support.
@@ -38,7 +38,7 @@ static inline ggi_pixel calc_pixel(ggi_visual *vis, int x, int y,
 				   ggi_pixel s, ggi_pixel d)
 {
 	bufpriv *priv;
-	uint8 z, defz, sa, da, dstz;
+	uint8_t z, defz, sa, da, dstz;
 	enum ggiBuf_flags aflags, zflags;
 	ggiBuf_t zbuf, abuf;
 	ggi_ll_stops_t	 zstops, astops;
