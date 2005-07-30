@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.5 2004/09/19 08:02:12 cegger Exp $
+/* $Id: funcs.c,v 1.7 2004/09/22 17:28:30 cegger Exp $
 ******************************************************************************
 
    LibGgiMisc implementation for "fbdev" target -- API functions.
@@ -53,7 +53,7 @@
 /*-* API Implementation */
 
 
-int GGIMISC_Fbdev_GetRayPos(ggi_visual * vis, sint32 * x, sint32 * y)
+int GGIMISC_Fbdev_GetRayPos(ggi_visual * vis, int32_t * x, int32_t * y)
 {
 	int res;
 	struct fb_vblank raypos;
@@ -145,10 +145,10 @@ int GGIMISC_Fbdev_GetRayPos(ggi_visual * vis, sint32 * x, sint32 * y)
 }
 
 
-int GGIMISC_Fbdev_WaitRayPos(ggi_visual * vis, sint32 * x, sint32 * y)
+int GGIMISC_Fbdev_WaitRayPos(ggi_visual * vis, int32_t * x, int32_t * y)
 {
 	struct fb_vblank raypos;
-	uint32 flags = 0;
+	uint32_t flags = 0;
 	int res;
 
 	/* This implementation is just wrong.  Needs a lot of work 

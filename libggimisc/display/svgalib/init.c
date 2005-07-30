@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.5 2005/05/22 08:13:11 cegger Exp $
+/* $Id: init.c,v 1.6 2005/05/22 08:22:42 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "svgalib" target -- Initialization.
@@ -46,7 +46,7 @@
 #endif
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
-		   const char *args, void *argptr, uint32 *dlret)
+		   const char *args, void *argptr, uint32_t *dlret)
 {
 	struct svgalibggimisc_priv *priv;
 

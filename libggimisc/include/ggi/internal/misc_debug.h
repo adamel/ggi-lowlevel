@@ -1,4 +1,4 @@
-/* $Id: misc_debug.h,v 1.2 2004/11/27 23:21:11 soyt Exp $
+/* $Id: misc_debug.h,v 1.3 2005/01/05 13:44:16 soyt Exp $
 ******************************************************************************
 
    MISC debugging macros
@@ -44,7 +44,7 @@
 
 __BEGIN_DECLS
 
-GGIMISCAPIVAR uint32   _miscDebug;
+GGIMISCAPIVAR uint32_t   _miscDebug;
 
 static inline void DPRINT(const char *form,...)        { DPRINTIF(_miscDebug,DEBUG_ALL);    }
 static inline void DPRINT_CORE(const char *form,...)   { DPRINTIF(_miscDebug,DEBUG_CORE);   }

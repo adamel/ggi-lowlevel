@@ -1,4 +1,4 @@
-/* $Id: ggimisctest.c,v 1.9 2005/06/13 09:17:29 cegger Exp $
+/* $Id: ggimisctest.c,v 1.10 2005/06/18 22:54:23 cegger Exp $
 ******************************************************************************
 
    Demo of the LibGGIMisc extension.
@@ -50,7 +50,7 @@ int main(void)
 	ggi_color col;
         ggi_mode mode;
         int temp, inc, incy, width, height;
-	sint32 x,y;
+	int32_t x,y;
 	int cx, cy;
 	char *str;
 

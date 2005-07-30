@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.5 2004/11/14 23:14:54 cegger Exp $
+/* $Id: funcs.c,v 1.6 2004/11/27 19:38:51 soyt Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "X" target -- API functions.
@@ -47,16 +47,16 @@
 
 #ifdef NOTDEFINED
 /* These are not (yet?) implemented. */
-int GGIMISC_X_WaitRayPos(ggi_visual *vis, sint32 *x, sint32 *y)
+int GGIMISC_X_WaitRayPos(ggi_visual *vis, int32_t *x, int32_t *y)
 {
-	printf("Function GGIMISC_X_WaitRayPos(ggi_visual *vis, sint32 *x, sint32 *y) called.\n");
+	printf("Function GGIMISC_X_WaitRayPos(ggi_visual *vis, int32_t *x, int32_t *y) called.\n");
 	return(0);
 }	/* GGIMISC_X_WaitRayPos */
 
 
-int GGIMISC_X_GetRayPos(ggi_visual *vis, sint32 *x, sint32 *y)
+int GGIMISC_X_GetRayPos(ggi_visual *vis, int32_t *x, int32_t *y)
 {
-	printf("Function GGIMISC_X_GetRayPos(ggi_visual *vis, sint32 *x, sint32 *y) called.\n");
+	printf("Function GGIMISC_X_GetRayPos(ggi_visual *vis, int32_t *x, int32_t *y) called.\n");
 	return(0);
 }	/* GGIMISC_X_GetRayPos */
 #endif

@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
+/* $Id: init.c,v 1.2 2004/09/18 11:55:35 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "directx" target -- Initialization.
@@ -35,7 +35,7 @@
 #include "directxggimisc.h"
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
-		   const char *args, void *argptr, uint32 *dlret)
+		   const char *args, void *argptr, uint32_t *dlret)
 {
 	/*-* Hook in target functions */
 

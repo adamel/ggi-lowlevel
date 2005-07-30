@@ -1,4 +1,4 @@
-/* $Id: misc.h,v 1.5 2004/09/18 11:50:56 cegger Exp $
+/* $Id: misc.h,v 1.6 2004/11/27 23:21:10 soyt Exp $
 ******************************************************************************
 
    LibGGIMisc extension API header file.
@@ -61,8 +61,8 @@ GGIMISCAPIFUNC int ggiMiscDetach(ggi_visual_t vis);
 
 /*-* API functions
  */
-GGIMISCAPIFUNC int ggiWaitRayPos(ggi_visual_t vis, sint32 *x, sint32 *y);
-GGIMISCAPIFUNC int ggiGetRayPos(ggi_visual_t vis, sint32 *x, sint32 *y);
+GGIMISCAPIFUNC int ggiWaitRayPos(ggi_visual_t vis, int32_t *x, int32_t *y);
+GGIMISCAPIFUNC int ggiGetRayPos(ggi_visual_t vis, int32_t *x, int32_t *y);
 GGIMISCAPIFUNC int ggiSetSplitline(ggi_visual_t vis, int y);
 
 /*-*/

@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.3 2004/11/14 23:10:55 cegger Exp $
+/* $Id: funcs.c,v 1.4 2004/11/14 23:14:54 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "svgalib" target -- API functions.
@@ -46,7 +46,7 @@
 
 /*-* API Implementation */
 
-int GGIMISC_Svgalib_WaitRayPos(ggi_visual *vis, sint32 *x, sint32 *y) {
+int GGIMISC_Svgalib_WaitRayPos(ggi_visual *vis, int32_t *x, int32_t *y) {
         if (*y == GGI_RP_SYNC && *x == GGI_RP_DONTCARE) {
 	  vga_waitretrace();
 	  return 0;
@@ -58,7 +58,7 @@ int GGIMISC_Svgalib_WaitRayPos(ggi_visual *vis, sint32 *x, sint32 *y) {
 }
 
 /* Not implemented 
-int GGIMISC_Svgalib_GetRayPos(ggi_visual *vis, sint32 *x, sint32 *y) {
+int GGIMISC_Svgalib_GetRayPos(ggi_visual *vis, int32_t *x, int32_t *y) {
 	return(0);
 }
 */
@@ -71,7 +71,7 @@ int GGIMISC_Svgalib_SetSplitline(ggi_visual *vis, int y) {
 #define CR07_LINECOMPARE_B8  0x10
 #define CR09_LINECOMPARE_B9  0x40
 #define outbCRT(val,reg) outw(((val) << 8) | (reg), CRTI)
-        register uint8 foo;
+        register uint8_t foo;
 	unsigned short CRTI,CRTD;
 	
 	if (y<0 || y>LIBGGI_Y(vis)) return GGI_ENOSPACE;

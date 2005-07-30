@@ -1,4 +1,4 @@
-/* $Id: misc.h,v 1.3 2004/09/18 11:50:56 cegger Exp $
+/* $Id: misc.h,v 1.4 2004/11/27 23:21:10 soyt Exp $
 ******************************************************************************
 
    LibGGIMisc extension internals.
@@ -48,8 +48,8 @@ GGIMISCAPIVAR ggi_extid _ggiMiscID;
 __END_DECLS
 
 /*-* Data types for the API functions */
-typedef int (ggiMiscfunc_WaitRayPos)(ggi_visual *vis, sint32 *x, sint32 *y);
-typedef int (ggiMiscfunc_GetRayPos)(ggi_visual *vis, sint32 *x, sint32 *y);
+typedef int (ggiMiscfunc_WaitRayPos)(ggi_visual *vis, int32_t *x, int32_t *y);
+typedef int (ggiMiscfunc_GetRayPos)(ggi_visual *vis, int32_t *x, int32_t *y);
 typedef int (ggiMiscfunc_SetSplitline)(ggi_visual *vis, int y);
 
 

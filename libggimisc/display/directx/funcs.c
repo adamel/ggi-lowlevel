@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.4 2004/11/14 23:10:33 cegger Exp $
+/* $Id: funcs.c,v 1.5 2005/01/27 08:17:17 pekberg Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "directx" target -- API functions.
@@ -41,7 +41,7 @@
 
 /*-* API Implementation */
 
-int GGIMISC_directx_WaitRayPos(ggi_visual *vis, sint32 *x, sint32 *y)
+int GGIMISC_directx_WaitRayPos(ggi_visual *vis, int32_t *x, int32_t *y)
 {
 	directx_priv *priv = LIBGGI_PRIVATE(vis);
 	LPDIRECTDRAW lpdd;
@@ -70,7 +70,7 @@ int GGIMISC_directx_WaitRayPos(ggi_visual *vis, sint32 *x, sint32 *y)
 	return SUCCEEDED(hr) ? 0 : -1;
 }
 
-int GGIMISC_directx_GetRayPos(ggi_visual *vis, sint32 *x, sint32 *y)
+int GGIMISC_directx_GetRayPos(ggi_visual *vis, int32_t *x, int32_t *y)
 {
 	directx_priv *priv = LIBGGI_PRIVATE(vis);
 	LPDIRECTDRAW lpdd;

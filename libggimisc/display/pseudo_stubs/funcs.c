@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.2 2004/09/18 11:55:35 cegger Exp $
+/* $Id: funcs.c,v 1.3 2005/05/22 08:09:05 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "pseudo_stubs" target -- API functions.
@@ -41,14 +41,14 @@
 
 /*-* API Implementation */
 
-int GGIMISC_pseudo_stubs_WaitRayPos(ggi_visual *vis, sint32 *x, sint32 *y)
+int GGIMISC_pseudo_stubs_WaitRayPos(ggi_visual *vis, int32_t *x, int32_t *y)
 {
 	ggi_visual *pvis = LIBGGI_GGIMISCPRIV(LIBGGI_GGIMISCEXT(vis));
 
 	return ggiWaitRayPos(pvis, x, y);
 }
 
-int GGIMISC_pseudo_stubs_GetRayPos(ggi_visual *vis, sint32 *x, sint32 *y)
+int GGIMISC_pseudo_stubs_GetRayPos(ggi_visual *vis, int32_t *x, int32_t *y)
 {
 	ggi_visual *pvis = LIBGGI_GGIMISCPRIV(LIBGGI_GGIMISCEXT(vis));
 

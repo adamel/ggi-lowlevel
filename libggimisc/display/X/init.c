@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.3 2004/10/31 18:20:31 cegger Exp $
+/* $Id: init.c,v 1.4 2004/11/27 19:38:51 soyt Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "X" target -- Initialization.
@@ -41,7 +41,7 @@
 #include "xggimisc.h"
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
-		   const char *args, void *argptr, uint32 *dlret)
+		   const char *args, void *argptr, uint32_t *dlret)
 {
 #if 0
 	DPRINT("LibGGIMisc: GGIopen(%p, %p, %s, %p, %p) called for X_GGIMisc sublib\n",
