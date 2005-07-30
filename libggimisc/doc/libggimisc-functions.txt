@@ -15,7 +15,7 @@ Synopsis
 
   #include <ggi/misc.h>
 
-  int ggiGetRayPos(ggi_visual_t vis, sint32* x, sint32* y);
+  int ggiGetRayPos(ggi_visual_t vis, int32_t* x, int32_t* y);
 
 
 Description
@@ -59,7 +59,7 @@ Synopsis
 
   #include <ggi/misc.h>
 
-  int ggiWaitRayPos(ggi_visual_t src, sint32* x, sint32* y);
+  int ggiWaitRayPos(ggi_visual_t src, int32_t* x, int32_t* y);
 
 
 Description
