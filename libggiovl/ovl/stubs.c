@@ -1,4 +1,4 @@
-/* $Id: stubs.c,v 1.17 2004/11/27 19:38:54 soyt Exp $
+/* $Id: stubs.c,v 1.18 2004/12/14 16:48:58 cegger Exp $
 ******************************************************************************
 
    LibOVL: extension stubs
@@ -273,7 +273,7 @@ int ggiOvlSetSize(ggiOvl_t ovl, long w, long h)
 }	/* ggiOvlSetSize */
 
 
-int ggiOvlSetPriority(ggiOvl_t ovl, uint32 slot, int swap)
+int ggiOvlSetPriority(ggiOvl_t ovl, uint32_t slot, int swap)
 {
 	ggiOvl_llpriv_t priv;
 

@@ -1,4 +1,4 @@
-/* $Id: ovl.c,v 1.30 2004/11/27 19:38:54 soyt Exp $
+/* $Id: ovl.c,v 1.31 2004/12/14 16:48:58 cegger Exp $
 ******************************************************************************
 
    LibOVL: misc API functions
@@ -216,7 +216,7 @@ int ggiOvlGetLense(ggiOvl_t ovl, long *x, long *y, long *w, long *h)
 }	/* ggiOvlGetZoom */
 
 
-int ggiOvlGetPriority(ggiOvl_t ovl, uint32 *slot)
+int ggiOvlGetPriority(ggiOvl_t ovl, uint32_t *slot)
 {
 	ggiOvl_llpriv_t	ovlext;
 

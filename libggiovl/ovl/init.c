@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.20 2004/12/14 16:48:58 cegger Exp $
+/* $Id: init.c,v 1.21 2004/12/14 19:13:38 pekberg Exp $
 ******************************************************************************
 
    LibOVL: extension initialization.
@@ -46,7 +46,7 @@ static char     *_ovlconfdir       = _ovlconfstub+OVLTAGLEN;
 static ggiGA_resource_list reqdummy = NULL;
 
 
-uint32 _ovlDebug = 0;
+uint32_t _ovlDebug = 0;
 
 
 

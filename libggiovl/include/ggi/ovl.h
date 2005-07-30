@@ -1,4 +1,4 @@
-/* $Id: ovl.h,v 1.19 2004/09/18 12:28:38 cegger Exp $
+/* $Id: ovl.h,v 1.20 2004/12/14 15:48:41 pekberg Exp $
 ******************************************************************************
 
    LibOVL: extension API header file
@@ -180,8 +180,8 @@ GGIOVLAPIFUNC int ggiOvlHide(ggiOvl_t ovl);
 int ggiOvlIsHidden(ggiOvl_t ovl);
 GGIOVLAPIFUNC int ggiOvlShow(ggiOvl_t ovl);
 
-int ggiOvlSetPriority(ggiOvl_t ovl, uint32 slot, int swap);
-int ggiOvlGetPriority(ggiOvl_t ovl, uint32 *slot);
+int ggiOvlSetPriority(ggiOvl_t ovl, uint32_t slot, int swap);
+int ggiOvlGetPriority(ggiOvl_t ovl, uint32_t *slot);
 
 int ggiOvlSetPos(ggiOvl_t ovl, long x, long y);
 GGIOVLAPIFUNC int ggiOvlMove(ggiOvl_t ovl, long x, long y);

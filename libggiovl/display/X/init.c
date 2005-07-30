@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.8 2004/11/03 22:02:55 cegger Exp $
+/* $Id: init.c,v 1.9 2004/11/27 19:38:53 soyt Exp $
 ******************************************************************************
 
    OVL implementation for X target - initialization.
@@ -32,7 +32,7 @@
 
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
-		   const char *args, void *argptr, uint32 *dlret)
+		   const char *args, void *argptr, uint32_t *dlret)
 {
 	struct xovl_priv *priv;
 

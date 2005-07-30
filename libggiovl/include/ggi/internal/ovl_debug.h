@@ -1,4 +1,4 @@
-/* $Id: ovl_debug.h,v 1.8 2004/11/27 23:21:11 soyt Exp $
+/* $Id: ovl_debug.h,v 1.9 2005/01/05 13:44:17 soyt Exp $
 ******************************************************************************
 
    OVL debugging macros
@@ -44,7 +44,7 @@
 
 __BEGIN_DECLS
 
-GGIOVLAPIVAR uint32   _ovlDebug;
+GGIOVLAPIVAR uint32_t   _ovlDebug;
 
 static inline void DPRINT(const char *form,...)        { DPRINTIF(_ovlDebug,DEBUG_ALL);    }
 static inline void DPRINT_CORE(const char *form,...)   { DPRINTIF(_ovlDebug,DEBUG_CORE);   }

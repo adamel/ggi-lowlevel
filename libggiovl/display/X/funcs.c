@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.12 2004/11/27 01:37:32 soyt Exp $
+/* $Id: funcs.c,v 1.13 2004/11/27 19:38:53 soyt Exp $
 ******************************************************************************
 
    OVL implementation for X target - API functions.
@@ -541,7 +541,7 @@ int OVL_X_setsize(ggiOvl_t ovl, long w, long h)
 }	/* OVL_X_setsize */
 
 
-int OVL_X_setpriority(ggiOvl_t ovl, uint32 slot, int swap)
+int OVL_X_setpriority(ggiOvl_t ovl, uint32_t slot, int swap)
 {
 	LIB_ASSERT(ovl != NULL);
 

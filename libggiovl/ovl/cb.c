@@ -1,4 +1,4 @@
-/* $Id: cb.c,v 1.9 2004/11/27 19:38:54 soyt Exp $
+/* $Id: cb.c,v 1.10 2004/12/14 16:48:58 cegger Exp $
 ******************************************************************************
 
    LibOVL: Coordinate Base functions
@@ -96,7 +96,7 @@ ggi_ll_cb_t _ovl_new_cb(ggiOvl_t ovl, ggi_ll_cb_t cb) {
 }
 
 /* Helper math function: Euclidian Reduce a ratio. */
-void _ovl_reduce_ratio(sint16 *n, sint16 *p) {
+void _ovl_reduce_ratio(int16_t *n, int16_t *p) {
 	long v1, v2;
 	if (*n > *p) { v1 = *n; v2 = *p; }
 	else { v2 = *n; v1 = *p; }

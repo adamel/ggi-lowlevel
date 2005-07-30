@@ -1,4 +1,4 @@
-/* $Id: ovl.h,v 1.14 2004/11/27 23:21:11 soyt Exp $
+/* $Id: ovl.h,v 1.15 2004/12/14 15:48:41 pekberg Exp $
 ******************************************************************************
 
    LibOVL: extension internals
@@ -59,7 +59,7 @@ struct ggiOvl {
 
 struct ggiOvl_llpriv {
 	ggi_visual	*vis;	/* Visual that owns this overlay. */
-	sint32		slot;   /* Hidden flag/priority vs others in group */
+	int32_t		slot;   /* Hidden flag/priority vs others in group */
 };
 typedef struct ggiOvl_llpriv * ggiOvl_llpriv_t;
 
@@ -74,7 +74,7 @@ ggiOvl_t _ovl_newovl(ggi_visual *vis);
 /* Internal functions provided in cb.c */
 ggi_ll_cb_t _ovl_match_cb(ggiGA_resource_handle motor, ggi_ll_cb_t cb);
 ggi_ll_cb_t _ovl_new_cb(ggiOvl_t ovl, ggi_ll_cb_t cb);
-void _ovl_reduce_ratio(sint16 *n, sint16 *p);
+void _ovl_reduce_ratio(int16_t *n, int16_t *p);
 void _ovl_xy2cb (ggi_ll_cb_t cb, long x, long y, long *xcb, long *ycb);
 void _ovl_wh2cb (ggi_ll_cb_t cb, long w, long h, long *wcb, long *hcb);
 void _ovl_xywh2cb (ggi_ll_cb_t cb, long x, long y, long w, long h, 
@@ -124,7 +124,7 @@ typedef int (OvlSetVals)(ggiOvl_t ovl, long x, long y, long w, long h,
 			 ggiGA_resource_handle motor, 
 			 struct ggiGA_resource_props *motorp);
 
-typedef int (OvlSetPriority)(ggiOvl_t ovl, uint32 slot, int swap, 
+typedef int (OvlSetPriority)(ggiOvl_t ovl, uint32_t slot, int swap, 
 			     ggiOvl_llpriv_t priv);
 typedef int (OvlSetFlags)(ggiOvl_t ovl, enum ggiOvl_flags flags,
 			  ggiOvl_llpriv_t priv);

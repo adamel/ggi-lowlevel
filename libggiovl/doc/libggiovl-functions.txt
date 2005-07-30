@@ -422,9 +422,9 @@ Synopsis
 
   int ggiOvlShow(ggiOvl_t ovl);
 
-  int ggiOvlSetPriority(ggiOvl_t ovl, uint32 slot, int swap);
+  int ggiOvlSetPriority(ggiOvl_t ovl, uint32_t slot, int swap);
 
-  int ggiOvlGetPriority(ggiOvl_t ovl, uint32 *slot);
+  int ggiOvlGetPriority(ggiOvl_t ovl, uint32_t *slot);
 
 
 Description
