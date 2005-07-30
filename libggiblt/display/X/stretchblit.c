@@ -1,4 +1,4 @@
-/* $Id: stretchblit.c,v 1.7 2004/11/27 01:19:19 soyt Exp $
+/* $Id: stretchblit.c,v 1.8 2004/11/27 19:38:48 soyt Exp $
 ******************************************************************************
 
    BLT implementation for X target - stretch functions.
@@ -38,7 +38,7 @@
 #include <ggi/ggi.h>
 
 
-typedef sint32 fixed;
+typedef int32_t fixed;
 #define SHIFT	16
 
 

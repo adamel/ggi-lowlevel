@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.16 2004/12/14 07:51:38 cegger Exp $
+/* $Id: init.c,v 1.17 2005/05/22 09:16:48 cegger Exp $
 ******************************************************************************
 
    LibBlt: extension initialization.
@@ -44,7 +44,7 @@ static char     *_bltconfdir       = _bltconfstub+BLTTAGLEN;
 
 static ggiGA_resource_list reqdummy = NULL;
 
-uint32 _bltDebug = 0;
+uint32_t _bltDebug = 0;
 
 
 /* Extension ID. Defaulting to -1 should make segfault on abuse more likely...

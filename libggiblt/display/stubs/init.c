@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.3 2004/09/18 12:18:39 cegger Exp $
+/* $Id: init.c,v 1.4 2005/05/22 09:22:12 cegger Exp $
 ******************************************************************************
 
    Fallback stubs for BLT implementation - initialization.
@@ -29,7 +29,7 @@
 
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
-		   const char *args, void *argptr, uint32 *dlret)
+		   const char *args, void *argptr, uint32_t *dlret)
 {
 	DPRINT("LibBLT: GGIopen(%p, %p, %s, %p, %p) called for "
 	       "stubs_blt sublib\n",

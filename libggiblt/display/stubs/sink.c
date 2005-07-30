@@ -1,4 +1,4 @@
-/* $Id: sink.c,v 1.3 2004/09/18 12:18:39 cegger Exp $
+/* $Id: sink.c,v 1.4 2004/11/03 20:07:48 cegger Exp $
 ******************************************************************************
 
    Fallback stubs for BLT implementation - sink batchop go function.
@@ -27,7 +27,7 @@
 
 #include "stubsblt.h"
 
-static inline void do_switches(struct blt_stubs_row *row, uint8 *stack,
+static inline void do_switches(struct blt_stubs_row *row, uint8_t *stack,
 			       int x, int y, int w, int *nextx);
 
 int BLT_stubs_sink_go(batchop_t src, batchop_t dest, int numrows) {
@@ -43,7 +43,7 @@ int BLT_stubs_sink_go(batchop_t src, batchop_t dest, int numrows) {
 
 	while (numrows--) {
 #warning align this.
-		uint8 stack[BLT_stubs_stack_pull];
+		uint8_t stack[BLT_stubs_stack_pull];
 		int y;
 		(*srcidx)++;
 
@@ -71,7 +71,7 @@ int BLT_stubs_sink_go(batchop_t src, batchop_t dest, int numrows) {
 
 
 
-static inline void do_switches(struct blt_stubs_row *row, uint8 *stack,
+static inline void do_switches(struct blt_stubs_row *row, uint8_t *stack,
 			       int x, int y, int w, int *nextx) {
 	switch (row->get1) {
 	case BLT_STUBS_GET_NIL:

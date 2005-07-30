@@ -1,4 +1,4 @@
-/* $Id: blt_debug.h,v 1.8 2004/11/27 23:21:09 soyt Exp $
+/* $Id: blt_debug.h,v 1.9 2005/01/05 13:44:15 soyt Exp $
 ******************************************************************************
 
    BLT debugging macros
@@ -44,7 +44,7 @@
 
 __BEGIN_DECLS
 
-GGIBLTAPIVAR uint32   _bltDebug;
+GGIBLTAPIVAR uint32_t   _bltDebug;
 
 static inline void DPRINT(const char *form,...)        { DPRINTIF(_bltDebug,DEBUG_ALL);    }
 static inline void DPRINT_CORE(const char *form,...)   { DPRINTIF(_bltDebug,DEBUG_CORE);   }

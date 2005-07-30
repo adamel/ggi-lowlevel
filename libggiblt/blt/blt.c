@@ -1,4 +1,4 @@
-/* $Id: blt.c,v 1.19 2004/11/27 19:38:48 soyt Exp $
+/* $Id: blt.c,v 1.20 2004/12/14 08:01:37 cegger Exp $
 ******************************************************************************
 
    LibBLT: plain functions
@@ -420,7 +420,7 @@ int ggiBltPutBatchop(ggiBlt_t into, batchop_t from, int numrows)
 int ggiBltPutBlit(ggiBlt_t blt, ggiBlt_source_t source,
 		  long x, long y, int w, int h)
 {
-	uint32 opcode;
+	uint32_t opcode;
 	struct batchparm bp[6] = {
 	  {
 	    .parmtype =	BLT_PT_DSTX,
