@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.29 2005/04/29 08:38:19 cegger Exp $
+dnl $Id: configure.in,v 1.30 2005/06/09 20:08:50 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.59)
@@ -44,7 +44,7 @@ LT_INIT([disable-static win32-dll])
 dnl ========================================================================
 dnl Generate libtool
 
-GGI_GENLIBTOOL
+LT_OUTPUT
 
 dnl ========================================================================
 dnl User selectable options
