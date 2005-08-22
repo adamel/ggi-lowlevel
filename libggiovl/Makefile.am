@@ -5,6 +5,9 @@ SUBDIRS = ovl include display demos doc m4
 ggiconfdatadir = $(sysconfdir)/$(ggi_subdir)
 ggiconfdata_DATA = libggiovl.conf
 
-DISTCLEANFILES = libggiovl.conf genlibtool.cache
+DISTCLEANFILES = libggiovl.conf
 
-EXTRA_DIST = autogen.sh checkversion.sh genlibtool genlibtool.in
+MAINTAINERCLEANFILES = configure aclocal.m4 acinclude.m4 autom4te.cache \
+	Makefile.in config.h.in
+
+EXTRA_DIST = autogen.sh checkversion.sh
