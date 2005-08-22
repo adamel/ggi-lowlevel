@@ -5,6 +5,9 @@ SUBDIRS = include ggimisc display demos doc m4 dist
 ggiconfdatadir = $(sysconfdir)/$(ggi_subdir)
 ggiconfdata_DATA = libggimisc.conf
 
-DISTCLEANFILES = libggimisc.conf genlibtool.cache
+DISTCLEANFILES = libggimisc.conf
 
-EXTRA_DIST = autogen.sh checkversion.sh genlibtool genlibtool.in
+MAINTAINERCLEANFILES = configure aclocal.m4 acinclude.m4 autom4te.cache \
+	Makefile.in config.h.in
+
+EXTRA_DIST = autogen.sh checkversion.sh
