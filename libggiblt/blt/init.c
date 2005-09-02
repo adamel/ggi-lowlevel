@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.17 2005/05/22 09:16:48 cegger Exp $
+/* $Id: init.c,v 1.18 2005/07/30 12:35:08 cegger Exp $
 ******************************************************************************
 
    LibBlt: extension initialization.
@@ -92,27 +92,30 @@ static void clearfuncs(bltpriv *priv)
 /* This function is called by LibGGI when the API-list changes */
 static int changed(ggi_visual_t vis, int whatchanged)
 {
-	DPRINT("LibBLT: changed(%p, 0x%x) of LibBLT called\n",
+	DPRINT("changed(%p, 0x%x) of LibBLT called\n",
 	       (void *)vis, whatchanged);
 
 	switch (whatchanged) {
 	case GGI_CHG_APILIST: {
 		int i;
-		const char *fname;
 		ggi_dlhandle *lib;
+		struct gg_location_iter match;
 		char api[GGI_MAX_APILEN], args[GGI_MAX_APILEN];
 
 		clearfuncs(LIBGGI_BLTEXT(vis));
 
+		match.config = _bltConfigHandle;
 		for(i=0; ggiGetAPI(vis, i, api, args) == 0; i++) {
-			strcat(api,"-blt");
-			fname = ggMatchConfig(_bltConfigHandle, api, NULL);
-			if (fname == NULL) {
-				/* No special implementation for this sublib */
-				continue;
+			ggstrlcat(api,"-blt",sizeof(api));
+			DPRINT_LIBS("Trying #%d %s(%s)\n", i, args, NULL);
+
+			match.name = api;
+			ggConfigIterLocation(&match);
+			GG_ITER_FOREACH(&match) {
+				lib = ggiExtensionLoadDL(vis, match.location,
+						args, NULL, SUBLIB_PREFIX);
+				if (lib != NULL) break;
 			}
-			lib = ggiExtensionLoadDL(vis, fname, args, NULL,
-						 SUBLIB_PREFIX);
 		}	/* for */
 	}
 	break;
