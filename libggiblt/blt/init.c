@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.18 2005/07/30 12:35:08 cegger Exp $
+/* $Id: init.c,v 1.19 2005/09/02 18:36:36 cegger Exp $
 ******************************************************************************
 
    LibBlt: extension initialization.
@@ -116,6 +116,7 @@ static int changed(ggi_visual_t vis, int whatchanged)
 						args, NULL, SUBLIB_PREFIX);
 				if (lib != NULL) break;
 			}
+			GG_ITER_DONE(&match);
 		}	/* for */
 	}
 	break;
