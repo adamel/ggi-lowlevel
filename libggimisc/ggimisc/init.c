@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.11 2004/11/27 19:38:53 soyt Exp $
+/* $Id: init.c,v 1.12 2005/06/18 22:54:25 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc extension API header file.
@@ -95,7 +95,7 @@ static void clearfuncs(ggiMiscpriv *priv)
 static int changed(ggi_visual_t vis, int whatchanged)
 {
 #if 0
-	DPRINT("LibGGIMisc: changed(%p, 0x%x) of LibGGIMisc called\n",
+	DPRINT("changed(%p, 0x%x) of LibGGIMisc called\n",
 	       vis, whatchanged);
 #endif
 
@@ -103,21 +103,27 @@ static int changed(ggi_visual_t vis, int whatchanged)
 	case GGI_CHG_APILIST:
 		{
 		int i;
-		const char *fname;
 		ggi_dlhandle *lib;
+		struct gg_location_iter match;
 		char api[GGI_MAX_APILEN], args[GGI_MAX_APILEN];
 
 		clearfuncs(LIBGGI_GGIMISCEXT(vis));
 
+		match.config = _ggiMiscConfigHandle;
 		for(i=0; ggiGetAPI(vis, i, api, args) == 0; i++) {
 			ggstrlcat(api,"-ggimisc", sizeof(api));
-			fname = ggMatchConfig(_ggiMiscConfigHandle, api, NULL);
-			if (fname == NULL) {
-				/* No special implementation for this sublib */
-				continue;
+#if 0
+			DPRINT_LIBS("Trying #%d: %s(%s)\n", i, api, args);
+#endif
+
+			match.name = api;
+			ggConfigIterLocation(&match);
+			GG_ITER_FOREACH(&match) {
+				lib = ggiExtensionLoadDL(vis, match.location,
+						args, NULL, SUBLIB_PREFIX);
+				if (lib != NULL) break;
 			}
-			lib = ggiExtensionLoadDL(vis, fname, args, NULL, 
-						 SUBLIB_PREFIX);
+			GG_ITER_DONE(&match);
 		}	/* for */
 		}
 		break;
