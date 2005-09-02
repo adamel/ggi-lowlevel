@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.25 2004/12/10 13:11:35 cegger Exp $
+/* $Id: init.c,v 1.26 2005/07/30 12:49:13 cegger Exp $
 ******************************************************************************
 
    LibBuf extension API header file.
@@ -98,24 +98,27 @@ static int changed(ggi_visual_t vis, int whatchanged)
 	switch (whatchanged) {
 	case GGI_CHG_APILIST: {
 		int i;
-		const char *fname;
 		ggi_dlhandle *lib;
+		struct gg_location_iter match;
 		char api[GGI_MAX_APILEN], args[GGI_MAX_APILEN];
 		bufpriv *priv;
 
 		priv = LIBGGI_BUFEXT(vis);
 		clearfuncs(priv);
 
+		match.config = _BufConfigHandle;
 		/* We use the old getapi hook, avoiding recursion. */
 		for (i=0; priv->getapi(vis, i, api, args) == 0; i++) {
 			ggstrlcat(api,"-buf", sizeof(api));
-			fname = ggMatchConfig(_BufConfigHandle, api, NULL);
-			if (fname == NULL) {
-				/* No special implementation for this sublib */
-				continue;
-			}	/* if */
-			lib = ggiExtensionLoadDL(vis, fname, args, NULL, 
-						 SUBLIB_PREFIX);
+			DPRINT_LIBS("Trying #%d: %s(%s)\n", i, api, args);
+
+			match.name = api;
+			ggConfigIterLocation(&match);
+			GG_ITER_FOREACH(&match) {
+				lib = ggiExtensionLoadDL(vis, match.location,
+						args, NULL, SUBLIB_PREFIX);
+				if (lib != NULL) break;
+			}
 		}
 	}
 	break;
