@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.26 2005/07/30 12:49:13 cegger Exp $
+/* $Id: init.c,v 1.27 2005/09/02 18:42:28 cegger Exp $
 ******************************************************************************
 
    LibBuf extension API header file.
@@ -119,6 +119,7 @@ static int changed(ggi_visual_t vis, int whatchanged)
 						args, NULL, SUBLIB_PREFIX);
 				if (lib != NULL) break;
 			}
+			GG_ITER_DONE(&match);
 		}
 	}
 	break;
