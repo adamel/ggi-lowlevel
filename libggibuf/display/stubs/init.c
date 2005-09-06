@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.9 2005/07/30 12:49:15 cegger Exp $
+/* $Id: init.c,v 1.10 2005/09/06 15:19:31 pekberg Exp $
 ******************************************************************************
 
    LibBuf implementation for "stubs" target -- Initialization.
@@ -46,7 +46,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
         /*-* Apply initial values */
 
-	*dlret = GGI_DL_EXTENSION | GGI_DL_OPDISPLAY;
+	*dlret = GGI_DL_EXTENSION;
 	return 0;
 }
 
