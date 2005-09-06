@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.4 2005/05/22 09:22:12 cegger Exp $
+/* $Id: init.c,v 1.5 2005/07/30 12:35:08 cegger Exp $
 ******************************************************************************
 
    Fallback stubs for BLT implementation - initialization.
@@ -39,7 +39,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	LIBGGI_BLTEXT(vis)->tie = BLT_stubs_tie;
 	LIBGGI_BLTEXT(vis)->untie = BLT_stubs_untie;
 
-	*dlret = (GGI_DL_EXTENSION | GGI_DL_OPDISPLAY);
+	*dlret = GGI_DL_EXTENSION;
 	return 0;
 }
 
