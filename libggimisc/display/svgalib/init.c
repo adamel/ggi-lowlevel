@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.6 2005/05/22 08:22:42 cegger Exp $
+/* $Id: init.c,v 1.7 2005/07/30 12:48:49 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "svgalib" target -- Initialization.
@@ -83,7 +83,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 	/*-* Apply initial values */
 
-	*dlret = GGI_DL_EXTENSION;
+	*dlret = GGI_DL_EXTENSION | GGI_DL_OPDISPLAY;
 	return 0;
 }	/* GGIopen */
 

@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.4 2004/11/27 19:38:51 soyt Exp $
+/* $Id: init.c,v 1.5 2005/07/30 12:48:48 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "X" target -- Initialization.
@@ -59,7 +59,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
         /*-* Apply initial values */
 
-	*dlret = GGI_DL_EXTENSION;
+	*dlret = GGI_DL_EXTENSION | GGI_DL_OPDISPLAY;
 	return 0;
 }	/* GGIopen */
 

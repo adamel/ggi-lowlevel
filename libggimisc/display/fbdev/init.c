@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.8 2005/06/13 09:15:01 cegger Exp $
+/* $Id: init.c,v 1.9 2005/07/30 12:48:49 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "fbdev" target -- Initialization.
@@ -59,7 +59,7 @@ static int GGIopen(ggi_visual * vis, struct ggi_dlhandle *dlh,
 
 	/*-* Apply initial values */
 
-	*dlret = GGI_DL_EXTENSION;
+	*dlret = GGI_DL_EXTENSION | GGI_DL_OPDISPLAY;
 	return 0;
 }				/* GGIopen */
 

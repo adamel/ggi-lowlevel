@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.2 2004/09/18 11:55:35 cegger Exp $
+/* $Id: init.c,v 1.3 2005/07/30 12:48:49 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "directx" target -- Initialization.
@@ -45,7 +45,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 	/*-* Apply initial values */
 
-	*dlret = GGI_DL_EXTENSION;
+	*dlret = GGI_DL_EXTENSION | GGI_DL_OPDISPLAY;
 	return 0;
 }	/* GGIopen */
 
