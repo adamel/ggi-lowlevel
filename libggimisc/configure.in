@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.43 2005/09/07 08:58:09 pekberg Exp $
+dnl $Id: configure.in,v 1.44 2005/09/07 12:01:28 pekberg Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.59)
@@ -26,12 +26,17 @@ ggi_subdir="ggi"
 
 use_debug="yes"
 
-dnl - Targets
-build_fbdev_target="auto"
-build_svgalib_target="auto"
+dnl Common usable targets
 dnl build_x_target="auto"
 build_x_target="no"  # x-target is disabled until someone updated it
+
+dnl Linux specific targets
+build_fbdev_target="auto"
+build_svgalib_target="auto"
+
+dnl Win32 specific targets
 build_directx_target="auto"
+
 
 dnl ========================================================================
 dnl Checks for programs.
