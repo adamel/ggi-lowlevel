@@ -1,0 +1,14 @@
+if BUILTIN_DEFAULT
+  builtins_libs += $(top_builddir)/default/linear-16-a8-z8/liblinear_16_a8_z8.la
+  builtins_libs += $(top_builddir)/default/linear-16-z8/liblinear_16_z8.la
+  builtins_libs += $(top_builddir)/default/stubs-a8/libstubs_a8.la
+  builtins_libs += $(top_builddir)/default/stubs-a8-z8/libstubs_a8_z8.la
+  builtins_libs += $(top_builddir)/default/stubs-z8/libstubs_z8.la
+endif
+if BUILTIN_STORAGE
+  builtins_libs += $(top_builddir)/storage/stubs/libstorage_stubs.la
+endif
+
+if BUILTIN_DISPLAY_STUBS
+  builtins_libs += $(top_builddir)/display/stubs/libstubs_buf.la
+endif

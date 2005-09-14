@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.35 2005/09/07 08:58:09 pekberg Exp $
+dnl $Id: configure.in,v 1.36 2005/09/07 12:01:28 pekberg Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.59)
@@ -28,6 +28,7 @@ use_debug="yes"
 dnl - Targets
 build_stubs_target="auto"
 
+
 dnl ========================================================================
 dnl Checks for programs.
 
@@ -39,7 +40,7 @@ AC_PROG_LN_S
 AC_PROG_MAKE_SET
 AC_PROG_RANLIB
 
-LT_INIT([disable-static win32-dll])
+LT_INIT([win32-dll])
 
 dnl ========================================================================
 dnl Generate libtool
@@ -129,19 +130,44 @@ dnl ========================================================================
 dnl - Checks for target-specific libraries and headers
 
 DISPLAYSUBDIRS=""
+DISPLAYMODULES=""
+DEFAULTMODULES=""
+STORAGEMODULES=""
+
+if test "$enable_shared" = "yes"; then
+  DEFAULTMODULES="$DEFAULTMODULES linear_16_a8_z8.la linear_16_z8.la stubs_a8.la stubs_a8_z8.la stubs_z8.la"
+  STORAGEMODULES="$STORAGEMODULES storage_stubs.la"
+fi
+if test "$enable_static" = "yes"; then
+  AC_DEFINE(BUILTIN_DEFAULT, 1, [Support for builtin default targets])
+  AC_DEFINE(BUILTIN_STORAGE, 1, [Support for builtin storage modules])
+fi
+AM_CONDITIONAL(BUILTIN_DEFAULT,
+		test "$enable_static" = "yes")
+AM_CONDITIONAL(BUILTIN_STORAGE,
+		test "$enable_static" = "yes")
+
 
 dnl ========================================================================
 dnl - Check for targets
 
 AC_MSG_CHECKING(if we should build stubs        target)
-if test "x$build_stubs_target" = "xno"; then
-  AC_MSG_RESULT(no)
-else
+if test "x$build_stubs_target" != "xno"; then
   DISPLAYSUBDIRS="$DISPLAYSUBDIRS stubs"
+  if test "$enable_shared" = "yes"; then
+    DISPLAYMODULES="$DISPLAYMODULES stubs_buf.la"
+  fi
+  if test "$enable_static" = "yes"; then
+    AC_DEFINE(BUILTIN_DISPLAY_STUBS, 1, [Support for builtin display-stubs])
+  fi
   build_stubs_target="yes"
   AC_MSG_RESULT(yes)
+else
+  AC_MSG_RESULT(no)
 fi
-
+AM_CONDITIONAL(BUILTIN_DISPLAY_STUBS,
+		test "$enable_static" = "yes" -a \
+			"x$build_stubs_target" != "xno")
 
 
 
@@ -185,6 +211,9 @@ dnl ========================================================================
 dnl Write output
 
 AC_SUBST(DISPLAYSUBDIRS)
+AC_SUBST(DISPLAYMODULES)
+AC_SUBST(DEFAULTMODULES)
+AC_SUBST(STORAGEMODULES)
 
 dnl Use static_* to substitute into files where values shouldn't
 dnl dynamicly change.  Makefiles need to be able to dynamicly change
@@ -241,6 +270,8 @@ include/ggi/Makefile
 include/ggi/internal/Makefile
 buf/Makefile
 display/Makefile
+display/stubs/Makefile
+display-shared/Makefile
 default/Makefile
 default/common/Makefile
 default/stubs-a8/Makefile
@@ -248,13 +279,14 @@ default/stubs-a8-z8/Makefile
 default/stubs-z8/Makefile
 default/linear-16-z8/Makefile
 default/linear-16-a8-z8/Makefile
+default-shared/Makefile
 storage/Makefile
 storage/stubs/Makefile
+storage-shared/Makefile
 demos/Makefile
 doc/Makefile
 doc/man/Makefile
 m4/Makefile
 libggibuf.conf
-display/stubs/Makefile
 ])
 AC_OUTPUT

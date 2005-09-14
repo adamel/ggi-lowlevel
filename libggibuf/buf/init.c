@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.17 2004/12/10 13:11:35 cegger Exp $
+/* $Id: init.c,v 1.29 2005/09/07 20:12:39 cegger Exp $
 ******************************************************************************
 
    LibGGIBUF: plain functions
@@ -132,6 +132,10 @@ static int changed(ggi_visual_t vis, int whatchanged)
 
 
 
+void _ggibufInitBuiltins(void);
+void _ggibufExitBuiltins(void);
+
+
 /* Initialize the extension
  */
 int ggiBufInit(void)
@@ -192,6 +196,8 @@ int ggiBufInit(void)
 		return GGI_EFATAL;
 	}
 
+	_ggibufInitBuiltins();
+
 	return 0;
 }	/* ggiBufInit */
 
@@ -210,6 +216,8 @@ int ggiBufExit(void)
 		_BufLibIsUp--;
 		return 0;
 	}	/* if */
+
+	_ggibufExitBuiltins();
 
 	DPRINT_CORE("LibBUF exiting last instance.\n");
 	rc = ggiExtensionUnregister(_BufID);

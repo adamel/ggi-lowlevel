@@ -1,12 +1,9 @@
+AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libggibuf.default.stubs-z8"'
 INCLUDES = -I$(top_srcdir)/include $(extra_includes)
-stubs_z8_la_LIBADD = $(top_builddir)/buf/libggibuf.la -lggi -lgg
-stubs_z8_la_LDFLAGS = $(extra_libraries) -module -no-undefined \
-		-avoid-version -export-symbols $(srcdir)/EXPSYMS
 
-sublib_LTLIBRARIES = stubs_z8.la
+libstubs_z8_la_LIBADD =
+noinst_LTLIBRARIES = libstubs_z8.la
 
-stubs_z8_la_SOURCES = pixel.c hline.c vline.c box.c visual.c
-
-sublibdir = $(libdir)/$(ggi_subdir)/default
+libstubs_z8_la_SOURCES = pixel.c hline.c vline.c box.c visual.c
 
 EXTRA_DIST = EXPSYMS stubs-z8-lib.h

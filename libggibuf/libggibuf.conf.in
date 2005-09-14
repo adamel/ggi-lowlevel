@@ -7,6 +7,7 @@
 
 #-# target strings
 generic-stubs-buf		display/stubs_buf.@DLLEXT@
+generic-stubs-buf		@libggibuf:BUFdl_stubs_buf
 
 .root: @ggi_sysconfdir_to_libdir@
 #generic-linear-16-a8-z8	default/linear_16_a8_z8.@DLLEXT@
@@ -15,3 +16,13 @@ generic-stubs-z8		default/stubs_z8.@DLLEXT@
 generic-stubs-a8		default/stubs_a8.@DLLEXT@
 generic-stubs-a8-z8		default/stubs_a8_z8.@DLLEXT@
 storage-stubs			storage/storage_stubs.@DLLEXT@
+
+
+
+#generic-linear-16-a8-z8	@libggibuf:GGIdl_linear_16_a8_z8
+#generic-linear-16-z8		@libggibuf:GGIdl_linear_16_z8
+generic-stubs-z8		@libggibuf:GGIdl_stubs_z8
+generic-stubs-a8		@libggibuf:GGIdl_stubs_a8
+generic-stubs-a8-z8		@libggibuf:GGIdl_stubs_a8_z8
+storage-stubs			@libggibuf:STORAGEdl_storage_stubs
+

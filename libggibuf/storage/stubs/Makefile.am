@@ -1,12 +1,8 @@
 INCLUDES = -I$(top_srcdir)/include $(extra_includes)
-storage_stubs_la_LIBADD = -lggi -lgg
-storage_stubs_la_LDFLAGS = $(extra_libraries) -module -no-undefined \
-		-avoid-version -export-symbols $(srcdir)/EXPSYMS
+libstorage_stubs_la_LIBADD =
 
-sublib_LTLIBRARIES = storage_stubs.la
+noinst_LTLIBRARIES = libstorage_stubs.la
 
-storage_stubs_la_SOURCES = funcs.c init.c
-
-sublibdir = $(libdir)/ggi/storage
+libstorage_stubs_la_SOURCES = funcs.c init.c
 
 EXTRA_DIST = EXPSYMS storage-stubs-lib.h

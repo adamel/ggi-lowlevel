@@ -1,6 +1,7 @@
 AUTOMAKE_OPTIONS = 1.4 foreign
 
-SUBDIRS = include buf display default storage demos doc m4
+SUBDIRS = include display default storage buf \
+		display-shared default-shared storage-shared demos doc m4
 
 ggiconfdatadir = $(sysconfdir)/$(ggi_subdir)
 ggiconfdata_DATA = libggibuf.conf
