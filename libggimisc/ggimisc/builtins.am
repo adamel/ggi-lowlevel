@@ -1,0 +1,15 @@
+if BUILTIN_DISPLAY
+  builtins_libs += $(top_builddir)/display/pseudo_stubs/libpseudo_stubs_ggimisc.la
+endif
+if BUILTIN_DISPLAY_FBDEV
+  builtins_libs += $(top_builddir)/display/fbdev/libfbdev_ggimisc.la
+endif
+if BUILTIN_DISPLAY_SVGALIB
+  builtins_libs += $(top_builddir)/display/svgalib/libsvgalib_ggimisc.la
+endif
+if BUILTIN_DISPLAY_X
+  builtins_libs += $(top_builddir)/display/X/libx_ggimisc.la
+endif
+if BUILTIN_DISPLAY_DIRECTX
+  builtins_libs += $(top_builddir)/display/directx/libdirectx_ggimisc.la
+endif

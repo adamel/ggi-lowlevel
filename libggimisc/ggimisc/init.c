@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.12 2005/06/18 22:54:25 cegger Exp $
+/* $Id: init.c,v 1.13 2005/09/02 18:48:19 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc extension API header file.
@@ -133,6 +133,10 @@ static int changed(ggi_visual_t vis, int whatchanged)
 }	/* changed */
 
 
+void _ggimiscInitBuiltins(void);
+void _ggimiscExitBuiltins(void);
+
+
 /* Initialize the extension
  */
 int ggiMiscInit(void)
@@ -173,6 +177,8 @@ int ggiMiscInit(void)
 		return _ggiMiscID;
 	}	/* if */
 
+	_ggimiscInitBuiltins();
+
 	return 0;
 }	/* ggiMiscInit */
 
@@ -190,6 +196,8 @@ int ggiMiscExit(void)
 		_ggiMiscLibIsUp--;
 		return 0;
 	}
+
+	_ggimiscExitBuiltins();
 	
 	rc = ggiExtensionUnregister(_ggiMiscID);
 	ggFreeConfig(_ggiMiscConfigHandle);
