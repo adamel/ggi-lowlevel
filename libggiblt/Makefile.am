@@ -1,6 +1,6 @@
 AUTOMAKE_OPTIONS = 1.4 foreign
 
-SUBDIRS = blt include display demos doc m4
+SUBDIRS = include display blt display-shared demos doc m4
 
 ggiconfdatadir = $(sysconfdir)/$(ggi_subdir)
 ggiconfdata_DATA = libggiblt.conf

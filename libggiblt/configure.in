@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.34 2005/09/07 08:58:08 pekberg Exp $
+dnl $Id: configure.in,v 1.35 2005/09/07 12:01:28 pekberg Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.59)
@@ -25,8 +25,8 @@ ggi_subdir="ggi"
 
 use_debug="yes"
 
-dnl Targets
-build_stibs_target="yes"
+dnl Common usable Targets
+build_stubs_target="yes"
 dnl build_x_target="auto"
 build_x_target="no"
 
@@ -41,7 +41,7 @@ AC_PROG_LN_S
 AC_PROG_MAKE_SET
 AC_PROG_RANLIB
 
-LT_INIT([disable-static win32-dll])
+LT_INIT([win32-dll])
 
 dnl ========================================================================
 dnl Generate libtool
@@ -142,6 +142,19 @@ dnl Checks for target-specific libraries and headers
 
 DISPLAYSUBDIRS=""
 DEFAULTSUBDIRS=""
+DISPLAYMODULES=""
+DEFAULTMODULES=""
+
+dnl XXX Enable this, when we build stubs_blt unconditionally
+#if test "$enable_shared" = "yes"; then
+#  DISPLAYMODULES="$DISPLAYMODULES stubs_blt.la"
+#fi
+#if test "$enable_static" = "yes"; then
+#  AC_DEFINE(BUILTIN_DISPLAY, 1, [Support for builtin display targets])
+#fi
+#AM_CONDITIONAL(BUILTIN_DISPLAY,
+#		"$enable_static" = "yes")
+
 
 dnl Use AC_PATH_XTRA if you want to build something that uses X
 if test "x$build_x_target" != "xno"; then
@@ -158,22 +171,42 @@ dnl ========================================================================
 dnl Check for targets
 
 AC_MSG_CHECKING(if we should build stubs      target)
-if test "x$build_stubs_target" = "xno"; then
-  AC_MSG_RESULT(no)
-else
+if test "x$build_stubs_target" != "xno"; then
   DISPLAYSUBDIRS="$DISPLAYSUBDIRS stubs"
+  if test "$enable_shared" = "yes"; then
+    DISPLAYMODULES="$DISPLAYMODULES stubs_blt.la"
+  fi
+  if test "$enable_static" = "yes"; then
+    AC_DEFINE(BUILTIN_DISPLAY_STUBS, 1, [Support for builtin display-stubs])
+  fi
   build_stubs_target="yes"
   AC_MSG_RESULT(yes)
+else
+  AC_MSG_RESULT(no)
 fi
+AM_CONDITIONAL(BUILTIN_DISPLAY_STUBS,
+		test "$enable_static" = "yes" -a \
+			"x$build_stubs_target" != "xno")
+
 
 AC_MSG_CHECKING(if we should build x          target)
-if test "x$build_x_target" = "xno"; then
-  AC_MSG_RESULT(no)
-else
+if test "x$build_x_target" != "xno"; then
   DISPLAYSUBDIRS="$DISPLAYSUBDIRS X"
+  if test "$enable_shared" = "yes"; then
+    DISPLAYMODULES="$DISPLAYMODULES X_blt.la"
+  fi
+  if test "$enable_static" = "yes"; then
+    AC_DEFINE(BUILTIN_DISPLAY_X, 1, [Support for builtin display-x])
+  fi
   build_x_target="yes"
   AC_MSG_RESULT(yes)
+else
+  AC_MSG_RESULT(no)
 fi
+AM_CONDITIONAL(BUILTIN_DISPLAY_X,
+		test "$enable_static" = "yes" -a \
+			"x$build_x_target" != "xno")
+
 
 dnl ========================================================================
 dnl Finally add some flags
@@ -216,6 +249,8 @@ dnl Write output
 
 AC_SUBST(DISPLAYSUBDIRS)
 AC_SUBST(DEFAULTSUBDIRS)
+AC_SUBST(DISPLAYMODULES)
+AC_SUBST(DEFAULTMODULES)
 
 dnl Use static_* to substitute into files where values shouldn't
 dnl dynamicly change.  Makefiles need to be able to dynamicly change
@@ -274,6 +309,7 @@ blt/Makefile
 display/Makefile
 display/stubs/Makefile
 display/X/Makefile
+display-shared/Makefile
 demos/Makefile
 doc/Makefile
 doc/man/Makefile

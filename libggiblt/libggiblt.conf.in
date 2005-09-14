@@ -7,3 +7,6 @@
 
 #display-x-blt			display/X_blt.@DLLEXT@
 generic-stubs-blt		display/stubs_blt.@DLLEXT@
+
+#display-x-blt			@libggiblt:BLTdl_X_blt
+generic-stubs-blt		@libggiblt:BLTdl_stubs_blt

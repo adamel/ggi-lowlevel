@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.19 2005/09/02 18:36:36 cegger Exp $
+/* $Id: init.c,v 1.20 2005/09/02 18:52:52 cegger Exp $
 ******************************************************************************
 
    LibBlt: extension initialization.
@@ -126,6 +126,11 @@ static int changed(ggi_visual_t vis, int whatchanged)
 }	/* changed */
 
 
+
+void _ggibltInitBuiltins(void);
+void _ggibltExitBuiltins(void);
+
+
 /* Initialize the extension
  */
 int ggiBltInit(void)
@@ -187,6 +192,8 @@ int ggiBltInit(void)
 		return GGI_EFATAL;
 	}
 
+	_ggibltInitBuiltins();
+
 	return 0;
 }	/* ggiBltInit */
 
@@ -204,6 +211,8 @@ int ggiBltExit(void)
 		_bltLibIsUp--;
 		return 0;
 	}
+
+	_ggibltExitBuiltins();
 	
 	rc = ggiExtensionUnregister(_bltID);
 	ggFreeConfig(_bltConfigHandle);

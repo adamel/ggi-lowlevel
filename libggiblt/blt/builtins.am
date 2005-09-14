@@ -1,0 +1,6 @@
+if BUILTIN_DISPLAY_STUBS
+  builtins_libs += $(top_builddir)/display/stubs/libstubs_blt.la
+endif
+if BUILTIN_DISPLAY_X
+  builtins_libs += $(top_builddir)/display/X/libX_blt.la
+endif
