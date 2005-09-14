@@ -1,5 +1,5 @@
 storagedir=$(top_builddir)/storage
-storagelibdir=${libdir}/${ggi_subdir}/storage
+storagelibdir=${libdir}/${ggi_subdir}/buf/storage
 
 EXTRA_LTLIBRARIES = storage_stubs.la
 

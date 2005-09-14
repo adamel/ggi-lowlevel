@@ -1,5 +1,5 @@
 defaultdir=$(top_builddir)/default
-defaultlibdir=${libdir}/${ggi_subdir}/default
+defaultlibdir=${libdir}/${ggi_subdir}/buf/default
 
 EXTRA_LTLIBRARIES = linear_16_a8_z8.la linear_16_z8.la \
 		stubs_a8.la stubs_a8_z8.la stubs_z8.la
