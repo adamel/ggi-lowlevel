@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.13 2005/09/02 18:48:19 cegger Exp $
+/* $Id: builtins.c,v 1.1 2005/09/14 23:05:41 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc builtin target bindings
@@ -32,6 +32,7 @@
 
 #include "config.h"
 #include <ggi/gg.h> /* We use LibGG to manage config files */
+#include <ggi/internal/misc_debug.h>
 #include <string.h>
 
 
@@ -88,15 +89,11 @@ static void * _builtins_get(void * _, const char *symbol)
 
 	for (t = _targets; t->target != NULL; t++) {
 		if (!strcmp(t->target, symbol)) {
-#if 0
 			DPRINT_LIBS("builtin symbol found: '%s'\n", symbol);
-#endif
 			return t->func;
 		}
 	}
-#if 0
 	DPRINT_LIBS("builtin symbol '%s' not found\n", symbol);
-#endif
 	return NULL;
 }
 

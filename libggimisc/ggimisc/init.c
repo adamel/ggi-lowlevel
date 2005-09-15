@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.13 2005/09/02 18:48:19 cegger Exp $
+/* $Id: init.c,v 1.14 2005/09/14 23:05:41 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc extension API header file.
@@ -36,8 +36,9 @@
 #include <string.h>
 
 #include "config.h"
-#include <ggi/internal/misc.h>
 #include <ggi/gg.h> /* We use LibGG to manage config files */
+#include <ggi/internal/misc.h>
+#include <ggi/internal/misc_debug.h>
 #include <ggi/internal/gg_replace.h>	/* for snprintf() */
 
 
@@ -47,6 +48,10 @@ static int 	 _ggiMiscLibIsUp       = 0;
 static void	*_ggiMiscConfigHandle  = NULL;
 static char      _ggiMiscconfstub[512] = GGIMISCCONFDIR;
 static char     *_ggiMiscconfdir       = _ggiMiscconfstub+GGIMISCTAGLEN;
+
+
+uint32_t _miscDebug = 0;
+
 
 /* Extension ID. Defaulting to -1 should make segfault on abuse more likely...
    This is exported so that sublibs can use it.
@@ -75,9 +80,7 @@ const char *ggiMiscGetConfDir(void)
    We use this to reset the function pointers */
 static int dummyfunc(void)
 {
-#if 0
 	DPRINT("LibGGIMisc: dummyfunc() of LibGGIMisc called\n");
-#endif
 	return GGI_ENOFUNC;
 }	/* dummyfunc */
 
@@ -94,10 +97,8 @@ static void clearfuncs(ggiMiscpriv *priv)
 /* This function is called by LibGGI when the API-list changes */
 static int changed(ggi_visual_t vis, int whatchanged)
 {
-#if 0
 	DPRINT("changed(%p, 0x%x) of LibGGIMisc called\n",
 	       vis, whatchanged);
-#endif
 
 	switch (whatchanged) {
 	case GGI_CHG_APILIST:
@@ -112,9 +113,7 @@ static int changed(ggi_visual_t vis, int whatchanged)
 		match.config = _ggiMiscConfigHandle;
 		for(i=0; ggiGetAPI(vis, i, api, args) == 0; i++) {
 			ggstrlcat(api,"-ggimisc", sizeof(api));
-#if 0
 			DPRINT_LIBS("Trying #%d: %s(%s)\n", i, api, args);
-#endif
 
 			match.name = api;
 			ggConfigIterLocation(&match);
@@ -142,11 +141,26 @@ void _ggimiscExitBuiltins(void);
 int ggiMiscInit(void)
 {
 	int err;
+	char *str;
 	const char *confdir;
 	char *conffile;
 
 	_ggiMiscLibIsUp++;
 	if (_ggiMiscLibIsUp > 1) return 0; /* Initialize only at first call. */
+
+
+	str = getenv("MISC_DEBUGSYNC");
+	if (str != NULL) {
+		_miscDebug |= DEBUG_SYNC;
+	}
+
+	str = getenv("MISC_DEBUG");
+	if (str != NULL) {
+		_miscDebug |= atoi(str) & DEBUG_ALL;
+		DPRINT_CORE("%s Debugging=%d\n",
+				DEBUG_ISSYNC ? "sync" : "async",
+				_miscDebug);
+	}
 
 	confdir = ggiMiscGetConfDir();
 	conffile = malloc(strlen(confdir) + 1 + strlen(GGIMISCCONFFILE)+1);
@@ -213,9 +227,8 @@ int ggiMiscExit(void)
 int ggiMiscAttach(ggi_visual_t vis)
 {
 	int rc;
-#if 0
+
 	DPRINT("LibGGIMisc: ggiMiscAttach(%p) called\n", vis);
-#endif
 	rc = ggiExtensionAttach(vis, _ggiMiscID);
 	if (rc == 0) {
 		/* We are actually creating the primary instance. */
@@ -236,9 +249,7 @@ int ggiMiscAttach(ggi_visual_t vis)
  */
 int ggiMiscDetach(ggi_visual_t vis)
 {
-#if 0
 	DPRINT("LibGGIMisc: ggiMiscDetach(%p) called\n", vis);
-#endif
 	return ggiExtensionDetach(vis, _ggiMiscID);
 }	/* ggiMiscDetach */
 
