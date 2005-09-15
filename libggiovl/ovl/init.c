@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.22 2005/07/30 13:08:48 cegger Exp $
+/* $Id: init.c,v 1.23 2005/09/02 18:51:58 cegger Exp $
 ******************************************************************************
 
    LibOVL: extension initialization.
@@ -143,6 +143,10 @@ static int changed(ggi_visual_t vis, int whatchanged)
 }	/* changed */
 
 
+void _ggiovlInitBuiltins(void);
+void _ggiovlExitBuiltins(void);
+
+
 /* Initialize the extension
  */
 int ggiOvlInit(void)
@@ -202,6 +206,8 @@ int ggiOvlInit(void)
 		return GGI_EFATAL;
 	}	/* if */
 
+	_ggiovlInitBuiltins();
+
 	return 0;
 }	/* ggiOvlInit */
 
@@ -220,6 +226,8 @@ int ggiOvlExit(void)
 		_ovlLibIsUp--;
 		return 0;
 	}	/* if */
+
+	_ggiovlExitBuiltins();
 	
 	DPRINT_CORE("LibOVL exiting last instance.\n");
 	rc = ggiExtensionUnregister(_ovlID);
