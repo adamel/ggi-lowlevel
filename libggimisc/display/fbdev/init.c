@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.10 2005/09/06 15:21:37 pekberg Exp $
+/* $Id: init.c,v 1.11 2005/09/15 08:38:56 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "fbdev" target -- Initialization.
@@ -39,6 +39,8 @@
 */
 
 #include "fbdevggimisc.h"
+#include <ggi/internal/misc_debug.h>
+
 
 static int GGIopen(ggi_visual * vis, struct ggi_dlhandle *dlh,
 		   const char *args, void *argptr, uint32_t * dlret)
