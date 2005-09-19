@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.30 2005/09/14 15:55:17 cegger Exp $
+/* $Id: init.c,v 1.31 2005/09/19 08:00:00 cegger Exp $
 ******************************************************************************
 
    LibGGIBUF: plain functions
@@ -55,6 +55,12 @@ ggi_extid _BufID = -1;
 
 
 #define SUBLIB_PREFIX   "BUFdl_"
+
+
+const void *_ggiBufGetConfigHandle(void)
+{
+	return _BufConfigHandle;
+}
 
 
 /* 
