@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.33 2005/09/07 20:12:39 cegger Exp $
+/* $Id: funcs.c,v 1.34 2005/09/19 09:30:45 cegger Exp $
 ******************************************************************************
 
    LibGGIBUF: implementation for "stubs" target -- API functions
@@ -277,15 +277,17 @@ int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags,
 	 * gets the extension operations. 
 	 */
 	for (id = 1; BUF_Stubs_getapi(vis,id,sugname,args) == 0; id++) {
+		DPRINT_LIBS("stubs-buf: Try #%i '%s'\n", id, sugname);
 		err = _ggiOpenDL(vis, sugname, args, NULL);
 		if (err) {
 			if (id == 1) {
-			  fprintf(stderr,"stubs-buf: Can't open the "
-				  "%s (%s) library.\n", sugname,args);
-			  return GGI_EFATAL;	/* Must have stubs */
-			} else
-			  DPRINT("stubs-buf: Can't open the "
-				    "%s (%s) library.\n", sugname,args);
+				fprintf(stderr,"stubs-buf: Can't open the "
+					"%s (%s) library.\n", sugname,args);
+				return GGI_EFATAL;	/* Must have stubs */
+			} else {
+				DPRINT("stubs-buf: Can't open the "
+					"%s (%s) library.\n", sugname,args);
+			}
 		} else {
 			DPRINT("Success in loading %s (%s)\n",sugname,args);
 		}	/* if */
