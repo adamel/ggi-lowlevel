@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.34 2005/09/19 09:30:45 cegger Exp $
+/* $Id: funcs.c,v 1.35 2005/09/19 17:13:10 cegger Exp $
 ******************************************************************************
 
    LibGGIBUF: implementation for "stubs" target -- API functions
@@ -261,7 +261,8 @@ int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags,
 		/* For now, until we have our own complete generic stubs,
 		 * we need a copy of vanilla GGI generic-stubs.
 		 */
-		err = _ggiOpenDL(vis, "generic-stubs", NULL, NULL);
+		err = _ggiOpenDL(vis, _ggiGetConfigHandle(),
+				"generic-stubs", NULL, NULL);
 		if (err) {
 			fprintf(stderr,"LibBuf: Can't open generic-stubs\n");
 			return GGI_EFATAL;
@@ -278,7 +279,8 @@ int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags,
 	 */
 	for (id = 1; BUF_Stubs_getapi(vis,id,sugname,args) == 0; id++) {
 		DPRINT_LIBS("stubs-buf: Try #%i '%s'\n", id, sugname);
-		err = _ggiOpenDL(vis, sugname, args, NULL);
+		err = _ggiOpenDL(vis, _ggiBufGetConfigHandle(),
+				sugname, args, NULL);
 		if (err) {
 			if (id == 1) {
 				fprintf(stderr,"stubs-buf: Can't open the "
