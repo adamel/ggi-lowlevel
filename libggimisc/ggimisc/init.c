@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.14 2005/09/14 23:05:41 cegger Exp $
+/* $Id: init.c,v 1.15 2005/09/15 08:38:57 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc extension API header file.
@@ -101,28 +101,20 @@ static int changed(ggi_visual_t vis, int whatchanged)
 	       vis, whatchanged);
 
 	switch (whatchanged) {
-	case GGI_CHG_APILIST:
-		{
+	case GGI_CHG_APILIST: {
 		int i;
 		ggi_dlhandle *lib;
-		struct gg_location_iter match;
 		char api[GGI_MAX_APILEN], args[GGI_MAX_APILEN];
 
 		clearfuncs(LIBGGI_GGIMISCEXT(vis));
 
-		match.config = _ggiMiscConfigHandle;
 		for(i=0; ggiGetAPI(vis, i, api, args) == 0; i++) {
 			ggstrlcat(api,"-ggimisc", sizeof(api));
 			DPRINT_LIBS("Trying #%d: %s(%s)\n", i, api, args);
 
-			match.name = api;
-			ggConfigIterLocation(&match);
-			GG_ITER_FOREACH(&match) {
-				lib = ggiExtensionLoadDL(vis, match.location,
-						args, NULL, SUBLIB_PREFIX);
-				if (lib != NULL) break;
-			}
-			GG_ITER_DONE(&match);
+			lib = ggiExtensionLoadDL(vis, _ggiMiscConfigHandle,
+					api, args, NULL, SUBLIB_PREFIX);
+			if (lib != NULL) break;
 		}	/* for */
 		}
 		break;
