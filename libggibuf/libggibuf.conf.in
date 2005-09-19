@@ -9,7 +9,7 @@
 generic-stubs-buf		display/stubs_buf.@DLLEXT@
 generic-stubs-buf		@libggibuf:BUFdl_stubs_buf
 
-.root: @ggi_sysconfdir_to_libdir@
+#.root: @ggi_sysconfdir_to_libdir@
 #generic-linear-16-a8-z8	default/linear_16_a8_z8.@DLLEXT@
 #generic-linear-16-z8		default/linear_16_z8.@DLLEXT@
 generic-stubs-z8		default/stubs_z8.@DLLEXT@
