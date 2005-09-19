@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.29 2005/09/07 20:12:39 cegger Exp $
+/* $Id: init.c,v 1.30 2005/09/14 15:55:17 cegger Exp $
 ******************************************************************************
 
    LibGGIBUF: plain functions
@@ -101,27 +101,20 @@ static int changed(ggi_visual_t vis, int whatchanged)
 	case GGI_CHG_APILIST: {
 		int i;
 		ggi_dlhandle *lib;
-		struct gg_location_iter match;
 		char api[GGI_MAX_APILEN], args[GGI_MAX_APILEN];
 		bufpriv *priv;
 
 		priv = LIBGGI_BUFEXT(vis);
 		clearfuncs(priv);
 
-		match.config = _BufConfigHandle;
 		/* We use the old getapi hook, avoiding recursion. */
 		for (i=0; priv->getapi(vis, i, api, args) == 0; i++) {
 			ggstrlcat(api,"-buf", sizeof(api));
 			DPRINT_LIBS("Trying #%d: %s(%s)\n", i, api, args);
 
-			match.name = api;
-			ggConfigIterLocation(&match);
-			GG_ITER_FOREACH(&match) {
-				lib = ggiExtensionLoadDL(vis, match.location,
-						args, NULL, SUBLIB_PREFIX);
-				if (lib != NULL) break;
-			}
-			GG_ITER_DONE(&match);
+			lib = ggiExtensionLoadDL(vis, _BufConfigHandle,
+					api, args, NULL, SUBLIB_PREFIX);
+			if (lib != NULL) break;
 		}
 	}
 	break;
