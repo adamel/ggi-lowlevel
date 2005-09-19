@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.23 2005/09/02 18:51:58 cegger Exp $
+/* $Id: init.c,v 1.24 2005/09/15 07:31:02 cegger Exp $
 ******************************************************************************
 
    LibOVL: extension initialization.
@@ -116,24 +116,17 @@ static int changed(ggi_visual_t vis, int whatchanged)
 	case GGI_CHG_APILIST: {
 		int i;
 		ggi_dlhandle *lib;
-		struct gg_location_iter match;
 		char api[GGI_MAX_APILEN], args[GGI_MAX_APILEN];
 
 		clearfuncs(LIBGGI_OVLEXT(vis));
 
-		match.config = _ovlConfigHandle;
 		for (i=0; ggiGetAPI(vis, i, api, args) == 0; i++) {
 			ggstrlcat(api,"-ovl",sizeof(api));
 			DPRINT_LIBS("Trying #%d: %s(%s)\n", i, api, args);
 
-			match.name = api;
-			ggConfigIterLocation(&match);
-			GG_ITER_FOREACH(&match) {
-				lib = ggiExtensionLoadDL(vis, match.location,
-						args, NULL, SUBLIB_PREFIX);
-				if (lib != NULL) break;
-			}
-			GG_ITER_DONE(&match);
+			lib = ggiExtensionLoadDL(vis, _ovlConfigHandle,
+					api, args, NULL, SUBLIB_PREFIX);
+			if (lib != NULL) break;
 		}	/* for */
 	}
 	break;
