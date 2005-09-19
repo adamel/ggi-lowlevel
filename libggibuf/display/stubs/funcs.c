@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.17 2004/12/10 13:11:35 cegger Exp $
+/* $Id: funcs.c,v 1.33 2005/09/07 20:12:39 cegger Exp $
 ******************************************************************************
 
    LibGGIBUF: implementation for "stubs" target -- API functions
@@ -46,7 +46,6 @@ ggiBuf_t BUF_Stubs_ggiBuf_tie(ggi_visual_t vis,
 			      ggiGA_resource_handle tank_h,
 			      int narg, void *args)
 {
-	const char			*fname;
 	ggiBuf_t			buf;
 	struct ggiGA_resource_props	*props;
 	bufpriv 			*priv;
@@ -108,11 +107,13 @@ ggiBuf_t BUF_Stubs_ggiBuf_tie(ggi_visual_t vis,
 	}	/* switch */
 
 	if (!priv->def_ops.usage) {
-		fname = ggMatchConfig(priv->cfghand, "storage-stubs", NULL);
-		if (fname == NULL) goto err1;
-#warning error checking here.
-		ggiExtensionLoadDL(vis, fname, NULL,
-				   &(priv->def_ops), "STORAGEdl_");
+		ggi_dlhandle *lib;
+		const void *handle;
+
+		handle = _ggiBufGetConfigHandle();
+		lib = ggiExtensionLoadDL(vis, handle, "storage-stubs",
+				NULL, &(priv->def_ops), "STORAGEdl_");
+		if (lib == NULL) goto err1;
 	}	/* if */
 	priv->def_ops.usage++;
 	memcpy(GGI_LL_STOPS(buf), &(priv->def_ops), sizeof(priv->def_ops));
