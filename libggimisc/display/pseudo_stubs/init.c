@@ -64,12 +64,12 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 static int GGIexit(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
-	ggi_visual *pvis = LIBGGI_GGIMISCPRIV(LIBGGI_GGIMISCEXT(vis));
+	ggiMiscpriv *priv = LIBGGI_GGIMISCEXT(vis);
 
-	if(pvis == NULL)
-		return 0;
-
-	ggiMiscDetach(pvis);
+	if (priv != NULL && priv->priv != NULL) {
+		ggiMiscDetach(priv->priv);
+		priv->priv = NULL;
+	}
 
 	return 0;
 }	/* GGIclose */
