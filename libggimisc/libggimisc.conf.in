@@ -14,3 +14,19 @@ display-directx-ggimisc		display/directx_ggimisc.@DLLEXT@
 
 # Stubs library - code for pseudo targets goes here
 generic-pseudo-stubs-ggimisc	display/pseudo_stubs_ggimisc.@DLLEXT@
+
+
+#
+# builtins
+#
+
+#-# target strings
+display-fbdev-ggimisc		@libggimisc:GGIMISCdl_fbdev_ggimisc
+display-svga-ggimisc		@libggimisc:GGIMISCdl_svgalib_ggimisc
+display-svgalib-ggimisc		@libggimisc:GGIMISCdl_svgalib_ggimisc
+display-x-ggimisc		@libggimisc:GGIMISCdl_x_ggimisc
+display-directx-ggimisc		@libggimisc:GGIMISCdl_directx_ggimisc
+
+# Stubs library - code for pseudo targets goes here
+generic-pseudo-stubs-ggimisc	@libggimisc:GGIMISCdl_pseudo_stubs_ggimisc
+
