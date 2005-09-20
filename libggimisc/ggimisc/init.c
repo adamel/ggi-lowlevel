@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.15 2005/09/15 08:38:57 cegger Exp $
+/* $Id: init.c,v 1.16 2005/09/19 08:01:41 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc extension API header file.
@@ -119,7 +119,7 @@ static int changed(ggi_visual_t vis, int whatchanged)
 		}
 		break;
 	}	/* switch */
-                                
+
 	return 0;
 }	/* changed */
 
@@ -194,7 +194,7 @@ int ggiMiscInit(void)
 int ggiMiscExit(void)
 {
 	int rc;
-    
+
 	if (!_ggiMiscLibIsUp) return GGI_ENOTALLOC;
 
 	if (_ggiMiscLibIsUp > 1) {
