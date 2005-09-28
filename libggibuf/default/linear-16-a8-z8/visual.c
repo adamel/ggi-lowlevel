@@ -1,4 +1,4 @@
-/* $Id: visual.c,v 1.3 2004/09/08 00:00:15 pekberg Exp $
+/* $Id: visual.c,v 1.4 2005/07/30 12:49:14 cegger Exp $
 ******************************************************************************
 
    Graphics library for GGI.
@@ -83,27 +83,6 @@ EXPORTFUNC
 int GGIdl_linear_16_a8_z8(int func, void **funcptr);
 
 int GGIdl_linear_16_a8_z8(int func, void **funcptr)
-{
-	switch (func) {
-	case GGIFUNC_open:
-		*funcptr = GGIopen;
-		return 0;
-	case GGIFUNC_exit:
-	case GGIFUNC_close:
-		*funcptr = NULL;
-		return 0;
-	default:
-		*funcptr = NULL;
-	}
-
-	return GGI_ENOTFOUND;
-}
-
-
-#warning GGIdl_linear_r5g6b5_a8_z8() should be removed once things are fixed - also in EXPSYMS
-int GGIdl_linear_r5g6b5_a8_z8(int func, void **funcptr);
-
-int GGIdl_linear_r5g6b5_a8_z8(int func, void **funcptr)
 {
 	switch (func) {
 	case GGIFUNC_open:
