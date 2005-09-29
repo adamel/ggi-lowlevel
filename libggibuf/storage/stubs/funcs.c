@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.13 2005/07/30 12:49:15 cegger Exp $
+/* $Id: funcs.c,v 1.14 2005/09/29 07:16:37 cegger Exp $
 ******************************************************************************
 
    Raw storage area access default (direct memory access) implementation.
@@ -199,8 +199,58 @@ int storage_stubs_const2storage(ggi_ll_ststate_t dest, size_t xoffset,
 #warning TODO
 		break;
 
-	case 4:
-#warning TODO
+	case 4: {
+		/* Implementation taken from libggi/default/linear_4/hline.c,
+		 * do_drawhline()
+		 */
+
+		uint8_t *adr;
+		uint8_t mask, mask_r;
+
+
+#warning TODO: Fill this in
+#if 0
+		if (highbit right) {
+			mask = 0x0F;
+			mask = 0xF0;
+		} else {
+			mask = 0xF0;
+			mask = 0x0F;
+		}
+#else
+		/* For now assume little endian
+		 * till someone fixes the above if
+		 */
+		mask = 0xF0;
+		mask_r = 0x0F;
+#endif
+
+		val |= (val << 4);
+
+		if (xoffset & 0x01) linewidth--;
+
+		while (numlines--) {
+
+			adr = (uint8_t *)(dest->write.addr) + offset;
+
+
+			/* x is odd. Read-modify-write left most. */
+			if (xoffset & 0x01) {
+				*adr = (*adr & mask) | (val & mask_r);
+				adr++;
+			}
+
+			memset(adr, val, (linewidth/2));
+
+			/* Dangling right most. */
+			if (linewidth & 0x01) {
+				adr += linewidth/2;
+				*adr = (*adr & mask_r) | (val & mask);
+			}
+
+			offset += stride;
+		}	/* while */
+		}
 		break;
 
 	case 8:
