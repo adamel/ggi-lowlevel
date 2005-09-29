@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.12 2004/11/03 20:50:41 cegger Exp $
+/* $Id: funcs.c,v 1.13 2005/07/30 12:49:15 cegger Exp $
 ******************************************************************************
 
    Raw storage area access default (direct memory access) implementation.
@@ -143,13 +143,56 @@ int storage_stubs_const2storage(ggi_ll_ststate_t dest, size_t xoffset,
 				ggi_storageval val, size_t linewidth, 
 				size_t numlines)
 {
+	size_t offset;
+
 	if (stride == 0) stride = dest->stride;
 
-	xoffset += yoffset * stride;
+	offset = xoffset + (yoffset * stride);
 
 	switch (dest->bitdepth) {
-	case 1:
-#warning TODO
+	case 1: {
+		/* Implementation taken from libggi/default/linear_1/hline.c,
+		 * GGI_lin1_drawhline_nc()
+		 */
+
+		uint8_t *adr;
+		ssize_t i,j;
+		size_t mask;
+
+		val = (val & 1) * 0xFF;
+		i = xoffset & 7;
+
+		while (numlines--) {
+
+			adr = (uint8_t *)(dest->write.addr) + offset;
+
+			/* Set 'front' pixels */
+			j = linewidth;
+			if (i) {
+				j = j + i - 8;
+				if (j <= 0) {
+					mask = (0xff >> i) & (0xff << -j);
+					*adr = (*adr & ~mask) | (val & mask);
+					continue;
+				} else {
+					mask = (0xff >> i);
+					*adr = (*adr & ~mask) | (val & mask);
+					adr++;
+				}
+			}
+
+			while ( (j-=8) >= 0) {
+				*adr = val;
+				adr++;
+			}
+
+			/* Set 'back' pixels if necessary */
+			mask = ~(0xff >> (j & 7) );
+			*adr = (*adr & ~mask) | (val & mask);
+
+			offset += stride;
+		}	/* while */
+		}
 		break;
 
 	case 2:
@@ -162,8 +205,8 @@ int storage_stubs_const2storage(ggi_ll_ststate_t dest, size_t xoffset,
 
 	case 8:
 		while (numlines--) {
-			memset((char *)(dest->write.addr) + xoffset, (signed)val, linewidth);
-			xoffset += stride;
+			memset((char *)(dest->write.addr) + offset, (signed)val, linewidth);
+			offset += stride;
 		}	/* while */
 		break;
 
@@ -172,9 +215,9 @@ int storage_stubs_const2storage(ggi_ll_ststate_t dest, size_t xoffset,
 			yoffset = linewidth;
 			while (yoffset--) {
 				*(((uint16_t *)dest->write.addr + 
-				   (yoffset * stride)) + xoffset) = val;
+				   (yoffset * stride)) + offset) = val;
 			}	/* while */
-			xoffset += stride;
+			offset += stride;
 		}	/* while */
 		break;
 
@@ -183,9 +226,9 @@ int storage_stubs_const2storage(ggi_ll_ststate_t dest, size_t xoffset,
 			yoffset = linewidth;
 			while (yoffset--) {
 				*(((uint32_t *)dest->write.addr + 
-				   (yoffset * stride)) + xoffset) = val;
+				   (yoffset * stride)) + offset) = val;
 			}	/* while */
-			xoffset += stride;
+			offset += stride;
 		}	/* while */
 		break;
 	}	/* switch */
