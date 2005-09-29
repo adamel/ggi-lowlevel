@@ -1,4 +1,4 @@
-/* $Id: buf.h,v 1.28 2005/09/07 20:12:39 cegger Exp $
+/* $Id: buf.h,v 1.29 2005/09/19 09:27:31 cegger Exp $
 ******************************************************************************
 
    LibGGIBUF: internals
@@ -48,12 +48,12 @@ GGIBUFAPIVAR ggi_extid    _BufID;
 __END_DECLS
 
 struct _buf_def_llobj {
-  GGI_LL_OBJ(6)
-  struct ggi_ll_stops	stops;
-  struct ggi_ll_ststate	ststate;
-  struct ggi_ll_fgbg_gc	gc, gc2;
-  struct ggi_ll_math_gc	mathgc;
-  ggiGA_resource_handle ga[4];
+GGI_LL_OBJ(6)
+	struct ggi_ll_stops	stops;
+	struct ggi_ll_ststate	ststate;
+	struct ggi_ll_fgbg_gc	gc, gc2;
+	struct ggi_ll_math_gc	mathgc;
+	ggiGA_resource_handle	ga[4];
 };
 
 /* Internal functions provided in alloc.c */
@@ -69,12 +69,12 @@ GGIBUFAPIFUNC const void *_ggiBufGetConfigHandle(void);
  * checkers really.  :-) 
  */
 struct ggiBuf {
-        GGI_LL_OBJ(16)
+	GGI_LL_OBJ(16)
 };
 
 /* These are per-visual overloads but not visible in public API */
 int ggiBuf_untie(ggi_visual *vis, ggiBuf_t *buf);
-int ggiBuf_clad(ggi_visual *vis, int flags, int numbufs, 
+int ggiBuf_clad(ggi_visual *vis, int flags, int numbufs,
 		ggiBuf_t *bufs, ggiBuf_t *res);
 
 /* Values for ggiBuf_clad's flags parameter */
@@ -86,7 +86,7 @@ __END_DECLS
 /*-* Data types for the API functions */
 typedef int (Buffunc_ggiBufStrip)(ggi_visual *vis);
 typedef int (Buffunc_ggiBuf_untie)(ggi_visual *vis,
-				   ggiBuf_t *buf, 
+				   ggiBuf_t *buf,
 				   ggiGA_resource_handle carb_h,
 				   ggiGA_resource_handle tank_h
 				   );
@@ -95,7 +95,7 @@ typedef int (Buffunc_ggiBuf_clad)(ggi_visual *vis,
 				  ggiBuf_t *bufs, ggiBuf_t *res);
 typedef ggiBuf_t (Buffunc_ggiBuf_tie)(ggi_visual_t vis, 
 				      ggiGA_resource_handle motor_h,
-				      ggiGA_resource_handle carb_h, 
+				      ggiGA_resource_handle carb_h,
 				      ggiGA_resource_handle tank_h,
 				      int narg, void *args);
 
@@ -118,11 +118,11 @@ typedef struct bufpriv {
 	struct ggi_visual_opdraw * old_opdraw;
 
 	/* We are clad with this Alpha buffer */
-	ggiBuf_t abuf;	
+	ggiBuf_t abuf;
 	int achannel;			/* In-channel Alpha if true  */
-	struct ggi_ll_fgbg_gc agc;      /* hw state shadowed here.   */
-	struct ggi_ll_fgbg_gc agc2;     /* hw state shadowed here.   */
-	struct ggi_ll_math_gc amathgc;  /* hw state shadowed here.   */
+	struct ggi_ll_fgbg_gc agc;	/* hw state shadowed here.   */
+	struct ggi_ll_fgbg_gc agc2;	/* hw state shadowed here.   */
+	struct ggi_ll_math_gc amathgc;	/* hw state shadowed here.   */
 
 	/* We are clad with this Z buffer */
 	ggiBuf_t zbuf;
@@ -131,8 +131,8 @@ typedef struct bufpriv {
 	struct ggi_ll_math_gc zmathgc;  /* hw state shadowed here. */
 
 	ggiGA_resource_list *reqlist;  /* Pointer to application provided
-                                          "global" request list for lazy API
-                                        */
+					* "global" request list for lazy API
+					*/
 
 	void *priv;	/* Here sublibs can store visual specific private data.
 			 * If you have more than one sublib (for each visual)
