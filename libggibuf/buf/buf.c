@@ -1,4 +1,4 @@
-/* $Id: buf.c,v 1.27 2004/11/27 19:38:50 soyt Exp $
+/* $Id: buf.c,v 1.28 2004/12/10 13:11:35 cegger Exp $
 ******************************************************************************
 
    LibBUF: plain functions
@@ -39,7 +39,7 @@ static ggiGA_resource_handle _ggiBufFindRendererMotor(ggiGA_resource_list reslis
 {
 	ggiGA_resource_handle res;
 
-	res = reslist;
+	res = GG_SIMPLEQ_FIRST(reslist);
 	while (res != NULL) {
 		if (ggiGAIsMotor(res) && !ggiGAIsCap(res) &&
 		    (ggiGAGetType(res) == GA_RT_RENDERER_DRAWOPS))
