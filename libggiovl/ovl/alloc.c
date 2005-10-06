@@ -1,4 +1,4 @@
-/* $Id: alloc.c,v 1.13 2004/11/27 19:38:54 soyt Exp $
+/* $Id: alloc.c,v 1.14 2004/12/14 16:48:58 cegger Exp $
 ******************************************************************************
 
    LibOVL: (de)alloction functions
@@ -35,7 +35,7 @@
 
 /* This is a template used to create a new ggiOvl llobj. */
 static struct newovl {
-	GGI_LL_OBJ(11);
+	GGI_LL_OBJ(11)
 	/* Objects created by LibOvl always have these: */
 	struct ggi_ll_pos pos;
 	struct ggi_ll_lense lense;
@@ -206,7 +206,7 @@ int ggiOvlAdd2Group(ggiGA_resource_list *reqlist,
 		}	/* if */
 	}	/* if */
 
-	rc = ggiGAAppend(handle_carb, reqlist);	
+	rc = ggiGAAppend(handle_carb, reqlist, 1);
 	LIB_ASSERT(rc == GALLOC_OK, "Could not append the requestlist onto a carb resource");
 
 	return rc;

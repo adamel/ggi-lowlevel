@@ -1,4 +1,4 @@
-/* $Id: stubs.c,v 1.18 2004/12/14 16:48:58 cegger Exp $
+/* $Id: stubs.c,v 1.19 2005/07/30 13:08:48 cegger Exp $
 ******************************************************************************
 
    LibOVL: extension stubs
@@ -80,11 +80,11 @@ ggiOvl_t ggiOvlTie(ggi_visual_t vis,
 	/* Note we know the destination handles have NULL in them
 	 * so it's OK to call ggiGAAppend on them.
 	 */
-	ggiGAAppend(motor, res);
+	ggiGAAppend(motor, res, 1);
 	if (*res == NULL) goto err1;
-	ggiGAAppend(carb, res+1);
+	ggiGAAppend(carb, res+1, 1);
 	if (*(res+1) == NULL) goto err2;
-	ggiGAAppend(tank, res+2);
+	ggiGAAppend(tank, res+2, 1);
 	if (*(res+2) == NULL) goto err3;
 
 	motorp = ggiGAGetProperties(motor);

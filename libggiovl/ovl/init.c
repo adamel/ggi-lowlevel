@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.24 2005/09/15 07:31:02 cegger Exp $
+/* $Id: init.c,v 1.25 2005/09/19 08:03:45 cegger Exp $
 ******************************************************************************
 
    LibOVL: extension initialization.
@@ -300,7 +300,7 @@ int ggiOvlDetach(ggi_visual_t vis)
 	rc = ggiGAGet(vis, &list);
 	LIB_ASSERT(rc == GALLOC_OK, "ggiGAGet() failed");
 
-	current = list;
+	current = GG_SIMPLEQ_FIRST(list);
 	while (current != NULL) {
 		if (ggiGAGetVisual(current) != vis) {
 			current = ggiGAGetNext(current);
