@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.10 2005/07/30 13:08:47 cegger Exp $
+/* $Id: init.c,v 1.11 2005/10/06 08:45:17 cegger Exp $
 ******************************************************************************
 
    OVL implementation for X target - initialization.
@@ -74,7 +74,7 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 	       vis, dlh);
 
 	free(XOVL_PRIV(vis));
-	XOVL_PRIV(vis) = NULL;
+	LIBGGI_OVLEXT(vis)->priv = NULL;
 
 	return 0;
 }	/* GGIclose */
