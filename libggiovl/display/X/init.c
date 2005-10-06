@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.9 2004/11/27 19:38:53 soyt Exp $
+/* $Id: init.c,v 1.10 2005/07/30 13:08:47 cegger Exp $
 ******************************************************************************
 
    OVL implementation for X target - initialization.
@@ -40,10 +40,9 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		vis, dlh, args ? args : "(NULL)", argptr, dlret);
 
 
-#if 0
 	priv = malloc(sizeof(struct xovl_priv));
 	if (priv == NULL) return GGI_ENOMEM;
-#endif
+
 	LIBGGI_OVLEXT(vis)->priv = priv;
 	LIBGGI_OVLEXT(vis)->tie = OVL_X_tie;
 
@@ -74,10 +73,8 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 	DPRINT_LIBS("GGIclose(%p, %p) called for X_ovl sublib\n",
 	       vis, dlh);
 
-#if 0
 	free(XOVL_PRIV(vis));
 	XOVL_PRIV(vis) = NULL;
-#endif
 
 	return 0;
 }	/* GGIclose */
