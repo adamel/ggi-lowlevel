@@ -1,4 +1,4 @@
-/* $Id: stubs.c,v 1.19 2005/07/30 13:08:48 cegger Exp $
+/* $Id: stubs.c,v 1.20 2005/10/06 08:59:37 cegger Exp $
 ******************************************************************************
 
    LibOVL: extension stubs
@@ -39,7 +39,7 @@ ggiOvl_t ggiOvlTie(ggi_visual_t vis,
 {
 	int rc = GALLOC_OK;
 	struct ggiGA_resource_props *motorp;
-	ggiGA_resource_handle *res;
+	ggiGA_resource_list reslist;
 	ggi_ll_cb_t cb;
 	ggi_ll_pos_t pos;
 	ggi_ll_lense_t lense;
@@ -68,11 +68,15 @@ ggiOvl_t ggiOvlTie(ggi_visual_t vis,
 		goto err0;
 	}	/* if */
 
+#if 0
 	res = GA_LL(ovl);
 	LIB_ASSERT(res != NULL, "no res object found");
+#endif
+	reslist = ggiGACreateList();
+	if (reslist == NULL) goto err0;
 
 	/* Copy resources into the new object.
-	 * Note: ggiGAAppend() is black-ops.  We should perhaps
+	 * XXX Note: ggiGAAppend() is black-ops.  We should perhaps
 	 * have something in grey-ops if not the external API 
 	 * to copy a single resource, minus the ->next.
 	 */
@@ -80,12 +84,12 @@ ggiOvl_t ggiOvlTie(ggi_visual_t vis,
 	/* Note we know the destination handles have NULL in them
 	 * so it's OK to call ggiGAAppend on them.
 	 */
-	ggiGAAppend(motor, res, 1);
-	if (*res == NULL) goto err1;
-	ggiGAAppend(carb, res+1, 1);
-	if (*(res+1) == NULL) goto err2;
-	ggiGAAppend(tank, res+2, 1);
-	if (*(res+2) == NULL) goto err3;
+	rc = ggiGAAppend(motor, &reslist, 1);
+	if (rc != GALLOC_OK) goto err1;
+	rc = ggiGAAppend(carb, &reslist, 1);
+	if (rc != GALLOC_OK) goto err2;
+	rc = ggiGAAppend(tank, &reslist, 1);
+	if (rc != GALLOC_OK) goto err3;
 
 	motorp = ggiGAGetProperties(motor);
 
@@ -116,11 +120,9 @@ ggiOvl_t ggiOvlTie(ggi_visual_t vis,
 	return ovl;
 
 err4:
-	ggiGAEmptyList(res + 2);
 err3:
-	ggiGAEmptyList(res + 1);
 err2:
-	ggiGAEmptyList(res);
+	ggiGADestroyList(&reslist);
 err1:
 	free(ovl);
 err0:
