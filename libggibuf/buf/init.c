@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.32 2005/09/19 09:27:30 cegger Exp $
+/* $Id: init.c,v 1.33 2005/10/02 23:48:03 cegger Exp $
 ******************************************************************************
 
    LibGGIBUF: plain functions
@@ -306,7 +306,7 @@ int ggiBufDetach(ggi_visual_t vis)
 	rc = ggiGAGet(vis, &list);
 	LIB_ASSERT(rc == GALLOC_OK, "ggiGAGet() failed");
 
-	current = GG_SIMPLEQ_FIRST(list);
+	current = ggiGAGetFirst(list);
 	while (current != NULL) {
 		if (ggiGAGetVisual(current) != vis) {
 			current = ggiGAGetNext(current);
