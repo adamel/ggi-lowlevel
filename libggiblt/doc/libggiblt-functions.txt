@@ -109,7 +109,7 @@ Synopsis
 
   #include <ggi/blt.h>
 
-  ggiBlt_t ggiBltCreate(ggi_visual_t vis, enum ggiGA_storage_type stype,
+  ggiBlt_t ggiBltCreate(ggi_visual_t vis, ggiGA_storage_type stype,
 		        int numrows, enum ggi_ll_rop rop, 
 		        enum ggiBlt_flags flags);
 
@@ -225,7 +225,7 @@ Synopsis
   #include <ggi/blt.h>
 
   ggiBlt_source_t ggiBltCreateBob(ggi_visual_t vis, ggiBlt_t forthis,
-				  enum ggiGA_storage_type stype, int w, int h,
+				  ggiGA_storage_type stype, int w, int h,
 				  int qty, ggi_graphtype gt);
 
   int ggiReuseBob(ggiBlt_source_t bob, ggiBlt_t forthis);
@@ -314,7 +314,7 @@ Synopsis
 
   int ggiBltAdd(ggiGA_resource_list *reqlist,
                 struct ggiGA_resource_props **props,
-                enum ggiGA_resource_type *types,
+                ggiGA_resource_type *types,
                 int numresources,
                 ggiGA_resource_handle **handles);
 
