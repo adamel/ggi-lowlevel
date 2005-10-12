@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.7 2004/11/27 01:19:19 soyt Exp $
+/* $Id: funcs.c,v 1.8 2004/11/27 19:38:48 soyt Exp $
 ******************************************************************************
 
    BLT implementation for X target - API functions.
@@ -147,7 +147,7 @@ err0:
 
 int BLT_X_crossblit(ggiBlt_t src, ggiBlt_t dst,
 		    int width, int height,
-		    enum ggiGA_rop rop)
+		    ggiGA_rop rop)
 {
 	int rc = GALLOC_OK;
 	ggiGA_resource_handle handle;
@@ -304,7 +304,7 @@ exit:
 
 int BLT_X_crossvis2vis(ggi_visual_t src, int sx, int sy, int sw, int sh,
 		       ggi_visual_t dst, int dx, int dy, int width, int height,
-		       enum ggiGA_rop rop, enum ggiGA_coordbase cm)
+		       ggiGA_rop rop, ggiGA_coordbase cm)
 {
 	int rc = GALLOC_OK;
 	int stretch;
@@ -350,7 +350,7 @@ exit:
 
 int BLT_X_crossblit2vis(ggiBlt_t blt, ggi_visual_t vis,
 			int dx, int dy, int width, int height,
-			enum ggiGA_rop rop, enum ggiGA_coordbase cm)
+			ggiGA_rop rop, ggiGA_coordbase cm)
 {
 	int rc = GALLOC_OK;
 	int stretch;
@@ -393,7 +393,7 @@ exit:
 
 
 int BLT_X_blit2vis(ggiBlt_t blt, int dx, int dy, int width, int height,
-		   enum ggiGA_rop rop)
+		   ggiGA_rop rop)
 {
 	int rc = GALLOC_OK;
 	int stretch;

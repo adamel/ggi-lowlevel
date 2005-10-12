@@ -1,4 +1,4 @@
-/* $Id: stretchblit.c,v 1.8 2004/11/27 19:38:48 soyt Exp $
+/* $Id: stretchblit.c,v 1.9 2005/07/30 12:35:08 cegger Exp $
 ******************************************************************************
 
    BLT implementation for X target - stretch functions.
@@ -44,7 +44,7 @@ typedef int32_t fixed;
 
 int stretch_crossblit(ggiBlt_t src, ggiBlt_t dst,
 		    int width, int height,
-		    enum ggiGA_rop rop)
+		    ggiGA_rop rop)
 {
 	struct GA_x_bob *src_bob = NULL;
 	struct GA_x_bob *dst_bob = NULL;
@@ -165,8 +165,8 @@ int stretch_polycrossblit(ggiBlt_source_list src, size_t nmemb,
 
 int stretch_crossvis2vis(ggi_visual_t src, int sx, int sy, int sw, int sh,
 			 ggi_visual_t dst, int dx, int dy,
-			 int width, int height, enum ggiGA_rop rop,
-			 enum ggiGA_coordbase cm)
+			 int width, int height, ggiGA_rop rop,
+			 ggiGA_coordbase cm)
 {
 	int i;
 	int y,ystart;
@@ -245,7 +245,7 @@ int stretch_crossvis2vis(ggi_visual_t src, int sx, int sy, int sw, int sh,
 
 int stretch_crossblit2vis(ggiBlt_t blt, ggi_visual_t vis,
 			  int dx, int dy, int width, int height,
-			  enum ggiGA_rop rop, enum ggiGA_coordbase cm)
+			  ggiGA_rop rop, ggiGA_coordbase cm)
 {
 	if (blt == NULL) return GGI_EARGINVAL;
 	if (vis == NULL) return GGI_EARGINVAL;
@@ -265,10 +265,10 @@ int stretch_crossblit2vis(ggiBlt_t blt, ggi_visual_t vis,
 
 
 int stretch_blit2vis(ggiBlt_t blt, int dx, int dy, int width, int height,
-		   enum ggiGA_rop rop)
+		   ggiGA_rop rop)
 {
 	struct GA_x_bob *bob = NULL;
-	enum ggiGA_coordbase cm;
+	ggiGA_coordbase cm;
 
 	int i;
 	int y,ystart;
