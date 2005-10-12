@@ -1,4 +1,4 @@
-.TH "ggiBltAdd" 3 "2005-07-30" "libggiblt-current" GGI
+.TH "ggiBltAdd" 3 "2005-10-12" "libggiblt-current" GGI
 .SH NAME
 \fBggiBltAdd\fR : Add a request for a blit and BOBs to a LibGAlloc request list
 .SH SYNOPSIS
@@ -8,7 +8,7 @@
 
 int ggiBltAdd(ggiGA_resource_list *reqlist,
               struct ggiGA_resource_props **props,
-              enum ggiGA_resource_type *types,
+              ggiGA_resource_type *types,
               int numresources,
               ggiGA_resource_handle **handles);
 .fi

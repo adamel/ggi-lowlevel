@@ -1,4 +1,4 @@
-.TH "ggiBltCreateBob" 3 "2005-07-30" "libggiblt-current" GGI
+.TH "ggiBltCreateBob" 3 "2005-10-12" "libggiblt-current" GGI
 .SH NAME
 \fBggiBltCreateBob\fR, \fBggiBltReuseBob\fR, \fBggiBltDestroyBob\fR : Allocate and activate a blit source on-the-fly
 .SH SYNOPSIS
@@ -7,7 +7,7 @@
 #include <ggi/blt.h>
 
 ggiBlt_source_t ggiBltCreateBob(ggi_visual_t vis, ggiBlt_t forthis,
-                                enum ggiGA_storage_type stype, int w, int h,
+                                ggiGA_storage_type stype, int w, int h,
                                 int qty, ggi_graphtype gt);
 
 int ggiReuseBob(ggiBlt_source_t bob, ggiBlt_t forthis);

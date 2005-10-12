@@ -1,4 +1,4 @@
-.TH "ggiBltCreate" 3 "2005-07-30" "libggiblt-current" GGI
+.TH "ggiBltCreate" 3 "2005-10-12" "libggiblt-current" GGI
 .SH NAME
 \fBggiBltCreate\fR, \fBggiBltDestroy\fR : Allocate and activate a blit on-the-fly
 .SH SYNOPSIS
@@ -6,7 +6,7 @@
 .nf
 #include <ggi/blt.h>
 
-ggiBlt_t ggiBltCreate(ggi_visual_t vis, enum ggiGA_storage_type stype,
+ggiBlt_t ggiBltCreate(ggi_visual_t vis, ggiGA_storage_type stype,
                       int numrows, enum ggi_ll_rop rop, 
                       enum ggiBlt_flags flags);
 
