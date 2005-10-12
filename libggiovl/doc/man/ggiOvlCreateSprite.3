@@ -1,4 +1,4 @@
-.TH "ggiOvlCreateSprite" 3 "2005-07-30" "libggiovl-current" GGI
+.TH "ggiOvlCreateSprite" 3 "2005-10-12" "libggiovl-current" GGI
 .SH NAME
 \fBggiOvlCreateSprite\fR, \fBggiOvlCreateWindow\fR, \fBggiOvlCreateVideo\fR, \fBggiOvlCreate\fR, \fBggiOvlCreateInGroup\fR : Allocate and activate a video overlay resource on the fly
 .SH SYNOPSIS
@@ -8,17 +8,17 @@
 
 ggiOvl_t ggiOvlCreateSprite(ggi_visual_t vis,
                             int width, int height,
-                            enum ggiGA_resource_type subtype,
+                            ggiGA_resource_type subtype,
                             enum ggiOvl_flags flags);
 
 ggiOvl_t ggiOvlCreateWindow(ggi_visual_t vis,
                             int width, int height,
-                            enum ggiGA_resource_type subtype,
+                            ggiGA_resource_type subtype,
                             enum ggiOvl_flags flags);
 
 ggiOvl_t ggiOvlCreateVideo(ggi_visual_t vis,
                            int width, int height,
-                           enum ggiGA_resource_type subtype,
+                           ggiGA_resource_type subtype,
                            enum ggiOvl_flags flags);
 
 
@@ -26,7 +26,7 @@ ggiOvl_t ggiOvlCreate(ggi_visual_t vis,
                       struct ggiGA_resource_props *prop_motor,
                       struct ggiGA_resource_props *prop_carb,
                       struct ggiGA_resource_props *prop_tank,
-                      enum ggiGA_resource_type type);
+                      ggiGA_resource_type type);
 
 ggiOvl_t ggiOvlCreateInGroup(ggi_visual_t vis, ggiOvl_t group_leader,
                              struct ggiGA_resource_props *prop_tank);
