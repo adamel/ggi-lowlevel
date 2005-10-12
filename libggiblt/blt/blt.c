@@ -1,4 +1,4 @@
-/* $Id: blt.c,v 1.21 2005/07/30 12:35:08 cegger Exp $
+/* $Id: blt.c,v 1.22 2005/10/12 10:31:10 cegger Exp $
 ******************************************************************************
 
    LibBLT: plain functions
@@ -152,8 +152,8 @@ ggiBlt_t ggiBltCreate(ggi_visual_t vis, ggiGA_storage_type stype,
 	res = ggiBltTie(*hand_p, 2);
 	if (res == NULL) goto err2;
 
-        rc = ggiGAEmptyList(&reqlist);
-        LIB_ASSERT(rc == GALLOC_OK, "ggiGAEmptyList() failed");
+        rc = ggiGADestroyList(&reqlist);
+        LIB_ASSERT(rc == GALLOC_OK, "ggiGADestroyList() failed");
 
         /* perform touch-up surgery on the reqlist */
         rc = ggiGASpliceList(LIBGGI_BLTEXT(vis)->reqlist, &reslist);
@@ -168,12 +168,12 @@ ggiBlt_t ggiBltCreate(ggi_visual_t vis, ggiGA_storage_type stype,
 	LIB_ASSERT(rc == GALLOC_OK, "ggiGAReleaseList() failed");
  err1:
 	DPRINT("%s:%s:%i: err1\n", DEBUG_INFO);
-	rc = ggiGAEmptyList(&reslist);
-	LIB_ASSERT(rc == GALLOC_OK, "ggiGAEmptyList() failed");
+	rc = ggiGADestroyList(&reslist);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGADestroyList() failed");
  err0:
 	DPRINT("%s:%s:%i: err0\n", DEBUG_INFO);
-	rc = ggiGAEmptyList(&reqlist);
-	LIB_ASSERT(rc == GALLOC_OK, "ggiGAEmptyList() failed");
+	rc = ggiGADestroyList(&reqlist);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGADestroyList() failed");
 
 	DPRINT("%s:%s:%i: returning with error %i\n", DEBUG_INFO, rc);
 	return NULL;
@@ -243,8 +243,8 @@ ggiBlt_source_t ggiBltCreateBob(ggi_visual_t vis, ggiBlt_t forthis,
 	bob->carb_h = hand_c;
 	ggiBltSetSourceIdx(res, 0);
 
-	rc = ggiGAEmptyList(&reqlist);
-	LIB_ASSERT(rc == GALLOC_OK, "ggiGAEmptyList() failed");
+	rc = ggiGADestroyList(&reqlist);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGADestroyList() failed");
 
         /* perform touch-up surgery on the reqlist */
         rc = ggiGASpliceList(LIBGGI_BLTEXT(vis)->reqlist, &reslist);
@@ -259,12 +259,12 @@ ggiBlt_source_t ggiBltCreateBob(ggi_visual_t vis, ggiBlt_t forthis,
 	free(res);
  err1:
 	DPRINT("%s:%s:%i: err1\n", DEBUG_INFO);
-	rc = ggiGAEmptyList(&reslist);
-	LIB_ASSERT(rc == GALLOC_OK, "ggiGAEmptyList() failed");
+	rc = ggiGADestroyList(&reslist);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGADestroyList() failed");
  err0:
 	DPRINT("%s:%s:%i: err0\n", DEBUG_INFO);
-	rc = ggiGAEmptyList(&reqlist);
-	LIB_ASSERT(rc == GALLOC_OK, "ggiGAEmptyList() failed");
+	rc = ggiGADestroyList(&reqlist);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGADestroyList() failed");
 
 	DPRINT("%s:%s:%i: returning with error %i\n", DEBUG_INFO, rc);
 	return NULL;
