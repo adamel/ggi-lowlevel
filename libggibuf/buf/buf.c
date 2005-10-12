@@ -1,4 +1,4 @@
-/* $Id: buf.c,v 1.30 2005/10/06 10:26:45 cegger Exp $
+/* $Id: buf.c,v 1.31 2005/10/12 10:38:05 cegger Exp $
 ******************************************************************************
 
    LibBUF: plain functions
@@ -277,8 +277,8 @@ ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis,
 				       0, NULL);
 	if (buf == NULL) goto err2;
 
-	rc = ggiGAEmptyList(&reqlist);
-	LIB_ASSERT(rc == GALLOC_OK, "ggiGAEmpty() failed");
+	rc = ggiGADestroyList(&reqlist);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGADestroyList() failed");
 
 	/* perform touch-up surgery on the reqlist */
 	rc = ggiGASpliceList(LIBGGI_BUFEXT(vis)->reqlist, &reslist);
@@ -293,12 +293,12 @@ ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis,
 	LIB_ASSERT(rc == GALLOC_OK, "ggiGARelease() failed");
  err1:
 	DPRINT("%s:%s:%i: err1\n", DEBUG_INFO);
-	rc = ggiGAEmptyList(&reslist);
-	LIB_ASSERT(rc == GALLOC_OK, "ggiGAEmptyList() failed on reslist");
+	rc = ggiGADestroyList(&reslist);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGADestroyList() failed on reslist");
  err0:
 	DPRINT("%s:%s:%i: err0\n", DEBUG_INFO);
-	rc = ggiGAEmptyList(&reqlist);
-	LIB_ASSERT(rc == GALLOC_OK, "ggiGAEmptyList() failed on reqlist");
+	rc = ggiGADestroyList(&reqlist);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGADestroyList() failed on reqlist");
 
 	DPRINT("%s:%s:%i: returning with error %i\n", DEBUG_INFO, rc);
 	return NULL;
