@@ -1,4 +1,4 @@
-/* $Id: buf.c,v 1.29 2005/10/02 23:48:02 cegger Exp $
+/* $Id: buf.c,v 1.30 2005/10/06 10:26:45 cegger Exp $
 ******************************************************************************
 
    LibBUF: plain functions
@@ -74,7 +74,7 @@ static ggiGA_resource_handle _ggiBufFindRendererCarb(ggiGA_resource_handle head)
 
 int ggiBufAdd(ggi_visual_t vis, 
 	      ggiGA_resource_list *reqlist,
-	      enum ggiGA_resource_type fulltype,
+	      ggiGA_resource_type fulltype,
 	      struct ggiGA_resource_props *props,
 	      enum ggiBuf_flags flags,
 	      ggiGA_resource_handle tothis,
@@ -208,7 +208,7 @@ int ggiBufAdd(ggi_visual_t vis,
 
 
 ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis, 
-			    enum ggiGA_resource_type fulltype,
+			    ggiGA_resource_type fulltype,
 			    struct ggiGA_resource_props *props,
 			    enum ggiBuf_flags flags, ggiBuf_t forthis)
 {
@@ -309,7 +309,7 @@ ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis,
 
 
 ggiBuf_t ggiBufCreateZ(ggi_visual_t vis, ggiBuf_t forthis,
-			enum ggiGA_storage_type stype,
+			ggiGA_storage_type stype,
 			ggi_graphtype gt, enum ggiBuf_flags flags)
 {
 	struct ggiGA_resource_props props;
@@ -329,7 +329,7 @@ ggiBuf_t ggiBufCreateZ(ggi_visual_t vis, ggiBuf_t forthis,
 
 /* Same for alpha */
 ggiBuf_t ggiBufCreateAlpha(ggi_visual_t vis, ggiBuf_t forthis,
-			enum ggiGA_storage_type stype,
+			ggiGA_storage_type stype,
 			ggi_graphtype gt, enum ggiBuf_flags flags)
 {
 	struct ggiGA_resource_props props;

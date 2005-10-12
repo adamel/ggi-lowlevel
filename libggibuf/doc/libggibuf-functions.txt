@@ -149,16 +149,16 @@ Synopsis
   #include <ggi/buf.h>
 
   ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis, 
-			      enum ggiGA_resource_type fulltype,
+			      ggiGA_resource_type fulltype,
 			      struct ggiGA_resource_props *props,
 			      enum ggiBuf_flags flags, ggiBuf_t forthis);
 
   ggiBuf_t ggiBufCreateZ(ggi_visual_t vis, ggiBuf_t forthis,
-		         enum ggiGA_storage_type stype,
+		         ggiGA_storage_type stype,
 		         ggi_graphtype gt, enum ggiBuf_flags flags);
 
   ggiBuf_t ggiBufCreateAlpha(ggi_visual_t vis, ggiBuf_t forthis,
-			     enum ggiGA_storage_type stype,
+			     ggiGA_storage_type stype,
 		             ggi_graphtype gt, enum ggiBuf_flags flags);
 
 
@@ -295,7 +295,7 @@ Synopsis
 
   int ggiBufAdd(ggi_visual_t vis, 
 	        ggiGA_resource_list *reqlist,
-	        enum ggiGA_resource_type subtype,
+	        ggiGA_resource_type subtype,
 	        struct ggiGA_resource_props *props,
 	        enum ggiBuf_flags flags,
 	        ggiGA_resource_handle tothis,

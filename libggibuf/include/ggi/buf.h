@@ -1,5 +1,5 @@
 
-/* $Id: funcs.c,v 1.17 2004/12/10 13:11:35 cegger Exp $
+/* $Id: buf.h,v 1.22 2005/09/07 20:12:39 cegger Exp $
 ******************************************************************************
 
    LibGGIBUF: extension API header file.
@@ -129,7 +129,7 @@ enum ggiBuf_flags {
 
 int ggiBufAdd(ggi_visual_t vis, 
 	      ggiGA_resource_list *reqlist,
-	      enum ggiGA_resource_type subtype,
+	      ggiGA_resource_type subtype,
 	      struct ggiGA_resource_props *props,
 	      enum ggiBuf_flags flags,
 	      ggiGA_resource_handle tothis,
@@ -137,7 +137,7 @@ int ggiBufAdd(ggi_visual_t vis,
 
 int ggiBufAdd2Group(ggiGA_resource_list *reqlist,
 		    struct ggiGA_resource_props *prop,
-		    enum ggiGA_resource_type type,
+		    ggiGA_resource_type type,
 		    ggiGA_resource_handle *handle);
 
 GGIBUFAPIFUNC ggiBuf_t ggiBufTie(
@@ -174,18 +174,18 @@ GGIBUFAPIFUNC int ggiBufCladVis(
 GGIBUFAPIFUNC int ggiBufStrip(ggi_visual_t vis);
 
 ggiBuf_t ggiBufCreateBuffer(ggi_visual_t vis, 
-			    enum ggiGA_resource_type fulltype,
+			    ggiGA_resource_type fulltype,
 			    struct ggiGA_resource_props *props,
 			    enum ggiBuf_flags flags, ggiBuf_t forthis);
 
 GGIBUFAPIFUNC ggiBuf_t ggiBufCreateZ(
 	ggi_visual_t vis, ggiBuf_t forthis,
-	enum ggiGA_storage_type stype,
+	ggiGA_storage_type stype,
 	ggi_graphtype gt, enum ggiBuf_flags flags);
 
 GGIBUFAPIFUNC ggiBuf_t ggiBufCreateAlpha(
 	ggi_visual_t vis, ggiBuf_t forthis,
-	enum ggiGA_storage_type stype,
+	ggiGA_storage_type stype,
 	ggi_graphtype gt, enum ggiBuf_flags flags);
 
 /* Destroys the object and releases the resource if it is the

@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.35 2005/09/19 17:13:10 cegger Exp $
+/* $Id: funcs.c,v 1.36 2005/09/19 18:58:32 cegger Exp $
 ******************************************************************************
 
    LibGGIBUF: implementation for "stubs" target -- API functions
@@ -228,7 +228,7 @@ int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags,
 
 	for (idx = 0; idx < numbufs; idx++) {
 		ggiGA_resource_handle *ga;
-		enum ggiGA_resource_type gat;
+		ggiGA_resource_type gat;
 
 		if (bufs[idx] == NULL) {
 			/* This happens, when buffer allocation failed! */
