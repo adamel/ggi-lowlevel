@@ -1,4 +1,4 @@
-.TH "ggiBufAdd" 3 "2005-07-30" "libggibuf-current" GGI
+.TH "ggiBufAdd" 3 "2005-10-12" "libggibuf-current" GGI
 .SH NAME
 \fBggiBufAdd\fR : Add a request for an ancillary buffer to a LibGAlloc request list
 .SH SYNOPSIS
@@ -8,7 +8,7 @@
 
 int ggiBufAdd(ggi_visual_t vis, 
               ggiGA_resource_list *reqlist,
-              enum ggiGA_resource_type subtype,
+              ggiGA_resource_type subtype,
               struct ggiGA_resource_props *props,
               enum ggiBuf_flags flags,
               ggiGA_resource_handle tothis,
