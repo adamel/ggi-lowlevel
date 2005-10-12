@@ -1,4 +1,4 @@
-/* $Id: alloc.c,v 1.15 2005/10/06 08:59:37 cegger Exp $
+/* $Id: alloc.c,v 1.16 2005/10/12 10:42:11 cegger Exp $
 ******************************************************************************
 
    LibOVL: (de)alloction functions
@@ -293,8 +293,8 @@ ggiOvl_t ggiOvlCreate(ggi_visual_t vis,
 	LIB_ASSERT(rc == GALLOC_OK, "Could not add a overlay resource to the request list");
 	if (rc != GALLOC_OK) goto err5;
 
-	rc = ggiGAEmptyList(&reslist2);
-	LIB_ASSERT(rc == GALLOC_OK, "ggiGAEmptyList() failed");
+	rc = ggiGADestroyList(&reslist2);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGADestroyList() failed");
 
 	return ovl;
 
@@ -311,11 +311,11 @@ ggiOvl_t ggiOvlCreate(ggi_visual_t vis,
 	rc = ggiGARelease(vis, &reslist2, &reshandle2_motor);
 	LIB_ASSERT(rc == GALLOC_OK, "ggiGARelease(motor) failed");
  err1:
-	rc = ggiGAEmptyList(&reslist2);
-	LIB_ASSERT(rc == GALLOC_OK, "ggiGAEmptyList() failed");
+	rc = ggiGADestroyList(&reslist2);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGADestroyList() failed");
  err0:
-	rc = ggiGAEmptyList(&reslist);
-	LIB_ASSERT(rc == GALLOC_OK, "ggiGAEmptyList() failed");
+	rc = ggiGADestroyList(&reslist);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGADestroyList() failed");
 
 	return NULL;
 }	/* ggiOvlCreate */

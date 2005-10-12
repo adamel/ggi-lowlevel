@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $
+/* $Id: ovlsimple.c,v 1.11 2004/09/18 12:28:37 cegger Exp $
 ******************************************************************************
 
    Demo of the OVL extension.
@@ -65,7 +65,7 @@ static int do_demo(ggi_visual_t vis)
 	ggiGAanprintf(vis, reslist, 1024, NULL, &pr);
 	printf("%s", pr);
 	free(pr);
-	ggiGAEmptyList(&reslist);
+	ggiGADestroyList(&reslist);
 
 	printf("Add Sprite-Pointer...");
 	ovl_sprite_ptr = ggiOvlCreate(vis, &props_motor, &props_carb,
@@ -87,7 +87,7 @@ static int do_demo(ggi_visual_t vis)
 	ggiGAanprintf(vis, reslist, 1024, NULL, &pr);
         printf("%s", pr);
         free(pr);
-	ggiGAEmptyList(&reslist);
+	ggiGADestroyList(&reslist);
 
 	printf("Reqlist after ggiOvlCreateSprite\n");
 	ggiGAanprintf(vis, reqlist, 1024, NULL, &pr);
@@ -125,7 +125,7 @@ static int do_demo(ggi_visual_t vis)
 	ggiGAanprintf(vis, reslist, 1024, NULL, &pr);
         printf("%s", pr);
         free(pr);
-	ggiGAEmptyList(&reslist);
+	ggiGADestroyList(&reslist);
 
 	{ /* GerBIlllLLLLLlllllzzzzzzzzzzzzssssssssss!!!! */
 	  ggi_visual_t rennmaus, rennmaus2;

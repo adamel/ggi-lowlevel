@@ -1,4 +1,4 @@
-/* $Id: pixel.c,v 1.3 2001/10/06 04:26:39 skids Exp $
+/* $Id: ovltest.c,v 1.12 2004/09/18 12:28:37 cegger Exp $
 ******************************************************************************
 
    Demo of the OVL extension.
@@ -252,13 +252,13 @@ cleanup:
 	free(pr);
 
 	printf("Final current resource list.....\n");
-	ggiGAEmptyList(&reqlist);
+	ggiGADestroyList(&reqlist);
 	ggiGAGet(vis, &reqlist);
 	ggiGAanprintf(vis, reqlist, 1024, NULL, &pr);
 	printf("%s", pr);
 	free(pr);
 
-	ggiGAEmptyList(&reqlist);
+	ggiGADestroyList(&reqlist);
 #endif
 	return 0;
 }	/* do_demo */
