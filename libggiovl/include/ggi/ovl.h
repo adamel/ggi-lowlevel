@@ -1,4 +1,4 @@
-/* $Id: ovl.h,v 1.20 2004/12/14 15:48:41 pekberg Exp $
+/* $Id: ovl.h,v 1.21 2005/07/30 13:08:47 cegger Exp $
 ******************************************************************************
 
    LibOVL: extension API header file
@@ -109,15 +109,15 @@ enum ggiOvl_flags {
 
 GGIOVLAPIFUNC ggiOvl_t ggiOvlCreateSprite(
 	ggi_visual_t vis, int width, int height,
-	enum ggiGA_resource_type subtype, enum ggiOvl_flags flags);
+	ggiGA_resource_type subtype, enum ggiOvl_flags flags);
 
 GGIOVLAPIFUNC ggiOvl_t ggiOvlCreateWindow(
 	ggi_visual_t vis, int width, int height,
-	enum ggiGA_resource_type subtype, enum ggiOvl_flags flags);
+	ggiGA_resource_type subtype, enum ggiOvl_flags flags);
 
 GGIOVLAPIFUNC ggiOvl_t ggiOvlCreateVideo(
 	ggi_visual_t vis, int width, int height,
-	enum ggiGA_resource_type subtype, enum ggiOvl_flags flags);
+	ggiGA_resource_type subtype, enum ggiOvl_flags flags);
 
 GGIOVLAPIFUNC int ggiOvlClearMotorProperties(
 	struct ggiGA_resource_props *prop);
@@ -131,7 +131,7 @@ GGIOVLAPIFUNC ggiOvl_t ggiOvlCreate(
 	struct ggiGA_resource_props *prop_motor,
 	struct ggiGA_resource_props *prop_carb,
 	struct ggiGA_resource_props *prop_tank,
-	enum ggiGA_resource_type type);
+	ggiGA_resource_type type);
 
 ggiOvl_t ggiOvlCreateInGroup(ggi_visual_t vis, ggiOvl_t group_leader,
 			     struct ggiGA_resource_props *prop_tank);
@@ -147,7 +147,7 @@ GGIOVLAPIFUNC int ggiOvlAdd(
 	struct ggiGA_resource_props *prop_carb,
 	struct ggiGA_resource_props *prop_tank,
 	struct ggiGA_resource_props *prop_tank_cap,
-	enum ggiGA_resource_type type,
+	ggiGA_resource_type type,
 	ggiGA_resource_handle *handle_motor,
 	ggiGA_resource_handle *handle_carb,
 	ggiGA_resource_handle *handle_tank,

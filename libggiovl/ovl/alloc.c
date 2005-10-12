@@ -1,4 +1,4 @@
-/* $Id: alloc.c,v 1.14 2004/12/14 16:48:58 cegger Exp $
+/* $Id: alloc.c,v 1.15 2005/10/06 08:59:37 cegger Exp $
 ******************************************************************************
 
    LibOVL: (de)alloction functions
@@ -111,7 +111,7 @@ int ggiOvlAdd(ggiGA_resource_list *reqlist,
 	      struct ggiGA_resource_props *prop_carb,
 	      struct ggiGA_resource_props *prop_tank,
 	      struct ggiGA_resource_props *prop_tank_cap,
-	      enum ggiGA_resource_type type,
+	      ggiGA_resource_type type,
 	      ggiGA_resource_handle *handle_motor,
 	      ggiGA_resource_handle *handle_carb,
 	      ggiGA_resource_handle *handle_tank,
@@ -173,7 +173,7 @@ int ggiOvlAdd2Group(ggiGA_resource_list *reqlist,
 		    ggiGA_resource_handle *handle_tank_cap)
 {
 	int rc = GALLOC_OK;
-	enum ggiGA_resource_type type;
+	ggiGA_resource_type type;
 
 	if (reqlist == NULL) return GGI_EARGINVAL;
 	if (prop_tank == NULL) return GGI_EARGINVAL;
@@ -218,7 +218,7 @@ ggiOvl_t ggiOvlCreate(ggi_visual_t vis,
 		      struct ggiGA_resource_props *prop_motor,
 		      struct ggiGA_resource_props *prop_carb,
 		      struct ggiGA_resource_props *prop_tank,
-		      enum ggiGA_resource_type type)
+		      ggiGA_resource_type type)
 {
 	ggiGA_resource_handle reqhandle_motor = NULL;
 	ggiGA_resource_handle reqhandle_tank = NULL;
@@ -324,7 +324,7 @@ ggiOvl_t ggiOvlCreate(ggi_visual_t vis,
 
 ggiOvl_t ggiOvlCreateSprite(ggi_visual_t vis,
 			    int width, int height,
-			    enum ggiGA_resource_type subtype,
+			    ggiGA_resource_type subtype,
 			    enum ggiOvl_flags flags)
 {
 	struct ggiGA_resource_props props_motor;
@@ -348,7 +348,7 @@ ggiOvl_t ggiOvlCreateSprite(ggi_visual_t vis,
 
 ggiOvl_t ggiOvlCreateWindow(ggi_visual_t vis,
 			    int width, int height,
-			    enum ggiGA_resource_type subtype,
+			    ggiGA_resource_type subtype,
 			    enum ggiOvl_flags flags)
 {
 	struct ggiGA_resource_props props_motor;
@@ -371,7 +371,7 @@ ggiOvl_t ggiOvlCreateWindow(ggi_visual_t vis,
 
 ggiOvl_t ggiOvlCreateVideo(ggi_visual_t vis,
 			   int width, int height,
-			   enum ggiGA_resource_type subtype,
+			   ggiGA_resource_type subtype,
 			   enum ggiOvl_flags flags)
 {
 	struct ggiGA_resource_props props_motor;
