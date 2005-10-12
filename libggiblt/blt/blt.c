@@ -1,4 +1,4 @@
-/* $Id: blt.c,v 1.20 2004/12/14 08:01:37 cegger Exp $
+/* $Id: blt.c,v 1.21 2005/07/30 12:35:08 cegger Exp $
 ******************************************************************************
 
    LibBLT: plain functions
@@ -46,7 +46,7 @@
  */
 int ggiBltAdd(ggiGA_resource_list *reqlist,
               struct ggiGA_resource_props **props, /* motor, bobs, carbs */
-              enum ggiGA_resource_type *types, int numresources,
+              ggiGA_resource_type *types, int numresources,
               ggiGA_resource_handle **handles)
 {
 	int i, have_primary_carb;
@@ -98,11 +98,11 @@ int ggiBltAdd(ggiGA_resource_list *reqlist,
 }	/* ggiBltAdd */
 
 
-ggiBlt_t ggiBltCreate(ggi_visual_t vis, enum ggiGA_storage_type stype,
+ggiBlt_t ggiBltCreate(ggi_visual_t vis, ggiGA_storage_type stype,
 		      int numrows, enum ggi_ll_rop rop, enum ggiBlt_flags flags)
 {
 	struct ggiGA_resource_props props_m, props_c, *props_p[2];
-	enum ggiGA_resource_type rt[2];
+	ggiGA_resource_type rt[2];
 	ggiGA_resource_handle hand_m, hand_c, *hand_p[2];
 	ggiGA_resource_list reqlist, reslist;
 	ggiBlt_t res;
@@ -190,7 +190,7 @@ int ggiBltDestroy(ggiBlt_t *blt)
 
 
 ggiBlt_source_t ggiBltCreateBob(ggi_visual_t vis, ggiBlt_t forthis,
-				enum ggiGA_storage_type stype, int w, int h,
+				ggiGA_storage_type stype, int w, int h,
 				int qty, ggi_graphtype gt)
 {
 	ggiBlt_source_t res;

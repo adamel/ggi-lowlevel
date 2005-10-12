@@ -1,4 +1,4 @@
-/* $Id: blt.h,v 1.12 2004/11/03 22:32:06 aldot Exp $
+/* $Id: blt.h,v 1.13 2004/11/09 08:51:53 pekberg Exp $
 ******************************************************************************
 
    LibBLT: extension API header file
@@ -145,13 +145,13 @@ struct ggiBlt_source { /* Yes, this is a public, non-opaque structure. */
 /* LibGAlloc lazy interface */
 
 GGIBLTAPIFUNC ggiBlt_t ggiBltCreate(
-	ggi_visual_t vis, enum ggiGA_storage_type stype,
+	ggi_visual_t vis, ggiGA_storage_type stype,
 	int numrows, enum ggi_ll_rop rop, enum ggiBlt_flags flags);
 GGIBLTAPIFUNC int ggiBltDestroy(ggiBlt_t *blt);
 
 GGIBLTAPIFUNC ggiBlt_source_t ggiBltCreateBob(
 	ggi_visual_t vis, ggiBlt_t forthis,
-	enum ggiGA_storage_type stype, int w, int h,
+	ggiGA_storage_type stype, int w, int h,
 	int qty, ggi_graphtype gt);
 int ggiReuseBob(ggiBlt_source_t bob, ggiBlt_t forthis);
 GGIBLTAPIFUNC int ggiBltDestroyBob(ggiBlt_source_t *blt);
@@ -161,7 +161,7 @@ GGIBLTAPIFUNC int ggiBltDestroyBob(ggiBlt_source_t *blt);
  */
 int ggiBltAdd(ggiGA_resource_list *reqlist,
               struct ggiGA_resource_props **props, /* motor, bobs, carbs */
-              enum ggiGA_resource_type *types,
+              ggiGA_resource_type *types,
               int numresources,
               ggiGA_resource_handle **handles);
 
