@@ -1,3 +1,63 @@
+2005-11-28 19:15  cegger
+
+	* configure.in: welcome to libggimisc 2.2.0 release candidate 2
+
+2005-11-20 20:38  cegger
+
+	* m4/ltversion.m4: pull up revisions 1.41 - 1.52 (requested by
+	  cegger):
+
+	  sync with libtool cvs head to version 1.2197
+
+2005-11-20 20:37  cegger
+
+	* m4/ltsugar.m4: pull up revisions 1.5 - 1.7 (requested by cegger):
+
+	  sync with libtool cvs head to version 1.2197
+
+2005-11-20 20:37  cegger
+
+	* m4/ltoptions.m4: pull up revisions 1.8 - 1.10 (requested by
+	  cegger):
+
+	  sync with libtool cvs head to version 1.2197
+
+2005-11-20 20:36  cegger
+
+	* m4/libtool.m4: pull up revisions 1.48 - 1.56 (requested by
+	  cegger):
+
+	  sync with libtool cvs head to version 1.2197
+
+2005-11-20 20:36  cegger
+
+	* ltmain.sh: pull up revisions 1.51 - 1.62 (requested by cegger):
+
+	  sync with libtool cvs head to version 1.2197
+
+2005-10-30 09:32  cegger
+
+	* autogen.sh: pull up revisions 1.12 - 1.13 (requested by cegger):
+
+	  fix syntax error on solaris
+
+2005-09-21 21:15  cegger
+
+	* doc/man/: ggiGetRayPos.3, ggiSetSplitline.3, ggiWaitRayPos.3,
+	  libggimisc.7: regen.
+
+2005-09-21 12:47  cegger
+
+	* configure.in: welcome to 2.2.0 release candidate 1
+
+2005-09-21 08:39  cegger
+
+	* configure.in: the release is 2.2.0, 2.2 is the branch
+
+2005-09-21 08:26  cegger
+
+	* ChangeLog: update for libggimisc 2.2.0
+
 2005-09-20 21:14  cegger
 
 	* ltmain.sh, m4/libtool.m4, m4/ltversion.m4: sync with libtool cvs
