@@ -1,5 +1,3 @@
-AUTOMAKE_OPTIONS = 1.4 foreign
-
 SUBDIRS = include display ggimisc display-shared demos doc m4 dist
 
 ggiconfdatadir = $(sysconfdir)/$(ggi_subdir)
