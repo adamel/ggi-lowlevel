@@ -1,5 +1,3 @@
-AUTOMAKE_OPTIONS = 1.4 foreign
-
 SUBDIRS = include display default storage buf \
 		display-shared default-shared storage-shared demos doc m4
 

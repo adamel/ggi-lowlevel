@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.36 2005/09/07 12:01:28 pekberg Exp $
+dnl $Id: configure.in,v 1.37 2005/09/14 15:55:17 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.59)
@@ -10,7 +10,7 @@ AC_CONFIG_SRCDIR([include/ggi/buf.h])
 AC_CONFIG_MACRO_DIR(m4)
 
 dnl Put the name and version of the package here
-AM_INIT_AUTOMAKE([libggibuf],[0.0.0],[-])
+AM_INIT_AUTOMAKE([1.9 foreign])
 
 AM_MAINTAINER_MODE
 
