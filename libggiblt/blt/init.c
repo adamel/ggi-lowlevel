@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.22 2005/09/19 07:57:55 cegger Exp $
+/* $Id: init.c,v 1.23 2006/01/18 08:23:18 pekberg Exp $
 ******************************************************************************
 
    LibBlt: extension initialization.
@@ -210,6 +210,7 @@ int ggiBltExit(void)
 	
 	rc = ggiExtensionUnregister(_bltID);
 	ggFreeConfig(_bltConfigHandle);
+	_bltConfigHandle = NULL;
 
 	_bltLibIsUp = 0;
 
