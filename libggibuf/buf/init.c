@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.33 2005/10/02 23:48:03 cegger Exp $
+/* $Id: init.c,v 1.34 2005/10/06 10:26:45 cegger Exp $
 ******************************************************************************
 
    LibGGIBUF: plain functions
@@ -163,6 +163,7 @@ int ggiBufInit(void)
 			  + strlen(BUFCONFFILE) +1);
 	if (conffile == NULL) {
 		fprintf(stderr,"LibBuf: unable to allocate memory for config filename.\n");
+		_BufLibIsUp--;
 		return GGI_ENOMEM;
 	}
 	sprintf(conffile, "%s/%s",
