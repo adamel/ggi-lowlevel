@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.27 2005/10/06 10:25:03 cegger Exp $
+/* $Id: init.c,v 1.28 2005/10/12 11:32:20 cegger Exp $
 ******************************************************************************
 
    LibOVL: extension initialization.
@@ -169,6 +169,7 @@ int ggiOvlInit(void)
 			  + strlen(OVLCONFFILE) +1);
 	if (conffile == NULL) {
 		fprintf(stderr,"LibOVL: unable to allocate memory for config filename.\n");
+		_ovlLibIsUp--;
 		return GGI_ENOMEM;
 	}
 	sprintf(conffile, "%s/%s",
