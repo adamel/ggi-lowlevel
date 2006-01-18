@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.28 2005/10/12 11:32:20 cegger Exp $
+/* $Id: init.c,v 1.29 2006/01/18 08:26:52 pekberg Exp $
 ******************************************************************************
 
    LibOVL: extension initialization.
@@ -226,6 +226,7 @@ int ggiOvlExit(void)
 	DPRINT_CORE("LibOVL exiting last instance.\n");
 	rc = ggiExtensionUnregister(_ovlID);
 	ggFreeConfig(_ovlConfigHandle);
+	_ovlConfigHandle = NULL;
 
 	_ovlLibIsUp = 0;
 
