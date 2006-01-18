@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.21 2005/09/14 13:02:23 cegger Exp $
+/* $Id: init.c,v 1.22 2005/09/19 07:57:55 cegger Exp $
 ******************************************************************************
 
    LibBlt: extension initialization.
@@ -153,6 +153,7 @@ int ggiBltInit(void)
 			  + strlen(BLTCONFFILE) +1);
 	if (conffile == NULL) {
 		fprintf(stderr,"LibBLT: unable to allocate memory for config filename.\n");
+		_bltLibIsUp--;
 		return GGI_ENOMEM;
 	}
 	sprintf(conffile, "%s/%s",
