@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.16 2005/09/19 08:01:41 cegger Exp $
+/* $Id: init.c,v 1.17 2005/09/20 12:07:46 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc extension API header file.
@@ -158,20 +158,21 @@ int ggiMiscInit(void)
 	conffile = malloc(strlen(confdir) + 1 + strlen(GGIMISCCONFFILE)+1);
 	if (!conffile) {
 		fprintf(stderr, "LibGGIMisc: unable to allocate memory for config filename.\n");
-	} else {
-
-		snprintf(conffile, strlen(confdir) + strlen(GGIMISCCONFFILE) + 2,
-			"%s/%s", confdir, GGIMISCCONFFILE);
-		err = ggLoadConfig(conffile, &_ggiMiscConfigHandle);
-		if (err != GGI_OK) {
-			fprintf(stderr,"LibGGIMisc: couldn't open %s\n",
-				conffile);
-			_ggiMiscLibIsUp--;
-			free(conffile);
-			return err;
-		}
-		free(conffile);
+		_ggiMiscLibIsUp--;
+		return GGI_ENOMEM;
 	}
+
+	snprintf(conffile, strlen(confdir) + strlen(GGIMISCCONFFILE) + 2,
+		"%s/%s", confdir, GGIMISCCONFFILE);
+	err = ggLoadConfig(conffile, &_ggiMiscConfigHandle);
+	if (err != GGI_OK) {
+		fprintf(stderr,"LibGGIMisc: couldn't open %s\n",
+			conffile);
+		_ggiMiscLibIsUp--;
+		free(conffile);
+		return err;
+	}
+	free(conffile);
 
 	_ggiMiscID = ggiExtensionRegister("GGIMISC", sizeof(ggiMiscpriv), changed);
 
