@@ -1,4 +1,4 @@
-/* $Id$
+/* $Id: init.c,v 1.17.2.1 2006/01/18 18:35:44 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc extension API header file.
@@ -208,6 +208,7 @@ int ggiMiscExit(void)
 	
 	rc = ggiExtensionUnregister(_ggiMiscID);
 	ggFreeConfig(_ggiMiscConfigHandle);
+	_ggiMiscConfigHandle = NULL;
 
 	_ggiMiscLibIsUp = 0;
 
