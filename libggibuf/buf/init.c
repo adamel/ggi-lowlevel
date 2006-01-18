@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.34 2005/10/06 10:26:45 cegger Exp $
+/* $Id: init.c,v 1.35 2006/01/18 08:25:39 pekberg Exp $
 ******************************************************************************
 
    LibGGIBUF: plain functions
@@ -222,6 +222,7 @@ int ggiBufExit(void)
 	DPRINT_CORE("LibBUF exiting last instance.\n");
 	rc = ggiExtensionUnregister(_BufID);
 	ggFreeConfig(_BufConfigHandle);
+	_BufConfigHandle = NULL;
 
 	_BufLibIsUp = 0;
 
