@@ -1,4 +1,4 @@
-/* $Id: visual.c,v 1.6 2004/09/08 00:00:16 pekberg Exp $
+/* $Id: visual.c,v 1.7 2005/07/30 12:49:15 cegger Exp $
 ******************************************************************************
 
    Graphics library for GGI.
@@ -83,9 +83,12 @@ int GGIdl_stubs_a8_z8(int func, void **funcptr);
 
 int GGIdl_stubs_a8_z8(int func, void **funcptr)
 {
+	ggifunc_open **openptr;
+
 	switch (func) {
 	case GGIFUNC_open:
-		*funcptr = GGIopen;
+		openptr = (ggifunc_open **)funcptr;
+		*openptr = GGIopen;
 		return 0;
 	case GGIFUNC_exit:
 	case GGIFUNC_close:

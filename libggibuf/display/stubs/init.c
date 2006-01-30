@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.17 2004/12/10 13:11:35 cegger Exp $
+/* $Id: init.c,v 1.12 2005/09/07 20:12:39 cegger Exp $
 ******************************************************************************
 
    LibGGIBUF: "stubs" target -- initialization
@@ -64,21 +64,26 @@ int BUFdl_stubs_buf(int func, void **funcptr);
 
 int BUFdl_stubs_buf(int func, void **funcptr)
 {
-      switch (func) {
-      case GGIFUNC_open:
-	*funcptr = GGIopen;
-	return 0;
-      case GGIFUNC_exit:
-	*funcptr = NULL;
-	return 0;
-      case GGIFUNC_close:
-	*funcptr = GGIclose;
-	return 0;
-      default:
-	*funcptr = NULL;
-      }
+	ggifunc_open **openptr;
+	ggifunc_close **closeptr;
+
+	switch (func) {
+	case GGIFUNC_open:
+		openptr = (ggifunc_open **)funcptr;
+		*openptr = GGIopen;
+		return 0;
+	case GGIFUNC_exit:
+		*funcptr = NULL;
+		return 0;
+	case GGIFUNC_close:
+		closeptr = (ggifunc_close **)funcptr;
+		*closeptr = GGIclose;
+		return 0;
+	default:
+		*funcptr = NULL;
+	}
       
-      return GGI_ENOTFOUND;
+	return GGI_ENOTFOUND;
 }
 
 /* This should be included by exactly _one_ file in each sublib. */
