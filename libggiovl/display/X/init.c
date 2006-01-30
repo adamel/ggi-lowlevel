@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.11 2005/10/06 08:45:17 cegger Exp $
+/* $Id: init.c,v 1.12 2005/10/06 08:54:17 cegger Exp $
 ******************************************************************************
 
    OVL implementation for X target - initialization.
@@ -84,15 +84,20 @@ int OVLdl_X_ovl(int func, void **funcptr);
 
 int OVLdl_X_ovl(int func, void **funcptr)
 {
+	ggifunc_open **openptr;
+	ggifunc_close **closeptr;
+
 	switch (func) {
 	case GGIFUNC_open:
-		*funcptr = GGIopen;
+		openptr = (ggifunc_open **)funcptr;
+		*openptr = GGIopen;
 		return 0;
 	case GGIFUNC_exit:
 		*funcptr = NULL;
 		return 0;
 	case GGIFUNC_close:
-		*funcptr = GGIclose;
+		closeptr = (ggifunc_close **)funcptr;
+		*closeptr = GGIclose;
 		return 0;
 	default:
 		*funcptr = NULL;
