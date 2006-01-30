@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.3 2004/09/18 12:18:38 cegger Exp $
+/* $Id: init.c,v 1.4 2005/07/30 12:35:08 cegger Exp $
 ******************************************************************************
 
    BLT implementation for X target - initialization.
@@ -77,15 +77,20 @@ int BLTdl_X_blt(int func, void **funcptr);
 
 int BLTdl_X_blt(int func, void **funcptr)
 {
+	ggifunc_open **openptr;
+	ggifunc_close **closeptr;
+
 	switch (func) {
 	case GGIFUNC_open:
-		*funcptr = GGIopen;
+		openptr = (ggifunc_open **)funcptr;
+		*openptr = GGIopen;
 		return 0;
 	case GGIFUNC_exit:
 		*funcptr = NULL;
 		return 0;
 	case GGIFUNC_close:
-		*funcptr = GGIclose;
+		closeptr = (ggifunc_close **)funcptr;
+		*closeptr = GGIclose;
 		return 0;
 	default:
 		*funcptr = NULL;
