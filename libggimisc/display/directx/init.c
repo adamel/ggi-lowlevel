@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.3 2005/07/30 12:48:49 cegger Exp $
+/* $Id: init.c,v 1.4 2005/09/06 15:21:37 pekberg Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "directx" target -- Initialization.
@@ -61,9 +61,13 @@ int GGIMISCdl_directx_ggimisc(int func, void **funcptr);
 
 int GGIMISCdl_directx_ggimisc(int func, void **funcptr)
 {
+	ggifunc_open **openptr;
+	ggifunc_close **closeptr;
+
 	switch (func) {
 	case GGIFUNC_open:
-		*funcptr = GGIopen;
+		openptr = (ggifunc_open **)funcptr;
+		*openptr = GGIopen;
 		return 0;
 
 	case GGIFUNC_exit:
@@ -71,7 +75,8 @@ int GGIMISCdl_directx_ggimisc(int func, void **funcptr)
 		return 0;
 
 	case GGIFUNC_close:
-		*funcptr = GGIclose;
+		closeptr = (ggifunc_close **)funcptr;
+		*closeptr = GGIclose;
 		return 0;
 
 	default:

@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.11 2005/09/15 08:38:56 cegger Exp $
+/* $Id: init.c,v 1.12 2005/09/18 21:20:21 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "fbdev" target -- Initialization.
@@ -80,9 +80,13 @@ EXPORTFUNC int GGIMISCdl_fbdev_ggimisc(int func, void **funcptr);
 
 int GGIMISCdl_fbdev_ggimisc(int func, void **funcptr)
 {
+	ggifunc_open **openptr;
+	ggifunc_close **closeptr;
+
 	switch (func) {
 	case GGIFUNC_open:
-		*funcptr = GGIopen;
+		openptr = (ggifunc_open **)funcptr;
+		*openptr = GGIopen;
 		return 0;
 
 	case GGIFUNC_exit:
@@ -90,7 +94,8 @@ int GGIMISCdl_fbdev_ggimisc(int func, void **funcptr)
 		return 0;
 
 	case GGIFUNC_close:
-		*funcptr = GGIclose;
+		closeptr = (ggifunc_close **)funcptr;
+		*closeptr = GGIclose;
 		return 0;
 
 	default:

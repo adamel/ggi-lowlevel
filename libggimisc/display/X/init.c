@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.7 2005/09/14 22:55:45 cegger Exp $
+/* $Id: init.c,v 1.8 2005/09/15 08:38:56 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "X" target -- Initialization.
@@ -78,9 +78,13 @@ EXPORTFUNC int GGIMISCdl_x_ggimisc(int func, void **funcptr);
 
 int GGIMISCdl_x_ggimisc(int func, void **funcptr)
 {
+	ggifunc_open **openptr;
+	ggifunc_close **closeptr;
+
 	switch (func) {
 	case GGIFUNC_open:
-		*funcptr = GGIopen;
+		openptr = (ggifunc_open **)funcptr;
+		*openptr = GGIopen;
 		return 0;
 
 	case GGIFUNC_exit:
@@ -88,7 +92,8 @@ int GGIMISCdl_x_ggimisc(int func, void **funcptr)
 		return 0;
 
 	case GGIFUNC_close:
-		*funcptr = GGIclose;
+		closeptr = (ggifunc_close **)funcptr;
+		*closeptr = GGIclose;
 		return 0;
 
 	default:
