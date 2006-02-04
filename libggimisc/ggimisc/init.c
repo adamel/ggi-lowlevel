@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.18 2006/01/18 08:20:45 pekberg Exp $
+/* $Id$
 ******************************************************************************
 
    LibGGIMisc extension API header file.
@@ -246,7 +246,3 @@ int ggiMiscDetach(ggi_visual_t vis)
 	DPRINT("LibGGIMisc: ggiMiscDetach(%p) called\n", vis);
 	return ggiExtensionDetach(vis, _ggiMiscID);
 }	/* ggiMiscDetach */
-
-
-/* This should be included by exactly _one_ file in each extension library. */
-#include <ggi/internal/ggilibinit.h>

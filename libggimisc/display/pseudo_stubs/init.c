@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.7 2005/09/20 12:31:25 cegger Exp $
+/* $Id$
 ******************************************************************************
 
    LibGGIMisc implementation for "pseudo_stubs" target -- Initialization.
@@ -105,7 +105,3 @@ int GGIMISCdl_pseudo_stubs_ggimisc(int func, void **funcptr)
 
 	return GGI_ENOTFOUND;
 }	/* GGIMISCdl_directx_ggimisc */
-
-
-/* This should be included by exactly _one_ file in each sublib. */
-#include <ggi/internal/ggidlinit.h>

@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.4 2005/09/06 15:21:37 pekberg Exp $
+/* $Id$
 ******************************************************************************
 
    LibGGIMisc implementation for "directx" target -- Initialization.
@@ -85,7 +85,3 @@ int GGIMISCdl_directx_ggimisc(int func, void **funcptr)
 
 	return GGI_ENOTFOUND;
 }	/* GGIMISCdl_directx_ggimisc */
-
-
-/* This should be included by exactly _one_ file in each sublib. */
-#include <ggi/internal/ggidlinit.h>

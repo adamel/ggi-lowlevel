@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.8 2005/09/15 08:38:56 cegger Exp $
+/* $Id$
 ******************************************************************************
 
    LibGGIMisc implementation for "X" target -- Initialization.
@@ -102,6 +102,3 @@ int GGIMISCdl_x_ggimisc(int func, void **funcptr)
       
 	return GGI_ENOTFOUND;
 }	/* GGIMISCdl_X_ggimisc */
-
-/* This should be included by exactly _one_ file in each sublib. */
-#include <ggi/internal/ggidlinit.h>

@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.9 2005/09/14 22:57:04 cegger Exp $
+/* $Id$
 ******************************************************************************
 
    LibGGIMisc implementation for "svgalib" target -- Initialization.
@@ -127,7 +127,3 @@ int GGIMISCdl_svgalib_ggimisc(int func, void **funcptr)
 
 	return GGI_ENOTFOUND;
 }	/* GGIMISCdl_svgalib_ggimisc */
-
-
-/* This should be included by exactly _one_ file in each sublib. */
-#include <ggi/internal/ggidlinit.h>
