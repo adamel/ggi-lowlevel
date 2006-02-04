@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.4 2005/07/30 12:35:08 cegger Exp $
+/* $Id$
 ******************************************************************************
 
    BLT implementation for X target - initialization.
@@ -98,6 +98,3 @@ int BLTdl_X_blt(int func, void **funcptr)
 
 	return GGI_ENOTFOUND;
 }
-
-/* This should be included by exactly _one_ file in each sublib. */
-#include <ggi/internal/ggidlinit.h>

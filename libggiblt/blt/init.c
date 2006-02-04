@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.23 2006/01/18 08:23:18 pekberg Exp $
+/* $Id$
 ******************************************************************************
 
    LibBlt: extension initialization.
@@ -283,6 +283,3 @@ int ggiBltDetach(ggi_visual_t vis)
 
 	return rc;
 }	/* ggiBltDetach */
-
-/* This should be included by exactly _one_ file in each extension library. */
-#include <ggi/internal/ggilibinit.h>

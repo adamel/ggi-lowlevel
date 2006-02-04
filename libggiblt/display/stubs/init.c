@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.6 2005/09/06 15:16:42 pekberg Exp $
+/* $Id$
 ******************************************************************************
 
    Fallback stubs for BLT implementation - initialization.
@@ -79,6 +79,3 @@ int BLTdl_stubs_blt(int func, void **funcptr)
 
 	return GGI_ENOTFOUND;
 }
-
-/* This should be included by exactly _one_ file in each sublib. */
-#include <ggi/internal/ggidlinit.h>
