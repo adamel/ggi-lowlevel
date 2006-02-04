@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.29 2006/01/18 08:26:52 pekberg Exp $
+/* $Id$
 ******************************************************************************
 
    LibOVL: extension initialization.
@@ -335,6 +335,3 @@ int ggiOvlDetach(ggi_visual_t vis)
 
 	return rc;
 }	/* ggiOvlDetach */
-
-/* This should be included by exactly _one_ file in each extension library. */
-#include <ggi/internal/ggilibinit.h>

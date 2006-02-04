@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.12 2005/10/06 08:54:17 cegger Exp $
+/* $Id$
 ******************************************************************************
 
    OVL implementation for X target - initialization.
@@ -105,6 +105,3 @@ int OVLdl_X_ovl(int func, void **funcptr)
 
 	return GGI_ENOTFOUND;
 }	/* OVLdl_X_ovl */
-
-/* This should be included by exactly _one_ file in each sublib. */
-#include <ggi/internal/ggidlinit.h>
