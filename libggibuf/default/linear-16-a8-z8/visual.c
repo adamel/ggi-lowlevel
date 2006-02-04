@@ -1,4 +1,4 @@
-/* $Id: visual.c,v 1.5 2005/09/28 22:25:04 cegger Exp $
+/* $Id$
 ******************************************************************************
 
    Graphics library for GGI.
@@ -101,5 +101,3 @@ int GGIdl_linear_16_a8_z8(int func, void **funcptr)
 
 	return GGI_ENOTFOUND;
 }
-
-#include <ggi/internal/ggidlinit.h>

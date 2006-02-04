@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.7 2005/05/22 09:26:26 cegger Exp $
+/* $Id$
 ******************************************************************************
 
    Default storage area access (direct memory access) routines 
@@ -66,6 +66,3 @@ int STORAGEdl_storage_stubs(int func, void **funcptr)
 
 	return GGI_ENOTFOUND;
 }
-
-#include <ggi/internal/ggidlinit.h>
-

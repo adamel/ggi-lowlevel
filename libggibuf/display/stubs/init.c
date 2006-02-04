@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.12 2005/09/07 20:12:39 cegger Exp $
+/* $Id$
 ******************************************************************************
 
    LibGGIBUF: "stubs" target -- initialization
@@ -85,6 +85,3 @@ int BUFdl_stubs_buf(int func, void **funcptr)
       
 	return GGI_ENOTFOUND;
 }
-
-/* This should be included by exactly _one_ file in each sublib. */
-#include <ggi/internal/ggidlinit.h>

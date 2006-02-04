@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.35 2006/01/18 08:25:39 pekberg Exp $
+/* $Id$
 ******************************************************************************
 
    LibGGIBUF: plain functions
@@ -345,7 +345,3 @@ int ggiBufDetach(ggi_visual_t vis)
 
 	return rc;
 }	/* ggiBufDetach */
-
-
-/* This should be included by exactly _one_ file in each extension library. */
-#include <ggi/internal/ggilibinit.h>
