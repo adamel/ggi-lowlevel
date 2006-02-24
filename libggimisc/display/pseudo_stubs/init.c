@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.6 2005/07/30 12:48:49 cegger Exp $
+/* $Id: init.c,v 1.7 2005/09/20 12:31:25 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "pseudo_stubs" target -- Initialization.
@@ -41,7 +41,6 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	ggiMiscpriv *priv = LIBGGI_GGIMISCEXT(vis);
 	void *tmp;
 
-	printf("args %s\n", args);fflush(stdout);
 	sscanf(args, "%p", &tmp);
 	if(tmp == NULL)
 		return GGI_EARGREQ;
