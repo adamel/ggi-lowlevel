@@ -1,3 +1,42 @@
+2006-02-25 19:39  cegger
+
+	* configure.in: welcome to libggimisc 2.2.1
+
+2006-02-24 21:10  cegger
+
+	* ltmain.sh, m4/libtool.m4, m4/ltversion.m4: pull up the following
+	  revision(s) (requested by cegger):
+	  lowlevel/libggimisc/ltmain.sh: 1.51 - 1.71
+	  lowlevel/libggimisc/m4/libtool.m4: 1.48 - 1.63
+	  lowlevel/libggimisc/m4/ltoptions.m4: 1.8 - 1.10
+	  lowlevel/libggimisc/m4/ltsugar.m4: 1.5 - 1.7
+	  lowlevel/libggimisc/m4/ltversion.m4: 1.41 - 1.61
+
+	  sync with HEAD
+
+2006-02-24 19:29  cegger
+
+	* display/pseudo_stubs/init.c: pull up the following revision(s)
+	  (requested by pekberg):  display/pseudo_stubs/init.c: 1.9 - 1.10
+
+	  kill leftover (debug) printf
+
+2006-01-18 19:08  cegger
+
+	* ggimisc/init.c: pull up the following revision(s) (requested by
+	  pekberg):  ggimisc/init.c: 1.18 - 1.19 Clear config handle
+	  variable on last exit
+
+2006-01-18 18:35  cegger
+
+	* ggimisc/init.c: pull up the following revision(s) (requested by
+	  pekberg):  ggimisc/init.c: 1.17 - 1.18 Clean up properly on
+	  failure in init function
+
+2005-12-10 15:22  cegger
+
+	* ChangeLog: update for final libggimisc 2.2.0
+
 2005-12-10 15:21  cegger
 
 	* configure.in: welcome to final libggimisc 2.2.0
