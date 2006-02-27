@@ -1,4 +1,4 @@
-AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libggimisc.display.fbdev"'
+AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libggimisc.display.fbdev"'
 INCLUDES = -I$(top_srcdir)/include $(extra_includes)
 
 libfbdev_ggimisc_la_LIBADD =

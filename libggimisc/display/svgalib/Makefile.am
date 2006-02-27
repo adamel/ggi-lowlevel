@@ -1,4 +1,4 @@
-AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libggimisc.display.svgalib"'
+AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libggimisc.display.svgalib"'
 INCLUDES = -I$(top_srcdir)/include $(extra_includes)
 
 libsvgalib_ggimisc_la_LIBADD = -lvga
