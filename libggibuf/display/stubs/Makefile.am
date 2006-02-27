@@ -1,4 +1,4 @@
-AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libggibuf.display.stubs"'
+AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libggibuf.display.stubs"'
 INCLUDES = -I$(top_srcdir)/include $(extra_includes)
 
 libstubs_buf_la_LIBADD = 

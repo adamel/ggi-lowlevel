@@ -2,7 +2,7 @@ builtins_libs =
 
 include $(srcdir)/builtins.am
 
-AM_CPPFLAGS = -DBUILDING_LIBBUF -DDEBUG_NAMESPACE='"libggibuf"'
+AM_CPPFLAGS += -DBUILDING_LIBBUF -DDEBUG_NAMESPACE='"libggibuf"'
 INCLUDES  = -I$(top_srcdir)/include $(extra_includes)
 libggibuf_la_LIBADD = $(builtins_libs) -lggi -lgg  -lggigalloc
 
