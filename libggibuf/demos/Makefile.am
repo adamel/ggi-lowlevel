@@ -1,4 +1,4 @@
-INCLUDES = -I$(top_srcdir)/include $(extra_includes)
+INCLUDES = -I$(top_srcdir)/include
 LDADD = $(top_builddir)/buf/libggibuf.la -lggi -lm
 
 noinst_PROGRAMS = buftest bufz bufalpha bufalphaz
