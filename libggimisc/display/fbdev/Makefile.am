@@ -1,5 +1,5 @@
 AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libggimisc.display.fbdev"'
-INCLUDES = -I$(top_srcdir)/include $(extra_includes)
+INCLUDES = -I$(top_srcdir)/include
 
 libfbdev_ggimisc_la_LIBADD =
 noinst_LTLIBRARIES = libfbdev_ggimisc.la

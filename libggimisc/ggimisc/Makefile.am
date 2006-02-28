@@ -3,7 +3,7 @@ builtins_libs =
 include $(srcdir)/builtins.am
 
 AM_CPPFLAGS += -DBUILDING_LIBGGIMISC -DDEBUG_NAMESPACE='"libggimisc"'
-INCLUDES  = -I$(top_srcdir)/include $(extra_includes)
+INCLUDES  = -I$(top_srcdir)/include
 libggimisc_la_LIBADD = $(builtins_libs) -lggi -lgg
 
 lib_LTLIBRARIES = libggimisc.la
