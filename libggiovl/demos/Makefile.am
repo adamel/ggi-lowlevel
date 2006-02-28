@@ -1,4 +1,4 @@
-INCLUDES = -I$(top_srcdir)/include $(extra_includes)
+INCLUDES = -I$(top_srcdir)/include
 LDADD = $(top_builddir)/ovl/libggiovl.la -lggigalloc -lggi
 
 noinst_PROGRAMS = ovltest ovlsimple

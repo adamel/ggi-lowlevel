@@ -4,7 +4,7 @@ include $(srcdir)/builtins.am
 
 
 AM_CPPFLAGS += -DBUILDING_LIBOVL -DDEBUG_NAMESPACE='"libggiovl"'
-INCLUDES  = -I$(top_srcdir)/include $(extra_includes)
+INCLUDES  = -I$(top_srcdir)/include
 libggiovl_la_LIBADD = $(builtins_libs) -lggigalloc -lggi -lgg
 
 lib_LTLIBRARIES = libggiovl.la
