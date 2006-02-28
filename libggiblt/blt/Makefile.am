@@ -3,7 +3,7 @@ builtins_libs =
 include $(srcdir)/builtins.am
 
 AM_CPPFLAGS += -DBUILDING_LIBBLT -DDEBUG_NAMESPACE='"libggiblt"'
-INCLUDES  = -I$(top_srcdir)/include $(extra_includes)
+INCLUDES  = -I$(top_srcdir)/include
 libggiblt_la_LIBADD = $(builtins_libs) -lggi -lgg -lggigalloc -lmmutil
 
 lib_LTLIBRARIES = libggiblt.la
