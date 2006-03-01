@@ -1,21 +1,7 @@
 dnl libgii (un)installed path
 
-AC_DEFUN([GGI_ASSUME_PREFIX],
-[
-AC_ARG_WITH([adding-prefix],
-[  --without-adding-prefix don't explicitely look for LibGII/LibGGI in prefix],
-if test x"$withval" != xno; then
-  ggi_do_add_prefix=yes
-else
-  ggi_do_add_prefix=no
-fi
-DISTCHECK_CONFIGURE_FLAGS="$DISTCHECK_CONFIGURE_FLAGS --with-adding-prefix=$withval",
-ggi_do_add_prefix=yes)
-])
-
 AC_DEFUN([GII_INST_PATH],
 [
-AC_REQUIRE([GGI_ASSUME_PREFIX]) dnl
 
 AC_ARG_WITH([gii],
 [  --with-gii=DIR          use the LibGII installed DIR],
@@ -24,13 +10,11 @@ AM_CPPFLAGS="$AM_CPPFLAGS -I$withval/include"
   CPPFLAGS="$CPPFLAGS -I$withval/include"
   LDFLAGS="$LDFLAGS -L$withval/lib"
   DISTCHECK_CONFIGURE_FLAGS="$DISTCHECK_CONFIGURE_FLAGS --with-gii=$withval",
-if
-if test $ggi_do_add_prefix = yes; then
-  AM_CPPFLAGS="$AM_CPPFLAGS -I$prefix/include"
+AM_CPPFLAGS="$AM_CPPFLAGS -I$prefix/include"
   AM_LDFLAGS="$AM_LDFLAGS -L$prefix/lib"
   CPPFLAGS="$CPPFLAGS -I$prefix/include"
   LDFLAGS="$LDFLAGS -L$prefix/lib"
-fi)
+  DISTCHECK_CONFIGURE_FLAGS="$DISTCHECK_CONFIGURE_FLAGS --with-gii=$prefix")
 
 ])
 
