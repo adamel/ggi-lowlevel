@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.50 2006/02/27 12:56:29 pekberg Exp $
+dnl $Id: configure.in,v 1.51 2006/03/01 07:41:39 pekberg Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.59)
@@ -105,10 +105,10 @@ build_x_target=$enableval)
 
 dnl Linux specific Targets
 AC_ARG_ENABLE(fbdev,
-[  --disable-fbdev             don't build the fbdev target],
+[  --disable-fbdev         don't build the fbdev target],
 build_fbdev_target=$enableval)
 AC_ARG_ENABLE(svgalib,
-[  --disable-svgalib             don't build the svgalib target],
+[  --disable-svgalib       don't build the svgalib target],
 build_svgalib_target=$enableval)
 
 
@@ -117,7 +117,7 @@ dnl FreeBSD specific Targets
 
 dnl Win32 specific Targets
 AC_ARG_ENABLE(directx,
-[  --disable-directx             don't build the directx target],
+[  --disable-directx       don't build the directx target],
 build_directx_target=$enableval)
 
 
