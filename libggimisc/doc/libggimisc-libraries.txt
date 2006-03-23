@@ -1,5 +1,5 @@
-LibGGIMisc libraries and utilities
-==================================
+LibGGIMisc library
+==================
 
 
 Add-on to LibGGI for extraneous features
