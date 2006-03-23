@@ -3,13 +3,8 @@ LibGGIBlt Reference
 ===================
 
 
-.. include:: libggiblt-functions.txt
-
-.. include:: libggiblt-structures.txt
-
-
-LibGGIBlt libraries and targets
-===============================
+LibGGIBlt library
+=================
 
 
 An extension to LibGGI blitting operations
@@ -92,3 +87,8 @@ which affect the behaviour of LibGGIBlt:
 
 Note that the last environment variable really begin with `GGI`,
 and not `BLT`.
+
+
+.. include:: libggiblt-functions.txt
+
+.. include:: libggiblt-structures.txt
