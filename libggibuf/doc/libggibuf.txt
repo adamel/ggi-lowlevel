@@ -3,11 +3,8 @@ LibGGIBuf Reference
 ===================
 
 
-.. include:: libggibuf-functions.txt
-
-
-LibGGIBuf libraries and targets
-===============================
+LibGGIBuf library
+=================
 
 
 An extension to LibGGI handling auxiliary buffers
@@ -69,3 +66,7 @@ which affect the behaviour of LibGGIBuf:
 
 Note that the last environment variable really begin with `GGI`,
 and not `BUF`.
+
+
+.. include:: libggibuf-functions.txt
+
