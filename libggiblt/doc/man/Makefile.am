@@ -1,6 +1,7 @@
 MAINTAINERCLEANFILES = Makefile.in
 
 man_MANS = \
+           libggiblt.7 \
            ggiBltInit.3 \
            ggiBltExit.3 \
            ggiBltAttach.3 \
@@ -42,7 +43,6 @@ man_MANS = \
            ggiBltAlterZ.3 \
            ggiBltAlterA.3 \
            ggiBlt_source.3 \
-           ggiBlt_source_flags.3 \
-           libggiblt.7
+           ggiBlt_source_flags.3
 
 EXTRA_DIST = $(man_MANS)
