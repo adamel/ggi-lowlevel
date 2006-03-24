@@ -1,6 +1,7 @@
 MAINTAINERCLEANFILES = Makefile.in
 
 man_MANS = \
+           libggibuf.7 \
            ggiBufInit.3 \
            ggiBufExit.3 \
            ggiBufAttach.3 \
@@ -30,7 +31,6 @@ man_MANS = \
            ggiBufBuf2Buf.3 \
            ggiBufConst2Buf.3 \
            ggiBufGetValue.3 \
-           ggiBufPutValue.3 \
-           libggibuf.7
+           ggiBufPutValue.3
 
 EXTRA_DIST = $(man_MANS)
