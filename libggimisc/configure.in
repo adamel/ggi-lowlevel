@@ -1,11 +1,11 @@
-dnl $Id: configure.in,v 1.51 2006/03/01 07:41:39 pekberg Exp $
+dnl $Id: configure.in,v 1.52 2006/03/01 08:26:44 pekberg Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.59)
 
 dnl Should perhaps add the ggi-develop ML as the 3rd argument
 dnl to AC_INIT but someone has to take care of the spam...
-AC_INIT([libggimisc],[2.3.0],[http://www.ggi-project.org/contact.html])
+AC_INIT([libggimisc],[3.0.0],[http://www.ggi-project.org/contact.html])
 AC_CONFIG_SRCDIR([include/ggi/misc.h])
 AC_CONFIG_MACRO_DIR(m4)
 
