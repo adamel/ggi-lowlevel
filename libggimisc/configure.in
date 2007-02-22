@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.53 2007/01/16 21:59:48 cegger Exp $
+dnl $Id: configure.in,v 1.54 2007/02/02 21:20:32 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.59)
@@ -131,10 +131,11 @@ AC_HEADER_STDC
 GGI_NEED_INTTYPES
 
 dnl - Check for other headers
-AC_CHECK_HEADERS(linux/fb.h windows.h)
+AC_CHECK_HEADERS(linux/fb.h windows.h, [], [], [AC_INCLUDES_DEFAULT])
 
 AC_CHECK_HEADERS(ddraw.h, [], [],
-	[#ifdef HAVE_WINDOWS_H
+	[AC_INCLUDES_DEFAULT
+	 #ifdef HAVE_WINDOWS_H
 	 # include <windows.h>
 	 #endif])
 
