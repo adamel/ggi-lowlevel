@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.39 2006/02/27 12:56:29 pekberg Exp $
+dnl $Id: configure.in,v 1.40 2007/02/02 21:16:44 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.59)
@@ -166,6 +166,11 @@ if test "x$build_x_target" != "xno"; then
   if test "x$math_missing_part" = "xyes"; then
     build_x_target="no"
   fi
+fi
+if test "x$build_x_target" != "xno"; then
+  AC_CHECK_LIB(X11, XOpenDisplay, foo=bar,
+		[build_x_target="no"
+		no_x="yes"], [ $X_LIBS ])
 fi
 
 dnl ========================================================================
