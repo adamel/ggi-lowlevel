@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.23 2005/09/02 18:51:58 cegger Exp $
+/* $Id: builtins.c,v 1.1 2005/09/15 07:31:02 cegger Exp $
 ******************************************************************************
 
    libggiovl builtin target bindings
@@ -68,7 +68,7 @@ static void * _builtins_get(void * _, const char *symbol)
 	return NULL;
 }
 
-static gg_scope _builtins;
+static struct gg_scope *_builtins;
 
 void _ggiovlInitBuiltins(void);
 void _ggiovlExitBuiltins(void);
