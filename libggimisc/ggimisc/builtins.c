@@ -1,4 +1,4 @@
-/* $Id: builtins.c,v 1.1 2005/09/14 23:05:41 cegger Exp $
+/* $Id: builtins.c,v 1.2 2005/09/15 08:38:57 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc builtin target bindings
@@ -97,7 +97,7 @@ static void * _builtins_get(void * _, const char *symbol)
 	return NULL;
 }
 
-static gg_scope _builtins;
+static struct gg_scope *_builtins;
 
 void _ggimiscInitBuiltins(void);
 void _ggimiscExitBuiltins(void);
