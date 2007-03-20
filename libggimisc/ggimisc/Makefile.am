@@ -13,3 +13,5 @@ libggimisc_la_LDFLAGS = $(extra_libraries) -version-info 3:0:0 -no-undefined \
 	-export-symbols $(srcdir)/EXPSYMS
 
 EXTRA_DIST = EXPSYMS
+
+MAINTAINERCLEANFILES = Makefile.in

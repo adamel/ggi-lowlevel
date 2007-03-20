@@ -7,3 +7,5 @@ noinst_LTLIBRARIES = libfbdev_ggimisc.la
 libfbdev_ggimisc_la_SOURCES = init.c funcs.c
 
 EXTRA_DIST = EXPSYMS fbdevggimisc.h
+
+MAINTAINERCLEANFILES = Makefile.in

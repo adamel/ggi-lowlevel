@@ -7,3 +7,5 @@ noinst_LTLIBRARIES = libsvgalib_ggimisc.la
 libsvgalib_ggimisc_la_SOURCES = init.c funcs.c
 
 EXTRA_DIST = EXPSYMS svgalibggimisc.h
+
+MAINTAINERCLEANFILES = Makefile.in

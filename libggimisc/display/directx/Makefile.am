@@ -7,3 +7,5 @@ noinst_LTLIBRARIES = libdirectx_ggimisc.la
 libdirectx_ggimisc_la_SOURCES = init.c funcs.c
 
 EXTRA_DIST = EXPSYMS directxggimisc.h
+
+MAINTAINERCLEANFILES = Makefile.in

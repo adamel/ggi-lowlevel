@@ -41,3 +41,4 @@ x_ggimisc_la_LDFLAGS = -rpath ${displaylibdir} ${extra_libraries} \
 	-shared -module -no-undefined -avoid-version \
 	-export-symbols ${top_srcdir}/display/X/EXPSYMS
 
+MAINTAINERCLEANFILES = Makefile.in

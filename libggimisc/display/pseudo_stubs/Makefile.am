@@ -7,3 +7,5 @@ noinst_LTLIBRARIES = libpseudo_stubs_ggimisc.la
 libpseudo_stubs_ggimisc_la_SOURCES = init.c funcs.c
 
 EXTRA_DIST = EXPSYMS pseudostubsggimisc.h
+
+MAINTAINERCLEANFILES = Makefile.in
