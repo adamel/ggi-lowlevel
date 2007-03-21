@@ -1,4 +1,4 @@
-/* $Id: ggimisctest.c,v 1.10 2005/06/18 22:54:23 cegger Exp $
+/* $Id: ggimisctest.c,v 1.11 2005/07/30 12:48:48 cegger Exp $
 ******************************************************************************
 
    Demo of the LibGGIMisc extension.
@@ -38,35 +38,61 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include <ggi/gg.h>
+#include <ggi/gii.h>
+#include <ggi/gii-keyboard.h>
 #include <ggi/ggi.h>
 #include <ggi/misc.h>
 #include <ggi/internal/gg_replace.h>	/* for snprintf() */
 
 
-int main(void)
+static int
+myKbhit(ggi_visual_t vis)
+{
+	struct timeval t={0,0};
+
+	return (giiEventPoll((gii_input)vis, emKeyPress | emKeyRepeat, &t)
+		!= emZero);
+}
+
+static int
+myGetc(ggi_visual_t vis)
+{
+	gii_event ev;
+
+	/* Block until we get a key. */
+	giiEventRead(vis, &ev, emKeyPress | emKeyRepeat);
+
+	return ev.key.sym;
+}
+
+
+int main(int argc, const char *argv[])
 {
 	ggi_visual_t vis;
 	ggi_color col;
-        ggi_mode mode;
-        int temp, inc, incy, width, height;
+	ggi_mode mode;
+	int temp, inc, incy, width, height;
 	int32_t x,y;
 	int cx, cy;
 	char *str;
+	int rc;
 
-	/* Initialize LibGGI */
-	if (ggiInit() != 0) {
-		fprintf(stderr, "Unable to initialize LibGGI\n");
+	/* Initialize LibGG */
+	if (ggInit() != 0) {
+		fprintf(stderr, "Unable to initialize LibGG\n");
 		exit(1);
 	}
 	
-	/* Initialize LibGGIMisc extension */
-	if (ggiMiscInit() != 0) {
-		ggiPanic("Unable to initialize LibGGIMisc extension\n");
+	vis = ggNewStem(libgii, libggi, libggimisc, NULL);
+	if (!vis) {
+		fprintf(stderr, "%s: unable to create new stem.\n",
+			argv[0]);
+		exit(1);
 	}
 
 	/* Open the default visual */
-	if ((vis = ggiOpen(NULL)) == NULL) {
+	rc = ggiOpen(vis, NULL);
+	if (rc < 0) {
 		ggiPanic("Unable to open default visual\n");
 	}
 	
@@ -74,62 +100,59 @@ int main(void)
 	ggiSetFlags(vis, GGIFLAG_ASYNC);
 	
 	/* Set the default mode */
-	if (ggiSetSimpleMode(vis, GGI_AUTO, GGI_AUTO, GGI_AUTO, GT_AUTO) < 0) {
+	ggiCheckSimpleMode(vis, GGI_AUTO, GGI_AUTO, GGI_AUTO, GT_AUTO, &mode);
+	rc = ggiSetMode(vis, &mode);
+	if (rc < 0) {
 		ggiPanic("Unable to set default mode\n");
 	}
 	
-	/* Attach the LibGGIMisc extension to the visual */
-	if (ggiMiscAttach(vis) < 0) {
-		ggiPanic("Unable to attach LibGGIMisc extension to visual\n");
-	}
-
 	/* Try the API functions */
 
 	/*-* Edit and uncomment the calls to test */
 
 	/* Set foreground color to white */
-        col.r = 0xffff;
-        col.g = 0xffff;
-        col.b = 0xffff;
-        ggiSetGCForeground(vis, ggiMapColor(vis, &col));
+	col.r = 0xffff;
+	col.g = 0xffff;
+	col.b = 0xffff;
+	ggiSetGCForeground(vis, ggiMapColor(vis, &col));
 
-        col.r = 0x8888;
-        col.g = 0;
-        col.b = 0;
-        ggiSetGCBackground(vis, ggiMapColor(vis, &col));
+	col.r = 0x8888;
+	col.g = 0;
+	col.b = 0;
+	ggiSetGCBackground(vis, ggiMapColor(vis, &col));
 
-        /* Check what mode we actually got */
-        ggiGetMode(vis, &mode);
-        width = mode.visible.x;
-        height = mode.visible.y;
-        
-        /* Draw a bunch of lines... */
-        inc = height/66;
-        for (temp = 0; temp <= (height-inc); temp += inc) {
-	  ggiDrawLine(vis, 0, temp, width-1, height-temp);
-        }
+	/* Check what mode we actually got */
+	ggiGetMode(vis, &mode);
+	width = mode.visible.x;
+	height = mode.visible.y;
+	
+	/* Draw a bunch of lines... */
+	inc = height/66;
+	for (temp = 0; temp <= (height-inc); temp += inc) {
+		ggiDrawLine(vis, 0, temp, width-1, height-temp);
+	}
 
-        /* ...and flush the screen */
-        ggiFlush(vis);
+	/* ...and flush the screen */
+	ggiFlush(vis);
 
 	/* Now test the splitline feature */
-        for (temp = 0; temp < height; temp++) { 
-	  if(ggiSetSplitline(vis, temp) < 0) break;
-	  ggiFlush(vis);
-	  if (ggiKbhit(vis)) {
-	    int c = ggiGetc(vis);
-	    if (c == 'q' || c == 'Q' || c == GIIUC_Escape) break;
-	  }
-	  ggUSleep(10000);
-        }
+	for (temp = 0; temp < height; temp++) { 
+		if (ggiMiscSetSplitline(vis, temp) < 0) break;
+		ggiFlush(vis);
+		if (myKbhit(vis)) {
+			int c = myGetc(vis);
+			if (c == 'q' || c == 'Q' || c == GIIUC_Escape) break;
+		}
+		ggUSleep(10000);
+	}
 
 	x = y = cx = cy = 0;
 	ggiGetCharSize(vis, &inc, &incy);
 	inc *= 36;
 	str = calloc(46, sizeof(char));
-        while (cx < width - inc) {
+	while (cx < width - inc) {
 	  const char *strx, *stry;
-	  if (ggiGetRayPos(vis, &x, &y)) {
+	  if (ggiMiscGetRayPos(vis, &x, &y)) {
 	    printf("GetRayPos Failed.  Won't run WaitRayPos tests.\n");
 	    break;
 	  }
@@ -181,21 +204,17 @@ int main(void)
 	    ggiFlush(vis);
 	  }
 	  ggUSleep(100);
-        }
-        ggiGetc(vis);
+	}
+	myGetc(vis);
 	free(str);
-
-	/* Detach the LibGGIMisc extension from visual */
-	ggiMiscDetach(vis);
 
 	/* Close visual */
 	ggiClose(vis);
 
-	/* Deinitialize LibGGIMisc extension */
-	ggiMiscExit();
+	ggDelStem(vis);
 
-	/* Deinitialize LibGGI */
-	ggiExit();
+	/* Deinitialize LibGG */
+	ggExit();
 
 	return 0;
 }

@@ -1,4 +1,4 @@
-/* $Id: misc.h,v 1.6 2004/11/27 23:21:10 soyt Exp $
+/* $Id: misc.h,v 1.7 2005/07/30 12:48:49 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc extension API header file.
@@ -41,10 +41,12 @@
 
 __BEGIN_DECLS
 
-#define GGI_RP_BORDER	(1 << 27)
-#define GGI_RP_BLANK	(1 << 28)
-#define GGI_RP_SYNC	(1 << 29)
-#define GGI_RP_DONTCARE	(1 << 30)
+#define GGI_RP_BORDER	(1U << 27U)
+#define GGI_RP_BLANK	(1U << 28U)
+#define GGI_RP_SYNC	(1U << 29U)
+#define GGI_RP_DONTCARE	(1U << 30U)
+
+GGIMISCAPIVAR struct gg_api *libggimisc;
 
 /* Get the master config dir
  */
@@ -55,15 +57,15 @@ GGIMISCAPIFUNC const char *ggiMiscGetConfDir(void);
 GGIMISCAPIFUNC int ggiMiscInit(void);
 GGIMISCAPIFUNC int ggiMiscExit(void);
 
-GGIMISCAPIFUNC int ggiMiscAttach(ggi_visual_t vis);
-GGIMISCAPIFUNC int ggiMiscDetach(ggi_visual_t vis);
+GGIMISCAPIFUNC int ggiMiscAttach(struct gg_stem *);
+GGIMISCAPIFUNC int ggiMiscDetach(struct gg_stem *);
 
 
 /*-* API functions
  */
-GGIMISCAPIFUNC int ggiWaitRayPos(ggi_visual_t vis, int32_t *x, int32_t *y);
-GGIMISCAPIFUNC int ggiGetRayPos(ggi_visual_t vis, int32_t *x, int32_t *y);
-GGIMISCAPIFUNC int ggiSetSplitline(ggi_visual_t vis, int y);
+GGIMISCAPIFUNC int ggiMiscWaitRayPos(ggi_visual_t vis, int32_t *x, int32_t *y);
+GGIMISCAPIFUNC int ggiMiscGetRayPos(ggi_visual_t vis, int32_t *x, int32_t *y);
+GGIMISCAPIFUNC int ggiMiscSetSplitline(ggi_visual_t vis, int y);
 
 /*-*/
 

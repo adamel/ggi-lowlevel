@@ -1,4 +1,4 @@
-/* $Id$
+/* $Id: init.c,v 1.20 2006/02/04 22:21:07 soyt Exp $
 ******************************************************************************
 
    LibGGIMisc extension API header file.
@@ -42,23 +42,57 @@
 #include <ggi/internal/gg_replace.h>	/* for snprintf() */
 
 
+/* The libggimisc API */
+
+static ggfunc_api_op_init ggimisc_init;
+static ggfunc_api_op_exit ggimisc_exit;
+static ggfunc_api_op_attach ggimisc_attach;
+static ggfunc_api_op_detach ggimisc_detach;
+/* static ggfunc_api_op_getenv ggimisc_getenv; */
+static ggfunc_api_op_plug ggimisc_plug;
+static ggfunc_api_op_unplug ggimisc_unplug;
+
+static struct gg_api_ops ggimisc_ops = {
+	ggimisc_init,
+	ggimisc_exit,
+	ggimisc_attach,
+	ggimisc_detach,
+	NULL, /* ggimisc_getenv, */
+	ggimisc_plug,
+	ggimisc_unplug
+};
+
+static struct gg_api ggimisc = GG_API_INIT("ggimisc", 1, 0, &ggimisc_ops);
+
+struct gg_api *libggimisc = &ggimisc;
+
 /* Static variables 
  */
-static int 	 _ggiMiscLibIsUp       = 0;
-static void	*_ggiMiscConfigHandle  = NULL;
+#ifdef HAVE_CONFFILE
 static char      _ggiMiscconfstub[512] = GGIMISCCONFDIR;
 static char     *_ggiMiscconfdir       = _ggiMiscconfstub+GGIMISCTAGLEN;
+#else
+extern const char const *_ggimisc_builtinconf[];
+#endif
 
-
-uint32_t _miscDebug = 0;
-
-
-/* Extension ID. Defaulting to -1 should make segfault on abuse more likely...
-   This is exported so that sublibs can use it.
- */
-ggi_extid _ggiMiscID = -1;
+static struct gg_observer *observer;
 
 #define SUBLIB_PREFIX   "GGIMISCdl_"
+
+
+#ifdef PIC
+/* Dynamic version */
+#define CONF_OFFSET (0)
+#define CONF_SIZE (strlen(confdir) + 1 + strlen(GGIMISCCONFFILE) + 1)
+#define CONF_FORMAT "%s/%s"
+#else /* PIC */
+/* Static version, with a config stub to disable dynamic modules */
+#define CONF_STUB ".set ignore-dynamic-modules\n.require "
+#define CONF_OFFSET (40)
+#define CONF_SIZE (CONF_OFFSET + strlen(CONF_STUB) + \
+                   strlen(confdir) + 1 + strlen(GGIMISCCONFFILE) + 2)
+#define CONF_FORMAT CONF_STUB "%s/%s\n"
+#endif /* PIC */
 
 
 /* 
@@ -67,12 +101,16 @@ ggi_extid _ggiMiscID = -1;
 
 const char *ggiMiscGetConfDir(void)
 {
+#ifdef HAVE_CONFFILE
 #if defined(__WIN32__) && !defined(__CYGWIN__)
 	/* On Win32 we allow overriding of the compiled in path. */
 	const char *envdir = getenv("GGI_CONFDIR");
 	if (envdir) return envdir;
 #endif
 	return _ggiMiscconfdir;
+#else /* HAVE_CONFFILE */
+	return NULL;
+#endif /* HAVE_CONFFILE */
 }
 
 
@@ -80,20 +118,18 @@ const char *ggiMiscGetConfDir(void)
    We use this to reset the function pointers */
 static int dummyfunc(void)
 {
-	DPRINT("LibGGIMisc: dummyfunc() of LibGGIMisc called\n");
 	return GGI_ENOFUNC;
 }	/* dummyfunc */
 
 
-/*-* Reset all function pointers to dummyfunc */
-static void clearfuncs(ggiMiscpriv *priv)
-{
-	priv->waitraypos = (void *) dummyfunc;
-	priv->getraypos = (void *) dummyfunc;
-	priv->setsplitline = (void *) dummyfunc;
-}	/* clearfuncs */
+static struct misc_context_ops misc_noop = {
+	(miscfunc_waitraypos *) dummyfunc,
+	(miscfunc_getraypos *) dummyfunc,
+	(miscfunc_setsplitline *) dummyfunc,
+};
 
 
+#if 0
 /* This function is called by LibGGI when the API-list changes */
 static int changed(ggi_visual_t vis, int whatchanged)
 {
@@ -122,6 +158,263 @@ static int changed(ggi_visual_t vis, int whatchanged)
 
 	return 0;
 }	/* changed */
+#endif
+
+static int reopen(struct misc_context *ctxt)
+{
+	int i;
+	char api[GGI_MAX_APILEN], args[GGI_MAX_APILEN];
+	struct gg_stem *stem;
+	struct gg_plugin *self;
+
+	stem = ctxt->plugin.stem;
+
+        if (ctxt->plugin.module) {
+                /* we already have an implementation */
+                ggClosePlugin(&ctxt->plugin);
+        }
+        
+        for(i=0; ggiGetAPI(stem, i, api, args)==0; i++) {
+                ggstrlcat(api, "-misc", sizeof(api));
+                DPRINT_LIBS("Trying #%d: %s(%s)\n", i, api, args);
+                
+                self = ggPlugModule(libggimisc, stem, api, args, NULL);
+                if(self) {
+                        LIB_ASSERT(self == &ctxt->plugin, "plugin mismatch");
+                        break;
+                }
+        }
+        /* couldn't find a working implementation */
+        return GGI_ENOFUNC;
+}
+
+
+static void
+_misc_attach_finalize(struct gg_stem *stem)
+{
+        struct misc_context *ctxt = MISC_CONTEXT(stem);
+
+        DPRINT_CORE("attach_finalize %p\n", stem);
+
+        ctxt->vis = GGI_VISUAL(stem);
+
+        reopen(ctxt);
+}
+
+
+static int
+ggimisc_attach(struct gg_api *api, struct gg_stem *stem)
+{
+        struct ggi_visual *vis;
+        struct misc_context *ctxt;
+        int rc;
+
+        MISC_PRIV(stem) = ctxt = calloc(1, sizeof(*ctxt));
+        if (!ctxt)
+                return GGI_ENOMEM;
+
+        /*
+         * We are not really a plugin yet, until we are plugged to an
+         * implementation.
+         */
+
+        ctxt->plugin.channel = ggNewChannel(ctxt, NULL);
+        ctxt->plugin.stem = stem;
+        ctxt->ops = &misc_noop;
+
+        /*
+         * XXX is it necessary?  do we really want to depend on ggi
+         * now?  We could just observe and react to ggi
+         * addition/deletion.
+         */
+        rc = ggiAttach(stem);
+        if (rc < 0) {
+                ggDelChannel(ctxt->plugin.channel);
+                MISC_PRIV(stem) = NULL;
+                free(ctxt);
+                return rc;
+        }
+
+        vis = GGI_VISUAL(stem);
+
+        if (!vis) {
+                /* defer until visual is opened */
+                return 0;
+        }
+
+        _misc_attach_finalize(stem);
+
+        return 0;
+}
+
+
+static void
+_misc_detach_prepare(struct gg_stem *stem)
+{
+        struct ggi_visual *vis;
+        struct misc_context *ctxt;
+
+        DPRINT_CORE("_misc_detach_prepare %p\n", stem);
+
+        vis = GGI_VISUAL(stem);
+        ctxt = MISC_CONTEXT(stem);
+
+        if (!vis)
+                return;
+
+        if (!ctxt)
+                return;
+
+        if (ctxt->plugin.module) {
+                ggClosePlugin(&ctxt->plugin);
+        }
+}
+
+
+static void
+ggimisc_detach(struct gg_api *api, struct gg_stem *stem)
+{
+        struct misc_context *ctxt;
+
+        DPRINT_CORE("ggimisc_detach(%p, %p)\nA", api, stem);
+
+        ctxt = MISC_CONTEXT(stem);
+        _misc_detach_prepare(stem);
+
+        free(ctxt);
+
+        MISC_PRIV(stem) = NULL;
+        ggiDetach(stem);
+}
+
+
+static int
+observe_visuals(void *arg, uint32_t flag, void *data)
+{
+        struct gg_message_api_stem *msg;
+        struct ggi_visual *vis;
+
+        switch (flag) {
+        case GG_MESSAGE_API_ATTACH:
+                msg = data;
+                /*
+                 * msg->api is necessarily libggi, since the observer
+                 * was registered on libggi->channel
+                 */
+                DPRINT("API \"%s\" attached to stem %p\n",
+                        msg->api->name, msg->stem);
+                if (STEM_HAS_API(msg->stem, libggimisc)) {
+                        _misc_attach_finalize(msg->stem);
+                }
+                break;
+
+        case GG_MESSAGE_API_DETACH:
+                msg = data;
+                DPRINT("API \"%s\" detached from stem %p\n",
+                        msg->api->name, msg->stem);
+                if (STEM_HAS_API(msg->stem, libggimisc)) {
+                        _misc_detach_prepare(msg->stem);
+                }
+                break;
+
+        case GG_MESSAGE_API_EXIT:
+                /* We don't care because we must have been detach already */
+                break;
+
+                /*
+                 * Should these messgages really be posted to this channel?
+                 * XXX clarify this in libggi.
+                 */
+
+        case GGI_OBSERVE_VISUAL_OPENED:
+                DPRINT("visual opened\n");
+                vis = data;
+                if (STEM_HAS_API(vis->instance.stem, libggimisc)) {
+                        _misc_attach_finalize(vis->instance.stem);
+                }
+                break;
+
+        case GGI_OBSERVE_VISUAL_CLOSED:
+                DPRINT("visual closed\n");
+                vis = data;
+                if (STEM_HAS_API(vis->instance.stem, libggimisc)) {
+                        _misc_detach_prepare(vis->instance.stem);
+                }
+                break;
+
+        case GGI_OBSERVE_VISUAL_APILIST:
+                DPRINT("visual apilist change\n");
+                vis = data;
+                if (STEM_HAS_API(vis->instance.stem, libggimisc)) {
+                        reopen(MISC_CONTEXT(vis->instance.stem));
+                }
+                break;
+        }
+
+        return 0;
+}
+
+
+static int
+ggimisc_unplug(struct gg_api *api, struct gg_plugin *plugin)
+{
+        struct misc_context *ctxt;
+        struct misc_module_context *module;
+
+        DPRINT_CORE("ggimisc_unplug(%p)\n", plugin);
+
+        LIB_ASSERT(plugin->module->class == MISC_MODULE_CONTEXT, "bad module!");
+        module = (struct misc_module_context *)plugin->module;
+
+        ctxt = (struct misc_context *)plugin;
+
+        if (ctxt->flags & MISC_CONTEXTFLAG_CLOSING) {
+                DPRINT_CORE("! plugin is already being closed.\n");
+                return GGI_EBUSY;
+        }
+
+        /* forbid further registration on this module */
+        ctxt->flags |= MISC_CONTEXTFLAG_CLOSING;
+
+        if (module->exit)
+                module->exit(ctxt);
+        ctxt->ops = &misc_noop;
+        ctxt->plugin.module = NULL;
+
+        return GGI_OK;
+}
+
+
+static int
+ggimisc_plug(struct gg_api *api, struct gg_module *_module,
+                struct gg_stem *stem,
+                const char *argstr,
+                void *argptr,
+                struct gg_instance **res)
+{
+        struct misc_module_context *module;
+        struct misc_context *ctxt;
+        int err;
+
+        LIB_ASSERT(_module->class == MISC_MODULE_CONTEXT, "already plugged!");
+        module = (struct misc_module_context *)_module;
+
+        ctxt = MISC_CONTEXT(stem);
+
+        LIB_ASSERT(ctxt->plugin.module == NULL, "already plugged!");
+
+        ctxt->plugin.module = _module;
+        err = module->init(ctxt, _module->name, argstr, argptr);
+        if (err < 0) {
+                DPRINT_CORE("! init failed\n");
+                ctxt->ops = &misc_noop;
+                ctxt->plugin.module = NULL;
+                return err;
+        }
+        *res = &ctxt->plugin;
+
+        return GGI_OK;
+}
 
 
 void _ggimiscInitBuiltins(void);
@@ -132,14 +425,18 @@ void _ggimiscExitBuiltins(void);
  */
 int ggiMiscInit(void)
 {
+	return ggInitAPI(libggimisc);
+}
+
+static int
+ggimisc_init(struct gg_api *api)
+{
 	int err;
-	char *str;
+	const char *str;
+#ifdef HAVE_CONFFILE
 	const char *confdir;
 	char *conffile;
-
-	_ggiMiscLibIsUp++;
-	if (_ggiMiscLibIsUp > 1) return 0; /* Initialize only at first call. */
-
+#endif
 
 	str = getenv("MISC_DEBUGSYNC");
 	if (str != NULL) {
@@ -154,95 +451,92 @@ int ggiMiscInit(void)
 				_miscDebug);
 	}
 
-	confdir = ggiMiscGetConfDir();
-	conffile = malloc(strlen(confdir) + 1 + strlen(GGIMISCCONFFILE)+1);
-	if (!conffile) {
-		fprintf(stderr, "LibGGIMisc: unable to allocate memory for config filename.\n");
-		_ggiMiscLibIsUp--;
-		return GGI_ENOMEM;
-	}
+#ifdef HAVE_CONFFILE
+        confdir = ggiMiscGetConfDir();
+        /* two extra bytes needed. One for the slash and one for the
+         * terminator (\0)
+         */
+        conffile = malloc(CONF_SIZE);
+        if (!conffile) {
+                fprintf(stderr, "LibGGIMISC: unable to allocate memory for config filename.\n");
+                err = GGI_ENOMEM;
+                goto err0;
+        }
+#ifndef PIC
+        snprintf(conffile, CONF_OFFSET, "string@%p", conffile + CONF_OFFSET);
+#endif
+        snprintf(conffile + CONF_OFFSET, CONF_SIZE - CONF_OFFSET,
+                CONF_FORMAT, confdir, GGIMISCCONFFILE);
 
-	snprintf(conffile, strlen(confdir) + strlen(GGIMISCCONFFILE) + 2,
-		"%s/%s", confdir, GGIMISCCONFFILE);
-	err = ggLoadConfig(conffile, &_ggiMiscConfigHandle);
-	if (err != GGI_OK) {
-		fprintf(stderr,"LibGGIMisc: couldn't open %s\n",
-			conffile);
-		_ggiMiscLibIsUp--;
-		free(conffile);
-		return err;
-	}
-	free(conffile);
+        err = ggLoadConfig(conffile, &api->config);
+        if (err != GGI_OK)
+                fprintf(stderr,"LibGGIMISC: couldn't open %s\n",
+                        conffile);
+        free(conffile);
+#else /* HAVE_CONFFILE */
+        do {
+                char arrayconf[40];
+                snprintf(arrayconf, sizeof(arrayconf),
+                        "array@%p", (const void *)_ggimiscbuiltinconf);
+                err = ggLoadConfig(arrayconf, &api->config);
+                if (err != GGI_OK) {
+                        fprintf(stderr, "LibGGIMISC: fatal error - "
+                                "could not load builtin config\n");
+                        goto err1;
+                }
+        } while (0);
+#endif /* HAVE_CONFFILE */
 
-	_ggiMiscID = ggiExtensionRegister("GGIMISC", sizeof(ggiMiscpriv), changed);
+        ggiInit();
+        observer = ggObserve(libggi->channel, observe_visuals, NULL);
 
-	if (_ggiMiscID < 0) {
-		fprintf(stderr,
-			"LibGGIMisc: failed to register as extension.\n");
-		_ggiMiscLibIsUp--;
-		ggFreeConfig(_ggiMiscConfigHandle);
-		return _ggiMiscID;
-	}	/* if */
+        _ggimiscInitBuiltins();
 
-	_ggimiscInitBuiltins();
+        return GGI_OK;
 
-	return 0;
-}	/* ggiMiscInit */
+#ifndef HAVE_CONFFILE
+err1:
+        ggFreeConfig(api->config);
+        api->config = NULL;
+#else
+err0:
+#endif
+        return err;
+}       /* ggiMiscInit */
 
 
 /* Deinitialize the extension
  */
 int ggiMiscExit(void)
 {
-	int rc;
+	return ggExitAPI(libggimisc);
+}
 
-	if (!_ggiMiscLibIsUp) return GGI_ENOTALLOC;
-
-	if (_ggiMiscLibIsUp > 1) {
-		/* Exit only at last call */
-		_ggiMiscLibIsUp--;
-		return 0;
-	}
-
+static void
+ggimisc_exit(struct gg_api *api)
+{
 	_ggimiscExitBuiltins();
 	
-	rc = ggiExtensionUnregister(_ggiMiscID);
-	ggFreeConfig(_ggiMiscConfigHandle);
-	_ggiMiscConfigHandle = NULL;
+	ggDelObserver(observer);
+	ggiExit();
+	ggFreeConfig(api->config);
+	api->config = NULL;
 
-	_ggiMiscLibIsUp = 0;
-
-	return rc;
+	return;
 }	/* ggiMiscExit */
 
 
 /* Attach the extension to a visual
  */
-int ggiMiscAttach(ggi_visual_t vis)
+int ggiMiscAttach(struct gg_stem *stem)
 {
-	int rc;
-
-	DPRINT("LibGGIMisc: ggiMiscAttach(%p) called\n", vis);
-	rc = ggiExtensionAttach(vis, _ggiMiscID);
-	if (rc == 0) {
-		/* We are actually creating the primary instance. */
-		memset(LIBGGI_GGIMISCEXT(vis), 0, sizeof(ggiMiscpriv));
-
-		/*-* Apply initial values */
-		LIBGGI_GGIMISCEXT(vis)->priv = NULL;
-
-		/* Now fake an "API change" so the right libs get loaded */
-		changed(vis, GGI_CHG_APILIST);
-	}	/* if */
-
-	return rc;
-}	/* ggiMiscAttach */
+	return ggAttach(libggimisc, stem);
+}
 
 
 /* Detach the extension from a visual
  */
-int ggiMiscDetach(ggi_visual_t vis)
+int ggiMiscDetach(struct gg_stem *stem)
 {
-	DPRINT("LibGGIMisc: ggiMiscDetach(%p) called\n", vis);
-	return ggiExtensionDetach(vis, _ggiMiscID);
+	return ggDetach(libggimisc, stem);
 }	/* ggiMiscDetach */

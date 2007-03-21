@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.9 2006/02/04 22:21:07 soyt Exp $
+/* $Id: init.c,v 1.10 2006/02/24 14:20:37 pekberg Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "pseudo_stubs" target -- Initialization.
@@ -35,72 +35,72 @@
 #include "config.h"
 #include "pseudostubsggimisc.h"
 
-static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
-		   const char *args, void *argptr, uint32_t *dlret)
-{
-	ggiMiscpriv *priv = LIBGGI_GGIMISCEXT(vis);
-	void *tmp;
+static struct misc_context_ops misc_pseudo_ops = {
+	MISC_pseudo_stubs_waitraypos,
+	MISC_pseudo_stubs_getraypos,
+	MISC_pseudo_stubs_setsplitline,
+};
 
-	sscanf(args, "%p", &tmp);
-	if(tmp == NULL)
+static int
+MISC_pseudo_stubs_init(struct misc_context *ctxt,
+		const char *target, const char *args, void *argptr)
+{
+	struct pseudo_priv *priv = MISC_PSEUDO_PRIV(ctxt);
+
+	sscanf(args, "%p", (void **)&priv->parent_stem);
+	if (priv->parent_stem == NULL)
 		return GGI_EARGREQ;
 
-	LIBGGI_MISCPRIVATE(priv) = tmp;
+	ggiMiscAttach(priv->parent_stem);
 
-	ggiMiscAttach(tmp);
+	ctxt->ops = &misc_pseudo_ops;
 
-	/*-* Hook in target functions */
+#if 0
+	ctxt->flags = ggiMiscGetFlags(priv->parent_stem);
+#endif
 
-	LIBGGI_GGIMISCEXT(vis)->waitraypos   = GGIMISC_pseudo_stubs_WaitRayPos;
-	LIBGGI_GGIMISCEXT(vis)->getraypos    = GGIMISC_pseudo_stubs_GetRayPos;
-	LIBGGI_GGIMISCEXT(vis)->setsplitline = GGIMISC_pseudo_stubs_SetSplitline;
-
-	/*-* Apply initial values */
-
-	*dlret = GGI_DL_EXTENSION;
 	return 0;
-}	/* GGIopen */
+}
 
 
-static int GGIexit(ggi_visual *vis, struct ggi_dlhandle *dlh)
+static int MISC_pseudo_stubs_exit(struct misc_context *ctxt)
 {
-	ggiMiscpriv *priv = LIBGGI_GGIMISCEXT(vis);
+	struct pseudo_priv *priv = MISC_PSEUDO_PRIV(ctxt);
 
-	if (priv != NULL && priv->priv != NULL) {
-		ggiMiscDetach(priv->priv);
-		priv->priv = NULL;
+	if (priv != NULL) {
+		ggClosePlugin(priv->parent);
+		priv->parent = NULL;
 	}
 
 	return 0;
-}	/* GGIclose */
+}
+
+struct misc_module_context MISC_pseudo_stubs = {
+	GG_MODULE_INIT("display-pseudo-stubs-misc", 0, 1, MISC_MODULE_CONTEXT),
+	MISC_pseudo_stubs_init,
+	MISC_pseudo_stubs_exit
+};
+
+static struct misc_module_context *_MISCdl_pseudo_stubs[] = {
+	&MISC_pseudo_stubs,
+	NULL
+};
 
 
 EXPORTFUNC
-int GGIMISCdl_pseudo_stubs_ggimisc(int func, void **funcptr);
+int MISCdl_pseudo_stubs(int item, void **itemptr);
 
-int GGIMISCdl_pseudo_stubs_ggimisc(int func, void **funcptr)
+int MISCdl_pseudo_stubs(int item, void **itemptr)
 {
-	ggifunc_open **openptr;
-	ggifunc_exit **exitptr;
+	struct misc_module_context ***modulesptr;
 
-	switch (func) {
-	case GGIFUNC_open:
-		openptr = (ggifunc_open **)funcptr;
-		*openptr = GGIopen;
-		return 0;
-
-	case GGIFUNC_exit:
-		exitptr = (ggifunc_exit **)funcptr;
-		*exitptr = GGIexit;
-		return 0;
-
-	case GGIFUNC_close:
-		*funcptr = NULL;
-		return 0;
-
+	switch (item) {
+	case GG_DLENTRY_MODULES:
+		modulesptr = (struct misc_module_context ***)itemptr;
+		*modulesptr = _MISCdl_pseudo_stubs;
+		return GGI_OK;
 	default:
-		*funcptr = NULL;
-	}	/* switch */
-
+		*itemptr = NULL;
+	}
 	return GGI_ENOTFOUND;
-}	/* GGIMISCdl_directx_ggimisc */
+}

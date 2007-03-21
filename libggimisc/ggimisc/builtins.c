@@ -1,4 +1,4 @@
-/* $Id: builtins.c,v 1.2 2005/09/15 08:38:57 cegger Exp $
+/* $Id: builtins.c,v 1.3 2007/03/10 12:32:40 soyt Exp $
 ******************************************************************************
 
    LibGGIMisc builtin target bindings
@@ -30,68 +30,75 @@
 ******************************************************************************
 */
 
-#include "config.h"
-#include <ggi/gg.h> /* We use LibGG to manage config files */
-#include <ggi/internal/misc_debug.h>
 #include <string.h>
 
+#include "config.h"
+#include <ggi/gg.h> /* We use LibGG to manage config files */
+#include <ggi/internal/misc.h>
+#include <ggi/internal/misc_debug.h>
 
 
-typedef int (ggimiscfunc_dlinit)(int, void **);
-
-#ifdef BUILTIN_DISPLAY
-ggimiscfunc_dlinit GGIMISCdl_pseudo_stubs_ggimisc;
-#endif
-#ifdef BUILTIN_DISPLAY_FBDEV
-ggimiscfunc_dlinit GGIMISCdl_fbdev_ggimisc;
-#endif
-#ifdef BUILTIN_DISPLAY_SVGALIB
-ggimiscfunc_dlinit GGIMISCdl_svgalib_ggimisc;
-#endif
-#ifdef BUILTIN_DISPLAY_X
-ggimiscfunc_dlinit GGIMISCdl_x_ggimisc;
-#endif
-#ifdef BUILTIN_DISPLAY_DIRECTX
-ggimiscfunc_dlinit GGIMISCdl_directx_ggimisc;
-#endif
-
-
-struct target {
-	const char *target;
-	ggimiscfunc_dlinit *func;
-};
-
-static struct target _targets[] = {
 
 #ifdef BUILTIN_DISPLAY
-	{ "GGIMISCdl_pseudo_stubs_ggimisc", &GGIMISCdl_pseudo_stubs_ggimisc },
+extern struct gg_module MISCdl_pseudo_stubs;
 #endif
 #ifdef BUILTIN_DISPLAY_FBDEV
-	{ "GGIMISCdl_fbdev_ggimisc", &GGIMISCdl_fbdev_ggimisc },
+extern struct gg_module MISCdl_fbdev;
 #endif
 #ifdef BUILTIN_DISPLAY_SVGALIB
-	{ "GGIMISCdl_svgalib_ggimisc", &GGIMISCdl_svgalib_ggimisc },
+extern struct gg_module MISCdl_svgalib;
 #endif
 #ifdef BUILTIN_DISPLAY_X
-	{ "GGIMISCdl_x_ggimisc", &GGIMISCdl_x_ggimisc },
+extern struct gg_module MISCdl_x;
 #endif
 #ifdef BUILTIN_DISPLAY_DIRECTX
+extern struct gg_module MISCdl_directx;
+#endif
+
+
+static struct gg_module *modules[] = {
+
+#ifdef BUILTIN_DISPLAY
+	&MISCdl_pseudo_stubs,
+#endif
+#ifdef BUILTIN_DISPLAY_FBDEV
+	&MISCdl_fbdev,
+#endif
+#ifdef BUILTIN_DISPLAY_SVGALIB
+	&MISCdl_svgalib,
+#endif
+#ifdef BUILTIN_DISPLAY_X
+	&MISCdl_x,
+#endif
+#ifdef BUILTIN_DISPLAY_DIRECTX
+	&MISCdl_directx,
 	{ "GGIMISCdl_directx_ggimisc", &GGIMISCdl_directx_ggimisc },
 #endif
-	{ NULL, NULL }
+	NULL
 };
 
 
-
-static void * _builtins_get(void * _, const char *symbol)
+static int
+MISCdl(int item, void **itemptr)
 {
-	struct target *t;
+	struct gg_module ***modulesptr;
 
-	for (t = _targets; t->target != NULL; t++) {
-		if (!strcmp(t->target, symbol)) {
-			DPRINT_LIBS("builtin symbol found: '%s'\n", symbol);
-			return t->func;
-		}
+	switch (item) {
+	case GG_DLENTRY_MODULES:
+		modulesptr = (struct gg_module ***)itemptr;
+		*modulesptr = modules;
+		return GGI_OK;
+	default:
+		*itemptr = NULL;
+	}
+	return GGI_ENOTFOUND;
+}
+
+static void *
+_builtins_get(void * _, const char *symbol)
+{
+	if (!strcmp(symbol, "MISCdl")) {
+		return (void *)MISCdl;
 	}
 	DPRINT_LIBS("builtin symbol '%s' not found\n", symbol);
 	return NULL;
@@ -111,3 +118,10 @@ void _ggimiscExitBuiltins(void)
 {
 	ggDelScope(_builtins);
 }
+
+#ifndef HAVE_CONFFILE
+const char const *_ggimiscbuiltinconf[] = {
+#include "builtins.inc"
+	NULL
+};
+#endif /* HAVE_CONFFILE */

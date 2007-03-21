@@ -1,4 +1,4 @@
-/* $Id: misc.h,v 1.4 2004/11/27 23:21:10 soyt Exp $
+/* $Id: misc.h,v 1.5 2005/07/30 12:48:49 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc extension internals.
@@ -37,35 +37,74 @@
 #ifndef _GGI_INTERNAL_MISC_H
 #define _GGI_INTERNAL_MISC_H
 
-#include <ggi/internal/internal.h>
+#include <ggi/internal/ggi.h>
 #include <ggi/misc.h>
 
-__BEGIN_DECLS
 
-/* Exported variables */
-GGIMISCAPIVAR ggi_extid _ggiMiscID;
+struct misc_context;
 
-__END_DECLS
+typedef int (miscfunc_waitraypos)(struct misc_context *ctxt, int32_t *x, int32_t *y);
+typedef int (miscfunc_getraypos)(struct misc_context *ctxt, int32_t *x, int32_t *y);
+typedef int (miscfunc_setsplitline)(struct misc_context *ctxt, int y);
 
-/*-* Data types for the API functions */
-typedef int (ggiMiscfunc_WaitRayPos)(ggi_visual *vis, int32_t *x, int32_t *y);
-typedef int (ggiMiscfunc_GetRayPos)(ggi_visual *vis, int32_t *x, int32_t *y);
-typedef int (ggiMiscfunc_SetSplitline)(ggi_visual *vis, int y);
+struct misc_context_ops {
+	miscfunc_waitraypos *waitraypos;
+	miscfunc_getraypos *getraypos;
+	miscfunc_setsplitline *setsplitline;
+};
 
+#define MISC_CONTEXTFLAG_PUBLIC		0x0000ffff
+#define MISC_CONTEXTFLAG_PRIVATE	0xffff0000
 
-typedef struct ggiMiscpriv {
+#define MISC_CONTEXTFLAG_OPENING	0x00010000
+#define MISC_CONTEXTFLAG_CLOSING	0x00020000
 
-  /*-* API function pointers */
-	ggiMiscfunc_WaitRayPos *waitraypos;
-	ggiMiscfunc_GetRayPos *getraypos;
-	ggiMiscfunc_SetSplitline *setsplitline;
+/*
+ * A context is a visual augmented with the misc API.
+ */
+struct misc_context {
 
-  /*-* Other structure members */
+	struct gg_plugin plugin;
+
+	uint32_t flags;
+
+	/* The visual that we manage */
+	struct ggi_visual *vis;
+
+        /*
+         * I choosed to let the modules handle the ops structure
+         * itself (usualy as a static struct), since it will probably
+         * not be really necessary to set up a stack of functions
+         * implemented in different modules (as in libggi).  - eric
+         */
+	struct misc_context_ops  *ops;
+
+	/* plugin private data */
 	void *priv;
+};
 
-} ggiMiscpriv;
 
-/* Used to access the ggimiscpriv structure for a particular visual. */
-#define LIBGGI_GGIMISCEXT(vis) ((ggiMiscpriv *)LIBGGI_EXT((vis),_ggiMiscID))
+/*
+ * MODULE
+ *
+ * A misc_module_window is a module that defines an initializer fro a
+ * misc_context.
+ */
+typedef int (miscfunc_context_init)(struct misc_context *, const char *,
+				const char *, void *);
+typedef int (miscfunc_context_exit)(struct misc_context *);
+
+
+#define MISC_MODULE_CONTEXT	0
+struct misc_module_context {
+
+	struct gg_module module;
+
+	miscfunc_context_init *init; /* alloc priv and set up misc->ops */
+	miscfunc_context_exit *exit; /* free priv */
+};
+
+#define MISC_PRIV(stem) STEM_API_PRIV(stem, libggimisc)
+#define MISC_CONTEXT(stem) STEM_API_DATA(stem, libggimisc, struct misc_context *)
 
 #endif /* _GGI_INTERNAL_MISC_H */

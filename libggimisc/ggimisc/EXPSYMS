@@ -2,9 +2,8 @@ ggiMiscInit
 ggiMiscExit
 ggiMiscAttach
 ggiMiscDetach
-ggiSetSplitline
-ggiGetRayPos
-ggiWaitRayPos
+ggiMiscSetSplitline
+ggiMiscGetRayPos
+ggiMiscWaitRayPos
 ggiMiscGetConfDir
-_ggiMiscID
-_miscDebug
+libggimisc

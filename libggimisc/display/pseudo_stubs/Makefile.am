@@ -4,7 +4,7 @@ INCLUDES = -I$(top_srcdir)/include
 libpseudo_stubs_ggimisc_la_LIBADD =
 noinst_LTLIBRARIES = libpseudo_stubs_ggimisc.la
 
-libpseudo_stubs_ggimisc_la_SOURCES = init.c funcs.c
+libpseudo_stubs_ggimisc_la_SOURCES = funcs.c init.c
 
 EXTRA_DIST = EXPSYMS pseudostubsggimisc.h
 

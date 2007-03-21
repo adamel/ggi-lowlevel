@@ -1,4 +1,4 @@
-/* $Id: misc_debug.h,v 1.3 2005/01/05 13:44:16 soyt Exp $
+/* $Id: misc_debug.h,v 1.4 2005/07/30 12:48:49 cegger Exp $
 ******************************************************************************
 
    MISC debugging macros
@@ -32,6 +32,8 @@
 #include <ggi/misc-defs.h>
 #include <ggi/internal/debug_macros.h>
 
+#define _miscDebug     (libggimisc->debug)
+
 #define DEBUG_ISSYNC   (_miscDebug&DEBUG_SYNC)
 
 #define DEBUG_CORE     (1<<1)	/*   2 */
@@ -43,8 +45,6 @@
 #define DEBUG_EVENTS   (1<<7)	/* 128 */
 
 __BEGIN_DECLS
-
-GGIMISCAPIVAR uint32_t   _miscDebug;
 
 static inline void DPRINT(const char *form,...)        { DPRINTIF(_miscDebug,DEBUG_ALL);    }
 static inline void DPRINT_CORE(const char *form,...)   { DPRINTIF(_miscDebug,DEBUG_CORE);   }

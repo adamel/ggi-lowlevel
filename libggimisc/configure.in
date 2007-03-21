@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.55 2007/02/22 20:56:23 cegger Exp $
+dnl $Id: configure.in,v 1.56 2007/02/22 20:58:38 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.59)
@@ -81,6 +81,14 @@ GII_UNINST_PATH
 AC_ARG_ENABLE(debug,
 [  --disable-debug         don't build with run-time debugging (speed freaks)],
 use_debug=$enableval)
+
+AC_ARG_ENABLE(conffile,
+[  --disable-conffile      build with builtin configuration only],
+use_conffile=$enableval
+if test "$use_conffile" = "no"; then
+  ggi_conffile=
+fi
+)
 
 dnl Support the --with-extra-libs and --with-extra-includes command line
 dnl options to 'configure'.
@@ -366,6 +374,11 @@ case "${host}" in
 	ggi_sysconfdir="$static_sysconfdir/$ggi_subdir"
 	;;
 esac
+
+if test "$use_conffile" != "no"; then
+  AC_DEFINE(HAVE_CONFFILE, 1,
+	[Define to 1 to read config from GGIMISCCONFDIR/GGIMISCCONFFILE])
+fi
 
 AC_SUBST(ggi_subdir)
 AC_SUBST(ggi_sysconfdir_to_libdir)

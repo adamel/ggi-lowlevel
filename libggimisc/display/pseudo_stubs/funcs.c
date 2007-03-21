@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.3 2005/05/22 08:09:05 cegger Exp $
+/* $Id: funcs.c,v 1.4 2005/07/30 12:48:49 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "pseudo_stubs" target -- API functions.
@@ -41,23 +41,23 @@
 
 /*-* API Implementation */
 
-int GGIMISC_pseudo_stubs_WaitRayPos(ggi_visual *vis, int32_t *x, int32_t *y)
+int MISC_pseudo_stubs_waitraypos(struct misc_context *ctxt, int32_t *x, int32_t *y)
 {
-	ggi_visual *pvis = LIBGGI_GGIMISCPRIV(LIBGGI_GGIMISCEXT(vis));
+	struct pseudo_priv *priv = MISC_PSEUDO_PRIV(ctxt);
 
-	return ggiWaitRayPos(pvis, x, y);
+	return ggiMiscWaitRayPos(priv->parent_stem, x, y);
 }
 
-int GGIMISC_pseudo_stubs_GetRayPos(ggi_visual *vis, int32_t *x, int32_t *y)
+int MISC_pseudo_stubs_getraypos(struct misc_context *ctxt, int32_t *x, int32_t *y)
 {
-	ggi_visual *pvis = LIBGGI_GGIMISCPRIV(LIBGGI_GGIMISCEXT(vis));
+	struct pseudo_priv *priv = MISC_PSEUDO_PRIV(ctxt);
 
-	return ggiGetRayPos(pvis, x, y);
+	return ggiMiscGetRayPos(priv->parent_stem, x, y);
 }
 
-int GGIMISC_pseudo_stubs_SetSplitline(ggi_visual *vis, int y)
+int MISC_pseudo_stubs_setsplitline(struct misc_context *ctxt, int y)
 {
-	ggi_visual *pvis = LIBGGI_GGIMISCPRIV(LIBGGI_GGIMISCEXT(vis));
+	struct pseudo_priv *priv = MISC_PSEUDO_PRIV(ctxt);
 
-	return ggiSetSplitline(pvis, y);
+	return ggiMiscSetSplitline(priv->parent_stem, y);
 }
