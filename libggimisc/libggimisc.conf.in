@@ -6,22 +6,16 @@
 # Displays
 
 #-# target strings
-display-fbdev-ggimisc		display/fbdev_ggimisc.@DLLEXT@
-display-svga-ggimisc		display/svgalib_ggimisc.@DLLEXT@
-display-svgalib-ggimisc		display/svgalib_ggimisc.@DLLEXT@
-display-x-ggimisc		display/x_ggimisc.@DLLEXT@
-display-directx-ggimisc		display/directx_ggimisc.@DLLEXT@
+display-fbdev-ggimisc		display/fbdev_ggimisc.@DLLEXT@:MISCdl_fbdev
+display-svga-ggimisc		display/svgalib_ggimisc.@DLLEXT@:MISCdl_svga
+alias display-svgalib-ggimisc	display-svga-ggimisc
+display-x-ggimisc		display/x_ggimisc.@DLLEXT@:MISCdl_x
+display-directx-ggimisc		display/directx_ggimisc.@DLLEXT@:MISCdl_directx
 
 # Stubs library - code for pseudo targets goes here
-generic-pseudo-stubs-ggimisc	display/pseudo_stubs_ggimisc.@DLLEXT@
+generic-pseudo-stubs-ggimisc	display/pseudo_stubs_ggimisc.@DLLEXT@:MISCdl_pseudo_stubs
 
 
-#
-# builtins
-#
-
-#-# target strings
+# Builtins
 display-*			@libggimisc:GGIMISCdl
-
-# Stubs library - code for pseudo targets goes here
-generic-pseudo-stubs-ggimisc	@libggimisc:MISCdl_pseudo_stubs
+generic-*			@libggimisc:GGIMISCdl
