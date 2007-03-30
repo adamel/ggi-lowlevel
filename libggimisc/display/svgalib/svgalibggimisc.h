@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
+/* $Id: svgalibggimisc.h,v 1.3 2004/09/18 11:55:36 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "svgalib" target -- header.
@@ -31,6 +31,7 @@
 */
 
 #include <ggi/internal/misc.h>
+#include <ggi/display/svgalib.h>
 
 
 /*
@@ -66,17 +67,14 @@
 
 /*-* Function prototypes */
 
-ggiMiscfunc_WaitRayPos GGIMISC_Svgalib_WaitRayPos;
-ggiMiscfunc_GetRayPos GGIMISC_Svgalib_GetRayPos;
-ggiMiscfunc_SetSplitline GGIMISC_Svgalib_SetSplitline;
+miscfunc_waitraypos MISC_svga_waitraypos;
+miscfunc_getraypos MISC_svga_getraypos;
+miscfunc_setsplitline MISC_svga_setsplitline;
 
-struct svgalibggimisc_priv {
+struct misc_svga_priv {
 	/*-* Private structure members */
 	unsigned short CRTD;
 	unsigned short CRTI;
 };
 
-
-#define SVGALIBGGIMISC_PRIV(vis) ((struct svgalibggimisc_priv*) (LIBGGI_GGIMISCEXT(vis)->priv))
-
-
+#define MISC_SVGA_PRIV(ctxt)	((struct misc_svga_priv *)(ctxt)->priv)

@@ -1,4 +1,4 @@
-/* $Id$
+/* $Id: init.c,v 1.11 2006/02/04 22:21:07 soyt Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "svgalib" target -- Initialization.
@@ -34,6 +34,12 @@
 #include "config.h"
 #include "svgalibggimisc.h"
 
+static struct misc_context_ops misc_svga_ops = {
+	MISC_svga_waitraypos,
+	NULL, /* MISC_svga_getraypos, */
+	NULL, /* MISC_svga_setsplitline, */
+};
+
 #if defined(__linux__) && defined (WANT_DANGEROUS_SPLITLINE)
 #include <asm/io.h>
 #define MISCr   0x03CC
@@ -45,26 +51,21 @@
 #define MISC_COLOR_IO   0x01
 #endif
 
-static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
-		   const char *args, void *argptr, uint32_t *dlret)
+static int
+MISC_svga_init(struct misc_context *ctxt,
+		const char *target, const char *args, void *argptr)
 {
-	struct svgalibggimisc_priv *priv;
+	struct misc_svga_priv *priv;
 
 	/*-* Initialize target-private data structure */
-	priv = malloc(sizeof(struct svgalibggimisc_priv));
+	priv = calloc(1, sizeof(struct misc_svga_priv));
 	if (priv == NULL) {
-		*dlret = GGI_DL_ERROR;
 		return GGI_ENOMEM;
 	}
-	LIBGGI_GGIMISCEXT(vis)->priv = priv;
+	ctxt->priv = priv;
 
 	/*-* Hook in target functions */
-
-	LIBGGI_GGIMISCEXT(vis)->waitraypos = GGIMISC_Svgalib_WaitRayPos;
-
-	/* Not implemented 
-	LIBGGI_GGIMISCEXT(vis)->getraypos = GGIMISC_Svgalib_GetRayPos;
-	*/
+	ctxt->ops = &misc_svga_ops;
 
 #if defined(__linux__) && defined (WANT_DANGEROUS_SPLITLINE)
         {
@@ -83,47 +84,50 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 	/*-* Apply initial values */
 
-	*dlret = GGI_DL_EXTENSION | GGI_DL_OPDISPLAY;
 	return 0;
-}	/* GGIopen */
+}	/* MISC_svga_init */
 
 
-static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
+static int
+MISC_svga_exit(struct misc_context *ctxt)
 {
-	/*-* Free target-private structure */
-	free(SVGALIBGGIMISC_PRIV(vis));
+	struct misc_svga_priv *priv = MISC_SVGA_PRIV(ctxt);
 
-	LIBGGI_GGIMISCEXT(vis)->priv = NULL;
+	if (priv != NULL) {
+		free(priv);
+		ctxt->priv = NULL;
+	}
 
 	return 0;
-}	/* GGIclose */
+}	/* MISC_svga_exit */
 
 
-EXPORTFUNC int GGIMISCdl_svgalib_ggimisc(int func, void **funcptr);
+struct misc_module_context MISC_svga = {
+	GG_MODULE_INIT("display-svga-ggimisc", 0, 1, MISC_MODULE_CONTEXT),
+	MISC_svga_init,
+	MISC_svga_exit
+};
 
-int GGIMISCdl_svgalib_ggimisc(int func, void **funcptr)
+static struct misc_module_context *_MISCdl_svga[] = {
+	&MISC_svga,
+	NULL
+};
+
+
+EXPORTFUNC
+int MISCdl_svga(int item, void **itemptr);
+
+int MISCdl_svga(int item, void **itemptr)
 {
-	ggifunc_open **openptr;
-	ggifunc_close **closeptr;
+	struct misc_module_context ***modulesptr;
 
-	switch (func) {
-	case GGIFUNC_open:
-		openptr = (ggifunc_open **)funcptr;
-		*openptr = GGIopen;
-		return 0;
-
-	case GGIFUNC_exit:
-		*funcptr = NULL;
-		return 0;
-
-	case GGIFUNC_close:
-		closeptr = (ggifunc_close **)funcptr;
-		*closeptr = GGIclose;
-		return 0;
-
+	switch (item) {
+	case GG_DLENTRY_MODULES:
+		modulesptr = (struct misc_module_context ***)itemptr;
+		*modulesptr = _MISCdl_svga;
+		return GGI_OK;
 	default:
-		*funcptr = NULL;
-	}	/* switch */
-
+		*itemptr = NULL;
+	}
 	return GGI_ENOTFOUND;
-}	/* GGIMISCdl_svgalib_ggimisc */
+}

@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.4 2004/11/14 23:14:54 cegger Exp $
+/* $Id: funcs.c,v 1.5 2005/07/30 12:48:49 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "svgalib" target -- API functions.
@@ -46,10 +46,11 @@
 
 /*-* API Implementation */
 
-int GGIMISC_Svgalib_WaitRayPos(ggi_visual *vis, int32_t *x, int32_t *y) {
+int MISC_svga_waitraypos(struct misc_context *ctxt, int32_t *x, int32_t *y)
+{
         if (*y == GGI_RP_SYNC && *x == GGI_RP_DONTCARE) {
-	  vga_waitretrace();
-	  return 0;
+		vga_waitretrace();
+		return 0;
 	}
 	*x = GGI_RP_DONTCARE;
 	*y = GGI_RP_SYNC;
@@ -58,14 +59,15 @@ int GGIMISC_Svgalib_WaitRayPos(ggi_visual *vis, int32_t *x, int32_t *y) {
 }
 
 /* Not implemented 
-int GGIMISC_Svgalib_GetRayPos(ggi_visual *vis, int32_t *x, int32_t *y) {
+int MISC_svga_getraypos(struct misc_context *ctxt, int32_t *x, int32_t *y)
+{
 	return(0);
 }
 */
 
 #if defined(__linux__) && defined (WANT_DANGEROUS_SPLITLINE)
 #include <asm/io.h>
-int GGIMISC_Svgalib_SetSplitline(ggi_visual *vis, int y) {
+int MISC_svga_setsplitline(struct misc_context *ctxt, int y)
 {
 #define CRT_LINECOMPARE      0x18
 #define CR07_LINECOMPARE_B8  0x10
@@ -97,6 +99,3 @@ int GGIMISC_Svgalib_SetSplitline(ggi_visual *vis, int y) {
 	return(0);
 }
 #endif
-
-
-
