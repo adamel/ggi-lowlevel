@@ -1,4 +1,4 @@
-/* $Id: builtins.c,v 1.4 2007/03/21 15:37:25 cegger Exp $
+/* $Id: builtins.c,v 1.5 2007/03/30 19:40:17 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc builtin target bindings
@@ -72,7 +72,6 @@ static struct gg_module *modules[] = {
 #endif
 #ifdef BUILTIN_DISPLAY_DIRECTX
 	&MISCdl_directx,
-	{ "GGIMISCdl_directx_ggimisc", &GGIMISCdl_directx_ggimisc },
 #endif
 	NULL
 };
