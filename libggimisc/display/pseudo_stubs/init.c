@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.10 2006/02/24 14:20:37 pekberg Exp $
+/* $Id: init.c,v 1.11 2007/03/21 15:37:25 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "pseudo_stubs" target -- Initialization.
@@ -76,7 +76,7 @@ static int MISC_pseudo_stubs_exit(struct misc_context *ctxt)
 }
 
 struct misc_module_context MISC_pseudo_stubs = {
-	GG_MODULE_INIT("display-pseudo-stubs-misc", 0, 1, MISC_MODULE_CONTEXT),
+	GG_MODULE_INIT("display-pseudo-stubs-ggimisc", 0, 1, MISC_MODULE_CONTEXT),
 	MISC_pseudo_stubs_init,
 	MISC_pseudo_stubs_exit
 };
