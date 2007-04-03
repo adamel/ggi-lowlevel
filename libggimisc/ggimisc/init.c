@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.20 2006/02/04 22:21:07 soyt Exp $
+/* $Id: init.c,v 1.21 2007/03/21 15:37:26 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc extension API header file.
@@ -175,7 +175,7 @@ static int reopen(struct misc_context *ctxt)
         }
         
         for(i=0; ggiGetAPI(stem, i, api, args)==0; i++) {
-                ggstrlcat(api, "-misc", sizeof(api));
+                ggstrlcat(api, "-ggimisc", sizeof(api));
                 DPRINT_LIBS("Trying #%d: %s(%s)\n", i, api, args);
                 
                 self = ggPlugModule(libggimisc, stem, api, args, NULL);
