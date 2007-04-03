@@ -1,4 +1,4 @@
-/* $Id$
+/* $Id: init.c,v 1.6 2006/02/04 22:21:07 soyt Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "directx" target -- Initialization.
@@ -33,55 +33,53 @@
 */
 
 #include "directxggimisc.h"
+#include <ggi/internal/misc_debug.h>
 
-static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
-		   const char *args, void *argptr, uint32_t *dlret)
+static struct misc_context_ops misc_directx_ops = {
+	GGIMISC_directx_WaitRayPos,
+	GGIMISC_directx_GetRayPos,
+	GGIMISC_directx_SetSplitline,
+};
+
+static int
+MISC_directx_init(struct misc_context *ctx,
+	const char *tgt, const char *args, void *argptr)
 {
-	/*-* Hook in target functions */
+	DPRINT_LIBS("MISC_directx_init(%p, \"%s\", %p) called\n",
+		ctx->vis, args, argptr);
 
-	LIBGGI_GGIMISCEXT(vis)->waitraypos   = GGIMISC_directx_WaitRayPos;
-	LIBGGI_GGIMISCEXT(vis)->getraypos    = GGIMISC_directx_GetRayPos;
-	LIBGGI_GGIMISCEXT(vis)->setsplitline = GGIMISC_directx_SetSplitline;
+	ctx->ops = &misc_directx_ops;
 
-	/*-* Apply initial values */
-
-	*dlret = GGI_DL_EXTENSION | GGI_DL_OPDISPLAY;
 	return 0;
-}	/* GGIopen */
+}
 
 
-static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
+struct misc_module_context MISC_directx = {
+	GG_MODULE_INIT("display-directx-ggimisc", 0, 1, MISC_MODULE_CONTEXT),
+	MISC_directx_init,
+	NULL	
+};
+
+static struct misc_module_context *_MISCdl_directx[] = {
+	&MISC_directx,
+	NULL
+};
+
+
+EXPORTFUNC int
+MISCdl_directx(int item, void **itemptr);
+
+int
+MISCdl_directx(int item, void **itemptr)
 {
-	return 0;
-}	/* GGIclose */
-
-
-EXPORTFUNC
-int GGIMISCdl_directx_ggimisc(int func, void **funcptr);
-
-int GGIMISCdl_directx_ggimisc(int func, void **funcptr)
-{
-	ggifunc_open **openptr;
-	ggifunc_close **closeptr;
-
-	switch (func) {
-	case GGIFUNC_open:
-		openptr = (ggifunc_open **)funcptr;
-		*openptr = GGIopen;
-		return 0;
-
-	case GGIFUNC_exit:
-		*funcptr = NULL;
-		return 0;
-
-	case GGIFUNC_close:
-		closeptr = (ggifunc_close **)funcptr;
-		*closeptr = GGIclose;
-		return 0;
-
+	struct misc_module_context ***modulesptr;
+	switch(item) {
+	case GG_DLENTRY_MODULES:
+		modulesptr = (struct misc_module_context ***)itemptr;
+		*modulesptr = _MISCdl_directx;
+		return GGI_OK;
 	default:
-		*funcptr = NULL;
-	}	/* switch */
-
+		*itemptr = NULL;
+	}
 	return GGI_ENOTFOUND;
-}	/* GGIMISCdl_directx_ggimisc */
+}

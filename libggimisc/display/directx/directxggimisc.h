@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
+/* $Id: directxggimisc.h,v 1.2 2004/09/18 11:55:35 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "directx" target -- header.
@@ -37,6 +37,6 @@
 
 /*-* Function prototypes */
 
-ggiMiscfunc_WaitRayPos GGIMISC_directx_WaitRayPos;
-ggiMiscfunc_GetRayPos GGIMISC_directx_GetRayPos;
-ggiMiscfunc_SetSplitline GGIMISC_directx_SetSplitline;
+miscfunc_waitraypos GGIMISC_directx_WaitRayPos;
+miscfunc_getraypos GGIMISC_directx_GetRayPos;
+miscfunc_setsplitline GGIMISC_directx_SetSplitline;

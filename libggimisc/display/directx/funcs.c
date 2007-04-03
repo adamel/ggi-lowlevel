@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.5 2005/01/27 08:17:17 pekberg Exp $
+/* $Id: funcs.c,v 1.6 2005/07/30 12:48:49 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "directx" target -- API functions.
@@ -41,9 +41,10 @@
 
 /*-* API Implementation */
 
-int GGIMISC_directx_WaitRayPos(ggi_visual *vis, int32_t *x, int32_t *y)
+int
+GGIMISC_directx_WaitRayPos(struct misc_context *ctx, int32_t *x, int32_t *y)
 {
-	directx_priv *priv = LIBGGI_PRIVATE(vis);
+	directx_priv *priv = GGIDIRECTX_PRIV(ctx->vis);
 	LPDIRECTDRAW lpdd;
 	HRESULT hr;
 
@@ -70,9 +71,10 @@ int GGIMISC_directx_WaitRayPos(ggi_visual *vis, int32_t *x, int32_t *y)
 	return SUCCEEDED(hr) ? 0 : -1;
 }
 
-int GGIMISC_directx_GetRayPos(ggi_visual *vis, int32_t *x, int32_t *y)
+int
+GGIMISC_directx_GetRayPos(struct misc_context *ctx, int32_t *x, int32_t *y)
 {
-	directx_priv *priv = LIBGGI_PRIVATE(vis);
+	directx_priv *priv = GGIDIRECTX_PRIV(ctx->vis);
 	LPDIRECTDRAW lpdd;
 	DWORD line;
 	HRESULT hr;
@@ -96,7 +98,8 @@ int GGIMISC_directx_GetRayPos(ggi_visual *vis, int32_t *x, int32_t *y)
 }
 
 /* Not implemented */
-int GGIMISC_directx_SetSplitline(ggi_visual *vis, int y)
+int
+GGIMISC_directx_SetSplitline(struct misc_context *ctx, int y)
 {
 	return GGI_ENOFUNC;
 }
