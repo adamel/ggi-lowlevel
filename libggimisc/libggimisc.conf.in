@@ -17,5 +17,5 @@ generic-pseudo-stubs-ggimisc	display/pseudo_stubs_ggimisc.@DLLEXT@:MISCdl_pseudo
 
 
 # Builtins
-display-*			@libggimisc:GGIMISCdl
-generic-*			@libggimisc:GGIMISCdl
+display-*			@libggimisc:MISCdl
+generic-*			@libggimisc:MISCdl
