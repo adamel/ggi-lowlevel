@@ -4,7 +4,7 @@ INCLUDES = -I$(top_srcdir)/include
 libfbdev_ggimisc_la_LIBADD =
 noinst_LTLIBRARIES = libfbdev_ggimisc.la
 
-libfbdev_ggimisc_la_SOURCES = init.c funcs.c
+libfbdev_ggimisc_la_SOURCES = funcs.c init.c
 
 EXTRA_DIST = EXPSYMS fbdevggimisc.h
 

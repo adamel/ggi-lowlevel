@@ -1,4 +1,4 @@
-/* $Id: fbdevggimisc.h,v 1.3 2004/09/18 11:55:35 cegger Exp $
+/* $Id: fbdevggimisc.h,v 1.4 2004/09/22 17:24:21 cegger Exp $
 ******************************************************************************
 
    LibGgiMisc implementation for "fbdev" target -- header.
@@ -42,8 +42,8 @@
 
 /*-* Function prototypes */
 
-ggiMiscfunc_WaitRayPos GGIMISC_Fbdev_WaitRayPos;
-ggiMiscfunc_GetRayPos GGIMISC_Fbdev_GetRayPos;
-ggiMiscfunc_SetSplitline GGIMISC_Fbdev_SetSplitline;
+miscfunc_waitraypos GGIMISC_fbdev_waitraypos;
+miscfunc_getraypos GGIMISC_fbdev_getraypos;
+miscfunc_setsplitline GGIMISC_fbdev_setsplitline;
 
 /*-* Structure holding private data. */

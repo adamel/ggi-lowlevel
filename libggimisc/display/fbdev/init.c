@@ -1,4 +1,4 @@
-/* $Id$
+/* $Id: init.c,v 1.14 2006/02/04 22:21:07 soyt Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "fbdev" target -- Initialization.
@@ -38,36 +38,39 @@
 ******************************************************************************
 */
 
+#include "config.h"
 #include "fbdevggimisc.h"
 #include <ggi/internal/misc_debug.h>
 
+static struct misc_context_ops misc_fbdev_ops = {
+	GGIMISC_fbdev_waitraypos,
+	GGIMISC_fbdev_getraypos,
+	GGIMISC_fbdev_setsplitline
+};
 
-static int GGIopen(ggi_visual * vis, struct ggi_dlhandle *dlh,
-		   const char *args, void *argptr, uint32_t * dlret)
+
+static int
+GGIMISC_svga_init(struct misc_context *ctxt,
+		const char *target, const char *args, void *argptr)
 {
-	DPRINT("LibGgiMisc: GGIopen(%p, %p, %s, %p, %p) called for Fbdev_GgiMisc sublib\n",
-		vis, dlh, args ? args : "(NULL)", argptr, dlret);
+	DPRINT("GGIMISC_svga_init(%p, %s %s, %p) called\n",
+		ctxt, target, args ? args : "(NULL)", argptr);
 
 	/*-* Initialize target-private data structure */
 
 	/*-* Hook in target functions */
-
-	LIBGGI_GGIMISCEXT(vis)->waitraypos = GGIMISC_Fbdev_WaitRayPos;
-	LIBGGI_GGIMISCEXT(vis)->getraypos = GGIMISC_Fbdev_GetRayPos;
-	LIBGGI_GGIMISCEXT(vis)->setsplitline = GGIMISC_Fbdev_SetSplitline;
+	ctxt->ops = &misc_fbdev_ops;
 
 	/*-* Apply initial values */
 
-	*dlret = GGI_DL_EXTENSION | GGI_DL_OPDISPLAY;
 	return 0;
-}				/* GGIopen */
+}
 
 
-static int GGIclose(ggi_visual * vis, struct ggi_dlhandle *dlh)
+static int
+GGIMISC_svga_exit(struct misc_context *ctxt)
 {
-	printf
-	    ("LibGgiMisc: GGIdlclose(%p, %p) called for FbdevGgiMisc sublib\n",
-	     (void *)vis, (void *)dlh);
+	DPRINT("GGIMISC_svga_exit(%p) called\n", (void *)ctxt);
 
 	/*-* Free target-private structure */
 
@@ -75,32 +78,33 @@ static int GGIclose(ggi_visual * vis, struct ggi_dlhandle *dlh)
 	return 0;
 }				/* GGIclose */
 
+struct misc_module_context GGIMISC_fbdev = {
+	GG_MODULE_INIT("display-fbdev-ggimisc", 0, 1, MISC_MODULE_CONTEXT),
+	GGIMISC_svga_init,
+	GGIMISC_svga_exit
+};
 
-EXPORTFUNC int GGIMISCdl_fbdev_ggimisc(int func, void **funcptr);
+static struct misc_module_context *_MISCdl_fbdev[] = {
+	&GGIMISC_fbdev,
+	NULL
+};
 
-int GGIMISCdl_fbdev_ggimisc(int func, void **funcptr)
+EXPORTFUNC
+int GGIMISCdl_fbdev(int item, void **itemptr);
+
+int GGIMISCdl_fbdev(int item, void **itemptr)
 {
-	ggifunc_open **openptr;
-	ggifunc_close **closeptr;
+	struct misc_module_context ***modulesptr;
 
-	switch (func) {
-	case GGIFUNC_open:
-		openptr = (ggifunc_open **)funcptr;
-		*openptr = GGIopen;
-		return 0;
-
-	case GGIFUNC_exit:
-		*funcptr = NULL;
-		return 0;
-
-	case GGIFUNC_close:
-		closeptr = (ggifunc_close **)funcptr;
-		*closeptr = GGIclose;
-		return 0;
+	switch (item) {
+	case GG_DLENTRY_MODULES:
+		modulesptr = (struct misc_module_context ***)itemptr;
+		*modulesptr = _MISCdl_fbdev;
+		return GGI_OK;
 
 	default:
-		*funcptr = NULL;
+		*itemptr = NULL;
 	}			/* switch */
 
 	return GGI_ENOTFOUND;
-}				/* GGIMISCdl_fbdev_ggimisc */
+}

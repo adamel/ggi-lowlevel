@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.7 2004/09/22 17:28:30 cegger Exp $
+/* $Id: funcs.c,v 1.8 2005/07/30 12:48:49 cegger Exp $
 ******************************************************************************
 
    LibGgiMisc implementation for "fbdev" target -- API functions.
@@ -53,11 +53,12 @@
 /*-* API Implementation */
 
 
-int GGIMISC_Fbdev_GetRayPos(ggi_visual * vis, int32_t * x, int32_t * y)
+int GGIMISC_fbdev_getraypos(struct misc_context *ctxt, int32_t *x, int32_t *y)
 {
 	int res;
 	struct fb_vblank raypos;
 	struct fb_var_screeninfo *s;
+	struct ggi_visual *vis;
 
 	/* This interface is not well defined.  Our best bet
 	   is to take anything that says it is both capable
@@ -107,6 +108,9 @@ int GGIMISC_Fbdev_GetRayPos(ggi_visual * vis, int32_t * x, int32_t * y)
 	   the code would not be reached.
 
 	 */
+
+	vis = ctxt->vis;
+
 	*y = 0;
 	*x = 0;
 	if ((res = ioctl(LIBGGI_FD(vis), FBIOGET_VBLANK, &raypos)))
@@ -145,11 +149,14 @@ int GGIMISC_Fbdev_GetRayPos(ggi_visual * vis, int32_t * x, int32_t * y)
 }
 
 
-int GGIMISC_Fbdev_WaitRayPos(ggi_visual * vis, int32_t * x, int32_t * y)
+int GGIMISC_fbdev_waitraypos(struct misc_context *ctxt, int32_t *x, int32_t *y)
 {
 	struct fb_vblank raypos;
 	uint32_t flags = 0;
 	int res;
+	struct ggi_visual *vis;
+
+	vis = ctxt->vis;
 
 	/* This implementation is just wrong.  Needs a lot of work 
 	   and clearer API definition. */
@@ -210,10 +217,14 @@ int GGIMISC_Fbdev_WaitRayPos(ggi_visual * vis, int32_t * x, int32_t * y)
 
 /* Expecting this to work?  Read the source... the only
    fb driver that seems to really do it now is amifb. */
-int GGIMISC_Fbdev_SetSplitline(ggi_visual * vis, int y)
+int GGIMISC_fbdev_setsplitline(struct misc_context *ctxt, int y)
 {
 	int res;
 	struct fb_var_screeninfo var;
+	struct ggi_visual *vis;
+
+	vis = ctxt->vis;
+
 	if (FBDEV_PRIV(vis)->orig_fix.ypanstep == 0)
 		return (GGI_ENOFUNC);
 #warning threadsafe?
