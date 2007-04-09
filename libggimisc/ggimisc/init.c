@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.21 2007/03/21 15:37:26 cegger Exp $
+/* $Id: init.c,v 1.22 2007/04/03 09:19:51 pekberg Exp $
 ******************************************************************************
 
    LibGGIMisc extension API header file.
@@ -469,10 +469,12 @@ ggimisc_init(struct gg_api *api)
                 CONF_FORMAT, confdir, GGIMISCCONFFILE);
 
         err = ggLoadConfig(conffile, &api->config);
-        if (err != GGI_OK)
+        free(conffile);
+        if (err != GGI_OK) {
                 fprintf(stderr,"LibGGIMISC: couldn't open %s\n",
                         conffile);
-        free(conffile);
+		goto err0;
+	}
 #else /* HAVE_CONFFILE */
         do {
                 char arrayconf[40];
