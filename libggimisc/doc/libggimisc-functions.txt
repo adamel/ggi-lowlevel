@@ -36,7 +36,7 @@ values, the following values can be returned in either dimension:
 Return value
 ------------
 
-`0` for OK, otherwise an :man:`ggi-error(3)` code.
+`0` for OK, otherwise an :man:`gg-error(3)` code.
 
 
 See Also
@@ -81,7 +81,7 @@ Return value
 ------------
 
 
-`0` for OK, otherwise an :man:`ggi-error(3)` code.  In the event that
+`0` for OK, otherwise an :man:`gg-error(3)` code.  In the event that
 there is an error, it is most likely that the implementation on the
 given target is limited.  In this case, the parameters :p:`x`, :p:`y`
 will be assigned values equal to one of the above macros, which should
@@ -128,4 +128,4 @@ screen wraps back.
 Return value
 ------------
 
-`0` for OK, otherwise an :man:`ggi-error(3)` code.
+`0` for OK, otherwise an :man:`gg-error(3)` code.
