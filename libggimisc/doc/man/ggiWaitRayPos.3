@@ -1,4 +1,4 @@
-.TH "ggiWaitRayPos" 3 "2005-07-30" "libggimisc-current" GGI
+.TH "ggiWaitRayPos" 3 "2007-04-27" "libggimisc-current" GGI
 .SH NAME
 \fBggiWaitRayPos\fR : Wait for the raster to reach a point
 .SH SYNOPSIS
@@ -20,7 +20,7 @@ the raster is past the border and is turned off; \fBGGI_RP_SYNC\fR means
 the raster is retracing to the top of the screen; \fBGGI_RP_DONTCARE\fR
 means you don't care where the raster is in this direction.
 .SH RETURN VALUE
-\fB0\fR for OK, otherwise an \f(CWggi-error(3)\fR code.  In the event that
+\fB0\fR for OK, otherwise an \f(CWgg-error(3)\fR code.  In the event that
 there is an error, it is most likely that the implementation on the
 given target is limited.  In this case, the parameters \fIx\fR, \fIy\fR
 will be assigned values equal to one of the above macros, which should
