@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.22 2007/04/03 09:19:51 pekberg Exp $
+/* $Id: init.c,v 1.23 2007/04/09 13:50:35 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc extension API header file.
@@ -363,7 +363,7 @@ ggimisc_unplug(struct gg_api *api, struct gg_plugin *plugin)
 
         DPRINT_CORE("ggimisc_unplug(%p)\n", plugin);
 
-        LIB_ASSERT(plugin->module->class == MISC_MODULE_CONTEXT, "bad module!");
+        LIB_ASSERT(plugin->module->klass == MISC_MODULE_CONTEXT, "bad module!");
         module = (struct misc_module_context *)plugin->module;
 
         ctxt = (struct misc_context *)plugin;
@@ -396,7 +396,7 @@ ggimisc_plug(struct gg_api *api, struct gg_module *_module,
         struct misc_context *ctxt;
         int err;
 
-        LIB_ASSERT(_module->class == MISC_MODULE_CONTEXT, "already plugged!");
+        LIB_ASSERT(_module->klass == MISC_MODULE_CONTEXT, "already plugged!");
         module = (struct misc_module_context *)_module;
 
         ctxt = MISC_CONTEXT(stem);
