@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.14 2006/02/04 22:21:07 soyt Exp $
+/* $Id: init.c,v 1.15 2007/04/07 23:51:37 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "fbdev" target -- Initialization.
@@ -50,10 +50,10 @@ static struct misc_context_ops misc_fbdev_ops = {
 
 
 static int
-GGIMISC_svga_init(struct misc_context *ctxt,
+MISC_fbdev_init(struct misc_context *ctxt,
 		const char *target, const char *args, void *argptr)
 {
-	DPRINT("GGIMISC_svga_init(%p, %s %s, %p) called\n",
+	DPRINT("MISC_fbdev_init(%p, %s %s, %p) called\n",
 		ctxt, target, args ? args : "(NULL)", argptr);
 
 	/*-* Initialize target-private data structure */
@@ -68,31 +68,31 @@ GGIMISC_svga_init(struct misc_context *ctxt,
 
 
 static int
-GGIMISC_svga_exit(struct misc_context *ctxt)
+MISC_fbdev_exit(struct misc_context *ctxt)
 {
-	DPRINT("GGIMISC_svga_exit(%p) called\n", (void *)ctxt);
+	DPRINT("MISC_fbdev_exit(%p) called\n", (void *)ctxt);
 
 	/*-* Free target-private structure */
 
 
 	return 0;
-}				/* GGIclose */
+}	/* GGIclose */
 
-struct misc_module_context GGIMISC_fbdev = {
+struct misc_module_context MISC_fbdev = {
 	GG_MODULE_INIT("display-fbdev-ggimisc", 0, 1, MISC_MODULE_CONTEXT),
-	GGIMISC_svga_init,
-	GGIMISC_svga_exit
+	MISC_fbdev_init,
+	MISC_fbdev_exit
 };
 
 static struct misc_module_context *_MISCdl_fbdev[] = {
-	&GGIMISC_fbdev,
+	&MISC_fbdev,
 	NULL
 };
 
 EXPORTFUNC
-int GGIMISCdl_fbdev(int item, void **itemptr);
+int MISCdl_fbdev(int item, void **itemptr);
 
-int GGIMISCdl_fbdev(int item, void **itemptr)
+int MISCdl_fbdev(int item, void **itemptr)
 {
 	struct misc_module_context ***modulesptr;
 

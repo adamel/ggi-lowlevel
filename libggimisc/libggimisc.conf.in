@@ -6,7 +6,7 @@
 # Displays
 
 #-# target strings
-display-fbdev-ggimisc		display/fbdev_ggimisc.@DLLEXT@:GGIMISCdl_fbdev
+display-fbdev-ggimisc		display/fbdev_ggimisc.@DLLEXT@:MISCdl_fbdev
 display-svga-ggimisc		display/svgalib_ggimisc.@DLLEXT@:MISCdl_svga
 alias display-svgalib-ggimisc	display-svga-ggimisc
 display-x-ggimisc		display/x_ggimisc.@DLLEXT@:MISCdl_x

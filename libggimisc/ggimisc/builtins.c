@@ -1,4 +1,4 @@
-/* $Id: builtins.c,v 1.6 2007/04/03 09:23:09 pekberg Exp $
+/* $Id: builtins.c,v 1.7 2007/04/07 23:51:37 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc builtin target bindings
@@ -62,7 +62,7 @@ static struct gg_module *modules[] = {
 	&MISCdl_pseudo_stubs,
 #endif
 #ifdef BUILTIN_DISPLAY_FBDEV
-	&GGIMISCdl_fbdev,
+	&MISCdl_fbdev,
 #endif
 #ifdef BUILTIN_DISPLAY_SVGALIB
 	&MISCdl_svga,
