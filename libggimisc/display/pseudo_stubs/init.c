@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.11 2007/03/21 15:37:25 cegger Exp $
+/* $Id: init.c,v 1.12 2007/04/03 09:21:24 pekberg Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "pseudo_stubs" target -- Initialization.
@@ -34,6 +34,7 @@
 
 #include "config.h"
 #include "pseudostubsggimisc.h"
+#include <ggi/internal/misc_debug.h>
 
 static struct misc_context_ops misc_pseudo_ops = {
 	MISC_pseudo_stubs_waitraypos,
@@ -45,20 +46,28 @@ static int
 MISC_pseudo_stubs_init(struct misc_context *ctxt,
 		const char *target, const char *args, void *argptr)
 {
-	struct pseudo_priv *priv = MISC_PSEUDO_PRIV(ctxt);
+	struct pseudo_priv *priv;
 
+	priv = calloc(1, sizeof(*priv));
+	if (!priv)
+		return GGI_ENOMEM;
+
+	priv->parent = NULL;
 	sscanf(args, "%p", (void **)&priv->parent_stem);
 	if (priv->parent_stem == NULL)
 		return GGI_EARGREQ;
 
 	ggiMiscAttach(priv->parent_stem);
+	priv->parent = MISC_CONTEXT(priv->parent_stem);
+	LIB_ASSERT(priv->parent, "priv->parent == NULL\n");
 
 	ctxt->ops = &misc_pseudo_ops;
 
 #if 0
-	ctxt->flags = ggiMiscGetFlags(priv->parent_stem);
+	ctxt->flags = _ggiMiscGetFlags(priv->parent);
 #endif
 
+	ctxt->priv = priv;
 	return 0;
 }
 
@@ -67,16 +76,22 @@ static int MISC_pseudo_stubs_exit(struct misc_context *ctxt)
 {
 	struct pseudo_priv *priv = MISC_PSEUDO_PRIV(ctxt);
 
-	if (priv != NULL) {
-		ggClosePlugin(priv->parent);
-		priv->parent = NULL;
+	if (!priv)
+		return 0;
+
+	if (priv->parent_stem) {
+		ggiMiscDetach(priv->parent_stem);
+		priv->parent_stem = NULL;
 	}
+
+	free(ctxt->priv);
+	ctxt->priv = NULL;
 
 	return 0;
 }
 
 struct misc_module_context MISC_pseudo_stubs = {
-	GG_MODULE_INIT("display-pseudo-stubs-ggimisc", 0, 1, MISC_MODULE_CONTEXT),
+	GG_MODULE_INIT("generic-pseudo-stubs-ggimisc", 0, 1, MISC_MODULE_CONTEXT),
 	MISC_pseudo_stubs_init,
 	MISC_pseudo_stubs_exit
 };
