@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.4 2005/07/30 12:48:49 cegger Exp $
+/* $Id: funcs.c,v 1.5 2007/03/21 15:37:25 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "pseudo_stubs" target -- API functions.
@@ -45,19 +45,19 @@ int MISC_pseudo_stubs_waitraypos(struct misc_context *ctxt, int32_t *x, int32_t 
 {
 	struct pseudo_priv *priv = MISC_PSEUDO_PRIV(ctxt);
 
-	return ggiMiscWaitRayPos(priv->parent_stem, x, y);
+	return _ggiMiscWaitRayPos(priv->parent, x, y);
 }
 
 int MISC_pseudo_stubs_getraypos(struct misc_context *ctxt, int32_t *x, int32_t *y)
 {
 	struct pseudo_priv *priv = MISC_PSEUDO_PRIV(ctxt);
 
-	return ggiMiscGetRayPos(priv->parent_stem, x, y);
+	return _ggiMiscGetRayPos(priv->parent, x, y);
 }
 
 int MISC_pseudo_stubs_setsplitline(struct misc_context *ctxt, int y)
 {
 	struct pseudo_priv *priv = MISC_PSEUDO_PRIV(ctxt);
 
-	return ggiMiscSetSplitline(priv->parent_stem, y);
+	return _ggiMiscSetSplitline(priv->parent, y);
 }
