@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.11 2006/02/04 22:21:07 soyt Exp $
+/* $Id: init.c,v 1.12 2007/03/30 19:40:16 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "svgalib" target -- Initialization.
@@ -93,10 +93,11 @@ MISC_svga_exit(struct misc_context *ctxt)
 {
 	struct misc_svga_priv *priv = MISC_SVGA_PRIV(ctxt);
 
-	if (priv != NULL) {
-		free(priv);
-		ctxt->priv = NULL;
-	}
+	if (!priv)
+		return 0;
+
+	free(priv);
+	ctxt->priv = NULL;
 
 	return 0;
 }	/* MISC_svga_exit */
