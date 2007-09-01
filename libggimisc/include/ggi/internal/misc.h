@@ -1,4 +1,4 @@
-/* $Id: misc.h,v 1.5 2005/07/30 12:48:49 cegger Exp $
+/* $Id: misc.h,v 1.6 2007/03/21 15:37:26 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc extension internals.
@@ -106,5 +106,16 @@ struct misc_module_context {
 
 #define MISC_PRIV(stem) STEM_API_PRIV(stem, libggimisc)
 #define MISC_CONTEXT(stem) STEM_API_DATA(stem, libggimisc, struct misc_context *)
+
+/*
+******************************************************************************
+ Mirror API as macros for use within targets
+ The difference is, they expect a misc_context instead a stem as argument
+******************************************************************************
+*/
+
+#define _ggiMiscWaitRayPos(ctxt, x, y)	(ctxt)->ops->waitraypos(ctxt, x, y)
+#define _ggiMiscGetRayPos(ctxt, x, y)	(ctxt)->ops->getraypos(ctxt, x, y)
+#define _ggiMiscSetSplitline(ctxt, y)	(ctxt)->ops->setsplitline(ctxt, y)
 
 #endif /* _GGI_INTERNAL_MISC_H */
