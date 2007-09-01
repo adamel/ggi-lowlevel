@@ -1,4 +1,4 @@
-/* $Id: stubs.c,v 1.7 2005/07/30 12:48:49 cegger Exp $
+/* $Id: stubs.c,v 1.8 2007/03/21 15:37:26 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc extension stubs.
@@ -41,17 +41,17 @@
 int ggiMiscWaitRayPos(ggi_visual_t vis, int32_t *x, int32_t *y)
 {
 	struct misc_context *ctxt = MISC_CONTEXT(vis);
-	return ctxt->ops->waitraypos(ctxt, x, y);
+	return _ggiMiscWaitRayPos(ctxt, x, y);
 }
 
 int ggiMiscGetRayPos(ggi_visual_t vis, int32_t *x, int32_t *y)
 {
 	struct misc_context *ctxt = MISC_CONTEXT(vis);
-	return ctxt->ops->getraypos(ctxt, x, y);
+	return _ggiMiscGetRayPos(ctxt, x, y);
 }
 
 int ggiMiscSetSplitline(ggi_visual_t vis, int y)
 {
 	struct misc_context *ctxt = MISC_CONTEXT(vis);
-	return ctxt->ops->setsplitline(ctxt, y);
+	return _ggiMiscSetSplitline(ctxt, y);
 }
