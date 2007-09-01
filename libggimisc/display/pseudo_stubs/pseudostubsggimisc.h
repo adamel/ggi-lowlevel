@@ -1,4 +1,4 @@
-/* $Id: pseudostubsggimisc.h,v 1.3 2004/11/03 19:19:04 cegger Exp $
+/* $Id: pseudostubsggimisc.h,v 1.4 2007/03/21 15:37:25 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "pseudo_stubs" target -- header.
@@ -45,7 +45,7 @@ miscfunc_getraypos    MISC_pseudo_stubs_getraypos;
 miscfunc_setsplitline MISC_pseudo_stubs_setsplitline;
 
 struct pseudo_priv {
-	struct gg_plugin *parent;
+	struct misc_context *parent;
 	struct gg_stem *parent_stem;
 };
 
