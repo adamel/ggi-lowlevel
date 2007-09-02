@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.24 2007/06/03 10:55:47 neiljp Exp $
+/* $Id: init.c,v 1.25 2007/09/01 18:44:46 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc extension API header file.
@@ -247,7 +247,7 @@ ggimisc_detach(struct gg_api *api, struct gg_stem *stem)
 {
 	struct misc_context *ctxt;
 
-	DPRINT_CORE("ggimisc_detach(%p, %p)\nA", api, stem);
+	DPRINT_CORE("ggimisc_detach(%p, %p)\n", api, stem);
 
 	ctxt = MISC_CONTEXT(stem);
 	if (ctxt->vis)
