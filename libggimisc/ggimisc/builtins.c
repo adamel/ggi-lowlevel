@@ -1,4 +1,4 @@
-/* $Id: builtins.c,v 1.8 2007/09/01 12:51:57 cegger Exp $
+/* $Id: builtins.c,v 1.9 2007/09/01 17:48:56 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc builtin target bindings
@@ -40,38 +40,38 @@
 
 
 #ifdef BUILTIN_DISPLAY
-extern struct gg_module MISCdl_pseudo_stubs;
+extern struct gg_module MISC_pseudo_stubs;
 #endif
 #ifdef BUILTIN_DISPLAY_FBDEV
-extern struct gg_module MISCdl_fbdev;
+extern struct gg_module MISC_fbdev;
 #endif
 #ifdef BUILTIN_DISPLAY_SVGALIB
-extern struct gg_module MISCdl_svga;
+extern struct gg_module MISC_svga;
 #endif
 #ifdef BUILTIN_DISPLAY_X
-extern struct gg_module MISCdl_x;
+extern struct gg_module MISC_x;
 #endif
 #ifdef BUILTIN_DISPLAY_DIRECTX
-extern struct gg_module MISCdl_directx;
+extern struct gg_module MISC_directx;
 #endif
 
 
 static struct gg_module *modules[] = {
 
 #ifdef BUILTIN_DISPLAY
-	&MISCdl_pseudo_stubs,
+	&MISC_pseudo_stubs,
 #endif
 #ifdef BUILTIN_DISPLAY_FBDEV
-	&MISCdl_fbdev,
+	&MISC_fbdev,
 #endif
 #ifdef BUILTIN_DISPLAY_SVGALIB
-	&MISCdl_svga,
+	&MISC_svga,
 #endif
 #ifdef BUILTIN_DISPLAY_X
-	&MISCdl_x,
+	&MISC_x,
 #endif
 #ifdef BUILTIN_DISPLAY_DIRECTX
-	&MISCdl_directx,
+	&MISC_directx,
 #endif
 	NULL
 };
