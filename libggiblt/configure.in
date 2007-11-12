@@ -1,4 +1,4 @@
-dnl $Id: configure.in,v 1.40 2007/02/02 21:16:44 cegger Exp $
+dnl $Id: configure.in,v 1.41 2007/02/22 20:52:37 cegger Exp $
 dnl Process this file with autoconf to produce a configure script.
 
 AC_PREREQ(2.59)
@@ -21,7 +21,7 @@ dnl Set some defaults
 PATHTAG="pAtHTAg"
 TAGLEN="7"
 blt_conffile="libggiblt.conf"
-ggi_subdir="ggi"
+ggi_subdir="ggi3"
 
 use_debug="yes"
 
