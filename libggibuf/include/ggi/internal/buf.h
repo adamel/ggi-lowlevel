@@ -1,4 +1,4 @@
-/* $Id: buf.h,v 1.29 2005/09/19 09:27:31 cegger Exp $
+/* $Id: buf.h,v 1.30 2005/09/29 17:19:48 cegger Exp $
 ******************************************************************************
 
    LibGGIBUF: internals
@@ -30,7 +30,7 @@
 #ifndef _GGI_INTERNAL_BUF_H
 #define _GGI_INTERNAL_BUF_H
 
-#include <ggi/internal/internal.h>
+#include <ggi/internal/ggi.h>
 
 #define HAVE_STRUCT_BUF
 #include <ggi/buf.h>
