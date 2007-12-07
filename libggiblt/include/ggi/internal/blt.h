@@ -1,4 +1,4 @@
-/* $Id: blt.h,v 1.10 2004/09/18 12:18:39 cegger Exp $
+/* $Id: blt.h,v 1.11 2004/11/27 23:21:09 soyt Exp $
 ******************************************************************************
 
    LibBLT: extension internals
@@ -28,7 +28,7 @@
 #ifndef _GGI_INTERNAL_BLT_H
 #define _GGI_INTERNAL_BLT_H
 
-#include <ggi/internal/internal.h>
+#include <ggi/internal/ggi.h>
 #include <ggi/galloc.h>
 #include <ggi/internal/galloc_ops.h>
 #include <ggi/mmutil.h>
