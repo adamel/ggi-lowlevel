@@ -1,4 +1,4 @@
-/* $Id: ovl.h,v 1.15 2004/12/14 15:48:41 pekberg Exp $
+/* $Id: ovl.h,v 1.16 2005/07/30 13:08:47 cegger Exp $
 ******************************************************************************
 
    LibOVL: extension internals
@@ -29,7 +29,7 @@
 #ifndef _GGI_INTERNAL_OVL_H
 #define _GGI_INTERNAL_OVL_H
 
-#include <ggi/internal/internal.h>
+#include <ggi/internal/ggi.h>
 #include <ggi/galloc.h>
 
 #define HAVE_STRUCT_OVL
