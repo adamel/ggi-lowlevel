@@ -1,4 +1,4 @@
-/* $Id: buf_debug.h,v 1.8 2005/01/05 13:44:16 soyt Exp $
+/* $Id: buf_debug.h,v 1.9 2005/07/30 12:49:15 cegger Exp $
 ******************************************************************************
 
    BUF debugging macros
@@ -32,6 +32,8 @@
 #include <ggi/buf-defs.h>
 #include <ggi/internal/debug_macros.h>
 
+#define _bufDebug      (libggibuf->debug)
+
 #define DEBUG_ISSYNC   (_bufDebug&DEBUG_SYNC)
 
 #define DEBUG_CORE     (1<<1)	/*   2 */
@@ -43,8 +45,6 @@
 #define DEBUG_EVENTS   (1<<7)	/* 128 */
 
 __BEGIN_DECLS
-
-GGIBUFAPIVAR uint32_t   _bufDebug;
 
 static inline void DPRINT(const char *form,...)        { DPRINTIF(_bufDebug,DEBUG_ALL);    }
 static inline void DPRINT_CORE(const char *form,...)   { DPRINTIF(_bufDebug,DEBUG_CORE);   }

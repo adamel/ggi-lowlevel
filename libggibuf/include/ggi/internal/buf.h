@@ -1,4 +1,4 @@
-/* $Id: buf.h,v 1.30 2005/09/29 17:19:48 cegger Exp $
+/* $Id: buf.h,v 1.31 2007/12/07 12:37:57 cegger Exp $
 ******************************************************************************
 
    LibGGIBUF: internals
@@ -31,21 +31,10 @@
 #define _GGI_INTERNAL_BUF_H
 
 #include <ggi/internal/ggi.h>
+#include <ggi/galloc.h>
 
 #define HAVE_STRUCT_BUF
 #include <ggi/buf.h>
-
-#ifdef HAVE_STDINT_H
-#include <stdint.h>
-#endif
-
-
-__BEGIN_DECLS
-
-/* Exported variables */
-GGIBUFAPIVAR ggi_extid    _BufID;
-
-__END_DECLS
 
 struct _buf_def_llobj {
 GGI_LL_OBJ(6)
@@ -73,8 +62,8 @@ struct ggiBuf {
 };
 
 /* These are per-visual overloads but not visible in public API */
-int ggiBuf_untie(ggi_visual *vis, ggiBuf_t *buf);
-int ggiBuf_clad(ggi_visual *vis, int flags, int numbufs,
+int ggiBuf_untie(struct ggi_visual *vis, ggiBuf_t *buf);
+int ggiBuf_clad(struct ggi_visual *vis, int flags, int numbufs,
 		ggiBuf_t *bufs, ggiBuf_t *res);
 
 /* Values for ggiBuf_clad's flags parameter */
@@ -83,29 +72,45 @@ int ggiBuf_clad(ggi_visual *vis, int flags, int numbufs,
 
 __END_DECLS
 
+#define BUF_CONTEXTFLAG_PUBLIC  0x0000ffff
+#define BUF_CONTEXTFLAG_PRIVATE 0xffff0000
+
+#define BUF_CONTEXTFLAG_OPENING 0x00010000
+#define BUF_CONTEXTFLAG_CLOSING 0x00020000
+
 /*-* Data types for the API functions */
-typedef int (Buffunc_ggiBufStrip)(ggi_visual *vis);
-typedef int (Buffunc_ggiBuf_untie)(ggi_visual *vis,
+typedef int (buffunc_strip)(struct ggi_visual *vis);
+typedef int (buffunc_untie)(struct ggi_visual *vis,
 				   ggiBuf_t *buf,
 				   ggiGA_resource_handle carb_h,
 				   ggiGA_resource_handle tank_h
 				   );
-typedef int (Buffunc_ggiBuf_clad)(ggi_visual *vis,
+typedef int (buffunc_clad)(struct ggi_visual *vis,
 				  int flags, int numbufs,
 				  ggiBuf_t *bufs, ggiBuf_t *res);
-typedef ggiBuf_t (Buffunc_ggiBuf_tie)(ggi_visual_t vis, 
+typedef ggiBuf_t (buffunc_tie)(ggi_visual_t vis, 
 				      ggiGA_resource_handle motor_h,
 				      ggiGA_resource_handle carb_h,
 				      ggiGA_resource_handle tank_h,
 				      int narg, void *args);
 
-typedef struct bufpriv {
-	/*-* API function pointers */
-	Buffunc_ggiBufStrip	*strip;
-	Buffunc_ggiBuf_untie	*_untie;
-	Buffunc_ggiBuf_clad	*_clad;
-	Buffunc_ggiBuf_tie	*_tie;
+struct buf_ops {
+	buffunc_strip	*strip;
+	buffunc_untie	*untie;
+	buffunc_clad	*clad;
+	buffunc_tie	*tie;
+};
 
+struct buf_context {
+        struct gg_plugin plugin;
+
+        uint32_t flags;
+
+        /* The visual that we manage */
+        struct ggi_visual *vis;
+
+        /* */
+        struct buf_ops *ops;
 
 	/* pointer is needed to override libggi's getapi function */
 	ggifunc_getapi		*getapi;
@@ -134,15 +139,30 @@ typedef struct bufpriv {
 					* "global" request list for lazy API
 					*/
 
-	void *priv;	/* Here sublibs can store visual specific private data.
-			 * If you have more than one sublib (for each visual)
-			 * that needs private data, just add more pointers or
-			 * add the data fields directly in this structure.
-			 */
-} bufpriv;
+	void *priv;
+};
 
+/*
+ *  MODULE
+ *
+ * A buf_module_context is a module that defines an initializer for a
+ * buf_context.
+ */
+typedef int (buffunc_context_init)(struct buf_context *,
+                                        const char *,
+                                        const char *,
+                                        void *);
+typedef int (buffunc_context_exit)(struct buf_context *);
 
-/* Used to access the bufpriv structure for a particular visual. */
-#define LIBGGI_BUFEXT(vis) ((bufpriv *)LIBGGI_EXT((vis),_BufID))
+#define BUF_MODULE_CONTEXT      0
+struct buf_module_context {
+
+        struct gg_module module;
+        buffunc_context_init *init; /* alloc priv and set up resource->ops */
+        buffunc_context_exit *exit; /* free priv */
+};
+
+#define BUF_PRIV(stem) STEM_API_PRIV(stem, libggibuf)
+#define BUF_CONTEXT(stem) STEM_API_DATA(stem, libggibuf, struct buf_context *)
 
 #endif /* _GGI_INTERNAL_BUF_H */

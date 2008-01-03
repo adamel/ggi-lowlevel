@@ -1,5 +1,3 @@
-_BufID
-_bufDebug
 _buf_alloc_def_llobj
 _buf_free_def_llobj
 _ggiBufGetConfigHandle
@@ -24,3 +22,4 @@ ggiBufSetGCForeground
 ggiBufStrip
 ggiBufTie
 ggiBufUntie
+libggibuf

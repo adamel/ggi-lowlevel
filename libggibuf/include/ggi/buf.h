@@ -1,5 +1,5 @@
 
-/* $Id: buf.h,v 1.22 2005/09/07 20:12:39 cegger Exp $
+/* $Id: buf.h,v 1.23 2005/10/12 10:38:05 cegger Exp $
 ******************************************************************************
 
    LibGGIBUF: extension API header file.
@@ -40,6 +40,8 @@
 
 __BEGIN_DECLS
 
+GGIBUFAPIVAR struct gg_api *libggibuf;
+
 /* Get the master config dir
  */
 GGIBUFAPIFUNC const char *ggiBufGetConfDir(void);
@@ -49,8 +51,9 @@ GGIBUFAPIFUNC const char *ggiBufGetConfDir(void);
 GGIBUFAPIFUNC int ggiBufInit(void);
 GGIBUFAPIFUNC int ggiBufExit(void);
 
-GGIBUFAPIFUNC int ggiBufAttach(ggi_visual_t vis, ggiGA_resource_list *reqlist);
-GGIBUFAPIFUNC int ggiBufDetach(ggi_visual_t vis);
+GGIBUFAPIFUNC int ggiBufAttach(struct gg_stem *stem,
+			ggiGA_resource_list *reqlist);
+GGIBUFAPIFUNC int ggiBufDetach(struct gg_stem *stem);
 
 /* Structure
  */

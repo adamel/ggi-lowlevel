@@ -1,4 +1,4 @@
-/* $Id$
+/* $Id: init.c,v 1.37 2006/02/04 22:21:06 soyt Exp $
 ******************************************************************************
 
    LibGGIBUF: plain functions
@@ -29,38 +29,62 @@
 #include <string.h>
 
 #include "config.h"
+#include <ggi/errors.h>
 #include <ggi/internal/buf.h>
 #include <ggi/internal/buf_debug.h>
 
-#include <ggi/gg.h> /* We use LibGG to manage config files */
+#include <ggi/internal/gg_replace.h>	/* for snprintf() */
 
 
-/* Static variables 
- */
-static int 	 _BufLibIsUp       = 0;
-static void	*_BufConfigHandle  = NULL;
-static char      _Bufconfstub[512] = BUFCONFDIR;
-static char     *_Bufconfdir       = _Bufconfstub+BUFTAGLEN;
+/* The libggibuf API */
 
+static ggfunc_api_op_init ggibuf_init;
+static ggfunc_api_op_exit ggibuf_exit;
+static ggfunc_api_op_attach ggibuf_attach;
+static ggfunc_api_op_detach ggibuf_detach;
+/* static ggfunc_api_getenv ggibuf_getenv; */
+static ggfunc_api_op_plug ggibuf_plug;
+static ggfunc_api_op_unplug ggibuf_unplug;
+
+static struct gg_api_ops ggibuf_ops = {
+	ggibuf_init,
+	ggibuf_exit,
+	ggibuf_attach,
+	ggibuf_detach,
+	NULL, /* ggibuf_getenv, */
+	ggibuf_plug,
+	ggibuf_unplug
+};
+
+static struct gg_api ggibuf = GG_API_INIT("ggibuf", 1, 0, &ggibuf_ops);
+
+struct gg_api *libggibuf = &ggibuf;
+
+/* Static variables */
+
+#ifdef HAVE_CONFFILE
+static char      _bufconfstub[512] = BUFCONFDIR;
+static char     *_bufconfdir       = _bufconfstub+BUFTAGLEN;
+#else
+extern const char const *_ggibufbuiltinconf[];
+#endif
+
+static struct gg_observer *observer;
 static ggiGA_resource_list reqdummy = NULL;
 
-uint32_t _bufDebug = 0;
-
-
-
-/* Extension ID. Defaulting to -1 should make segfault on abuse more likely...
-   This is exported so that sublibs can use it.
- */
-ggi_extid _BufID = -1;
-
-
-#define SUBLIB_PREFIX   "BUFdl_"
-
-
-const void *_ggiBufGetConfigHandle(void)
-{
-	return _BufConfigHandle;
-}
+#ifdef PIC
+/* Dynamic version */
+#define CONF_OFFSET (0)
+#define CONF_SIZE (strlen(confdir) + 1 + strlen(BUFCONFFILE) + 1)
+#define CONF_FORMAT "%s/%s"
+#else /* PIC */
+/* Static version, with a config stub to disable dynamic modules */
+#define CONF_STUB ".set ignore-dynamic-modules\n.require "
+#define CONF_OFFSAET (40)
+#define CONF_SIZE (CONF_OFFSET + strlen(CONF_STUB) + \
+                   strlen(confdir) + 1 + strlen(BUFCONFFILE) + 2)
+#define CONF_FORMAT CONF_STUB "%s/%s\n"
+#endif /* PIC */
 
 
 /* 
@@ -69,66 +93,325 @@ const void *_ggiBufGetConfigHandle(void)
 
 const char *ggiBufGetConfDir(void)
 {
+#ifdef HAVE_CONFFILE
 #if defined(__WIN32__) && !defined(__CYGWIN__)
-	/* On Win32 we allow overriding of the compiled in path. */
-	const char *envdir = getenv("GGI_CONFDIR");
-	if (envdir) return envdir;
+        /* On Win32 we allow overriding of the compiled in path. */
+        const char *envdir = getenv("GGI_CONFDIR");
+        if (envdir) return envdir;
 #endif
-	return _Bufconfdir;
+        return _bufconfdir;
+#else /* HAVE_CONFFILE */
+        return NULL;
+#endif /* HAVE_CONFFILE */
 }
 
 
-/* Dummy function which returns -1
+/* Dummy function which returns GGI_ENOFUNC 
    We use this to reset the function pointers */
 static int dummyfunc(void)
 {
-	DPRINT_CORE("dummyfunc() of LibBUF called\n");
-	return -1;
+	return GGI_ENOFUNC;
 }	/* dummyfunc */
 
 
-/*-* Reset all function pointers to dummyfunc */
-static void clearfuncs(bufpriv *priv)
+static struct buf_ops buf_noop = {
+	(buffunc_strip *)dummyfunc,
+	(buffunc_untie *)dummyfunc,
+	(buffunc_clad *)dummyfunc,
+	(buffunc_tie *)dummyfunc,
+};
+
+
+static int
+_buf_reconfigure(struct buf_context *ctxt)
 {
-	priv->strip	= (void *) dummyfunc;
-	priv->_untie	= (void *) dummyfunc;
-	priv->_clad	= (void *) dummyfunc;
-	priv->_tie	= (void *) dummyfunc;
-}	/* clearfuncs */
+        int i;
+        char api[GGI_MAX_APILEN], args[GGI_MAX_APILEN];
+        struct gg_stem *stem;
+        struct gg_plugin *self;
 
+        DPRINT_CORE("_buf_reconfigure ctxt=%p\n", ctxt);
 
-/* This function is called by LibGGI when the API-list changes */
-static int changed(ggi_visual_t vis, int whatchanged)
+        stem = ctxt->plugin.stem;
+
+        if (ctxt->plugin.module) {
+                /* we already have an implementation */
+                DPRINT("Closing current implementation: %s\n",
+                        ctxt->plugin.module->name);
+                ggClosePlugin(&ctxt->plugin);
+        }
+
+        for (i = 0; ggiGetAPI(stem, i, api, args) == 0; i++) {
+                ggstrlcat(api, "-buf", sizeof(api));
+                DPRINT_LIBS("Trying #%d: %s(%s)\n", i, api, args);
+
+                self = ggPlugModule(libggibuf, stem, api, args, NULL);
+                if (self) {
+                        LIB_ASSERT(self == &ctxt->plugin, "plugin mismatch");
+                        return GGI_OK;
+                }
+        }
+
+        DPRINT_CORE("! _buf_reconfigure ctxt=%p FAILED!\n", ctxt);
+        return GGI_ENOFUNC;
+}
+
+static int
+_buf_setup_for_ggi_visual(struct buf_context *ctxt, struct ggi_visual *vis)
 {
-	DPRINT_LIBS("changed(%p, 0x%x) of LibBUF called\n",
-		       vis, whatchanged);
+        DPRINT_CORE("_buf_setup_for_ggi_visual ctxt=%p vis=%p\n", ctxt, vis);
+        LIB_ASSERT(ctxt != NULL, "NULL context\n");
+        LIB_ASSERT(vis != NULL, "NULL visual\n");
+        LIB_ASSERT(ctxt->vis == NULL, "buf context already bound to a visual\n")
+;
+        ctxt->vis = vis;
+        return GGI_OK;
+}
 
-	switch (whatchanged) {
-	case GGI_CHG_APILIST: {
-		int i;
-		ggi_dlhandle *lib;
-		char api[GGI_MAX_APILEN], args[GGI_MAX_APILEN];
-		bufpriv *priv;
 
-		priv = LIBGGI_BUFEXT(vis);
-		clearfuncs(priv);
+/* */
+static int
+ggibuf_attach(struct gg_api *api, struct gg_stem *stem)
+{
+        struct gg_api *_api;
+        struct buf_context *ctxt;
 
-		/* We use the old getapi hook, avoiding recursion. */
-		for (i=0; priv->getapi(vis, i, api, args) == 0; i++) {
-			ggstrlcat(api,"-buf", sizeof(api));
-			DPRINT_LIBS("Trying #%d: %s(%s)\n", i, api, args);
+        BUF_PRIV(stem) = ctxt = calloc(1, sizeof(*ctxt));
+        if (!ctxt)
+                return GGI_ENOMEM;
 
-			lib = ggiExtensionLoadDL(vis, _BufConfigHandle,
-					api, args, NULL, SUBLIB_PREFIX);
-			if (lib != NULL) break;
-		}
-	}
-	break;
-	}	/* switch */
-                                
-	return 0;
-}	/* changed */
+        /*
+         * We are not really a plugin yet, until we are plugged to an
+         * implementation.
+         */
 
+        ctxt->plugin.channel = ggNewChannel(ctxt, NULL);
+        ctxt->plugin.stem = stem;
+        ctxt->ops = &buf_noop;
+
+        /*
+         * XXX Should libgalloc not attaich ggi itself, but it
+         * should just react on ggi attachment and mode changes.
+         */
+#if 0
+        rc = ggiAttach(stem);
+        if (rc < 0) {
+                ggDelChannel(ctxt->plugin.channel);
+                BUF_PRIV(stem) = NULL;
+                free(ctxt);
+                return rc;
+        }
+#endif
+
+        _api = ggGetAPIByName("ggi");
+        if (_api != NULL && STEM_HAS_API(stem, _api) &&
+           GGI_VISUAL(stem) != NULL)
+        {
+                /*
+                 * Libggi is already attached when libggibuf was attached.
+                 * If the visual is already opened, we must (re)open the
+                 * galloc implementation.
+                 */
+                DPRINT("GGI already attached and opened\n");
+                /* XXX what if that fails? do we report it? */
+                _buf_setup_for_ggi_visual(ctxt, GGI_VISUAL(stem));
+                _buf_reconfigure(ctxt);
+        }
+
+        return GGI_OK;
+}
+
+
+static void
+_buf_tear_down_ggi_visual(struct buf_context *ctxt, struct ggi_visual *vis)
+{
+        DPRINT_CORE("_buf_tear_down_ggi_visual ctxt=%p vis=%p\n", ctxt, vis);
+
+        LIB_ASSERT(ctxt != NULL, "NULL context\n");
+        LIB_ASSERT(ctxt->vis == vis, "wrong visual\n");
+
+        if (vis == NULL)
+                return;
+
+        if (ctxt->plugin.module)
+                ggClosePlugin(&ctxt->plugin);
+
+        ctxt->vis = NULL;
+}
+
+
+/* */
+static void
+ggibuf_detach(struct gg_api *api, struct gg_stem *stem)
+{
+        struct buf_context *ctxt;
+
+        DPRINT_CORE("ggibuf_detach(%p, %p)\n", api, stem);
+
+        ctxt = BUF_CONTEXT(stem);
+
+        if (ctxt->vis)
+                _buf_tear_down_ggi_visual(ctxt, ctxt->vis);
+
+        free(ctxt);
+
+        BUF_PRIV(stem) = NULL;
+}
+
+
+static int
+_buf_observe_visual(void *arg, uint32_t msg, void *data)
+{
+        struct buf_context *ctxt;
+        struct ggi_visual *vis;
+
+        ctxt = arg;
+
+        switch (msg) {
+        case GGI_OBSERVE_VISUAL_OPENED:
+                DPRINT("_buf_observe_visual: visual opened\n");
+                vis = data;
+                _buf_setup_for_ggi_visual(ctxt, vis);
+                _buf_reconfigure(ctxt);
+                break;
+
+        case GGI_OBSERVE_VISUAL_CLOSED:
+                DPRINT("_buf_observe_visual: visual closed %p\n", data);
+                vis = data;
+                _buf_tear_down_ggi_visual(ctxt, vis);
+                break;
+
+        case GGI_OBSERVE_VISUAL_APILIST:
+                DPRINT("_buf_observe_visual: visual apilist change\n");
+                _buf_reconfigure(ctxt);
+                break;
+        }
+        return 0;
+}
+
+
+static int
+_buf_observe_libggi(void *arg, uint32_t msg, void *data)
+{
+        struct gg_message_api_stem *apistem;
+        struct ggi_visual *vis;
+
+        switch (msg) {
+        case GG_MESSAGE_API_ATTACH:
+                apistem = data;
+                /*
+                 * apistem->api is necessarily libggi, since the observer
+                 * was registered on libggi->channel
+                 */
+                DPRINT("_buf_observe_libggi: \"%s\" attached to stem %p\n",
+                        apistem->api->name,
+                        apistem->stem);
+                if (STEM_HAS_API(apistem->stem, libggibuf)) {
+                        _buf_setup_for_ggi_visual(
+                                BUF_CONTEXT(apistem->stem),
+                                GGI_VISUAL(apistem->stem));
+                        _buf_reconfigure(BUF_CONTEXT(apistem->stem));
+                }
+                break;
+
+        case GG_MESSAGE_API_DETACH:
+                apistem = data;
+                DPRINT("_buf_observe_libggi: \"%s\" detached from stem %p\n",
+                        apistem->api->name,
+                        apistem->stem);
+                if (STEM_HAS_API(apistem->stem, libggibuf)) {
+                        _buf_tear_down_ggi_visual(
+                                BUF_CONTEXT(apistem->stem),
+                                GGI_VISUAL(apistem->stem));
+                }
+                break;
+
+        case GG_MESSAGE_API_EXIT:
+                /* We don't care because we must have been detached already */
+                break;
+
+        case GGI_OBSERVE_VISUAL_OPENED:
+        case GGI_OBSERVE_VISUAL_CLOSED:
+        case GGI_OBSERVE_VISUAL_APILIST:
+                /*
+                 * XXX Should these messages really be posted to this
+                 * channel?  I think not; clarify this in libggi. For
+                 * now, we do as if the observer was installed on the
+                 * ggi attachment.
+                 */
+                vis = data;
+                if (STEM_HAS_API(vis->instance.stem, libggibuf))
+                        _buf_observe_visual(
+                                BUF_CONTEXT(vis->instance.stem),
+                                msg, vis);
+                break;
+        }
+
+        return GGI_OK;
+}
+
+static int
+ggibuf_unplug(struct gg_api *api, struct gg_plugin *plugin)
+{
+        struct buf_context *ctxt;
+        struct buf_module_context *module;
+
+        DPRINT_CORE("ggibuf_unplug(%p)\n", plugin);
+
+        LIB_ASSERT(plugin->module->klass == BUF_MODULE_CONTEXT, "bad module!");
+        module = (struct buf_module_context *)plugin->module;
+
+        ctxt = (struct buf_context *)plugin;
+
+        if (ctxt->flags & BUF_CONTEXTFLAG_CLOSING) {
+                DPRINT_CORE("! plugin is already being closed.\n");
+                return GGI_EBUSY;
+        }
+
+        /* forbid further registration on this module */
+        ctxt->flags |= BUF_CONTEXTFLAG_CLOSING;
+
+        if (module->exit)
+                module->exit(ctxt);
+
+        ctxt->ops = &buf_noop;
+        ctxt->plugin.module = NULL;
+
+        return GGI_OK;
+}
+
+
+/* */
+static int
+ggibuf_plug(struct gg_api *api, struct gg_module *_module,
+            struct gg_stem *stem, 
+            const char *argstr,
+            void *argptr,
+            struct gg_instance **res)
+{
+        struct buf_module_context *module;
+        struct buf_context *ctxt;
+        int err;
+
+        LIB_ASSERT(_module->klass = BUF_MODULE_CONTEXT, "already plugged!");
+        module = (struct buf_module_context *)_module;
+
+        ctxt = BUF_CONTEXT(stem);
+
+        LIB_ASSERT(ctxt->plugin.module == NULL, "already plugged!");
+
+        ctxt->plugin.module = _module;
+        err = module->init(ctxt, _module->name, argstr, argptr);
+        if (err < 0) {
+                DPRINT_CORE("! init failed\n");
+                ctxt->ops = &buf_noop;
+                ctxt->plugin.module = NULL;
+                return err;
+        }
+        *res = &ctxt->plugin;
+
+        return GGI_OK;
+}
 
 
 void _ggibufInitBuiltins(void);
@@ -139,12 +422,18 @@ void _ggibufExitBuiltins(void);
  */
 int ggiBufInit(void)
 {
-	int err;
-	char *str;
-	char *conffile;
+	return ggInitAPI(libggibuf);
+}
 
-	_BufLibIsUp++;
-	if (_BufLibIsUp > 1) return 0; /* Initialize only at first call. */
+static int
+ggibuf_init(struct gg_api *api)
+{
+        int err;
+        const char *str;
+#ifdef HAVE_CONFFILE
+        const char *confdir;
+        char *conffile;
+#endif
 
 	str = getenv("BUF_DEBUGSYNC");
 	if (str != NULL) {
@@ -159,36 +448,48 @@ int ggiBufInit(void)
 			       _bufDebug);
 	}
 
-	conffile = malloc(strlen(ggiBufGetConfDir()) + 1
-			  + strlen(BUFCONFFILE) +1);
+#ifdef HAVE_CONFFILE
+        confdir = ggiBltGetConfDir();
+        
+        /* two extra bytes needed. One for the slash and one for the
+         * terminator (\0)
+         */
+	conffile = malloc(CONF_SIZE);
 	if (conffile == NULL) {
 		fprintf(stderr,"LibBuf: unable to allocate memory for config filename.\n");
-		_BufLibIsUp--;
-		return GGI_ENOMEM;
+		err =GGI_ENOMEM;
+		goto err0;
 	}
-	sprintf(conffile, "%s/%s",
-		ggiBufGetConfDir(), BUFCONFFILE);
-	err = ggLoadConfig(conffile, &_BufConfigHandle);
-	if (err != GGI_OK) {
-		fprintf(stderr,"LibBuf: couldn't open %s\n",
+#ifndef PIC
+        snprintf(conffile, CONF_OFFSET, "string@%p", conffile + CONF_OFFSET);
+#endif
+        snprintf(conffile + CONF_OFFSET, CONF_SIZE - CONF_OFFSET,
+                CONF_FORMAT, confdir, BUFCONFFILE);
+
+        err = ggLoadConfig(conffile, &api->config);
+        free(conffile);
+        if (err != GGI_OK) {
+		fprintf(stderr, "libggibuf: couldn't open %s\n",
 			conffile);
 		free(conffile);
-		_BufLibIsUp--;
-		return err;
+		goto err0;
 	}	/* if */
-	free(conffile);
+#else /* HAVE_CONFFILE */
+        do {
+                char arrayconf[40];
+                snprintf(arrayconf, sizeof(arrayconf),
+                        "array@%p", (const void *)_ggibufbuiltinconf);
+                err = ggLoadConfig(arrayconf, &api->config);
+                if (err != GGI_OK) {
+                        fprintf(stderr, "Libggibuf: fatal error - "
+                                        "could not load builtin config\n");
+                        goto err1;
+                }
+        } while (0);
+#endif /* HAVE_CONFFILE */
 
-	_BufID = ggiExtensionRegister("BUF", sizeof(bufpriv), changed);
-
-	if (_BufID < 0) {
-		fprintf(stderr,
-			"LibBuf: failed to register as extension.\n");
-		_BufLibIsUp--;
-		ggFreeConfig(_BufConfigHandle);
-		return _BufID;
-	}	/* if */
-
-	DPRINT_CORE("LibBUF Initialized.  Now Initializing LibGAlloc\n");
+	ggiInit();
+	observer = ggObserve(libggi->channel, _buf_observe_libggi, NULL);
 
 	if (ggiGAInit() != GGI_OK) {
 		DPRINT_CORE("Failure when initializing LibGAlloc\n");
@@ -198,119 +499,119 @@ int ggiBufInit(void)
 
 	_ggibufInitBuiltins();
 
-	return 0;
-}	/* ggiBufInit */
+        return GGI_OK;
 
+#ifndef HAVE_CONFFILE
+err1:
+        ggFreeConfig(api->config);      
+        api->config = NULL;
+#else
+err0:
+#endif
+        return err;
+}
 
 /* Deinitialize the extension
  */
 int ggiBufExit(void)
 {
-	int rc;
+	return ggExitAPI(libggibuf);
+}
 
-	if (!_BufLibIsUp) return -1;
-
-	if (_BufLibIsUp > 1) {
-		DPRINT_CORE("LibBUF exiting this instance.\n");
-		/* Exit only at last call */
-		_BufLibIsUp--;
-		return 0;
-	}	/* if */
-
+/* Bring down interface */
+static void
+ggibuf_exit(struct gg_api *api)
+{
 	_ggibufExitBuiltins();
 
-	DPRINT_CORE("LibBUF exiting last instance.\n");
-	rc = ggiExtensionUnregister(_BufID);
-	ggFreeConfig(_BufConfigHandle);
-	_BufConfigHandle = NULL;
+        ggDelObserver(observer);
+        ggiExit();
+        ggFreeConfig(api->config);
 
-	_BufLibIsUp = 0;
-
-	ggiGAExit();
-
-	return rc;
-}	/* ggiBufExit */
+        ggiGAExit();
+        api->config = NULL;
+        return;
+}
 
 
 /* Attach the extension to a visual
  */
-int ggiBufAttach(ggi_visual_t vis, ggiGA_resource_list *reqlist)
+int ggiBufAttach(struct gg_stem *stem, ggiGA_resource_list *reqlist)
 {
 	int rc;
 
-	DPRINT_CORE("ggiBufAttach(%p) called\n", vis);
+	DPRINT_CORE("ggiBufAttach(%p) called\n", stem);
 
-	rc = ggiExtensionAttach(vis, _BufID);
+	rc = ggAttach(libggibuf, stem);
 	if (rc < 0) {
-		DPRINT_CORE("Failed to attach myself to this visual.\n");
+		DPRINT_CORE("ggAttach() failed with error %i\n", rc);
 		goto err0;
 	}	/* if */
 
 	if (rc == 0) {
-		rc = ggiGAAttach(vis);
+		rc = ggiGAAttach(stem);
 		if (rc < 0) {
-			DPRINT_CORE("LibGAlloc Failed to attach to this visual.\n");
 			goto err1;
 		}	/* if */
 		rc = 0;
 
 		/* We are actually creating the primary instance. */
+#if 0
 		memset(LIBGGI_BUFEXT(vis), 0, sizeof(bufpriv));
-		LIBGGI_BUFEXT(vis)->priv = NULL;
+#endif
+		BUF_CONTEXT(stem)->priv = NULL;
 
 		/*-* Apply initial values */
-		LIBGGI_BUFEXT(vis)->is_clad = 0;
-		LIBGGI_BUFEXT(vis)->old_opdraw = NULL;
-		LIBGGI_BUFEXT(vis)->abuf = NULL;
-		LIBGGI_BUFEXT(vis)->zbuf = NULL;
-		LIBGGI_BUFEXT(vis)->getapi = vis->opdisplay->getapi;
-		LIBGGI_BUFEXT(vis)->cfghand = _BufConfigHandle;
-		LIBGGI_BUFEXT(vis)->achannel = 0;
+		BUF_CONTEXT(stem)->is_clad = 0;
+		BUF_CONTEXT(stem)->old_opdraw = NULL;
+		BUF_CONTEXT(stem)->abuf = NULL;
+		BUF_CONTEXT(stem)->zbuf = NULL;
+		BUF_CONTEXT(stem)->getapi = GGI_VISUAL(stem)->opdisplay->getapi;
+		BUF_CONTEXT(stem)->cfghand = NULL;
+		BUF_CONTEXT(stem)->achannel = 0;
 	
 		if (reqlist == NULL) {
-			LIBGGI_BUFEXT(vis)->reqlist = &reqdummy;
+			BUF_CONTEXT(stem)->reqlist = &reqdummy;
 		} else {
-			LIBGGI_BUFEXT(vis)->reqlist = reqlist;
+			BUF_CONTEXT(stem)->reqlist = reqlist;
 		}	/* if */
-
-		/* Now fake an "API change" so the right libs get loaded */
-		changed(vis, GGI_CHG_APILIST);
 	}	/* if */
 
 	return rc;
 
 err1:
-	ggiExtensionDetach(vis, _BufID);
+        ggDetach(libggibuf, stem);
 err0:
-	return rc;
+        return rc;
 }	/* ggiBufAttach */
 
 
 /* Detach the extension from a visual
  */
-int ggiBufDetach(ggi_visual_t vis)
+int ggiBufDetach(struct gg_stem *stem)
 {
 	int rc;
+	void *priv;
+
 	ggiGA_resource_list list = NULL;
 	ggiGA_resource_handle current = NULL;
 	ggiGA_resource_handle next = NULL;
 
 	int type;
-	bufpriv *priv = NULL;
 
-	priv = LIBGGI_BUFEXT(vis)->priv;
+	priv = BUF_CONTEXT(stem)->priv;
 
-	DPRINT_CORE("ggiBufDetach(%p) called\n", vis);
+	DPRINT("ggiBufDetach(%p) called\n", stem);
 
-	rc = ggiExtensionDetach(vis, _BufID);
+	rc = ggDetach(libggibuf, stem);
 	if (rc != 0) return rc;
 
-	rc = ggiGAGet(vis, &list);
+	rc = ggiGAGet(stem, &list);
 	LIB_ASSERT(rc == GALLOC_OK, "ggiGAGet() failed");
 
 	current = ggiGAGetFirst(list);
 	while (current != NULL) {
-		if (ggiGAGetVisual(current) != vis) {
+		if (ggiGAGetVisual(current) != stem) {
 			current = ggiGAGetNext(current);
 			continue;
 		}	/* if */
@@ -320,7 +621,7 @@ int ggiBufDetach(ggi_visual_t vis)
 		/* Release all types of buffers here */
 		type = (ggiGAGetType(current) & GA_RT_TYPE_MASK);
 		if (type == GA_RT_BUFFER) {
-			rc = ggiGARelease(vis, &list, &current);
+			rc = ggiGARelease(stem, &list, &current);
 			LIB_ASSERT(rc == GALLOC_OK, "ggiGARelease() failed");
 		}	/* if */
 
@@ -328,20 +629,20 @@ int ggiBufDetach(ggi_visual_t vis)
 	}	/* while */
 
 	if (priv != NULL) {
-		if (priv->old_opdraw != NULL) {
-			if (priv->is_clad) {
+		if (BUF_CONTEXT(stem)->old_opdraw != NULL) {
+			if (BUF_CONTEXT(stem)->is_clad) {
 				/* Restore the visual's drawing primitives. */
-				memcpy(vis->opdraw, priv->old_opdraw, 
-				       sizeof(struct ggi_visual_opdraw));
+				memcpy(GGI_VISUAL(stem)->opdraw,
+					BUF_CONTEXT(stem)->old_opdraw, 
+				        sizeof(struct ggi_visual_opdraw));
 			}	/* if */
 
-			free(priv->old_opdraw);
+			free(BUF_CONTEXT(stem)->old_opdraw);
 		}	/* if */
-
 		free(priv);
 	}	/* if */
 
-	ggiGADetach(vis);
+	ggiGADetach(stem);
 
 	return rc;
 }	/* ggiBufDetach */
