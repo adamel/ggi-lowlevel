@@ -1,5 +1,3 @@
-_bltDebug
-_bltID
 ggiBltAttach
 ggiBltCreate
 ggiBltCreateBob
@@ -11,3 +9,4 @@ ggiBltPutBlit
 ggiBltSetIdx
 ggiBltDestroyBob
 ggiBltDestroy
+libggiblt

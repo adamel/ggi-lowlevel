@@ -1,4 +1,4 @@
-/* $Id: blt_debug.h,v 1.9 2005/01/05 13:44:15 soyt Exp $
+/* $Id: blt_debug.h,v 1.10 2005/07/30 12:35:08 cegger Exp $
 ******************************************************************************
 
    BLT debugging macros
@@ -32,6 +32,8 @@
 #include <ggi/blt-defs.h>
 #include <ggi/internal/debug_macros.h>
 
+#define _bltDebug      (libggiblt->debug)
+
 #define DEBUG_ISSYNC   (_bltDebug&DEBUG_SYNC)
 
 #define DEBUG_CORE     (1<<1)	/*   2 */
@@ -43,8 +45,6 @@
 #define DEBUG_EVENTS   (1<<7)	/* 128 */
 
 __BEGIN_DECLS
-
-GGIBLTAPIVAR uint32_t   _bltDebug;
 
 static inline void DPRINT(const char *form,...)        { DPRINTIF(_bltDebug,DEBUG_ALL);    }
 static inline void DPRINT_CORE(const char *form,...)   { DPRINTIF(_bltDebug,DEBUG_CORE);   }

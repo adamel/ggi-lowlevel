@@ -1,4 +1,4 @@
-/* $Id: blt.h,v 1.11 2004/11/27 23:21:09 soyt Exp $
+/* $Id: blt.h,v 1.12 2007/12/07 12:37:57 cegger Exp $
 ******************************************************************************
 
    LibBLT: extension internals
@@ -36,23 +36,25 @@
 #define HAVE_STRUCT_BLT
 #include <ggi/blt.h>
 
-__BEGIN_DECLS
+#define BLT_CONTEXTFLAG_PUBLIC	0x0000ffff
+#define BLT_CONTEXTFLAG_PRIVATE	0xffff0000
 
-/* Exported variables */
-GGIBLTAPIVAR ggi_extid _bltID;
-
-__END_DECLS
+#define BLT_CONTEXTFLAG_OPENING	0x00010000
+#define BLT_CONTEXTFLAG_CLOSING	0x00020000
 
 
-struct ggiBlt {
-	ggi_visual_t vis;
+/* Data types for the API functions */
+typedef ggiBlt_t (bltfunc_tie)(ggiGA_resource_handle *handles, int numhandles);
+typedef int (bltfunc_untie)(ggiBlt_t *blt);
 
-	batchop_t trans, sink;
+struct blt_ops {
+	bltfunc_tie *tie;
+	bltfunc_untie *untie;
 
-	struct ggiGA_resource_props *req_carb_props;
-
-	ggiGA_resource_handle *handles, def_carb_h;
-	int numhandles;
+	void *priv;	/* Here sublibs can store visual specific private data.
+			   If you have more than one sublib (for each visual)
+			   that needs private data, just add more pointers or
+			   add the data fields directly in this structure. */
 };
 
 struct ggiBlt_bob {
@@ -63,26 +65,62 @@ struct ggiBlt_bob {
 	ggiGA_resource_handle tank_h, carb_h;
 	void *read, *write;
 };
-typedef struct ggiBlt_bob *ggiBlt_bob_t;
 
-/* Data types for the API functions */
-typedef ggiBlt_t (BltTie)(ggiGA_resource_handle *handles, int numhandles);
-typedef int (BltUntie)(ggiBlt_t *blt);
+struct blt_context {
 
-typedef struct bltpriv {
-	BltTie			*tie;
-	BltUntie		*untie;
+	struct gg_plugin plugin;
+
+	uint32_t flags;
+
+	/* The visual that we manage */
+	struct ggi_visual *vis;
+
+	/* */
+	struct blt_ops *ops;
 
 	ggiGA_resource_list *reqlist;  /* Pointer to application provided 
 					  "global" request list for lazy API */
 
-	void *priv;	/* Here sublibs can store visual specific private data.
-			   If you have more than one sublib (for each visual)
-			   that needs private data, just add more pointers or
-			   add the data fields directly in this structure. */
-} bltpriv;
+        /*
+         * I choosed to let the modules handle the ops structure
+         * itself (usualy as a static struct), since it will probably
+         * not be really necessary to set up a stack of functions
+         * implemented in different modules (as in libggi).  - eric
+         */
+
+	batchop_t trans, sink;
+
+	struct ggiGA_resource_props *req_carb_props;
+
+	ggiGA_resource_handle *handles, def_carb_h;
+	int numhandles;
+
+	void *priv;
+};
+
+/*
+ *  MODULE
+ *
+ * A blt_module_context is a module that defines an initializer for a
+ * blt_context.
+ */
+typedef int (bltfunc_context_init)(struct blt_context *,
+					const char *,
+					const char *,
+					void *);
+typedef int (bltfunc_context_exit)(struct blt_context *);
+
+#define BLT_MODULE_CONTEXT	0
+struct blt_module_context {
+
+	struct gg_module module;
+	bltfunc_context_init *init; /* alloc priv and set up resource->ops */
+	bltfunc_context_exit *exit; /* freee priv */
+};
 
 /* Used to access the bltpriv structure for a particular visual. */
-#define LIBGGI_BLTEXT(vis) ((bltpriv *)LIBGGI_EXT((vis),_bltID))
+#define BLT_PRIV(stem) STEM_API_PRIV(stem, libggiblt)
+#define BLT_CONTEXT(stem) STEM_API_DATA(stem, libggiblt, struct blt_context *)
+
 
 #endif /* _GGI_INTERNAL_BLT_H */
