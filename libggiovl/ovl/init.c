@@ -1,4 +1,4 @@
-/* $Id$
+/* $Id: init.c,v 1.31 2006/02/04 22:21:07 soyt Exp $
 ******************************************************************************
 
    LibOVL: extension initialization.
@@ -29,33 +29,60 @@
 #include <string.h>
 
 #include "config.h"
+#include <ggi/errors.h>
 #include <ggi/internal/ovl.h>
 #include <ggi/internal/ovl_debug.h>
 
-#include <ggi/gg.h> /* We use LibGG to manage config files */
+#include <ggi/internal/gg_replace.h>	/* for snprintf() */
 
-#include <ggi/galloc.h>
+/* The libggiovl API */
 
-/* Static variables 
- */
-static int 	 _ovlLibIsUp       = 0;
-static void	*_ovlConfigHandle  = NULL;
+static ggfunc_api_op_init ggiovl_init;
+static ggfunc_api_op_exit ggiovl_exit;
+static ggfunc_api_op_attach ggiovl_attach;
+static ggfunc_api_op_detach ggiovl_detach;
+/* static ggfunc_api_op_getenv ggiovl_getenv; */
+static ggfunc_api_op_plug ggiovl_plug;
+static ggfunc_api_op_unplug ggiovl_unplug;
+
+static struct gg_api_ops ggiovl_ops = {
+	ggiovl_init,
+	ggiovl_exit,
+	ggiovl_attach,
+	ggiovl_detach,
+	NULL, /* ggiovl_getenv, */
+	ggiovl_plug,
+	ggiovl_unplug
+};
+
+static struct gg_api ggiovl = GG_API_INIT("ggiovl", 1, 0, &ggiovl_ops);
+
+struct gg_api *libggiovl = &ggiovl;
+
+/* Static variables */
+#ifdef HAVE_CONFFILE
 static char      _ovlconfstub[512] = OVLCONFDIR;
 static char     *_ovlconfdir       = _ovlconfstub+OVLTAGLEN;
+#else
+extern const char const *_ggiovlbuiltinconf[];
+#endif
 
+static struct gg_observer *observer;
 static ggiGA_resource_list reqdummy = NULL;
 
-
-uint32_t _ovlDebug = 0;
-
-
-
-/* Extension ID. Defaulting to -1 should make segfault on abuse more likely...
- * This is exported so that sublibs can use it.
- */
-ggi_extid _ovlID = -1;
-
-#define SUBLIB_PREFIX	"OVLdl_"
+#ifdef PIC
+/* Dynamic version */
+#define CONF_OFFSET (0)
+#define CONF_SIZE (strlen(confdir) + 1 + strlen(OVLCONFFILE) + 1)
+#define CONF_FORMAT "%s/%s"
+#else /* PIC */
+/* Static version, with a config stub to disable dynamic modules */
+#define CONF_STUB ".set ignore-dynamic-modules\n.require "
+#define CONF_OFFSET (40)
+#define CONF_SIZE (CONF_OFFSET + strlen(CONF_STUB) + \
+                   strlen(confdir) + 1 + strlen(OVLCONFFILE) + 2)
+#define CONF_FORMAT CONF_STUB "%s/%s\n"
+#endif /* PIC */
 
 
 /* 
@@ -64,76 +91,331 @@ ggi_extid _ovlID = -1;
 
 const char *ggiOvlGetConfDir(void)
 {
+#ifdef HAVE_CONFFILE
 #if defined(__WIN32__) && !defined(__CYGWIN__)
 	/* On Win32 we allow overriding of the compiled in path. */
 	const char *envdir = getenv("GGI_CONFDIR");
 	if (envdir) return envdir;
 #endif
 	return _ovlconfdir;
+#else /* HAVE_CONFFILE */
+	return NULL;
+#endif /* HAVE_CONFFILE */
 }
 
 
-/* Dummy function which returns -1
+/* Dummy function which returns GGI_ENOFUNC
    We use this to reset the function pointers */
 static int dummyfunc(void)
 {
-	DPRINT_CORE("dummyfunc() of LibOVL called\n");
+	return GGI_ENOFUNC;
+}
 
-	return GALLOC_EUNAVAILABLE;
-}	/* dummyfunc */
+static struct ovl_ops ovl_noop = {
+	(ovlfunc_tie *)dummyfunc,
+
+	(ovlfunc_setimage *)dummyfunc,
+
+	(ovlfunc_setpos *)dummyfunc,
+	(ovlfunc_setsize *)dummyfunc,
+	(ovlfunc_setlense *)dummyfunc,
+	(ovlfunc_setvals *)dummyfunc,
+
+	(ovlfunc_setpriority *)dummyfunc,
+	(ovlfunc_setflags *)dummyfunc,
+
+	(ovlfunc_show *)dummyfunc,
+	(ovlfunc_hide *)dummyfunc,
+
+	(ovlfunc_enable *)dummyfunc,
+	(ovlfunc_disable *)dummyfunc,
+};
 
 
-/* Reset all function pointers to dummyfunc */
-static void clearfuncs(ovlpriv *priv)
+static int
+_ovl_reconfigure(struct ovl_context *ctxt)
 {
-	priv->tie = (void *)dummyfunc;
+	int i;
+	char api[GGI_MAX_APILEN], args[GGI_MAX_APILEN];
+	struct gg_stem *stem;
+	struct gg_plugin *self;
 
-	priv->setimage = (void *)dummyfunc;
+	DPRINT_CORE("_ovl_reconfigure ctxt=%p\n", ctxt);
+	
+	stem = ctxt->plugin.stem;
 
-	priv->setpos = (void *)dummyfunc;
-	priv->setsize = (void *)dummyfunc;
-	priv->setlense = (void *)dummyfunc;
-	priv->setvals = (void *)dummyfunc;
-
-	priv->setpriority = (void *)dummyfunc;
-	priv->setflags = (void *)dummyfunc;
-
-	priv->show = (void *)dummyfunc;
-	priv->hide = (void *)dummyfunc;
-
-	priv->enable = (void *)dummyfunc;
-	priv->disable = (void *)dummyfunc;
-}	/* clearfuncs */
-
-
-/* This function is called by LibGGI when the API-list changes */
-static int changed(ggi_visual_t vis, int whatchanged)
-{
-	DPRINT_LIBS("changed(%p, 0x%x) of LibOVL called\n",
-			vis, whatchanged);
-
-	switch (whatchanged) {
-	case GGI_CHG_APILIST: {
-		int i;
-		ggi_dlhandle *lib;
-		char api[GGI_MAX_APILEN], args[GGI_MAX_APILEN];
-
-		clearfuncs(LIBGGI_OVLEXT(vis));
-
-		for (i=0; ggiGetAPI(vis, i, api, args) == 0; i++) {
-			ggstrlcat(api,"-ovl",sizeof(api));
-			DPRINT_LIBS("Trying #%d: %s(%s)\n", i, api, args);
-
-			lib = ggiExtensionLoadDL(vis, _ovlConfigHandle,
-					api, args, NULL, SUBLIB_PREFIX);
-			if (lib != NULL) break;
-		}	/* for */
+	if (ctxt->plugin.module) {
+		/* we already have an implementation */
+		DPRINT("Closing current implementation: %s\n",
+		       ctxt->plugin.module->name);
+		ggClosePlugin(&ctxt->plugin);
 	}
-	break;
-	}	/* switch */
-                                
-	return 0;
-}	/* changed */
+	
+	for(i=0; ggiGetAPI(stem, i, api, args)==0; i++) {
+		ggstrlcat(api, "-ovl", sizeof(api));
+		DPRINT_LIBS("Trying #%d: %s(%s)\n", i, api, args);
+		
+		self = ggPlugModule(libggiovl, stem, api, args, NULL);
+		if(self) {
+			LIB_ASSERT(self == &ctxt->plugin, "plugin mismatch");
+			return GGI_OK;
+		}
+	}
+	
+	DPRINT_CORE("! _ovl_reconfigure ctxt=%p FAILED!\n", ctxt);
+	return GGI_ENOFUNC;
+}
+
+static int
+_ovl_setup_for_ggi_visual(struct ovl_context *ctxt, struct ggi_visual *vis)
+{
+        DPRINT_CORE("_ovl_setup_for_ggi_visual ctxt=%p vis=%p\n", ctxt, vis);
+        LIB_ASSERT(ctxt != NULL, "NULL window\n");
+        LIB_ASSERT(vis != NULL, "NULL visual\n");
+        LIB_ASSERT(ctxt->vis == NULL, "OVL context already bound to a visual\n");
+        ctxt->vis = vis;
+        return GGI_OK;
+}
+
+static int
+ggiovl_attach(struct gg_api *api, struct gg_stem *stem)
+{
+        struct gg_api *_api;
+        struct ovl_context *ctxt;
+        
+        OVL_PRIV(stem) = ctxt = calloc(1, sizeof(*ctxt));
+        if (!ctxt)
+                return GGI_ENOMEM;
+
+        /*
+         * We are not really a plugin yet, until we are plugged to an
+         * implementation.
+         */
+
+        ctxt->plugin.channel = ggNewChannel(ctxt, NULL);
+        ctxt->plugin.stem = stem;
+        ctxt->ops = &ovl_noop;
+        
+        /*
+         * XXX Should libggiovl not attach ggi itself, but it
+         * should just react on ggi attachment and mode changes.
+         */
+#if 0
+        rc = ggiAttach(stem);
+        if (rc < 0) {
+                ggDelChannel(ctxt->plugin.channel);
+                OVL_PRIV(stem) = NULL;  
+                free(ctxt);
+                return rc;
+        }
+#endif
+        
+        _api = ggGetAPIByName("ggi");
+        if(_api != NULL && STEM_HAS_API(stem, _api) &&
+           GGI_VISUAL(stem) != NULL)
+        {
+                /*
+                 * Libggi is already attached when libggiovl was attached.
+                 * If the visual is already opened, we must (re)open the
+                 * ovl implementation.
+                 */
+                DPRINT("GGI already attached and opened\n");
+                /* XXX what if that fails? do we report it? */
+                _ovl_setup_for_ggi_visual(ctxt, GGI_VISUAL(stem));
+                _ovl_reconfigure(ctxt);
+        }
+        
+        return 0;
+}
+
+
+static void
+_ovl_tear_down_ggi_visual(struct ovl_context *ctxt, struct ggi_visual *vis)
+{
+        
+        DPRINT_CORE("_ovl_tear_down_ggi_visual ctxt=%p vis=%p\n", ctxt, vis);
+        
+        LIB_ASSERT(ctxt != NULL, "NULL window\n");
+        LIB_ASSERT(ctxt->vis == vis, "wrong visual\n");
+
+        if (vis == NULL)
+                return;
+        
+        if (ctxt->plugin.module)
+                ggClosePlugin(&ctxt->plugin);
+
+        ctxt->vis = NULL;
+}
+
+
+static void
+ggiovl_detach(struct gg_api *api, struct gg_stem *stem)
+{
+        struct ovl_context *ctxt;
+        
+        DPRINT_CORE("ggiovl_detach(%p, %p)\n", api, stem);
+        
+        ctxt = OVL_CONTEXT(stem);
+        
+        if(ctxt->vis)
+                _ovl_tear_down_ggi_visual(ctxt, ctxt->vis);
+                        
+        free(ctxt);
+        
+        OVL_PRIV(stem) = NULL;
+}
+
+
+static int
+_ovl_observe_visual(void *arg, uint32_t msg, void *data)
+{
+        struct ovl_context *ctxt;
+        struct ggi_visual *vis;
+        
+        ctxt = arg;
+        
+        switch (msg) {
+
+        case GGI_OBSERVE_VISUAL_OPENED:
+                DPRINT("_ovl_observe_visual: visual opened\n");
+                vis = data;
+                _ovl_setup_for_ggi_visual(ctxt, vis);
+                _ovl_reconfigure(ctxt);
+                break;
+                
+        case GGI_OBSERVE_VISUAL_CLOSED:
+                DPRINT("_ovl_observe_visual: visual closed %p\n", data);
+                vis = data;
+                _ovl_tear_down_ggi_visual(ctxt, vis);
+                break;
+
+        case GGI_OBSERVE_VISUAL_APILIST:
+                DPRINT("_ovl_observe_visual: visual apilist change\n");
+                _ovl_reconfigure(ctxt);
+                break;
+        }
+        return 0;
+}
+
+
+static int
+_ovl_observe_libggi(void *arg, uint32_t msg, void *data)
+{
+        struct gg_message_api_stem *apistem;
+        struct ggi_visual *vis;
+
+        switch (msg) {
+        case GG_MESSAGE_API_ATTACH:
+                apistem = data;
+                /*
+                 * apistem->api is necessarily libggi, since the observer
+                 * was registered on libggi->channel
+                 */
+                DPRINT("_ovl_observe_libggi: \"%s\" attached to stem %p\n",
+                       apistem->api->name,
+                       apistem->stem);
+                if (STEM_HAS_API(apistem->stem, libggiovl)) {
+                        _ovl_setup_for_ggi_visual(OVL_CONTEXT(apistem->stem),
+                                                  GGI_VISUAL(apistem->stem));
+                        _ovl_reconfigure(OVL_CONTEXT(apistem->stem));
+                }
+                break;
+                
+        case GG_MESSAGE_API_DETACH:
+                apistem = data;
+                DPRINT("_ovl_observe_libggi: \"%s\" detached from stem %p\n",
+                       apistem->api->name,
+                       apistem->stem);
+                if (STEM_HAS_API(apistem->stem, libggiovl)) {
+                        _ovl_tear_down_ggi_visual(OVL_CONTEXT(apistem->stem),
+                                                  GGI_VISUAL(apistem->stem));
+                }
+                break;
+                
+        case GG_MESSAGE_API_EXIT:
+                /* We don't care because we must have been detached already */
+                break;
+
+        case GGI_OBSERVE_VISUAL_OPENED:
+        case GGI_OBSERVE_VISUAL_CLOSED:
+        case GGI_OBSERVE_VISUAL_APILIST:
+                /*
+                 * XXX Should these messages really be posted to this
+                 * channel?  I think not; clarify this in libggi. For
+                 * now, we do as if the observer was installed on the
+                 * ggi attachement.
+                 */
+                vis = data;
+                if (STEM_HAS_API(vis->instance.stem, libggiovl))
+                        _ovl_observe_visual(OVL_CONTEXT(vis->instance.stem),
+                                            msg, vis);
+                break;
+        }
+
+        return 0;
+}
+
+
+static int
+ggiovl_unplug(struct gg_api *api, struct gg_plugin *plugin)
+{
+        struct ovl_context *ctxt;       
+        struct ovl_module_context *module;
+
+        DPRINT_CORE("ggiovl_unplug(%p)\n", plugin);
+
+        LIB_ASSERT(plugin->module->klass == OVL_MODULE_CONTEXT, "bad module!");
+        module = (struct ovl_module_context *)plugin->module;
+
+        ctxt = (struct ovl_context *)plugin;
+
+        if(ctxt->flags & OVL_CONTEXTFLAG_CLOSING) {
+                DPRINT_CORE("! plugin is already being closed.\n");
+                return GGI_EBUSY;
+        }
+
+        /* forbid further registration on this module */
+        ctxt->flags |= OVL_CONTEXTFLAG_CLOSING;
+        
+        if(module->exit)
+                module->exit(ctxt);
+
+        ctxt->ops = &ovl_noop;
+        ctxt->plugin.module = NULL;
+        
+        return GGI_OK;
+}
+
+
+static int
+ggiovl_plug(struct gg_api *api, struct gg_module *_module,
+            struct gg_stem *stem, 
+            const char *argstr,
+            void *argptr,
+            struct gg_instance **res)
+{
+        struct ovl_module_context *module;
+        struct ovl_context *ctxt;
+        int err;
+
+        LIB_ASSERT(_module->klass == OVL_MODULE_CONTEXT, "already plugged!");
+        module = (struct ovl_module_context *)_module;
+        
+        ctxt = OVL_CONTEXT(stem);
+        
+        LIB_ASSERT(ctxt->plugin.module == NULL, "already plugged!");
+        
+        ctxt->plugin.module = _module;
+        if ((err = module->init(ctxt, _module->name, argstr, argptr)) < 0) {
+                DPRINT_CORE("! init failed\n");
+                ctxt->ops = &ovl_noop;
+                ctxt->plugin.module = NULL;
+                return err;
+        }
+        *res = &ctxt->plugin;
+        
+        return GGI_OK;
+}
 
 
 void _ggiovlInitBuiltins(void);
@@ -144,14 +426,19 @@ void _ggiovlExitBuiltins(void);
  */
 int ggiOvlInit(void)
 {
-	int err;
-	char *str;
-	char *conffile;
+	return ggInitAPI(libggiovl);
+}
 
-	_ovlLibIsUp++;
-	if (_ovlLibIsUp > 1) return 0; /* Initialize only at first call. */
-	
-	
+static int
+ggiovl_init(struct gg_api *api)
+{
+	int err;
+	const char *str;
+#ifdef HAVE_CONFFILE
+	const char *confdir;
+	char *conffile;
+#endif
+
 	str = getenv("OVL_DEBUGSYNC");
 	if (str != NULL) {
 		_ovlDebug |= DEBUG_SYNC;
@@ -165,115 +452,127 @@ int ggiOvlInit(void)
 			       _ovlDebug);
 	}
 
-	conffile = malloc(strlen(ggiOvlGetConfDir()) + 1
-			  + strlen(OVLCONFFILE) +1);
-	if (conffile == NULL) {
-		fprintf(stderr,"LibOVL: unable to allocate memory for config filename.\n");
-		_ovlLibIsUp--;
-		return GGI_ENOMEM;
+#ifdef HAVE_CONFFILE
+	confdir = ggiWmhGetConfDir();
+	/* two extra bytes needed. One for the slash and one for the
+	 * terminator (\0)
+	 */
+	conffile = malloc(CONF_SIZE);
+	if (!conffile) {
+		fprintf(stderr, "libggiovl: unable to allocate memory for config filename.\n");
+		err = GGI_ENOMEM;
+		goto err0;
 	}
-	sprintf(conffile, "%s/%s",
-		ggiOvlGetConfDir(), OVLCONFFILE);
-	err = ggLoadConfig(conffile, &_ovlConfigHandle);
-	if (err != GGI_OK) {
-		fprintf(stderr,"LibOVL: couldn't open %s\n",
-			conffile);
-		free(conffile);
-		_ovlLibIsUp--;
-		return err;
-	}	/* if */
+#ifndef PIC
+	snprintf(conffile, CONF_OFFSET, "string@%p", conffile + CONF_OFFSET);
+#endif
+	snprintf(conffile + CONF_OFFSET, CONF_SIZE - CONF_OFFSET,
+		CONF_FORMAT, confdir, OVLCONFFILE);
+
+	err = ggLoadConfig(conffile, &api->config);
 	free(conffile);
-
-	_ovlID = ggiExtensionRegister("OVL", sizeof(ovlpriv), changed);
-
-	if (_ovlID < 0) {
-		fprintf(stderr,
-			"LibOVL: failed to register as extension.\n");
-		_ovlLibIsUp--;
-		ggFreeConfig(_ovlConfigHandle);
-		return _ovlID;
+	if (err != GGI_OK) {
+		fprintf(stderr, "libggiovl: couldn't open %s\n",
+			conffile);
+		goto err0;
 	}	/* if */
+#else /* HAVE_CONFFILE */
+	do {
+		char arrayconf[40];
+		snprintf(arrayconf, sizeof(arrayconf),
+			"array@%p", (const void *)_ggiovlbuiltinconf);
+		err = ggLoadConfig(arrayconf, &api->config);
+		if (err != GGI_OK) {
+			fprintf(stderr, "LibGGIOVL: fatal error - "
+					"could not load builtin config\n");
+			goto err1;
+		}
+	} while (0);
+#endif /* HAVE_CONFFILE */
+
+	ggiInit();
+	observer = ggObserve(libggi->channel, _ovl_observe_libggi, NULL);
 
 	if (ggiGAInit() != GGI_OK) {
 		DPRINT_CORE("Failure when initializing LibGAlloc\n");
-		ggiOvlExit();
 		return GGI_EFATAL;
 	}	/* if */
 
 	_ggiovlInitBuiltins();
 
-	return 0;
-}	/* ggiOvlInit */
+	return GGI_OK;
+
+#ifndef HAVE_CONFFILE
+err1:
+	ggFreeConfig(api->config);      
+	api->config = NULL;
+#else
+err0:
+#endif
+	return err;
+}	/* ggiovl_init */
 
 
 /* Deinitialize the extension
  */
 int ggiOvlExit(void)
 {
-	int rc;
-    
-	if (!_ovlLibIsUp) return -1;
+	return ggExitAPI(libggiovl);
+}
 
-	if (_ovlLibIsUp > 1) {
-		DPRINT_CORE("LibOVL exiting this instance.\n");
-		/* Exit only at last call */
-		_ovlLibIsUp--;
-		return 0;
-	}	/* if */
 
+static void
+ggiovl_exit(struct gg_api *api)
+{
 	_ggiovlExitBuiltins();
 	
-	DPRINT_CORE("LibOVL exiting last instance.\n");
-	rc = ggiExtensionUnregister(_ovlID);
-	ggFreeConfig(_ovlConfigHandle);
-	_ovlConfigHandle = NULL;
-
-	_ovlLibIsUp = 0;
+	ggDelObserver(observer);
+	ggiExit();
+	ggFreeConfig(api->config);
 
 	ggiGAExit();
-
-	return rc;
-}	/* ggiOvlExit */
+	api->config = NULL;
+}	/* ggiovl_exit */
 
 
 /* Attach the extension to a visual
  */
-int ggiOvlAttach(ggi_visual_t vis, ggiGA_resource_list *reqlist)
+int ggiOvlAttach(struct gg_stem *stem, ggiGA_resource_list *reqlist)
 {
 	int rc;
 
-	DPRINT_CORE("ovlAttach(%p) called\n", vis);
+	DPRINT_CORE("ggiOvlAttach(%p) called\n", stem);
 
-	rc = ggiExtensionAttach(vis, _ovlID);
+	rc = ggAttach(libggiovl, stem);
 	if (rc < 0) {
 		DPRINT_CORE("Failed to attach myself to this visual.\n");
 		goto err0;
 	}	/* if */
 
 	if (rc == 0) {
-		rc = ggiGAAttach(vis);
+		rc = ggiGAAttach(stem);
 		if (rc < 0) {
 			goto err1;
 		}	/* if */
 		rc = 0;
 
 		/* We are actually creating the primary instance. */
+#if 0
 		memset(LIBGGI_OVLEXT(vis), 0, sizeof(ovlpriv));
-		LIBGGI_OVLEXT(vis)->priv = NULL;
+#endif
+		OVL_CONTEXT(stem)->priv = NULL;
 		if (reqlist == NULL) {
-			LIBGGI_OVLEXT(vis)->reqlist = &reqdummy;
+			OVL_CONTEXT(stem)->reqlist = &reqdummy;
 		} else {
-			LIBGGI_OVLEXT(vis)->reqlist = reqlist;
+			OVL_CONTEXT(stem)->reqlist = reqlist;
 		}	/* if */
 
-		/* Now fake an "API change" so the right libs get loaded */
-		changed(vis, GGI_CHG_APILIST);
 	}	/* if */
 
 	return rc;
 
 err1:
-	ggiExtensionDetach(vis, _ovlID);
+	ggDetach(libggiovl, stem);
 err0:
 	return rc;
 }	/* ggiOvlAttach */
@@ -281,30 +580,29 @@ err0:
 
 /* Detach the extension from a visual
  */
-int ggiOvlDetach(ggi_visual_t vis)
+int ggiOvlDetach(struct gg_stem *stem)
 {
 	int rc;
+	int type;
+	void *priv;
 
 	ggiGA_resource_list list = NULL;
 	ggiGA_resource_handle current = NULL;
 	ggiGA_resource_handle next = NULL;
 
-	int type;
-	ovlpriv *priv = NULL;
+	DPRINT_CORE("ggiOvlDetach(%p) called\n", stem);
 
-	priv = LIBGGI_OVLEXT(vis)->priv;
+	priv = OVL_CONTEXT(stem)->priv;
 
-	DPRINT_CORE("ovlDetach(%p) called\n", vis);
-
-	rc = ggiExtensionDetach(vis, _ovlID);
+	rc = ggDetach(libggiovl, stem);
 	if (rc != 0) return rc;
 
-	rc = ggiGAGet(vis, &list);
+	rc = ggiGAGet(stem, &list);
 	LIB_ASSERT(rc == GALLOC_OK, "ggiGAGet() failed");
 
 	current = ggiGAGetFirst(list);
 	while (current != NULL) {
-		if (ggiGAGetVisual(current) != vis) {
+		if (ggiGAGetVisual(current) != stem) {
 			current = ggiGAGetNext(current);
 			continue;
 		}	/* if */
@@ -317,7 +615,7 @@ int ggiOvlDetach(ggi_visual_t vis)
 			type == GA_RT_WINDOW ||
 			type == GA_RT_VIDEO)
 		{
-			rc = ggiGARelease(vis, &list, &current);
+			rc = ggiGARelease(stem, &list, &current);
 			LIB_ASSERT(rc == GALLOC_OK, "ggiGARelease() failed");
 		}	/* if */
 
@@ -331,7 +629,7 @@ int ggiOvlDetach(ggi_visual_t vis)
 		free(priv);
 	}	/* if */
 
-	ggiGADetach(vis);
+	ggiGADetach(stem);
 
 	return rc;
 }	/* ggiOvlDetach */

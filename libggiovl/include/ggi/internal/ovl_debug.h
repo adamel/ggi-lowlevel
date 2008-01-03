@@ -1,4 +1,4 @@
-/* $Id: ovl_debug.h,v 1.9 2005/01/05 13:44:17 soyt Exp $
+/* $Id: ovl_debug.h,v 1.10 2005/07/30 13:08:48 cegger Exp $
 ******************************************************************************
 
    OVL debugging macros
@@ -32,6 +32,8 @@
 #include <ggi/ovl-defs.h>
 #include <ggi/internal/debug_macros.h>
 
+#define _ovlDebug      (libggiovl->debug)
+
 #define DEBUG_ISSYNC   (_ovlDebug&DEBUG_SYNC)
 
 #define DEBUG_CORE     (1<<1)	/*   2 */
@@ -43,8 +45,6 @@
 #define DEBUG_EVENTS   (1<<7)	/* 128 */
 
 __BEGIN_DECLS
-
-GGIOVLAPIVAR uint32_t   _ovlDebug;
 
 static inline void DPRINT(const char *form,...)        { DPRINTIF(_ovlDebug,DEBUG_ALL);    }
 static inline void DPRINT_CORE(const char *form,...)   { DPRINTIF(_ovlDebug,DEBUG_CORE);   }

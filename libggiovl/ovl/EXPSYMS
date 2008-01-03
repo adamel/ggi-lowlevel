@@ -20,5 +20,4 @@ ggiOvlHide
 ggiOvlShow
 ggiOvlMove
 ggiOvlGetConfDir
-_ovlID
-_ovlDebug
+libggiovl

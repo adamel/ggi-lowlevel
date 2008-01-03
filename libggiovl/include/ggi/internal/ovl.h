@@ -1,4 +1,4 @@
-/* $Id: ovl.h,v 1.16 2005/07/30 13:08:47 cegger Exp $
+/* $Id: ovl.h,v 1.17 2007/12/07 12:37:57 cegger Exp $
 ******************************************************************************
 
    LibOVL: extension internals
@@ -37,13 +37,15 @@
 
 __BEGIN_DECLS
 
-/* Exported variables */
-GGIOVLAPIVAR ggi_extid _ovlID;
-
 extern struct ggi_ll_cb _ovl_defcb_pixels;
 
 __END_DECLS
 
+#define OVL_CONTEXTFLAG_PUBLIC  0x0000ffff
+#define OVL_CONTEXTFLAG_PRIVATE 0xffff0000
+
+#define OVL_CONTEXTFLAG_OPENING 0x00010000
+#define OVL_CONTEXTFLAG_CLOSING 0x00020000
 
 
 /* Internal data types */
@@ -58,18 +60,17 @@ struct ggiOvl {
 };
 
 struct ggiOvl_llpriv {
-	ggi_visual	*vis;	/* Visual that owns this overlay. */
-	int32_t		slot;   /* Hidden flag/priority vs others in group */
+	struct ggi_visual *vis;	/* Visual that owns this overlay. */
+	int32_t slot;   /* Hidden flag/priority vs others in group */
 };
-typedef struct ggiOvl_llpriv * ggiOvl_llpriv_t;
 
 #define OVL_LL_SET(obj) \
 (obj)->ptrs[((obj)->map>>GGI_LL_EXTPRIV_SHIFT)&GGI_LL_ATTRIB_MASK]
-#define OVL_LL(obj)	(ggiOvl_llpriv_t)OVL_LL_SET(obj)
+#define OVL_LL(obj)	(struct ggiOvl_llpriv *)OVL_LL_SET(obj)
 
 
 /* Internal functions provided in alloc.c */
-ggiOvl_t _ovl_newovl(ggi_visual *vis);
+ggiOvl_t _ovl_newovl(struct ggi_visual *vis);
 
 /* Internal functions provided in cb.c */
 ggi_ll_cb_t _ovl_match_cb(ggiGA_resource_handle motor, ggi_ll_cb_t cb);
@@ -86,86 +87,116 @@ void _ovl_cb2xywh (ggi_ll_cb_t cb, long xcb, long ycb, long wcb, long hcb,
 
 
 /* Data types for the API functions */
-typedef int (OvlTie)(ggi_visual_t vis, ggiOvl_t ovl);
+typedef int (ovlfunc_tie)(struct gg_stem *stem, ggiOvl_t ovl);
 
-typedef int (OvlSetImage)(ggiOvl_t ovl, ggi_visual_t vis,
+typedef int (ovlfunc_setimage)(ggiOvl_t ovl, struct gg_stem *stem,
 			long x, long y, unsigned char *alpha);
 
 
-typedef int (OvlSetPos)(ggiOvl_t ovl, long x, long y, 
+typedef int (ovlfunc_setpos)(ggiOvl_t ovl, long x, long y, 
 			ggi_ll_cb_t cb, 
 			ggi_ll_pos_t pos, 
 			ggi_ll_lense_t lense, 
-			ggiOvl_llpriv_t priv,
+			struct ggiOvl_llpriv *priv,
 			ggiGA_resource_handle motor, 
 			struct ggiGA_resource_props *motorp);
 
-typedef int (OvlSetSize)(ggiOvl_t ovl, long w, long h,
+typedef int (ovlfunc_setsize)(ggiOvl_t ovl, long w, long h,
 			ggi_ll_cb_t cb, 
 			ggi_ll_pos_t pos, 
-			ggiOvl_llpriv_t priv,
+			struct ggiOvl_llpriv *priv,
 			ggiGA_resource_handle motor, 
 			struct ggiGA_resource_props *motorp);
 
-typedef int (OvlSetLense)(ggiOvl_t ovl, long lx, long ly, long lw, long lh,
+typedef int (ovlfunc_setlense)(ggiOvl_t ovl, long lx, long ly, long lw, long lh,
 			  ggi_ll_cb_t cb, 
 			  ggi_ll_pos_t pos, 
 			  ggi_ll_lense_t lense, 
-			  ggiOvl_llpriv_t priv,
+			  struct ggiOvl_llpriv *priv,
 			  ggiGA_resource_handle motor, 
 			  struct ggiGA_resource_props *motorp);
 
-typedef int (OvlSetVals)(ggiOvl_t ovl, long x, long y, long w, long h,
+typedef int (ovlfunc_setvals)(ggiOvl_t ovl, long x, long y, long w, long h,
 			 long lx, long ly, long lw, long lh,
 			 ggi_ll_cb_t cb, 
 			 ggi_ll_pos_t pos, 
 			 ggi_ll_lense_t lense, 
-			 ggiOvl_llpriv_t priv,
+			 struct ggiOvl_llpriv *priv,
 			 ggiGA_resource_handle motor, 
 			 struct ggiGA_resource_props *motorp);
 
-typedef int (OvlSetPriority)(ggiOvl_t ovl, uint32_t slot, int swap, 
-			     ggiOvl_llpriv_t priv);
-typedef int (OvlSetFlags)(ggiOvl_t ovl, enum ggiOvl_flags flags,
-			  ggiOvl_llpriv_t priv);
+typedef int (ovlfunc_setpriority)(ggiOvl_t ovl, uint32_t slot, int swap, 
+			     struct ggiOvl_llpriv *priv);
+typedef int (ovlfunc_setflags)(ggiOvl_t ovl, enum ggiOvl_flags flags,
+			  struct ggiOvl_llpriv *priv);
 
-typedef int (OvlShow)(ggiOvl_t ovl, ggiOvl_llpriv_t priv);
-typedef int (OvlHide)(ggiOvl_t ovl, ggiOvl_llpriv_t priv);
+typedef int (ovlfunc_show)(ggiOvl_t ovl, struct ggiOvl_llpriv *priv);
+typedef int (ovlfunc_hide)(ggiOvl_t ovl, struct ggiOvl_llpriv *priv);
 
-typedef int (OvlEnable)(ggiOvl_t ovl);
-typedef int (OvlDisable)(ggiOvl_t ovl);
+typedef int (ovlfunc_enable)(ggiOvl_t ovl);
+typedef int (ovlfunc_disable)(ggiOvl_t ovl);
 
 
-typedef struct ovlpriv {
-	OvlTie		*tie;
+struct ovl_ops {
+	ovlfunc_tie *tie;
 
-	OvlSetImage	*setimage;
+	ovlfunc_setimage *setimage;
 
-	OvlSetPos	*setpos;
-	OvlSetSize	*setsize;
-	OvlSetLense	*setlense;
-	OvlSetVals	*setvals;
+	ovlfunc_setpos *setpos;
+	ovlfunc_setsize *setsize;
+	ovlfunc_setlense *setlense;
+	ovlfunc_setvals *setvals;
 
-	OvlSetPriority	*setpriority;
-	OvlSetFlags	*setflags;
+	ovlfunc_setpriority *setpriority;
+	ovlfunc_setflags *setflags;
 
-	OvlShow		*show;
-	OvlHide		*hide;
+	ovlfunc_show *show;
+	ovlfunc_hide *hide;
 
-	OvlEnable	*enable;
-	OvlDisable	*disable;
+	ovlfunc_enable *enable;
+	ovlfunc_disable *disable;
+};
+
+
+struct ovl_context {
+	struct gg_plugin plugin;
+
+	uint32_t flags;
+
+	/* The visual that we manage */
+	struct ggi_visual *vis;
+
+	/* */
+	struct ovl_ops *ops;
 
 	ggiGA_resource_list *reqlist;  /* Pointer to application provided 
 					  "global" request list for lazy API */
+	void *priv;
+};
 
-	void *priv;	/* Here sublibs can store visual specific private data.
-			   If you have more than one sublib (for each visual)
-			   that needs private data, just add more pointers or
-			   add the data fields directly in this structure. */
-} ovlpriv;
+/*
+ *  MODULE
+ *
+ * A ovl_module_context is a module that defines an initializer for a
+ * ovl_context.
+ */
+typedef int (ovlfunc_context_init)(struct ovl_context *,
+                                        const char *,
+                                        const char *,
+                                        void *);
+typedef int (ovlfunc_context_exit)(struct ovl_context *);
+
+#define OVL_MODULE_CONTEXT      0
+struct ovl_module_context {
+
+        struct gg_module module;
+        ovlfunc_context_init *init; /* alloc priv and set up resource->ops */
+        ovlfunc_context_exit *exit; /* freee priv */
+};
 
 /* Used to access the ovlpriv structure for a particular visual. */
-#define LIBGGI_OVLEXT(vis) ((ovlpriv *)LIBGGI_EXT((vis),_ovlID))
+#define OVL_PRIV(stem) STEM_API_PRIV(stem, libggiovl)
+#define OVL_CONTEXT(stem) STEM_API_DATA(stem, libggiovl, struct ovl_context *)
 
 int _ggiOvlSync(ggiOvl_t ovl);
 

@@ -1,4 +1,4 @@
-/* $Id: ovl.h,v 1.21 2005/07/30 13:08:47 cegger Exp $
+/* $Id: ovl.h,v 1.22 2005/10/12 10:42:11 cegger Exp $
 ******************************************************************************
 
    LibOVL: extension API header file
@@ -35,19 +35,26 @@
 #endif
 
 
-__BEGIN_DECLS
-
 #include <ggi/galloc.h>
 #include <ggi/ll.h>
 #include <ggi/ovl-defs.h>
+
+__BEGIN_DECLS
+
+GGIOVLAPIVAR struct gg_api *libggiovl;
+
+/* Get the master config dir
+ */
+GGIOVLAPIFUNC const char *ggiOvlGetConfDir(void);
 
 /* Extension management
  */
 GGIOVLAPIFUNC int ggiOvlInit(void);
 GGIOVLAPIFUNC int ggiOvlExit(void);
 
-GGIOVLAPIFUNC int ggiOvlAttach(ggi_visual_t vis, ggiGA_resource_list *reqlist);
-GGIOVLAPIFUNC int ggiOvlDetach(ggi_visual_t vis);
+GGIOVLAPIFUNC int ggiOvlAttach(struct gg_stem *stem,
+				ggiGA_resource_list *reqlist);
+GGIOVLAPIFUNC int ggiOvlDetach(struct gg_stem *stem);
 
 
 /* Structure
