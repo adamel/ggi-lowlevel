@@ -1,4 +1,4 @@
-/* $Id: blt.h,v 1.12 2007/12/07 12:37:57 cegger Exp $
+/* $Id: blt.h,v 1.13 2008/01/03 19:26:37 cegger Exp $
 ******************************************************************************
 
    LibBLT: extension internals
@@ -50,11 +50,6 @@ typedef int (bltfunc_untie)(ggiBlt_t *blt);
 struct blt_ops {
 	bltfunc_tie *tie;
 	bltfunc_untie *untie;
-
-	void *priv;	/* Here sublibs can store visual specific private data.
-			   If you have more than one sublib (for each visual)
-			   that needs private data, just add more pointers or
-			   add the data fields directly in this structure. */
 };
 
 struct ggiBlt_bob {
