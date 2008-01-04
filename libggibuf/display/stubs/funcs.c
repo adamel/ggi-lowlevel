@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.36 2005/09/19 18:58:32 cegger Exp $
+/* $Id: funcs.c,v 1.37 2005/10/12 10:38:05 cegger Exp $
 ******************************************************************************
 
    LibGGIBUF: implementation for "stubs" target -- API functions
@@ -40,7 +40,7 @@
 
 /*-* API Implementation */
 
-ggiBuf_t BUF_Stubs_ggiBuf_tie(ggi_visual_t vis, 
+ggiBuf_t BUF_Stubs_ggiBuf_tie(struct gg_stem *stem, 
 			      ggiGA_resource_handle motor_h,
 			      ggiGA_resource_handle carb_h, 
 			      ggiGA_resource_handle tank_h,
@@ -48,11 +48,11 @@ ggiBuf_t BUF_Stubs_ggiBuf_tie(ggi_visual_t vis,
 {
 	ggiBuf_t			buf;
 	struct ggiGA_resource_props	*props;
-	bufpriv 			*priv;
+	struct buf_context *priv;
 	ggiGA_resource_handle		*ga;
 	ggi_ll_ststate_t		ststate;
 
-	priv = LIBGGI_BUFEXT(vis);
+	priv = BUF_CONTEXT(stem);
 
 	/* Check is we actually own the resource we are being asked to tie */
 	LIB_ASSERT(ggiGAGetVisual(tank_h) == vis, "visual not attached");
@@ -107,14 +107,14 @@ ggiBuf_t BUF_Stubs_ggiBuf_tie(ggi_visual_t vis,
 	}	/* switch */
 
 	if (!priv->def_ops.usage) {
-		ggi_dlhandle *lib;
-		const void *handle;
+		struct gg_plugin *self;
 
-		handle = _ggiBufGetConfigHandle();
-		lib = ggiExtensionLoadDL(vis, handle, "storage-stubs",
-				NULL, &(priv->def_ops), "STORAGEdl_");
-		if (lib == NULL) goto err1;
+		self = ggPlugModule(libggibuf, stem, "storage-stubs",
+				NULL, &(priv->def_ops));
+		if (self == NULL) goto err1;
+		priv->storage_plugin = self;
 	}	/* if */
+
 	priv->def_ops.usage++;
 	memcpy(GGI_LL_STOPS(buf), &(priv->def_ops), sizeof(priv->def_ops));
 	return(buf);
@@ -127,20 +127,20 @@ ggiBuf_t BUF_Stubs_ggiBuf_tie(ggi_visual_t vis,
 }	/* BUF_Stubs_ggiBuf_tie */
 
 
-int BUF_Stubs_ggiBuf_untie(ggi_visual *vis, ggiBuf_t *buf,
+int BUF_Stubs_ggiBuf_untie(struct gg_stem *stem, ggiBuf_t *buf,
 			   ggiGA_resource_handle carb_h, 
 			   ggiGA_resource_handle tank_h)
 {
-	bufpriv 			*priv;
+	struct buf_context *priv;
 
-	priv = LIBGGI_BUFEXT(vis);
+	priv = BUF_CONTEXT(stem);
 
 	/* TODO: Sync here?  Or just doc that user has to? */
 
 	LIB_ASSERT(priv->def_ops.usage, "usage > 0");
 	if (!--(priv->def_ops.usage)) {
 	  priv->def_ops.usage = 0; /* Keep gcc happy */
-	  /* TODO: unload the default storage ops library. */
+	  ggClosePlugin(priv->storage_plugin);
 	}
 	_buf_free_def_llobj(*buf);
 

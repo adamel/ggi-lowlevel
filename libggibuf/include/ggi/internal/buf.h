@@ -1,4 +1,4 @@
-/* $Id: buf.h,v 1.31 2007/12/07 12:37:57 cegger Exp $
+/* $Id: buf.h,v 1.32 2008/01/03 23:54:28 cegger Exp $
 ******************************************************************************
 
    LibGGIBUF: internals
@@ -62,8 +62,8 @@ struct ggiBuf {
 };
 
 /* These are per-visual overloads but not visible in public API */
-int ggiBuf_untie(struct ggi_visual *vis, ggiBuf_t *buf);
-int ggiBuf_clad(struct ggi_visual *vis, int flags, int numbufs,
+int ggiBuf_untie(struct gg_stem *stem, ggiBuf_t *buf);
+int ggiBuf_clad(struct gg_stem *stem, int flags, int numbufs,
 		ggiBuf_t *bufs, ggiBuf_t *res);
 
 /* Values for ggiBuf_clad's flags parameter */
