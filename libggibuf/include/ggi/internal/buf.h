@@ -1,4 +1,4 @@
-/* $Id: buf.h,v 1.32 2008/01/03 23:54:28 cegger Exp $
+/* $Id: buf.h,v 1.33 2008/01/04 09:08:35 cegger Exp $
 ******************************************************************************
 
    LibGGIBUF: internals
@@ -49,9 +49,6 @@ GGI_LL_OBJ(6)
 GGIBUFAPIFUNC ggiBuf_t _buf_alloc_def_llobj(void);
 GGIBUFAPIFUNC void _buf_free_def_llobj(ggiBuf_t buf);
 
-
-/* Internal function */
-GGIBUFAPIFUNC const void *_ggiBufGetConfigHandle(void);
 
 /* This struct should never be alloced or sizeof() taken.   It is 
  * defined for the sake of bounds checkers.  Well, OK, to deceive bounds
