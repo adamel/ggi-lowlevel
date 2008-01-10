@@ -1,4 +1,4 @@
-/* $Id$
+/* $Id: init.c,v 1.10 2006/02/04 22:21:07 soyt Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "X" target -- Initialization.
@@ -38,67 +38,61 @@
 ******************************************************************************
 */
 
+#include "config.h"
 #include "xggimisc.h"
+#include <string.h>
+#include <ggi/gii-module.h>
+#include <ggi/internal/misc_debug.h>
 
-static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
-		   const char *args, void *argptr, uint32_t *dlret)
+
+static struct misc_context_ops misc_x_ops = {
+	GGIMISC_X_WaitRayPos,
+	GGIMISC_X_GetRayPos,
+	GGIMISC_X_SetSplitLine
+};
+
+
+static int
+MISC_x_init(struct misc_context *ctxt,
+		const char *tgt,
+		const char *args,
+		void *argptr)
 {
-	DPRINT("LibGGIMisc: GGIopen(%p, %p, %s, %p, %p) called for X_GGIMisc sublib\n",
-	       vis, dlh, args ? args : "(NULL)", argptr, dlret);
+	DPRINT_LIBS("MISC_x_init(%p, \"%s\", %p) called\n",
+		ctxt->vis, args, argptr);
 
-	/*-* Initialize target-private data structure */
+	ctxt->ops = &misc_x_ops;
 
-	/*-* Hook in target functions */
-
-	/* These are not implemented for X target -- use failure drivers 
-	LIBGGI_GGIMISCEXT(vis)->waitraypos = GGIMISC_X_WaitRayPos;
-	LIBGGI_GGIMISCEXT(vis)->getraypos = GGIMISC_X_GetRayPos;
-	*/
-	LIBGGI_GGIMISCEXT(vis)->setsplitline = GGIMISC_X_SetSplitline;
-
-        /*-* Apply initial values */
-
-	*dlret = GGI_DL_EXTENSION | GGI_DL_OPDISPLAY;
-	return 0;
-}	/* GGIopen */
+	return GGI_OK;
+}
 
 
-static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
+struct misc_module_context MISC_x = {
+	GG_MODULE_INIT("display-x-ggimisc", 0, 1, MISC_MODULE_CONTEXT),
+	MISC_x_init,
+	NULL
+};
+
+static struct misc_module_context *_MISCdl_x[] = {
+	&MISC_x,
+	NULL
+};
+
+
+EXPORTFUNC int MISCdl_x(int item, void **itemptr);
+
+int MISCdl_x(int item, void **itemptr)
 {
-	DPRINT("LibGGIMisc: GGIdlclose(%p, %p) called for XGGIMisc sublib\n", vis, dlh);
+	struct misc_module_context ***modulesptr;
 
-	/*-* Free target-private structure */
-
-
-	return 0;
-}	/* GGIclose */
-
-
-EXPORTFUNC int GGIMISCdl_x_ggimisc(int func, void **funcptr);
-
-int GGIMISCdl_x_ggimisc(int func, void **funcptr)
-{
-	ggifunc_open **openptr;
-	ggifunc_close **closeptr;
-
-	switch (func) {
-	case GGIFUNC_open:
-		openptr = (ggifunc_open **)funcptr;
-		*openptr = GGIopen;
-		return 0;
-
-	case GGIFUNC_exit:
-		*funcptr = NULL;
-		return 0;
-
-	case GGIFUNC_close:
-		closeptr = (ggifunc_close **)funcptr;
-		*closeptr = GGIclose;
-		return 0;
-
+	switch (item) {
+	case GG_DLENTRY_MODULES:
+		modulesptr = (struct misc_module_context ***)itemptr;
+		*modulesptr = _MISCdl_x;
+		return GGI_OK;
 	default:
-		*funcptr = NULL;
-	}	/* switch */
-      
+		*itemptr = NULL;
+	}
+
 	return GGI_ENOTFOUND;
-}	/* GGIMISCdl_X_ggimisc */
+}

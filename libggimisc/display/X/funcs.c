@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.7 2005/07/30 12:48:48 cegger Exp $
+/* $Id: funcs.c,v 1.8 2005/09/15 08:38:56 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "X" target -- API functions.
@@ -35,6 +35,7 @@
 
 #include <stdio.h>
 #include "xggimisc.h"
+#include <ggi/internal/misc_debug.h>
 
 
 /* _All_ non-local (ie not declared 'static') functions and variables _must_
@@ -47,35 +48,38 @@
 
 #ifdef NOTDEFINED
 /* These are not (yet?) implemented. */
-int GGIMISC_X_WaitRayPos(ggi_visual *vis, int32_t *x, int32_t *y)
+int GGIMISC_X_WaitRayPos(struct misc_context *ctxt, int32_t *x, int32_t *y)
 {
-	printf("Function GGIMISC_X_WaitRayPos(ggi_visual *vis, int32_t *x, int32_t *y) called.\n");
+	printf("Function GGIMISC_X_WaitRayPos(%p, %p, %p) called.\n",
+		ctxt, x, y);
 	return(0);
 }	/* GGIMISC_X_WaitRayPos */
 
 
-int GGIMISC_X_GetRayPos(ggi_visual *vis, int32_t *x, int32_t *y)
+int GGIMISC_X_GetRayPos(struct misc_context *ctxt, int32_t *x, int32_t *y)
 {
-	printf("Function GGIMISC_X_GetRayPos(ggi_visual *vis, int32_t *x, int32_t *y) called.\n");
+	printf("Function GGIMISC_X_GetRayPos(%p, %p, %p) called.\n",
+		ctxt, x, y);
 	return(0);
 }	/* GGIMISC_X_GetRayPos */
 #endif
 
-int GGIMISC_X_SetSplitline(ggi_visual *vis, int y)
+int GGIMISC_X_SetSplitLine(struct misc_context *ctxt, int y)
 {
         ggi_x_priv *priv;
 
 	DPRINT("X setting splitline %d !\n", y);
 
-	if (y < 0 || y > LIBGGI_Y(vis)) return GGI_ENOSPACE;
+	if (y < 0 || y > LIBGGI_Y(ctxt->vis))
+		return GGI_ENOSPACE;
 
-	priv = LIBGGI_PRIVATE(vis);
+	priv = GGIX_PRIV(ctxt->vis);
 
-	if (priv->yoff > LIBGGI_VIRTY(vis) - y) {
-		priv->yoff = LIBGGI_VIRTY(vis) - y;
+	if (priv->yoff > LIBGGI_VIRTY(ctxt->vis) - y) {
+		priv->yoff = LIBGGI_VIRTY(ctxt->vis) - y;
 	}	/* if */
 
 	priv->ysplit = y;
 
-	return(0);
+	return GGI_OK;
 }	/* GGIMISC_X_SetSplitline */

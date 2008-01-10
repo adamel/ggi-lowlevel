@@ -1,4 +1,4 @@
-/* $Id: init.c,v 1.19 2004/09/15 18:32:42 cegger Exp $
+/* $Id: xggimisc.h,v 1.2 2004/09/18 11:55:35 cegger Exp $
 ******************************************************************************
 
    LibGGIMisc implementation for "X" target -- header.
@@ -43,9 +43,9 @@
 
 /*-* Function prototypes */
 
-ggiMiscfunc_WaitRayPos		GGIMISC_X_WaitRayPos;
-ggiMiscfunc_GetRayPos		GGIMISC_X_GetRayPos;
-ggiMiscfunc_SetSplitline	GGIMISC_X_SetSplitline;
+miscfunc_waitraypos GGIMISC_X_WaitRayPos;
+miscfunc_getraypos GGIMISC_X_GetRayPos;
+miscfunc_setsplitline GGIMISC_X_SetSplitLine;
 
 /*-* Structure holding private data. */
 
