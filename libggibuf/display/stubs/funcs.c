@@ -1,4 +1,4 @@
-/* $Id: funcs.c,v 1.37 2005/10/12 10:38:05 cegger Exp $
+/* $Id: funcs.c,v 1.38 2008/01/04 09:08:35 cegger Exp $
 ******************************************************************************
 
    LibGGIBUF: implementation for "stubs" target -- API functions
@@ -139,8 +139,8 @@ int BUF_Stubs_ggiBuf_untie(struct gg_stem *stem, ggiBuf_t *buf,
 
 	LIB_ASSERT(priv->def_ops.usage, "usage > 0");
 	if (!--(priv->def_ops.usage)) {
-	  priv->def_ops.usage = 0; /* Keep gcc happy */
-	  ggClosePlugin(priv->storage_plugin);
+		priv->def_ops.usage = 0; /* Keep gcc happy */
+		ggClosePlugin(priv->storage_plugin);
 	}
 	_buf_free_def_llobj(*buf);
 
@@ -148,7 +148,7 @@ int BUF_Stubs_ggiBuf_untie(struct gg_stem *stem, ggiBuf_t *buf,
 }	/* BUF_Stubs_ggiBuf_untie */
 
 
-int BUF_Stubs_getapi(ggi_visual_t vis,int num, char *apiname ,char *arguments)
+int BUF_Stubs_getapi(ggi_visual_t vis,int num, char *apiname, char *arguments)
 {
 	char zstr[4], astr[4], fstr[150], *ptr;
 	bufpriv *priv;
@@ -174,11 +174,11 @@ int BUF_Stubs_getapi(ggi_visual_t vis,int num, char *apiname ,char *arguments)
 			flags |= GGI_PIXFMT_CHANNEL;
 		}	/* if */
 		if (priv->abuf == NULL) flags |= GGI_PIXFMT_ALPHA_USED;
-		else sprintf(astr, "-a%d", 
+		else snprintf(astr, sizeof(astr), "-a%d", 
 			     (GGI_LL_STSTATE(priv->abuf))->bitdepth);
 	}	/* if */
 	if (priv->zbuf != NULL) {
-		sprintf(zstr, "-z%d", (GGI_LL_STSTATE(priv->zbuf))->bitdepth);
+		snprintf(zstr, sizeof(zstr), "-z%d", (GGI_LL_STSTATE(priv->zbuf))->bitdepth);
 	}	/* if */
 	if (strstr(apiname, "-stubs") == NULL) {
 		fstr[0] = '-';
@@ -188,18 +188,18 @@ int BUF_Stubs_getapi(ggi_visual_t vis,int num, char *apiname ,char *arguments)
 	if (*(ptr - 2) == '-') ptr -= 2;
 	if (*(ptr - 3) == '-') ptr -= 3;
 
-	ptr += sprintf(ptr, "%s%s%s", fstr, astr, zstr);
+	ptr += snprintf(ptr, GGI_MAX_APILEN, "%s%s%s", fstr, astr, zstr);
 	*ptr = '\0';
 	return 0;
 
 }	/* BUF_Stubs_getapi */
 
 
-int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags, 
+int BUF_Stubs_ggiBuf_clad(struct ggi_visual *vis, int flags, 
 			  int numbufs, ggiBuf_t *bufs, ggiBuf_t *res)
 {
 	int err, idx, id;
-	char sugname[256], args[256];
+	char sugname[GGI_MAX_APILEN], args[GGI_MAX_APILEN];
 	bufpriv *priv;
 	priv = LIBGGI_BUFEXT(vis);
 
@@ -239,10 +239,10 @@ int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags,
 		LIB_ASSERT(ga, "ga == NULL");
 		gat = 0;
 		while (*ga) {
-		  gat = ggiGAGetType(*ga);
-		  if ((gat & GA_RT_TYPE_MASK) == GA_RT_BUFFER) break;
-		  gat = 0;
-		  ga++;
+			gat = ggiGAGetType(*ga);
+			if ((gat & GA_RT_TYPE_MASK) == GA_RT_BUFFER) break;
+			gat = 0;
+			ga++;
 		}
 
 		if (gat == GA_RT_BUFFER_ZBUFFER) {
@@ -261,7 +261,7 @@ int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags,
 		/* For now, until we have our own complete generic stubs,
 		 * we need a copy of vanilla GGI generic-stubs.
 		 */
-		err = _ggiOpenDL(vis, _ggiGetConfigHandle(),
+		err = _ggiOpenDL(vis, libggi->config,
 				"generic-stubs", NULL, NULL);
 		if (err) {
 			fprintf(stderr,"LibBuf: Can't open generic-stubs\n");
@@ -279,8 +279,7 @@ int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags,
 	 */
 	for (id = 1; BUF_Stubs_getapi(vis,id,sugname,args) == 0; id++) {
 		DPRINT_LIBS("stubs-buf: Try #%i '%s'\n", id, sugname);
-		err = _ggiOpenDL(vis, _ggiBufGetConfigHandle(),
-				sugname, args, NULL);
+		err = _ggiOpenDL(vis, libggibuf->config, sugname, args, NULL);
 		if (err) {
 			if (id == 1) {
 				fprintf(stderr,"stubs-buf: Can't open the "
@@ -300,7 +299,7 @@ int BUF_Stubs_ggiBuf_clad(ggi_visual *vis, int flags,
 }	/* BUF_Stubs_ggiBuf_clad */
 
 
-int BUF_Stubs_ggiBufStrip(ggi_visual *vis)
+int BUF_Stubs_ggiBufStrip(struct ggi_visual *vis)
 {
 	bufpriv *priv;
 	priv = LIBGGI_BUFEXT(vis);
