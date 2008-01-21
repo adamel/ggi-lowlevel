@@ -1,4 +1,4 @@
-/* $Id: stubs-a8-lib.h,v 1.16 2004/01/25 14:52:50 cegger Exp $
+/* $Id: stubs-a8-lib.h,v 1.17 2005/07/30 12:49:14 cegger Exp $
 ******************************************************************************
 
    Inlines and typedefs for stubs version of emulated alpha/z support.
@@ -157,7 +157,7 @@ static inline ggi_pixel calc_pixel(ggi_visual * vis, int x, int y,
 static inline size_t pack_size(ggi_visual * vis, int n)
 {
     unsigned int bpp, r;
-    bpp = GT_SIZE(LIBGGI_MODE(vis)->graphtype);
+    bpp = GT_SIZE(LIBGGI_GT(vis));
     r = ((bpp * n) % 8 > 0) ? 1 : 0;
     return (bpp * n) / 8 + r;
 }
