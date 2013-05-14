@@ -1,3 +1,5 @@
+ACLOCAL_AMFLAGS = -I m4
+
 SUBDIRS = include display ovl display-shared demos doc m4
 
 ggiconfdatadir = $(sysconfdir)/$(ggi_subdir)
