@@ -1,3 +1,5 @@
+ACLOCAL_AMFLAGS = -I m4
+
 SUBDIRS = include display default storage buf \
 		display-shared default-shared storage-shared demos doc m4
 
