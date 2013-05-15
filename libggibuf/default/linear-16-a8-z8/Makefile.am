@@ -1,5 +1,8 @@
+AM_CPPFLAGS =
 AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libggibuf.default.linear-16-a8-z8"'
-INCLUDES = -I$(top_srcdir)/include
+AM_CPPFLAGS += -I${top_srcdir}/include
+AM_CPPFLAGS += @AM_CPPFLAGS@
+
 liblinear_16_a8_z8_la_LIBADD =
 
 noinst_LTLIBRARIES = liblinear_16_a8_z8.la

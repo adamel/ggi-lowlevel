@@ -2,8 +2,12 @@ builtins_libs =
 
 include $(srcdir)/builtins.am
 
-AM_CPPFLAGS += -DBUILDING_LIBBUF -DDEBUG_NAMESPACE='"libggibuf"'
-INCLUDES  = -I$(top_srcdir)/include
+AM_CPPFLAGS =
+AM_CPPFLAGS += -DBUILDING_LIBBUF
+AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libggibuf"'
+AM_CPPFLAGS += -I${top_srcdir}/include
+AM_CPPFLAGS += @AM_CPPFLAGS@
+
 libggibuf_la_LIBADD = $(builtins_libs) -lggi -lgg  -lggigalloc
 
 lib_LTLIBRARIES = libggibuf.la
