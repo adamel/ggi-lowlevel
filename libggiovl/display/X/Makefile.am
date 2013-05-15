@@ -1,5 +1,8 @@
+AM_CPPFLAGS =
 AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libggiovl.display.X"'
-INCLUDES = -I$(top_srcdir)/include $(X_CFLAGS)
+AM_CPPFLAGS += -I${top_srcdir}/include
+AM_CPPFLAGS += $(X_CFLAGS)
+AM_CPPFLAGS += @AM_CPPFLAGS@
 
 libX_ovl_la_LIBADD = $(X_LIBS) -lX11 -lXext -lm $(X_EXTRA_LIBS)
 
