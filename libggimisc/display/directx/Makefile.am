@@ -1,5 +1,7 @@
+AM_CPPFLAGS =
 AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libggimisc.display.directx"'
-INCLUDES = -I$(top_srcdir)/include
+AM_CPPFLAGS += -I${top_srcdir}/include
+AM_CPPFLAGS += @AM_CPPFLAGS@
 
 libdirectx_ggimisc_la_LIBADD = -lddraw
 noinst_LTLIBRARIES = libdirectx_ggimisc.la

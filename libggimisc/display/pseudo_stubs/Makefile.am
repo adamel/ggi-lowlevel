@@ -1,5 +1,7 @@
+AM_CPPFLAGS =
 AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libggimisc.display.pseudo_stubs"'
-INCLUDES = -I$(top_srcdir)/include
+AM_CPPFLAGS += -I${top_srcdir}/include
+AM_CPPFLAGS += @AM_CPPFLAGS@
 
 libpseudo_stubs_ggimisc_la_LIBADD =
 noinst_LTLIBRARIES = libpseudo_stubs_ggimisc.la
