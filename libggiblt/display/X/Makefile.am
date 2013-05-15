@@ -1,5 +1,9 @@
+AM_CPPFLAGS =
 AM_CPPFLAGS += -DDEBUG_NAMESPACE='"libggiblt.display.X"'
-INCLUDES = -I$(top_srcdir)/include $(X_CFLAGS)
+AM_CPPFLAGS += -I${top_srcdir}/include
+AM_CPPFLAGS += $(X_CFLAGS)
+AM_CPPFLAGS += @AM_CPPFLAGS@
+
 libX_blt_la_LIBADD = $(X_LIBS) -lX11 -lXext $(X_EXTRA_LIBS)
 
 noinst_LTLIBRARIES = libX_blt.la
