@@ -17,7 +17,7 @@ BUILT_SOURCES = $(top_builddir)/ggimisc/builtins.inc
 libggimisc_la_LDFLAGS = $(extra_libraries) -version-info 3:0:0 -no-undefined \
 	-export-symbols $(srcdir)/EXPSYMS $(AM_LDFLAGS)
 
-EXTRA_DIST = EXPSYMS
+EXTRA_DIST = EXPSYMS genconf.sh
 
 MOSTLYCLEANFILES = builtins.inc
 MAINTAINERCLEANFILES = Makefile.in
